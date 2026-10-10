@@ -131,6 +131,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Галерея: http://127.0.0.1:{port}/" + (" (по ключу)" if KEY else ""), flush=True)
+    host = os.environ.get("GALLERY_HOST", "127.0.0.1")   # 0.0.0.0 — пускать из сети (проброс порта на роутере)
+    srv = http.server.ThreadingHTTPServer((host, port), Handler)
+    print(f"Галерея: http://{host}:{port}/" + (" (по ключу)" if KEY else ""), flush=True)
     srv.serve_forever()
