@@ -20,7 +20,7 @@ const $ = s => document.querySelector(s);
 async function load() {
   items = await (await fetch('data/items.json', { cache: 'no-store' })).json();
   const groups = await fetch('data/groups.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []);
-  review = await (await fetch('/api/review', { cache: 'no-store' })).json();
+  review = await (await fetch('api/review', { cache: 'no-store' })).json();
   review.items ??= {};
   const byId = new Map(items.map(i => [i.id, i]));
   const inGroup = new Set();
@@ -48,7 +48,7 @@ function save() {
     dirty.clear();
     $('#saved').textContent = 'сохраняю…';
     try {
-      const r = await fetch('/api/review', { method: 'POST', body: JSON.stringify({ patch }) });
+      const r = await fetch('api/review', { method: 'POST', body: JSON.stringify({ patch }) });
       const j = await r.json();
       $('#saved').textContent = r.ok ? 'сохранено ' + j.saved_at : 'ошибка сохранения';
       if (r.ok) merge(j.items);
@@ -83,7 +83,7 @@ function merge(server) {
 setInterval(async () => {
   if (dirty.size) return;
   try {
-    const r = await fetch('/api/review', { cache: 'no-store' });
+    const r = await fetch('api/review', { cache: 'no-store' });
     if (r.ok) merge((await r.json()).items || {});
   } catch (e) { /* нет связи — попробуем позже */ }
 }, 15000);
