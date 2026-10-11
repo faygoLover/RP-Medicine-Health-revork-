@@ -35,6 +35,13 @@ public final class CoreBody implements BodyProvider {
         return (float) Math.max(0, Math.min(1, ExamService.overall(m, MedicalSettings.get()) / 100.0));
     }
 
+    /** Без сознания — нокдаун (RP PDA: не говорит, КПК не открывается, пишет только админу). */
+    @Override
+    public boolean unconscious(Player player) {
+        MedicalState m = Medical.state(player);
+        return m != null && m.isDown();
+    }
+
     /** Неудачное падение: вывих голеностопа (вправляет медик) с ушибом и острой болью. */
     @Override
     public boolean sprain(Player player) {
