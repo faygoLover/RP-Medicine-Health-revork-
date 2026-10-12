@@ -219,5 +219,24 @@
       },
       "model": "rpmedicine:item/organ_spoiled"
     }
-  ]
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        40,
+        0
+      ],
+      "translation": [
+        0,
+        1.75,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
 }

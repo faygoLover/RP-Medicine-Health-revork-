@@ -76,8 +76,8 @@
       },
       "gui": {
         "rotation": [
-          30,
-          225,
+          15,
+          -160,
           0
         ],
         "translation": [

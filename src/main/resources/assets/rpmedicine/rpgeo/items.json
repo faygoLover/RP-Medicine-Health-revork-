@@ -469,5 +469,17 @@
       "lefthand_pos",
       "righthand_pos"
     ]
+  },
+  "rpmedicine:endotracheal_tube": {
+    "geo": "rpmedicine:rpgeo/endotracheal_tube.geo.json",
+    "texture": "rpmedicine:textures/geo/endotracheal_tube.png",
+    "fit": true,
+    "size": 0.85,
+    "hide": [
+      "lefthand",
+      "righthand",
+      "lefthand_pos",
+      "righthand_pos"
+    ]
   }
 }

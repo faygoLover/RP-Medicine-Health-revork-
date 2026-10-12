@@ -262,7 +262,7 @@
     },
     "gui": {
       "rotation": [
-        30,
+        15,
         40,
         0
       ],
@@ -315,211 +315,211 @@
   "overrides": [
     {
       "predicate": {
-        "rpmedicine:reading": 0.01
+        "rpmedicine:reading": 0.001
       },
       "model": "rpmedicine:item/glucometer_1"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.02
+        "rpmedicine:reading": 0.002
       },
       "model": "rpmedicine:item/glucometer_2"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.03
+        "rpmedicine:reading": 0.003
       },
       "model": "rpmedicine:item/glucometer_3"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.04
+        "rpmedicine:reading": 0.004
       },
       "model": "rpmedicine:item/glucometer_4"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.05
+        "rpmedicine:reading": 0.005
       },
       "model": "rpmedicine:item/glucometer_5"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.06
+        "rpmedicine:reading": 0.006
       },
       "model": "rpmedicine:item/glucometer_6"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.07
+        "rpmedicine:reading": 0.007
       },
       "model": "rpmedicine:item/glucometer_7"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.08
+        "rpmedicine:reading": 0.008
       },
       "model": "rpmedicine:item/glucometer_8"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.09
+        "rpmedicine:reading": 0.009
       },
       "model": "rpmedicine:item/glucometer_9"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.1
+        "rpmedicine:reading": 0.01
       },
       "model": "rpmedicine:item/glucometer_10"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.11
+        "rpmedicine:reading": 0.011
       },
       "model": "rpmedicine:item/glucometer_11"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.12
+        "rpmedicine:reading": 0.012
       },
       "model": "rpmedicine:item/glucometer_12"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.13
+        "rpmedicine:reading": 0.013
       },
       "model": "rpmedicine:item/glucometer_13"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.14
+        "rpmedicine:reading": 0.014
       },
       "model": "rpmedicine:item/glucometer_14"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.15
+        "rpmedicine:reading": 0.015
       },
       "model": "rpmedicine:item/glucometer_15"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.16
+        "rpmedicine:reading": 0.016
       },
       "model": "rpmedicine:item/glucometer_16"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.17
+        "rpmedicine:reading": 0.017
       },
       "model": "rpmedicine:item/glucometer_17"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.18
+        "rpmedicine:reading": 0.018
       },
       "model": "rpmedicine:item/glucometer_18"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.19
+        "rpmedicine:reading": 0.019
       },
       "model": "rpmedicine:item/glucometer_19"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.2
+        "rpmedicine:reading": 0.02
       },
       "model": "rpmedicine:item/glucometer_20"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.21
+        "rpmedicine:reading": 0.021
       },
       "model": "rpmedicine:item/glucometer_21"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.22
+        "rpmedicine:reading": 0.022
       },
       "model": "rpmedicine:item/glucometer_22"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.23
+        "rpmedicine:reading": 0.023
       },
       "model": "rpmedicine:item/glucometer_23"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.24
+        "rpmedicine:reading": 0.024
       },
       "model": "rpmedicine:item/glucometer_24"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.25
+        "rpmedicine:reading": 0.025
       },
       "model": "rpmedicine:item/glucometer_25"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.26
+        "rpmedicine:reading": 0.026
       },
       "model": "rpmedicine:item/glucometer_26"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.27
+        "rpmedicine:reading": 0.027
       },
       "model": "rpmedicine:item/glucometer_27"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.28
+        "rpmedicine:reading": 0.028
       },
       "model": "rpmedicine:item/glucometer_28"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.29
+        "rpmedicine:reading": 0.029
       },
       "model": "rpmedicine:item/glucometer_29"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.3
+        "rpmedicine:reading": 0.03
       },
       "model": "rpmedicine:item/glucometer_30"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.31
+        "rpmedicine:reading": 0.031
       },
       "model": "rpmedicine:item/glucometer_31"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.32
+        "rpmedicine:reading": 0.032
       },
       "model": "rpmedicine:item/glucometer_32"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.33
+        "rpmedicine:reading": 0.033
       },
       "model": "rpmedicine:item/glucometer_33"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.34
+        "rpmedicine:reading": 0.034
       },
       "model": "rpmedicine:item/glucometer_34"
     },
     {
       "predicate": {
-        "rpmedicine:reading": 0.35
+        "rpmedicine:reading": 0.035
       },
       "model": "rpmedicine:item/glucometer_35"
     }

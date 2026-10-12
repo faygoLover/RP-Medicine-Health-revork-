@@ -1671,7 +1671,7 @@ def geo_mirror_ends(item):
     write(path, geo)
 
 
-def solid_geo(item, cubes, colors, size):
+def solid_geo(item, cubes, colors, size, stripe=None):
     """Своя модель client/geo из однотонных кубов с любым углом поворота (Г5: воздуховод без ступенек).
     cubes — (from, to, цвет, угол вокруг z, центр поворота) в координатах Java-модели (0–16, перед — +z)."""
     tex = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -1679,9 +1679,15 @@ def solid_geo(item, cubes, colors, size):
         for y in range(2):
             for x in range(2 * i, 2 * i + 2):
                 tex.putpixel((x, y), tuple(c) + (255,))
+    if stripe:            # строка 2–3: «цвет, полоса, цвет» — фас трубки с линией по середине (Т5)
+        for y in (2, 3):
+            for x, c in enumerate(stripe):
+                tex.putpixel((x, y), tuple(c) + (255,))
     out = []
     for frm, to, ci, ang, piv in cubes:
-        uv = {f: {"uv": [2 * ci + 0.5, 0.5], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}
+        uv = {f: {"uv": [2 * abs(ci) + 0.5, 0.5], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}
+        if ci < 0:        # отрицательный индекс — фасы с полосой
+            uv["south"] = uv["north"] = {"uv": [0, 2.25], "uv_size": [3, 1.5]}
         # Bedrock: x зеркальный (x_java = 8 − x), z_java = z + 8.
         c = {"origin": [8 - to[0], frm[1], frm[2] - 8], "size": [to[0] - frm[0], to[1] - frm[1], to[2] - frm[2]], "uv": uv}
         if ang:
@@ -1710,6 +1716,52 @@ def flat_label(icon_path, cross=False):
         for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
             im.putpixel((x, y), (150, 162, 176, 255))
     return im
+
+
+def screen_variants(item, build, readings):
+    """Экран прибора (Г7, Т2): модели item_<код> — та же геометрия, своя текстура; выбор — предикат rpmedicine:reading
+    = (код + 0,5) / 1000 (item/DeviceScreen.java), 0 — «-.-»."""
+    for code, text in readings:
+        img, _ = build(text).build()
+        save(img, f"textures/item/m/{item}_{code}.png")
+        write(model_path(f"{item}_{code}"), {"parent": f"rpmedicine:item/{item}",
+              "textures": {"t": f"rpmedicine:item/m/{item}_{code}", "particle": f"rpmedicine:item/m/{item}_{code}"}})
+    m = json.load(open(model_path(item), encoding="utf-8"))
+    m["overrides"] = [{"predicate": {"rpmedicine:reading": code / 1000}, "model": f"rpmedicine:item/{item}_{code}"} for code, _ in readings]
+    write(model_path(item), m)
+
+
+def round_face(k, cx, cy, r, z0, z1, mat, paint, back=False):
+    """Круглая плашка лицом к +z: три куба ступенькой (2r × 1,2r, 1,7r × 1,7r, 1,2r × 2r), фасы на чуть разной
+    глубине (без мерцания). paint(X, Y) -> цвет или None — рисунок фаса в координатах модели."""
+    for i, (hw, hh) in enumerate(((r, 0.6 * r), (0.85 * r, 0.85 * r), (0.6 * r, r))):
+        bx0, by1, d = cx - hw, cy + hh, k.d
+
+        def face(img, x0, y0, w, h, bx0=bx0, by1=by1, d=d, mirror=False):
+            for y in range(h):
+                for x in range(w):
+                    X = (bx0 + w / d - (x + 0.5) / d) if mirror else bx0 + (x + 0.5) / d
+                    c = paint(X, by1 - (y + 0.5) / d)
+                    if c:
+                        img.putpixel((x0 + x, y0 + y), tuple(c) + (255,))
+        decals = {"south": face}
+        if back:
+            decals["north"] = lambda img, x0, y0, w, h, f=face: f(img, x0, y0, w, h, mirror=True)
+        k.box([cx - hw, cy - hh, z0 + 0.05 * i], [cx + hw, cy + hh, z1 - 0.05 * i], mat, decals=decals, edge=False)
+
+
+def seg(k, p0, p1, w, z0, z1, mat, decals=None):
+    """Отрезок p0–p1 (в плоскости XY) брусом ширины w: угол — кратный 22,5° (как разрешает JSON)."""
+    (x0, y0), (x1, y1) = p0, p1
+    ang = round(math.degrees(math.atan2(y1 - y0, x1 - x0)) / 22.5) * 22.5
+    ang = (ang + 90) % 180 - 90                    # −90…90
+    L = math.hypot(x1 - x0, y1 - y0) + w * 0.5
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    if abs(ang) <= 45:
+        frm, to, rot = [mx - L / 2, my - w / 2, z0], [mx + L / 2, my + w / 2, z1], ang
+    else:
+        frm, to, rot = [mx - w / 2, my - L / 2, z0], [mx + w / 2, my + L / 2, z1], ang - 90 if ang > 0 else ang + 90
+    k.box(frm, to, mat, rot=((mx, my, (z0 + z1) / 2), "z", rot) if rot else None, decals=decals)
 
 
 def part_g():
@@ -1746,16 +1798,20 @@ def part_g():
     t.save(tp)
     icon_from_json("pressure_dressing")
 
-    # ---------------- Г5. Термометр: цифры по центру окошка (плотность 3 — окошко 13 px, цифры 7 px).
-    k = pk.Px("thermometer", density=3, cull=True)
+    # ---------------- Г5/Т2. Термометр: окошко 17 px (плотность 4), в покое «-.-», после замера 30 с — температура
+    # с десятыми (32,0–42,9; ниже — LO, выше — HI), как у глюкометра.
+    def therm(text):
+        k = pk.Px("thermometer", density=4, cull=True)
 
-    def thermo_face(img, x0, y0, w, h):
-        pk.screen((150, 172, 140), (30, 40, 30), glyphs("36"))(img, x0, y0 + 2, w, 9)
-        pk.pattern(["bbb", "bbb"], {"b": (60, 120, 210)})(img, x0, y0 + 14, w, 2)
-    k.box([8.25 - 13 / 6, 5, 7.25], [8.25 + 13 / 6, 12, 8.75], WHITE, decals={"south": thermo_face})
-    k.box([8.25 - 13 / 6, 12, 7.25], [8.25 + 13 / 6, 13, 8.75], M((60, 120, 210), 0.05, 0.75))
-    k.box([7.75, 2, 7.75], [8.75, 5, 8.25], STEEL)
-    px_item(k, disp(TOOL, 0.8))
+        def face(img, x0, y0, w, h):
+            pk.screen((150, 172, 140), (30, 40, 30), glyphs(text))(img, x0, y0 + 2, w, 9)
+            pk.pattern(["bbb", "bbb"], {"b": (60, 120, 210)})(img, x0, y0 + 16, w, 2)
+        k.box([8.25 - 17 / 8, 5, 7.25], [8.25 + 17 / 8, 12, 8.75], WHITE, decals={"south": face})
+        k.box([8.25 - 17 / 8, 12, 7.25], [8.25 + 17 / 8, 13, 8.75], M((60, 120, 210), 0.05, 0.75))
+        k.box([7.75, 2, 7.75], [8.75, 5, 8.25], STEEL)
+        return k
+    px_item(therm("-.-"), disp(TOOL, 0.8))
+    screen_variants("thermometer", therm, [(c, f"{(c + 319) / 10:.1f}") for c in range(1, 111)] + [(111, "LO"), (112, "HI")])
 
     # ---------------- Г7. Глюкометр: в покое «-.-», после замера 30 с — сахар, округлённый до целого (LO/HI за краями).
     def gluco(text):
@@ -1769,15 +1825,7 @@ def part_g():
         k.box([7.5, 12.5, 7.85], [8.5, 15, 8.15], WHITE, decals={"south": pk.pattern(["r", "r"], {"r": (190, 30, 40)})})
         return k
     px_item(gluco("-.-"), disp(SMALL3, 1.1))
-    readings = [(c, str(c)) for c in range(1, 34)] + [(34, "LO"), (35, "HI")]
-    for code, text in readings:
-        img, _ = gluco(text).build()
-        save(img, f"textures/item/m/glucometer_{code}.png")
-        write(model_path(f"glucometer_{code}"), {"parent": "rpmedicine:item/glucometer",
-              "textures": {"t": f"rpmedicine:item/m/glucometer_{code}", "particle": f"rpmedicine:item/m/glucometer_{code}"}})
-    m = json.load(open(model_path("glucometer"), encoding="utf-8"))
-    m["overrides"] = [{"predicate": {"rpmedicine:reading": code / 100}, "model": f"rpmedicine:item/glucometer_{code}"} for code, _ in readings]
-    write(model_path("glucometer"), m)
+    screen_variants("glucometer", gluco, [(c, str(c)) for c in range(1, 34)] + [(34, "LO"), (35, "HI")])
 
     # ---------------- Г5. Стетоскоп в руке: по сетке пикселей, трубка вниз — в руку (раньше модель стояла трубкой вверх
     # и переворачивалась только от 3-го лица). Иконка в инвентаре — прежняя плоская.
@@ -1969,6 +2017,108 @@ def part_g():
         if name == "organ":
             m["overrides"] = organ.get("overrides", [])
         write(model_path(name), m)
+
+    # ================= комментарии галереи 12.10, вечер (Т1–Т6)
+    # ---------------- Т3. Тонометр: циферблат круглый (ступенчатый диск), стойка до манжеты — не парит в воздухе.
+    k = pk.Px("tonometer", density=2, cull=True)
+    ticks = [math.radians(a) for a in range(240, -61, -30)]
+
+    def dial(X, Y, cx=7.5, cy=9.5):
+        dx, dy = X - cx, Y - cy
+        rr = math.hypot(dx, dy)
+        if rr > 3.5:
+            return None
+        if rr > 2.9:
+            return (190, 196, 206)
+        if rr < 0.4:
+            return (40, 40, 44)
+        a = math.atan2(dy, dx)
+        if 2.1 < rr < 2.75 and min(abs(math.remainder(a - t, 2 * math.pi)) for t in ticks) * rr < 0.22:
+            return (34, 34, 38)
+        n = (math.cos(math.radians(60)), math.sin(math.radians(60)))
+        if rr < 2.5 and dx * n[0] + dy * n[1] > 0 and abs(dx * n[1] - dy * n[0]) < 0.22:
+            return (200, 30, 30)
+        return (244, 244, 238)
+    round_face(k, 7.5, 9.5, 3.5, 8.5, 9.5, CHROME, dial)
+    k.box([5.5, 5.5, 7.5], [9.5, 12, 8.5], CHROME)                                    # стойка до манжеты
+    k.box([3, 1, 6], [13, 5.5, 10], M((40, 52, 92), 0.06, 0.75),
+          decals={"south": pk.pattern(["ww" * 8, "." * 16, "vvvvvvvvvvvvvvvv"], {"w": (230, 230, 230), "v": (90, 104, 150)})})
+    k.box([11.5, 5.5, 7.25], [14, 9, 9.25], BLACK, decals={f: pk.stripes((24, 24, 28), 2) for f in ("north", "south", "east", "west")})
+    k.box([12.25, 9, 7.75], [13.25, 10, 8.75], CHROME)
+    px_item(k, disp(SMALL3, 1.0))
+
+    # ---------------- Т4. Жгут Эсмарха — скатанная резиновая лента: валик со спиралью на торцах и свисающий хвост.
+    k = pk.Px("esmarch", density=2, cull=True)
+    rub, rub_d = (196, 92, 34), (146, 60, 20)
+
+    def roll(X, Y, cx=8, cy=8.5):
+        dx, dy = X - cx, Y - cy
+        rr = math.hypot(dx, dy)
+        if rr > 4.5:
+            return None
+        if rr < 0.9:
+            return (70, 30, 10)
+        return rub_d if (rr - 0.9) % 1.0 < 0.45 else ((214, 108, 46) if rr > 4.0 else rub)     # витки по 1 px через 1
+    round_face(k, 8, 8.5, 4.5, 5, 11, M(rub, 0.04, 0.85, 1.06), roll, back=True)
+    k.box([5.5, 3.5, 9], [10.5, 4, 14], M(rub, 0.04, 0.85, 1.06))                    # хвост ленты
+    px_item(k, FRONT)
+
+    # ---------------- Т1. Протез стопы: пластиковая гильза с вкладышем, хромированная стойка с адаптером,
+    # стопа телесного цвета носком вперёд.
+    k = pk.Px("prosthetic_foot", density=2, cull=True)
+    skin = M((214, 190, 160), 0.04, 0.8, 1.05)
+    k.box([5, 10.5, 5.5], [11, 15, 10.5], M((206, 196, 180), 0.04, 0.78, 1.06),
+          decals={"up": pk.pattern(["." * 12] + ["." + "p" * 10 + "."] * 8 + ["." * 12], {"p": (70, 72, 80)})})
+    k.box([4.75, 14, 5.25], [11.25, 15, 10.75], M((60, 64, 74), 0.05, 0.8))               # край гильзы
+    k.box([6.75, 9.5, 6.75], [9.25, 10.5, 9.25], M((84, 86, 92), 0.05, 0.75))             # адаптер
+    k.box([7.25, 4, 7.25], [8.75, 9.5, 8.75], CHROME)                                     # стойка
+    k.box([6.75, 3, 6.75], [9.25, 4, 9.25], M((84, 86, 92), 0.05, 0.75))
+    k.box([6, 0, 5], [10, 3, 11], skin)                                                   # стопа
+    k.box([6.25, 0, 11], [9.75, 1.75, 13.5], skin, decals={"south": pk.stripes((190, 166, 138), 3, horizontal=False)})
+    px_item(k, FRONT)
+
+    # ---------------- Т1. Крюк: кожаная гильза с ремнём и пряжкой, кистевой узел, стальной крюк с резинкой.
+    k = pk.Px("prosthetic_hook", density=2, cull=True)
+    leather = M((150, 110, 70), 0.06, 0.78, 1.05, speck=((132, 94, 58), 0.15))
+    k.box([5.5, 0, 5.5], [10.5, 7.5, 10.5], leather, decals={"up": pk.fill((60, 44, 30))})
+    k.box([5.25, 3, 5.25], [10.75, 4.5, 10.75], M((92, 60, 36), 0.05, 0.8))               # ремень
+    k.box([7.25, 2.75, 10.75], [8.75, 4.75, 11.25], STEEL)                                # пряжка
+    k.box([6.5, 7.5, 6.5], [9.5, 8.5, 9.5], CHROME)                                       # кистевой узел
+    k.box([7.5, 8.5, 7.5], [8.5, 11.5, 8.5], STEEL)                                       # шейка крюка
+    k.box([7.35, 9.5, 7.35], [8.65, 10.25, 8.65], BLACK)                                  # резинка
+    c0, r0 = (9.5, 12.5), 1.6
+    pts = [(c0[0] + r0 * math.cos(math.radians(a)), c0[1] + r0 * math.sin(math.radians(a))) for a in (180, 135, 90, 45, 0, -45)]
+    pts[0] = (8, 11.5)
+    for p0, p1 in zip(pts, pts[1:]):
+        seg(k, p0, p1, 1, 7.5, 8.5, STEEL)
+    px_item(k, FRONT)
+
+    # ---------------- Т5. Интубационная трубка — как воздуховод: плавная дуга (client/geo) с синей линией, манжета,
+    # коннектор 15 мм, контрольная линия и баллончик.
+    cx, cy, R = 15.5, 1.0, 13.0
+    TUBE, WHT, BLU, CUFF = 1, 2, 3, 4
+    cubes = []
+    steps = [112.5 + 6 * i for i in range(12)] + [180]
+
+    def at(a, off=0.0, rad=0.0):
+        t = math.radians(a)
+        return (cx + (R + rad) * math.cos(t) + off * math.sin(t), cy + (R + rad) * math.sin(t) - off * math.cos(t))
+    for a0, a1 in zip(steps, steps[1:]):
+        (x0, y0), (x1, y1) = at(a0), at(a1)
+        L = math.hypot(x1 - x0, y1 - y0) + 0.05
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        cubes.append(([mx - 0.6, my - L / 2, 7.4], [mx + 0.6, my + L / 2, 8.6], -TUBE, (a0 + a1) / 2 - 180, (mx, my, 8)))
+    mx, my = at(168.5)                                                                     # манжета
+    L = math.radians(17) * R
+    cubes.append(([mx - 1.1, my - L / 2, 7.0], [mx + 1.1, my + L / 2, 9.0], CUFF, 168.5 - 180, (mx, my, 8)))
+    for off, w_, L, ci in ((0.9, 1.8, 1.8, WHT), (2.0, 2.0, 0.4, BLU)):                       # коннектор и голубой край
+        mx, my = at(112.5, off=off)
+        cubes.append(([mx - w_ / 2, my - L / 2, 8 - w_ / 2], [mx + w_ / 2, my + L / 2, 8 + w_ / 2], ci, 112.5 - 180, (mx, my, 8)))
+    for rad, w_, L in ((1.6, 0.3, 3.0), (3.6, 1.2, 1.6)):                                     # линия и баллончик
+        mx, my = at(128, rad=rad)
+        cubes.append(([mx - w_ / 2, my - L / 2, 8 - w_ / 2], [mx + w_ / 2, my + L / 2, 8 + w_ / 2], CUFF if w_ > 1 else TUBE, 128 - 90, (mx, my, 8)))
+    solid_geo("endotracheal_tube", cubes, [(0, 0, 0), (226, 236, 242), (240, 240, 236), (70, 130, 210), (150, 200, 235)], size=0.85,
+              stripe=[(226, 236, 242), (60, 110, 200), (226, 236, 242)])
 
 
 # ------------------------------------------------------------------ 3D в инвентаре

@@ -603,8 +603,8 @@
     },
     "gui": {
       "rotation": [
-        30,
-        225,
+        15,
+        40,
         0
       ],
       "translation": [

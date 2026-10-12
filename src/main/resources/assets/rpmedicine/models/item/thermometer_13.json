@@ -1,0 +1,7 @@
+{
+  "parent": "rpmedicine:item/thermometer",
+  "textures": {
+    "t": "rpmedicine:item/m/thermometer_13",
+    "particle": "rpmedicine:item/m/thermometer_13"
+  }
+}

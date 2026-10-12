@@ -6,12 +6,12 @@
   "elements": [
     {
       "from": [
-        6.0833,
+        6.125,
         5,
         7.25
       ],
       "to": [
-        10.4167,
+        10.375,
         12,
         8.75
       ],
@@ -20,44 +20,44 @@
           "uv": [
             0.0,
             0.0,
-            3.25,
-            5.25
+            4.25,
+            7.0
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            3.25,
+            4.25,
             0.0,
-            6.5,
-            5.25
+            8.5,
+            7.0
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            6.5,
+            8.5,
             0.0,
-            7.5,
-            5.25
+            10.0,
+            7.0
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            7.5,
+            10.0,
             0.0,
-            8.5,
-            5.25
+            11.5,
+            7.0
           ],
           "texture": "#t"
         },
         "down": {
           "uv": [
-            11.0,
             0.0,
-            14.25,
-            1.0
+            7.0,
+            4.25,
+            8.5
           ],
           "texture": "#t"
         }
@@ -65,58 +65,58 @@
     },
     {
       "from": [
-        6.0833,
+        6.125,
         12,
         7.25
       ],
       "to": [
-        10.4167,
+        10.375,
         13,
         8.75
       ],
       "faces": {
         "north": {
           "uv": [
-            3.25,
-            5.25,
-            6.5,
-            6.0
+            8.5,
+            7.0,
+            12.75,
+            8.0
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            6.5,
-            5.25,
-            9.75,
-            6.0
+            0.0,
+            8.5,
+            4.25,
+            9.5
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            9.75,
-            5.25,
-            10.75,
-            6.0
+            4.25,
+            8.5,
+            5.75,
+            9.5
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            10.75,
-            5.25,
-            11.75,
-            6.0
+            5.75,
+            8.5,
+            7.25,
+            9.5
           ],
           "texture": "#t"
         },
         "up": {
           "uv": [
-            0.0,
-            5.25,
-            3.25,
-            6.25
+            4.25,
+            7.0,
+            8.5,
+            8.5
           ],
           "texture": "#t"
         }
@@ -136,46 +136,46 @@
       "faces": {
         "north": {
           "uv": [
-            8.5,
+            11.5,
             0.0,
-            9.25,
-            2.25
+            12.5,
+            3.0
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            9.25,
+            12.5,
             0.0,
-            10.0,
-            2.25
+            13.5,
+            3.0
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            10.0,
+            13.5,
             0.0,
-            10.5,
-            2.25
+            14.0,
+            3.0
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            10.5,
+            14.0,
             0.0,
-            11.0,
-            2.25
+            14.5,
+            3.0
           ],
           "texture": "#t"
         },
         "down": {
           "uv": [
-            11.75,
-            5.25,
-            12.5,
-            5.75
+            7.25,
+            8.5,
+            8.25,
+            9.0
           ],
           "texture": "#t"
         }
@@ -236,7 +236,7 @@
     },
     "gui": {
       "rotation": [
-        30,
+        15,
         40,
         0
       ],
@@ -285,5 +285,679 @@
         0.8
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.001
+      },
+      "model": "rpmedicine:item/thermometer_1"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.002
+      },
+      "model": "rpmedicine:item/thermometer_2"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.003
+      },
+      "model": "rpmedicine:item/thermometer_3"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.004
+      },
+      "model": "rpmedicine:item/thermometer_4"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.005
+      },
+      "model": "rpmedicine:item/thermometer_5"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.006
+      },
+      "model": "rpmedicine:item/thermometer_6"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.007
+      },
+      "model": "rpmedicine:item/thermometer_7"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.008
+      },
+      "model": "rpmedicine:item/thermometer_8"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.009
+      },
+      "model": "rpmedicine:item/thermometer_9"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.01
+      },
+      "model": "rpmedicine:item/thermometer_10"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.011
+      },
+      "model": "rpmedicine:item/thermometer_11"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.012
+      },
+      "model": "rpmedicine:item/thermometer_12"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.013
+      },
+      "model": "rpmedicine:item/thermometer_13"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.014
+      },
+      "model": "rpmedicine:item/thermometer_14"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.015
+      },
+      "model": "rpmedicine:item/thermometer_15"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.016
+      },
+      "model": "rpmedicine:item/thermometer_16"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.017
+      },
+      "model": "rpmedicine:item/thermometer_17"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.018
+      },
+      "model": "rpmedicine:item/thermometer_18"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.019
+      },
+      "model": "rpmedicine:item/thermometer_19"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.02
+      },
+      "model": "rpmedicine:item/thermometer_20"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.021
+      },
+      "model": "rpmedicine:item/thermometer_21"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.022
+      },
+      "model": "rpmedicine:item/thermometer_22"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.023
+      },
+      "model": "rpmedicine:item/thermometer_23"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.024
+      },
+      "model": "rpmedicine:item/thermometer_24"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.025
+      },
+      "model": "rpmedicine:item/thermometer_25"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.026
+      },
+      "model": "rpmedicine:item/thermometer_26"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.027
+      },
+      "model": "rpmedicine:item/thermometer_27"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.028
+      },
+      "model": "rpmedicine:item/thermometer_28"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.029
+      },
+      "model": "rpmedicine:item/thermometer_29"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.03
+      },
+      "model": "rpmedicine:item/thermometer_30"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.031
+      },
+      "model": "rpmedicine:item/thermometer_31"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.032
+      },
+      "model": "rpmedicine:item/thermometer_32"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.033
+      },
+      "model": "rpmedicine:item/thermometer_33"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.034
+      },
+      "model": "rpmedicine:item/thermometer_34"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.035
+      },
+      "model": "rpmedicine:item/thermometer_35"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.036
+      },
+      "model": "rpmedicine:item/thermometer_36"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.037
+      },
+      "model": "rpmedicine:item/thermometer_37"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.038
+      },
+      "model": "rpmedicine:item/thermometer_38"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.039
+      },
+      "model": "rpmedicine:item/thermometer_39"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.04
+      },
+      "model": "rpmedicine:item/thermometer_40"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.041
+      },
+      "model": "rpmedicine:item/thermometer_41"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.042
+      },
+      "model": "rpmedicine:item/thermometer_42"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.043
+      },
+      "model": "rpmedicine:item/thermometer_43"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.044
+      },
+      "model": "rpmedicine:item/thermometer_44"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.045
+      },
+      "model": "rpmedicine:item/thermometer_45"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.046
+      },
+      "model": "rpmedicine:item/thermometer_46"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.047
+      },
+      "model": "rpmedicine:item/thermometer_47"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.048
+      },
+      "model": "rpmedicine:item/thermometer_48"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.049
+      },
+      "model": "rpmedicine:item/thermometer_49"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.05
+      },
+      "model": "rpmedicine:item/thermometer_50"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.051
+      },
+      "model": "rpmedicine:item/thermometer_51"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.052
+      },
+      "model": "rpmedicine:item/thermometer_52"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.053
+      },
+      "model": "rpmedicine:item/thermometer_53"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.054
+      },
+      "model": "rpmedicine:item/thermometer_54"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.055
+      },
+      "model": "rpmedicine:item/thermometer_55"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.056
+      },
+      "model": "rpmedicine:item/thermometer_56"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.057
+      },
+      "model": "rpmedicine:item/thermometer_57"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.058
+      },
+      "model": "rpmedicine:item/thermometer_58"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.059
+      },
+      "model": "rpmedicine:item/thermometer_59"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.06
+      },
+      "model": "rpmedicine:item/thermometer_60"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.061
+      },
+      "model": "rpmedicine:item/thermometer_61"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.062
+      },
+      "model": "rpmedicine:item/thermometer_62"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.063
+      },
+      "model": "rpmedicine:item/thermometer_63"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.064
+      },
+      "model": "rpmedicine:item/thermometer_64"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.065
+      },
+      "model": "rpmedicine:item/thermometer_65"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.066
+      },
+      "model": "rpmedicine:item/thermometer_66"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.067
+      },
+      "model": "rpmedicine:item/thermometer_67"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.068
+      },
+      "model": "rpmedicine:item/thermometer_68"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.069
+      },
+      "model": "rpmedicine:item/thermometer_69"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.07
+      },
+      "model": "rpmedicine:item/thermometer_70"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.071
+      },
+      "model": "rpmedicine:item/thermometer_71"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.072
+      },
+      "model": "rpmedicine:item/thermometer_72"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.073
+      },
+      "model": "rpmedicine:item/thermometer_73"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.074
+      },
+      "model": "rpmedicine:item/thermometer_74"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.075
+      },
+      "model": "rpmedicine:item/thermometer_75"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.076
+      },
+      "model": "rpmedicine:item/thermometer_76"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.077
+      },
+      "model": "rpmedicine:item/thermometer_77"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.078
+      },
+      "model": "rpmedicine:item/thermometer_78"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.079
+      },
+      "model": "rpmedicine:item/thermometer_79"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.08
+      },
+      "model": "rpmedicine:item/thermometer_80"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.081
+      },
+      "model": "rpmedicine:item/thermometer_81"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.082
+      },
+      "model": "rpmedicine:item/thermometer_82"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.083
+      },
+      "model": "rpmedicine:item/thermometer_83"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.084
+      },
+      "model": "rpmedicine:item/thermometer_84"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.085
+      },
+      "model": "rpmedicine:item/thermometer_85"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.086
+      },
+      "model": "rpmedicine:item/thermometer_86"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.087
+      },
+      "model": "rpmedicine:item/thermometer_87"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.088
+      },
+      "model": "rpmedicine:item/thermometer_88"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.089
+      },
+      "model": "rpmedicine:item/thermometer_89"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.09
+      },
+      "model": "rpmedicine:item/thermometer_90"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.091
+      },
+      "model": "rpmedicine:item/thermometer_91"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.092
+      },
+      "model": "rpmedicine:item/thermometer_92"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.093
+      },
+      "model": "rpmedicine:item/thermometer_93"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.094
+      },
+      "model": "rpmedicine:item/thermometer_94"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.095
+      },
+      "model": "rpmedicine:item/thermometer_95"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.096
+      },
+      "model": "rpmedicine:item/thermometer_96"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.097
+      },
+      "model": "rpmedicine:item/thermometer_97"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.098
+      },
+      "model": "rpmedicine:item/thermometer_98"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.099
+      },
+      "model": "rpmedicine:item/thermometer_99"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.1
+      },
+      "model": "rpmedicine:item/thermometer_100"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.101
+      },
+      "model": "rpmedicine:item/thermometer_101"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.102
+      },
+      "model": "rpmedicine:item/thermometer_102"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.103
+      },
+      "model": "rpmedicine:item/thermometer_103"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.104
+      },
+      "model": "rpmedicine:item/thermometer_104"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.105
+      },
+      "model": "rpmedicine:item/thermometer_105"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.106
+      },
+      "model": "rpmedicine:item/thermometer_106"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.107
+      },
+      "model": "rpmedicine:item/thermometer_107"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.108
+      },
+      "model": "rpmedicine:item/thermometer_108"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.109
+      },
+      "model": "rpmedicine:item/thermometer_109"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.11
+      },
+      "model": "rpmedicine:item/thermometer_110"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.111
+      },
+      "model": "rpmedicine:item/thermometer_111"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.112
+      },
+      "model": "rpmedicine:item/thermometer_112"
+    }
+  ]
 }
