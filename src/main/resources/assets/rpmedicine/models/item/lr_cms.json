@@ -41,28 +41,11 @@
       "firstperson_righthand": {
         "rotation": [
           0,
-          -25,
+          13,
           0
         ],
         "translation": [
           1,
-          2,
-          0
-        ],
-        "scale": [
-          0.6,
-          0.6,
-          0.6
-        ]
-      },
-      "firstperson_lefthand": {
-        "rotation": [
-          0,
-          25,
-          0
-        ],
-        "translation": [
-          -1,
           2,
           0
         ],
@@ -111,11 +94,11 @@
       "gui": {
         "rotation": [
           30,
-          45,
+          135,
           0
         ],
         "translation": [
-          -0.0,
+          0,
           -0.124,
           0
         ],

@@ -6,64 +6,30 @@
     "display": {
       "thirdperson_righthand": {
         "rotation": [
-          0,
-          0,
-          0
+          59,
+          -2,
+          9
         ],
         "translation": [
-          0,
-          1.5,
-          1
+          -1.5,
+          0.75,
+          2
         ],
         "scale": [
-          0.55,
-          0.55,
-          0.55
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "translation": [
-          0,
-          1.5,
-          1
-        ],
-        "scale": [
-          0.55,
-          0.55,
-          0.55
+          0.4,
+          0.4,
+          0.4
         ]
       },
       "firstperson_righthand": {
         "rotation": [
           0,
-          -25,
+          120,
           0
         ],
         "translation": [
           1,
-          2,
-          0
-        ],
-        "scale": [
-          0.6,
-          0.6,
-          0.6
-        ]
-      },
-      "firstperson_lefthand": {
-        "rotation": [
-          0,
-          25,
-          0
-        ],
-        "translation": [
-          -1,
-          2,
+          3,
           0
         ],
         "scale": [

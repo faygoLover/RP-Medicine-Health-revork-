@@ -1510,24 +1510,7 @@
     "firstperson_righthand": {
       "rotation": [
         0,
-        -90,
-        0
-      ],
-      "translation": [
-        0,
-        2.75,
-        1
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.4
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        90,
+        -92,
         0
       ],
       "translation": [
@@ -1556,12 +1539,12 @@
     "gui": {
       "rotation": [
         30,
-        47,
+        -125,
         0
       ],
       "translation": [
-        0.25,
-        1.75,
+        -0.25,
+        -1,
         0
       ],
       "scale": [

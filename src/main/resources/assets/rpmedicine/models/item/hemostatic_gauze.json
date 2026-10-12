@@ -5040,36 +5040,19 @@
   "display": {
     "thirdperson_righthand": {
       "rotation": [
-        0,
-        0,
+        60,
+        15,
         0
       ],
       "translation": [
-        0,
-        3,
-        1
+        -1.25,
+        1,
+        2
       ],
       "scale": [
-        0.44,
-        0.44,
-        0.44
-      ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        3,
-        1
-      ],
-      "scale": [
-        0.44,
-        0.44,
-        0.44
+        0.3,
+        0.3,
+        0.3
       ]
     },
     "firstperson_righthand": {
@@ -5125,8 +5108,8 @@
     },
     "gui": {
       "rotation": [
-        12,
-        -24,
+        15,
+        40,
         0
       ],
       "translation": [
@@ -5135,9 +5118,9 @@
         0
       ],
       "scale": [
-        0.76,
-        0.76,
-        0.76
+        0.85,
+        0.85,
+        0.85
       ]
     },
     "fixed": {

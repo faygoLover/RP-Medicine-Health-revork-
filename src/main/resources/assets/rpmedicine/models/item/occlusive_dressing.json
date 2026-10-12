@@ -1646,25 +1646,8 @@
       ],
       "translation": [
         0,
-        3,
-        1
-      ],
-      "scale": [
-        0.3667,
-        0.3667,
-        0.3667
-      ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [
-        0,
-        0,
+        0.75,
         0
-      ],
-      "translation": [
-        0,
-        3,
-        1
       ],
       "scale": [
         0.3667,
@@ -1725,8 +1708,8 @@
     },
     "gui": {
       "rotation": [
-        12,
-        -24,
+        30,
+        20,
         0
       ],
       "translation": [

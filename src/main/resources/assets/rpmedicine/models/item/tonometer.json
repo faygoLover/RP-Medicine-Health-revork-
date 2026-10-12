@@ -434,7 +434,7 @@
     "gui": {
       "rotation": [
         30,
-        225,
+        40,
         0
       ],
       "translation": [

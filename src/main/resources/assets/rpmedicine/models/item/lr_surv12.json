@@ -6,36 +6,19 @@
     "display": {
       "thirdperson_righthand": {
         "rotation": [
-          0,
-          0,
-          0
-        ],
-        "translation": [
-          0,
-          1.5,
-          1
-        ],
-        "scale": [
-          0.55,
-          0.55,
-          0.55
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          0,
+          90,
           0,
           0
         ],
         "translation": [
           0,
-          1.5,
-          1
+          -1.25,
+          -2.25
         ],
         "scale": [
-          0.55,
-          0.55,
-          0.55
+          0.79,
+          0.79,
+          0.79
         ]
       },
       "firstperson_righthand": {
