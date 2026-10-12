@@ -1,6 +1,173 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "rpmedicine:item/organ_container",
   "textures": {
-    "layer0": "rpmedicine:item/organ_intestines"
-  }
+    "label": "rpmedicine:item/m/organ_intestines_label"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            4.5,
+            13,
+            9
+          ],
+          "texture": "#texture"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            9.5,
+            4.5
+          ],
+          "texture": "#texture"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            0,
+            13,
+            4.5
+          ],
+          "texture": "#texture"
+        },
+        "west": {
+          "uv": [
+            7,
+            4.5,
+            9.5,
+            9
+          ],
+          "texture": "#texture"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            5,
+            0,
+            10
+          ],
+          "texture": "#texture",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        3
+      ],
+      "to": [
+        15,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            9,
+            10.5,
+            9.5
+          ],
+          "texture": "#texture"
+        },
+        "east": {
+          "uv": [
+            7,
+            10,
+            9.5,
+            10.5
+          ],
+          "texture": "#texture"
+        },
+        "south": {
+          "uv": [
+            7,
+            9.5,
+            10.5,
+            10
+          ],
+          "texture": "#texture"
+        },
+        "west": {
+          "uv": [
+            7,
+            10.5,
+            9.5,
+            11
+          ],
+          "texture": "#texture"
+        },
+        "up": {
+          "uv": [
+            7,
+            5,
+            3.5,
+            0
+          ],
+          "texture": "#texture"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1.5,
+        2.95
+      ],
+      "to": [
+        11,
+        7.5,
+        2.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1.5,
+        13.05
+      ],
+      "to": [
+        11,
+        7.5,
+        13.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        }
+      }
+    }
+  ]
 }

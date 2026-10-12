@@ -2,14 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "parent": "minecraft:item/generated",
-    "textures": {
-      "layer0": "rpmedicine:item/surgical_mask_dirty"
-    }
+    "parent": "rpmedicine:item/surgical_mask_held_dirty"
   },
   "perspectives": {
     "head": {
       "parent": "rpmedicine:item/surgical_mask_worn"
+    },
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "rpmedicine:item/surgical_mask_dirty"
+      }
     }
   }
 }

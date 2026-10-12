@@ -690,6 +690,10 @@ public final class TreatmentService {
             if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied) consumeItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get());
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
             if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, part);
+            // Глюкометр: результат 30 с на экране прибора (Г7).
+            if (spec.action() == TreatmentAction.GLUCOMETER && r.applied && r.args.length > 0
+                    && used.is(faygolover.rpmedicine.registry.ModItems.GLUCOMETER.get()))
+                faygolover.rpmedicine.item.Glucometer.show(used, r.args[0], actor.level().getGameTime());
             Medical.changed(target);
             sound(spec.action());
             Component msg = resultMessage(r, part);

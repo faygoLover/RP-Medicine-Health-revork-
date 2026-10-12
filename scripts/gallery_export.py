@@ -7,6 +7,8 @@ import os
 import shutil
 import sys
 
+from PIL import Image
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import preview  # noqa: E402
@@ -56,14 +58,41 @@ def raw_model(item):
 
 
 def flat_quads(layer_rl):
-    """Плоская иконка generated: две стороны карточки толщиной 1 px (как в игре)."""
-    url = tex_url(preview.texture_path(layer_rl))
+    """Плоская иконка generated: две стороны карточки толщиной 1 px и бока по краю непрозрачных пикселей —
+    как ItemModelGenerator в игре (без боков в галерее казалось, что модель «из двух пластин», Г4)."""
+    path = preview.texture_path(layer_rl)
+    url = tex_url(path)
     f = [(0, 0, 7.5), (16, 0, 7.5), (16, 16, 7.5), (0, 16, 7.5)]
     b = [(0, 0, 8.5), (16, 0, 8.5), (16, 16, 8.5), (0, 16, 8.5)]
-    return [
+    quads = [
         {"p": [b[3], b[2], b[1], b[0]], "uv": [(0, 0), (1, 0), (1, 1), (0, 1)], "t": url},
         {"p": [f[2], f[3], f[0], f[1]], "uv": [(0, 0), (1, 0), (1, 1), (0, 1)], "t": url},
     ]
+    im = Image.open(path).convert("RGBA")
+    w, h = im.size
+    px = im.load()
+
+    def clear(x, y):
+        return not (0 <= x < w and 0 <= y < h) or px[x, y][3] == 0
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0:
+                continue
+            x0, x1 = x * 16 / w, (x + 1) * 16 / w
+            y1, y0 = 16 - y * 16 / h, 16 - (y + 1) * 16 / h
+            uv = [((x + 0.25) / w, (y + 0.25) / h), ((x + 0.75) / w, (y + 0.25) / h),
+                  ((x + 0.75) / w, (y + 0.75) / h), ((x + 0.25) / w, (y + 0.75) / h)]
+            sides = []
+            if clear(x - 1, y):
+                sides.append([(x0, y1, 7.5), (x0, y1, 8.5), (x0, y0, 8.5), (x0, y0, 7.5)])
+            if clear(x + 1, y):
+                sides.append([(x1, y1, 8.5), (x1, y1, 7.5), (x1, y0, 7.5), (x1, y0, 8.5)])
+            if clear(x, y - 1):
+                sides.append([(x0, y1, 7.5), (x1, y1, 7.5), (x1, y1, 8.5), (x0, y1, 8.5)])
+            if clear(x, y + 1):
+                sides.append([(x0, y0, 8.5), (x1, y0, 8.5), (x1, y0, 7.5), (x0, y0, 7.5)])
+            quads += [{"p": s, "uv": uv, "t": url} for s in sides]
+    return quads
 
 
 def json_model_quads(m):

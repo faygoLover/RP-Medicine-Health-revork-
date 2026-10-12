@@ -42,10 +42,35 @@ def face_size(frm, to, face):
     return {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[face]
 
 
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+_AXIS = {"north": (2, 0), "south": (2, 1), "west": (0, 0), "east": (0, 1), "down": (1, 0), "up": (1, 1)}   # ось, сторона (0 — from)
+
+
+def _hidden(els, ei, f):
+    """Грань f куба ei прижата к противоположной грани другого непрозрачного куба и целиком ею закрыта."""
+    frm, to, mat, faces, rot, _, _ = els[ei]
+    if rot or mat.alpha < 255:
+        return False
+    ax, side = _AXIS[f]
+    plane = (to if side else frm)[ax]
+    rest = [i for i in range(3) if i != ax]
+    g = OPPOSITE[f]
+    for ej, (f2, t2, m2, faces2, rot2, _, _) in enumerate(els):
+        if ej == ei or rot2 or m2.alpha < 255 or g not in faces2:
+            continue
+        if abs((t2 if _AXIS[g][1] else f2)[ax] - plane) > 1e-6:
+            continue
+        if all(f2[i] <= frm[i] + 1e-6 and t2[i] >= to[i] - 1e-6 for i in rest):
+            return True
+    return False
+
+
 class Px:
-    def __init__(self, name, density=1, seed=None):
+    def __init__(self, name, density=1, seed=None, cull=False):
+        """cull — убрать грани, прижатые к соседнему кубу (в галерее обе стороны рисуются и мерцают, Г2)."""
         self.name = name
         self.d = density
+        self.cull = cull
         self.els = []          # (from, to, material, faces, rot, decals)
         self.rnd = random.Random(seed if seed is not None else name)
 
@@ -57,6 +82,10 @@ class Px:
     # ------------------------------------------------------------------ сборка
     def build(self):
         """Атлас и элементы JSON. Возвращает (картинка, elements)."""
+        if self.cull:
+            hide = {(ei, f) for ei, el in enumerate(self.els) for f in el[3] if _hidden(self.els, ei, f)}
+            self.els = [(a, b, m, [f for f in fs if (ei, f) not in hide], r, dc, e)
+                        for ei, (a, b, m, fs, r, dc, e) in enumerate(self.els)]
         regions = []
         for ei, (frm, to, mat, faces, rot, decals, edge) in enumerate(self.els):
             for f in faces:

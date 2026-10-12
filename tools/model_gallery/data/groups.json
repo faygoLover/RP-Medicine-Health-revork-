@@ -1,6 +1,6 @@
 [
  {
-  "key": "3054c41eff",
+  "key": "9e6d1fb48f",
   "name": "Шприц-ручки",
   "members": [
    "adrenaline",
@@ -70,7 +70,7 @@
   ]
  },
  {
-  "key": "8589ddb645",
+  "key": "63c835f6ed",
   "name": "Шприцы (пустой и использованный)",
   "members": [
    "dirty_syringe",
@@ -78,7 +78,7 @@
   ]
  },
  {
-  "key": "16b3606c08",
+  "key": "5e8028028b",
   "name": "Шприцы (набранный и для забора крови)",
   "members": [
    "filled_syringe",

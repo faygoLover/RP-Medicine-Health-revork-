@@ -101,6 +101,12 @@ public final class ClientSetup {
                         (st, level, entity, seed) -> faygolover.rpmedicine.item.Wear.dirty(st) ? 1f : 0f);
             // Перчатки на руках (Curios, слот «руки»).
             if (faygolover.rpmedicine.integration.Integrations.curios()) faygolover.rpmedicine.integration.CuriosClient.register();
+            // Экран глюкометра: «-.-» или результат замера (Г7).
+            net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.GLUCOMETER.get(),
+                    new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "reading"), (st, level, entity, seed) -> {
+                        var lvl = net.minecraft.client.Minecraft.getInstance().level;
+                        return lvl == null ? 0f : faygolover.rpmedicine.item.Glucometer.display(st, lvl.getGameTime());
+                    });
             // Испорченная кровь — своя иконка.
             net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.BLOOD_BAG.get(),
                     new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "spoiled"), (st, level, entity, seed) -> {

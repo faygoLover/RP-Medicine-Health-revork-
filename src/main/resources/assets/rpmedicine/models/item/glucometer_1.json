@@ -1,0 +1,7 @@
+{
+  "parent": "rpmedicine:item/glucometer",
+  "textures": {
+    "t": "rpmedicine:item/m/glucometer_1",
+    "particle": "rpmedicine:item/m/glucometer_1"
+  }
+}

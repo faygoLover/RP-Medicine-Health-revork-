@@ -6,6 +6,7 @@
 #   python scripts/item_models.py --sheet F  — плюс лист предпросмотра всех моделей в F
 import colorsys
 import copy
+import itertools
 import json
 import random
 import math
@@ -1216,7 +1217,8 @@ def part_e():
     px_item(k, disp(SMALL3, 0.33))
 
     # ---------------- Ф27. Тонометр: циферблат со стрелкой, хромированный обод, свёрнутая манжета, груша.
-    k = pk.Px("tonometer", density=2)
+    k = pk.Px("tonometer", density=2, cull=True)     # Г2: без прижатых друг к другу граней
+
 
     def dial(img, x0, y0, w, h):
         cx, cy, r = x0 + (w - 1) / 2, y0 + (h - 1) / 2, min(w, h) / 2 - 0.5
@@ -1570,6 +1572,405 @@ def juice_vial(item, liq, lab):
     icon_from_json(item)
 
 
+# ================================================================== комментарии галереи 12.10 (Г1–Г7, docs/test_findings.md)
+# Лицом (+z) к игроку в слоте — как брат ставит новые предметы в галерее.
+GUI_FRONT = {"rotation": [30, 40, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]}
+FRONT = dict(HELD, gui=GUI_FRONT, fixed={"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]})
+# Г1: ручки и шприцы с «оторванным куском текстуры» под поршнем.
+SNAP_UV = ("adrenaline", "atropine", "diazepam", "decompression_needle", "insulin", "used_pen", "ketorolac", "naloxone", "txa",
+           "cyclosporine", "morphine", "filled_syringe", "blood_draw_syringe", "dirty_syringe", "syringe")
+# Узкие знаки для экранов приборов (Г7): прочерк 2 px, точка и I — 1 px.
+GLYPH = dict(FONT, **{"-": ["..", "..", "##", "..", ".."], ".": [".", ".", ".", ".", "#"], "H": ["#.#", "#.#", "###", "#.#", "#.#"],
+                      "I": ["#", "#", "#", "#", "#"], "L": ["#..", "#..", "#..", "#..", "###"], "O": FONT["0"]})
+
+
+def glyphs(text):
+    rows = ["", "", "", "", ""]
+    for i, ch in enumerate(text):
+        for r in range(5):
+            rows[r] += ("." if i else "") + GLYPH[ch][r]
+    return rows
+
+
+def geo_load(item):
+    path = os.path.join(GEO_DIR, f"{item}.geo.json")
+    return path, json.load(open(path, encoding="utf-8"))
+
+
+def geo_snap_uv(item):
+    """Г1. У мелких кубов дробный размер (2,6 × 0,6 …) при развёртке «коробкой»: края граней попадают на соседние
+    пиксели и на пустоту текстуры — под поршнем висит рваный кусок. Развёртка -> по граням, область — целого
+    размера (вниз или вверх по каждой оси), где меньше всего прозрачных пикселей."""
+    path, geo = geo_load(item)
+    g = geo["minecraft:geometry"][0]
+    tw = g["description"].get("texture_width", 64)
+    im = our_geo_tex(item)
+    k, px, (W, H) = im.size[0] / tw, im.load(), im.size
+
+    def rects(u, v, w, h, d):
+        return {"east": (u, v + d, d, h), "north": (u + d, v + d, w, h), "west": (u + d + w, v + d, d, h),
+                "south": (u + 2 * d + w, v + d, w, h), "up": (u + d, v, w, d), "down": (u + d + w, v + d, w, -d)}
+
+    def holes(rs):
+        bad = n = 0
+        for x, y, w, h in rs.values():
+            if h < 0:
+                y, h = y + h, -h
+            for yy in range(int(y * k), math.ceil((y + h) * k)):
+                for xx in range(int(x * k), math.ceil((x + w) * k)):
+                    n += 1
+                    bad += not (0 <= xx < W and 0 <= yy < H) or px[xx, yy][3] < 200
+        return bad / max(n, 1)
+
+    n = 0
+    for b in g["bones"]:
+        for c in b.get("cubes", []):
+            uv, s = c.get("uv"), c["size"]
+            if not isinstance(uv, list) or all(abs(x - round(x)) < 1e-6 for x in s):
+                continue
+            was = holes(rects(uv[0], uv[1], *s))
+            best = min(((holes(rects(uv[0], uv[1], *dims)), -sum(dims), dims)
+                        for dims in itertools.product(*[sorted({max(1, math.floor(x)), math.ceil(x)}) for x in s])))
+            if best[0] >= was:
+                continue
+            c["uv"] = {f: {"uv": [x, y], "uv_size": [w, h]} for f, (x, y, w, h) in rects(uv[0], uv[1], *best[2]).items()}
+            n += 1
+    write(path, geo)
+    return n
+
+
+def geo_stagger(item, bones, e=0.004):
+    """Г2. Восьмиугольники банки LR (верх крышки, дно, вкладыш) — по четыре куба кости с общими верхом и низом:
+    мерцают (автор развёл их на 0,0001 — для глубины этого мало). Верх и низ (ось x кости) каждого следующего
+    куба — внутрь на e, порядок — как у автора (меньше «inflate» — ниже). Метка в описании — чтобы не дважды."""
+    path, geo = geo_load(item)
+    desc = geo["minecraft:geometry"][0]["description"]
+    if desc.get("rpm_staggered"):
+        return
+    for b in geo["minecraft:geometry"][0]["bones"]:
+        if b["name"] not in bones:
+            continue
+        order = sorted(range(len(b["cubes"])), key=lambda i: -b["cubes"][i].get("inflate", 0))
+        for rank, i in enumerate(order):
+            c = b["cubes"][i]
+            c["origin"][0] = round(c["origin"][0] + rank * e, 5)
+            c["size"][0] = round(c["size"][0] - 2 * rank * e, 5)
+    desc["rpm_staggered"] = True
+    write(path, geo)
+
+
+def geo_mirror_ends(item):
+    """Г3. Торцы коробки амоксициллина LR: тёмно-синяя полоса на торце — у другого края, чем на лицевой стороне."""
+    path, geo = geo_load(item)
+    for b in geo["minecraft:geometry"][0]["bones"]:
+        for c in b.get("cubes", []):
+            for face, (u, v) in (("north", (6, 9)), ("south", (8, 8))):
+                fd = c.get("uv", {}).get(face) if isinstance(c.get("uv"), dict) else None
+                if fd and fd["uv"] == [u, v] and fd["uv_size"] == [2.25, 0.75]:
+                    c["uv"][face] = {"uv": [u + 2.25, v], "uv_size": [-2.25, 0.75]}
+    write(path, geo)
+
+
+def solid_geo(item, cubes, colors, size):
+    """Своя модель client/geo из однотонных кубов с любым углом поворота (Г5: воздуховод без ступенек).
+    cubes — (from, to, цвет, угол вокруг z, центр поворота) в координатах Java-модели (0–16, перед — +z)."""
+    tex = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for i, c in enumerate(colors):
+        for y in range(2):
+            for x in range(2 * i, 2 * i + 2):
+                tex.putpixel((x, y), tuple(c) + (255,))
+    out = []
+    for frm, to, ci, ang, piv in cubes:
+        uv = {f: {"uv": [2 * ci + 0.5, 0.5], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}
+        # Bedrock: x зеркальный (x_java = 8 − x), z_java = z + 8.
+        c = {"origin": [8 - to[0], frm[1], frm[2] - 8], "size": [to[0] - frm[0], to[1] - frm[1], to[2] - frm[2]], "uv": uv}
+        if ang:
+            c["pivot"] = [8 - piv[0], piv[1], piv[2] - 8]
+            c["rotation"] = [0, 0, ang]
+        out.append(c)
+    geo = {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": f"geometry.rpm_{item}", "texture_width": 16, "texture_height": 16,
+                        "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+        "bones": [{"name": "root", "pivot": [0, 0, 0], "cubes": out}]}]}
+    geo_item(item, geo, tex, size=size, display=FIT_DISPLAY, icon_view=(-160, 20))
+
+
+def flat_label(icon_path, cross=False):
+    """Наклейка на контейнер органа 32×32: белая карточка, светлая кайма, рисунок органа (или красный крест)."""
+    im = Image.new("RGBA", (32, 32), (238, 240, 242, 255))
+    if cross:
+        for y in range(8, 24):
+            for x in range(8, 24):
+                if 13 <= x < 19 or 13 <= y < 19:
+                    im.putpixel((x, y), (196, 40, 40, 255))
+    else:
+        ic = Image.open(icon_path).convert("RGBA").resize((32, 32), Image.NEAREST)
+        im.alpha_composite(ic)
+    for i in range(32):
+        for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
+            im.putpixel((x, y), (150, 162, 176, 255))
+    return im
+
+
+def part_g():
+    # ---------------- Г1. Шприцы и ручки: развёртка мелких кубов по целым пикселям.
+    for it in SNAP_UV:
+        geo_snap_uv(it)
+
+    # ---------------- Г2. Мерцание: банка «Золотая звезда», боковая лента бинта (была в 0,1 px от рулона).
+    geo_stagger("lr_goldenstar", ("group1", "floor", "nib"))
+    m = json.load(open(model_path("bandage"), encoding="utf-8"))
+    for e in m["elements"]:
+        if e["from"][0] == e["to"][0] and abs(e["from"][0] - 5.7) < 1e-6:
+            e["from"][0] = e["to"][0] = 5.5
+    write(model_path("bandage"), m)
+
+    # ---------------- Г3. Полоса на торцах коробки — у того же края, что на лицевой стороне (блистер — её копия).
+    for it in ("lr_amoxycillin", "painkillers"):
+        geo_mirror_ends(it)
+
+    # ---------------- Г5. Давящая повязка: ровный крест по центру ленты (на двух боках), под ним — лента без креста.
+    # Текстура вдвое крупнее (64 px на те же координаты): в ленте 4 px крест не читается.
+    tp = os.path.join(ASSETS, "textures", "item", "m", "pressure_dressing_0.png")
+    t = Image.open(tp).convert("RGBA")
+    if t.size[0] == 32:
+        t = t.resize((64, 64), Image.NEAREST)
+    for fx, fy in ((12, 0), (12, 18)):         # бока east и west (12×18 px), лента — строки 4–11
+        for y in range(4, 12):
+            for x in range(12):
+                t.putpixel((fx + x, fy + y), t.getpixel((x, 18 + y)))     # лента с бока south, без креста
+        for y in range(5, 11):
+            for x in range(3, 9):
+                if x in (5, 6) or y in (7, 8):
+                    t.putpixel((fx + x, fy + y), (128, 30, 30, 255) if x == 6 or y == 8 else (158, 42, 42, 255))
+    t.save(tp)
+    icon_from_json("pressure_dressing")
+
+    # ---------------- Г5. Термометр: цифры по центру окошка (плотность 3 — окошко 13 px, цифры 7 px).
+    k = pk.Px("thermometer", density=3, cull=True)
+
+    def thermo_face(img, x0, y0, w, h):
+        pk.screen((150, 172, 140), (30, 40, 30), glyphs("36"))(img, x0, y0 + 2, w, 9)
+        pk.pattern(["bbb", "bbb"], {"b": (60, 120, 210)})(img, x0, y0 + 14, w, 2)
+    k.box([8.25 - 13 / 6, 5, 7.25], [8.25 + 13 / 6, 12, 8.75], WHITE, decals={"south": thermo_face})
+    k.box([8.25 - 13 / 6, 12, 7.25], [8.25 + 13 / 6, 13, 8.75], M((60, 120, 210), 0.05, 0.75))
+    k.box([7.75, 2, 7.75], [8.75, 5, 8.25], STEEL)
+    px_item(k, disp(TOOL, 0.8))
+
+    # ---------------- Г7. Глюкометр: в покое «-.-», после замера 30 с — сахар, округлённый до целого (LO/HI за краями).
+    def gluco(text):
+        k = pk.Px("glucometer", density=2, cull=True)
+
+        def face(img, x0, y0, w, h):
+            pk.screen((150, 172, 140), (30, 40, 30), glyphs(text))(img, x0 + 1, y0 + 2, w - 2, 9)
+            pk.pattern(["bb..gg", "bb..gg"], {"b": (60, 120, 210), "g": (150, 154, 160)})(img, x0, y0 + 13, w, 4)
+        k.box([4.75, 2, 7], [11.25, 12, 9], M((226, 230, 236), 0.03, 0.78), decals={"south": face})
+        k.box([7, 12, 7.75], [9, 12.5, 8.25], BLACK)                                      # щель
+        k.box([7.5, 12.5, 7.85], [8.5, 15, 8.15], WHITE, decals={"south": pk.pattern(["r", "r"], {"r": (190, 30, 40)})})
+        return k
+    px_item(gluco("-.-"), disp(SMALL3, 1.1))
+    readings = [(c, str(c)) for c in range(1, 34)] + [(34, "LO"), (35, "HI")]
+    for code, text in readings:
+        img, _ = gluco(text).build()
+        save(img, f"textures/item/m/glucometer_{code}.png")
+        write(model_path(f"glucometer_{code}"), {"parent": "rpmedicine:item/glucometer",
+              "textures": {"t": f"rpmedicine:item/m/glucometer_{code}", "particle": f"rpmedicine:item/m/glucometer_{code}"}})
+    m = json.load(open(model_path("glucometer"), encoding="utf-8"))
+    m["overrides"] = [{"predicate": {"rpmedicine:reading": code / 100}, "model": f"rpmedicine:item/glucometer_{code}"} for code, _ in readings]
+    write(model_path("glucometer"), m)
+
+    # ---------------- Г5. Стетоскоп в руке: по сетке пикселей, трубка вниз — в руку (раньше модель стояла трубкой вверх
+    # и переворачивалась только от 3-го лица). Иконка в инвентаре — прежняя плоская.
+    k = pk.Px("stethoscope_held", density=2, cull=True)
+
+    def membrane(img, x0, y0, w, h):
+        for y in range(2, h - 2):
+            for x in range(2, w - 2):
+                img.putpixel((x0 + x, y0 + y), (232, 236, 240, 255) if (x + y) % 5 else (220, 224, 230, 255))
+    k.box([5.5, 4.5, 7.25], [10.5, 11.5, 8.75], CHROME, decals={"north": membrane})       # мембрана — восьмиугольник
+    k.box([4.5, 5.5, 7.3], [11.5, 10.5, 8.7], CHROME, decals={"north": membrane})
+    k.box([6.5, 6.5, 8.75], [9.5, 9.5, 9.75], STEEL)                                      # чашечка
+    k.box([7, 2.5, 7.25], [9, 4.5, 8.75], STEEL)                                          # ножка
+    k.box([7.25, 0, 7.25], [8.75, 2.5, 8.75], M((48, 48, 54), 0.06, 0.8))                     # трубка
+    img, els = k.build()
+    save(img, "textures/item/m/stethoscope_held.png")
+    old = json.load(open(model_path("stethoscope_held"), encoding="utf-8")).get("display", {})
+    for side in ("thirdperson_righthand", "thirdperson_lefthand"):
+        if side in old:
+            old[side]["rotation"] = [0, 0, 0]
+    write(model_path("stethoscope_held"), {"textures": {"t": "rpmedicine:item/m/stethoscope_held", "particle": "rpmedicine:item/stethoscope"},
+                                           "elements": els, "display": old})
+
+    # ---------------- Г5. Воздуховод Гведела: плавный изгиб (client/geo, любой угол), однотонные кубы без тёмной кромки.
+    YEL, WH, DARK = 0, 1, 2
+    cubes = [([4.5, 12.5, 6.5], [11.5, 13.5, 9.5], WH, 0, None),        # фланец
+             ([6.6, 9.4, 7.0], [9.4, 12.5, 9.0], WH, 0, None),          # прикусной блок
+             ([7.3, 13.5, 7.5], [8.7, 13.55, 8.5], DARK, 0, None)]      # просвет сверху
+    cx, cy, R, w = 12.5, 9.6, 4.5, 2.4
+    steps = list(range(180, 293, 8))
+    for a0, a1 in zip(steps, steps[1:]):
+        mid = math.radians((a0 + a1) / 2)
+        L = 2 * R * math.sin(math.radians(a1 - a0) / 2) + 0.35
+        x, y = cx + R * math.cos(mid), cy + R * math.sin(mid)
+        cubes.append(([x - w / 2, y - L / 2, 7.1], [x + w / 2, y + L / 2, 8.9], YEL, (a0 + a1) / 2 - 180, (x, y, 8)))
+    solid_geo("airway", cubes, [(238, 196, 60), (240, 240, 236), (60, 56, 50)], size=0.7)
+
+    # ---------------- Г4. Бланк анализа: спрайт 32 px, без чёрной рамки (край листа — светло-серый, тень справа и снизу).
+    lab = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lab)
+    d.rectangle([5, 2, 26, 29], fill=(244, 242, 234, 255))
+    d.line([(26, 3), (26, 29), (6, 29)], fill=(196, 194, 184, 255))          # тень
+    d.line([(5, 2), (25, 2)], fill=(252, 252, 248, 255))
+    d.polygon([(22, 2), (26, 2), (26, 6)], fill=(0, 0, 0, 0))                # загнутый угол
+    d.polygon([(22, 2), (22, 6), (26, 6)], fill=(214, 212, 204, 255))
+    d.rectangle([7, 4, 20, 6], fill=(196, 56, 56, 255))                      # шапка лаборатории
+    d.rectangle([8, 5, 10, 5], fill=(250, 250, 250, 255))
+    d.point((9, 4), fill=(250, 250, 250, 255))
+    d.point((9, 6), fill=(250, 250, 250, 255))
+    d.line([(7, 9), (17, 9)], fill=(90, 92, 100, 255))                       # ФИО
+    for i, y in enumerate(range(12, 26, 3)):                                 # таблица: показатель — значение
+        d.line([(7, y + 2), (24, y + 2)], fill=(206, 212, 222, 255))
+        d.line([(8, y), (13, y)], fill=(110, 112, 120, 255))
+        d.line([(18, y), (22, y)], fill=(200, 40, 40, 255) if i in (1, 3) else (60, 64, 76, 255))
+    d.ellipse([18, 23, 24, 29], outline=(70, 100, 190, 255))                 # печать
+    d.point((21, 26), fill=(70, 100, 190, 255))
+    save(lab, "textures/item/lab_report.png")
+
+    # ---------------- Г4. Медкарта: книжка — картонная обложка с крестом и строками, корешок, обрез страниц.
+    k = pk.Px("medcard", density=2, cull=True)
+    cover = M((206, 186, 140), 0.04, 0.8, 1.05)
+
+    def card_front(img, x0, y0, w, h):
+        pk.pattern(["b" * (w - 4)] * 3, {"b": (60, 110, 170)})(img, x0, y0 + 2, w, 3)
+        pk.pattern([".wwww.", "wwrrww", "wrrrrw", "wrrrrw", "wwrrww", ".wwww."], {"w": (240, 238, 230), "r": (196, 40, 40)})(img, x0, y0 + 7, w, 6)
+        for y in (15, 18, 21):
+            pk.pattern(["k" * (w - 6)], {"k": (120, 104, 76)})(img, x0, y0 + y, w, 1)
+    pages = M((240, 238, 230), 0.02, 0.92)
+    k.box([3.5, 1.5, 8.6], [12.5, 14.5, 9], cover, decals={"south": card_front})
+    k.box([3.5, 1.5, 7], [12.5, 14.5, 7.4], cover)
+    k.box([3.7, 1.7, 7.4], [12.3, 14.3, 8.6], pages,
+          decals={"east": pk.stripes((206, 204, 196), 2, horizontal=False), "up": pk.stripes((206, 204, 196), 2),
+                  "down": pk.stripes((206, 204, 196), 2)})
+    k.box([3.1, 1.5, 7], [3.5, 14.5, 9], M((150, 132, 96), 0.04, 0.8))                   # корешок
+    px_item(k, FRONT, icon_view=(-160, 20))
+
+    # ---------------- Г4. Маска в руке: плиссированное полотно, носовой зажим, резинки-петли (на голове — прежняя).
+    for name, cloth, loop in (("surgical_mask_held", (150, 205, 228), (238, 242, 246)),
+                              ("surgical_mask_held_dirty", (196, 190, 150), (214, 208, 186))):
+        k = pk.Px(name, density=2, cull=True)
+        def nose(img, x0, y0, w, h, dirty="dirty" in name):
+            for x in range(3, w - 3):            # носовой зажим — светлая полоска у верхнего края
+                img.putpixel((x0 + x, y0 + 1), (200, 196, 170, 255) if dirty else (226, 230, 234, 255))
+        pleat = pk.both(pk.stripes(tuple(int(c * 0.82) for c in cloth), 3), nose)
+        k.box([3, 5, 7.5], [13, 11, 8.5], M(cloth, 0.04, 0.85), decals={"south": pleat, "north": pk.stripes(tuple(int(c * 0.82) for c in cloth), 3)})
+        el = M(loop, 0.03, 0.9)
+        for x0, x1, xo in ((1, 3, 1), (13, 15, 14.5)):
+            k.box([x0, 5.5, 7.75], [x1, 6, 8.25], el)
+            k.box([x0, 10, 7.75], [x1, 10.5, 8.25], el)
+            k.box([xo, 6, 7.75], [xo + 0.5, 10, 8.25], el)
+        img, els = k.build()
+        save(img, f"textures/item/m/{name}.png")
+        write(model_path(name), {"textures": {"t": f"rpmedicine:item/m/{name}", "particle": f"rpmedicine:item/m/{name}"},
+                                 "elements": els, "display": copy.deepcopy(FRONT)})
+    for name, held, flat_ in (("surgical_mask", "surgical_mask_held", "surgical_mask"),
+                              ("surgical_mask_dirty", "surgical_mask_held_dirty", "surgical_mask_dirty")):
+        m = json.load(open(model_path(name), encoding="utf-8"))
+        m["base"] = {"parent": f"rpmedicine:item/{held}"}
+        m["perspectives"] = {"head": {"parent": "rpmedicine:item/surgical_mask_worn"},
+                             "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": f"rpmedicine:item/{flat_}"}}}
+        write(model_path(name), m)
+
+    # ---------------- Г6. Деревянная нога: гильза с кожаным ремнём и пряжкой, железное кольцо, деревянный стержень, резиновая пятка.
+    k = pk.Px("peg_leg", density=2, cull=True)
+    wood = M((150, 104, 62), 0.06, 0.78, 1.06, speck=((128, 86, 50), 0.15))
+    grain = pk.stripes((128, 88, 52), 3, horizontal=False)
+    k.box([4.5, 11, 5.5], [11.5, 15, 10.5], M((120, 82, 50), 0.05, 0.75),
+          decals={"up": pk.pattern(["." * 14] + ["." + "p" * 12 + "."] * 8 + ["." * 14], {"p": (70, 48, 30)})})
+    k.box([4.25, 12, 5.25], [11.75, 13.5, 10.75], M((92, 60, 36), 0.05, 0.8))             # ремень
+    k.box([7.25, 11.75, 10.75], [8.75, 13.75, 11.25], STEEL)                               # пряжка
+    k.box([6.25, 10, 6.25], [9.75, 11, 9.75], M((84, 86, 92), 0.05, 0.75))                 # железное кольцо
+    k.box([6.5, 4, 6.5], [9.5, 10, 9.5], wood, decals={f: grain for f in ("north", "south", "east", "west")})
+    k.box([7, 1.5, 7], [9, 4, 9], wood, decals={f: grain for f in ("north", "south", "east", "west")})
+    k.box([6.75, 0, 6.75], [9.25, 1.5, 9.25], BLACK)                                       # резиновая пятка
+    px_item(k, FRONT)
+
+    # ---------------- Г6. Гемоанализатор (как i-STAT): светлый корпус, экран с каплей и столбиками только спереди,
+    # клавиатура, картридж в гнезде сверху, резиновые боковины.
+    k = pk.Px("hemoanalyzer", density=2, cull=True)
+
+    def hemo_screen(img, x0, y0, w, h):
+        pk.screen((28, 42, 48), (150, 230, 220), [])(img, x0, y0, w, h)
+        pk.pattern([".r......", "rrr...#.", "rrr.#.#.", ".r..#.##", "....####"],
+                   {"r": (226, 60, 60), "#": (150, 230, 220)})(img, x0, y0, w, h)
+
+    def hemo_keys(img, x0, y0, w, h):
+        rows = ["kk.kk.kk", "kk.kk.kk", "........", "kk.kk.kk", "kk.kk.kk", "........", "gg.kk.rr", "gg.kk.rr"]
+        pk.pattern(rows, {"k": (120, 126, 136), "g": (70, 170, 90), "r": (200, 60, 60)})(img, x0, y0 + 13, w, 9)
+    body = M((206, 210, 216), 0.03, 0.8, 1.05)
+    k.box([4.5, 1, 6.75], [11.5, 13, 9.25], body, decals={"south": hemo_keys})
+    k.box([5, 7, 9.25], [11, 12, 9.5], M((40, 44, 50), 0.04, 0.8), decals={"south": hemo_screen})
+    k.box([5.5, 13, 7.25], [10.5, 13.5, 8.75], BLACK)                                      # гнездо
+    k.box([6, 13.5, 7.5], [10, 15.5, 8.5], M((60, 120, 210), 0.05, 0.78),                  # картридж
+          decals={"south": pk.pattern(["wwww", "wwww"], {"w": (240, 240, 240)})})
+    for x0 in (4.25, 11.5):
+        k.box([x0, 2, 7.25], [x0 + 0.25, 10, 8.75], M((60, 64, 70), 0.05, 0.85))
+    k.box([5, 0.5, 7], [11, 1, 9], M((60, 64, 70), 0.05, 0.85))
+    px_item(k, FRONT)
+
+    # ---------------- Г6. Портативный сканер: тёмный корпус с рукоятью, головка-излучатель с голубыми линзами,
+    # большой экран с кардиограммой только спереди, кнопки, антенна.
+    k = pk.Px("portable_scanner", density=2, cull=True)
+
+    def scan_screen(img, x0, y0, w, h):
+        pk.screen((14, 20, 18), (90, 230, 120), [])(img, x0, y0, w, h)
+        pk.pattern(["......#...", "......#...", "....#.#...", "###.#..#.#", "...#....#.", "..........", ".rr.......", ".rr......."],
+                   {"#": (90, 230, 120), "r": (230, 70, 70)})(img, x0, y0, w, h)
+
+    def scan_keys(img, x0, y0, w, h):
+        pk.pattern(["gg.ww.rr", "gg.ww.rr"], {"g": (70, 180, 90), "w": (170, 176, 186), "r": (210, 60, 60)})(img, x0, y0 + 13, w, 2)
+        pk.stripes((52, 56, 62), 2)(img, x0 + 2, y0 + 16, w - 4, 3)
+    shell = M((74, 78, 88), 0.05, 0.75, 1.08)
+    k.box([4.5, 1, 7], [11.5, 11, 9], shell, decals={"south": scan_keys})
+    k.box([5, 5.5, 9], [11, 10.5, 9.25], M((30, 32, 36), 0.04, 0.8), decals={"south": scan_screen})
+    lens = pk.pattern(["." * 16, ".bbb........bbb.", ".bBb........bBb.", ".bbb........bbb.", "." * 16],
+                      {"b": (70, 150, 230), "B": (190, 230, 255)})
+    k.box([3.5, 11, 6.75], [12.5, 13.5, 9.25], M((54, 56, 62), 0.05, 0.78),
+          decals={"south": pk.pattern(["." * 18, "." + "c" * 16 + ".", "." * 18], {"c": (90, 180, 240)}), "up": lens})
+    for x0 in (4.25, 11.5):
+        k.box([x0, 1.5, 7.25], [x0 + 0.25, 8, 8.75], M((40, 42, 46), 0.05, 0.85))         # резиновые боковины
+    k.box([10, 13.5, 7.5], [11, 15.5, 8.5], BLACK)                                         # антенна
+    k.box([10, 15.5, 7.5], [11, 16, 8.5], M((210, 50, 50), 0.05, 0.8))
+    px_item(k, FRONT)
+
+    # ---------------- Г6. Турникет CAT в сложенном виде: чёрная лента-петля, стержень-вороток поперёк, клипса с белой
+    # лентой «TIME», красный язычок на конце ленты, пряжка.
+    k = pk.Px("tourniquet", density=2, cull=True)
+    web = M((46, 46, 50), 0.07, 0.8, 1.1)
+    k.box([3, 4, 6.5], [13, 11, 9.5], web, decals={f: pk.stripes((34, 34, 38), 2) for f in ("north", "south")})
+    k.box([2, 7, 9.5], [14, 8.5, 10.75], M((30, 30, 34), 0.05, 0.8),
+          decals={f: pk.stripes((52, 52, 58), 2, horizontal=False) for f in ("south", "up", "down")})   # вороток
+    k.box([11.5, 5, 9.5], [13.5, 10.5, 10.5], M((36, 36, 40), 0.05, 0.8))                 # клипса
+    k.box([11.25, 5.75, 10.5], [13.75, 7, 10.75], WHITE,                                  # лента TIME
+          decals={"south": pk.pattern(["....", "k.kk"], {"k": (40, 40, 40)})})
+    k.box([3.5, 11, 7.5], [6, 13, 8.5], M((204, 38, 38), 0.05, 0.78))                     # красный язычок
+    k.box([2.5, 4.5, 7], [3, 8, 9], M((96, 98, 104), 0.05, 0.75))                         # пряжка
+    px_item(k, FRONT)
+
+    # ---------------- Г6. Орган — тот же охлаждающий контейнер, на боках наклейка с тем, что внутри.
+    cont = json.load(open(model_path("organ_container"), encoding="utf-8"))
+    plates = [{"from": [5, 1.5, 2.95], "to": [11, 7.5, 2.95], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#label"}}},
+              {"from": [5, 1.5, 13.05], "to": [11, 7.5, 13.05], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#label"}}}]
+    organ = json.load(open(model_path("organ"), encoding="utf-8"))
+    for name, src in [("organ", None)] + [(o["model"].split("/")[-1], None) for o in organ.get("overrides", [])]:
+        lbl = flat_label(os.path.join(ASSETS, "textures", "item", f"{name}.png"), cross=name == "organ")
+        save(lbl, f"textures/item/m/{name}_label.png")
+        m = {"parent": "rpmedicine:item/organ_container", "textures": {"label": f"rpmedicine:item/m/{name}_label"},
+             "elements": copy.deepcopy(cont["elements"]) + copy.deepcopy(plates)}
+        if name == "organ":
+            m["overrides"] = organ.get("overrides", [])
+        write(model_path(name), m)
+
+
 # ------------------------------------------------------------------ 3D в инвентаре
 GUI_ROT = (30, 225, 0)   # как у блоков
 # Модели LR, у которых «лицо» с другой стороны (Ф37: CMS и вазелин в слоте были повёрнуты спиной).
@@ -1720,7 +2121,7 @@ def main(sheet=None):
         preview.sheet(sheet, built, size=150)
 
 
-PARTS = [part_a, part_b, part_c, part_d, part_e, part_f]
+PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g]
 
 if __name__ == "__main__":
     main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--sheet" else None)

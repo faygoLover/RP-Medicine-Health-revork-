@@ -457,5 +457,17 @@
       "lefthand_pos",
       "righthand_pos"
     ]
+  },
+  "rpmedicine:airway": {
+    "geo": "rpmedicine:rpgeo/airway.geo.json",
+    "texture": "rpmedicine:textures/geo/airway.png",
+    "fit": true,
+    "size": 0.7,
+    "hide": [
+      "lefthand",
+      "righthand",
+      "lefthand_pos",
+      "righthand_pos"
+    ]
   }
 }

@@ -6,12 +6,12 @@
   "elements": [
     {
       "from": [
-        5,
+        4.75,
         2,
         7
       ],
       "to": [
-        11,
+        11.25,
         12,
         9
       ],
@@ -20,53 +20,53 @@
           "uv": [
             0.0,
             0.0,
-            6.0,
-            10.0
+            3.25,
+            5.0
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            6.0,
+            3.25,
             0.0,
-            12.0,
-            10.0
+            6.5,
+            5.0
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            12.0,
+            6.5,
             0.0,
-            14.0,
-            10.0
+            7.5,
+            5.0
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            14.0,
+            7.5,
             0.0,
-            16.0,
-            10.0
+            8.5,
+            5.0
           ],
           "texture": "#t"
         },
         "up": {
           "uv": [
-            3.0,
             10.0,
-            9.0,
-            12.0
+            0.0,
+            13.25,
+            1.0
           ],
           "texture": "#t"
         },
         "down": {
           "uv": [
-            9.0,
-            10.0,
-            15.0,
-            12.0
+            0.0,
+            5.0,
+            3.25,
+            6.0
           ],
           "texture": "#t"
         }
@@ -86,55 +86,46 @@
       "faces": {
         "north": {
           "uv": [
-            0.0,
-            12.5,
-            2.0,
-            13.0
+            3.25,
+            5.0,
+            4.25,
+            5.25
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            2.0,
-            12.5,
-            4.0,
-            13.0
+            4.25,
+            5.0,
+            5.25,
+            5.25
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            10.0,
-            12.5,
-            10.5,
-            13.0
+            6.75,
+            5.0,
+            7.0,
+            5.25
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            10.5,
-            12.5,
-            11.0,
-            13.0
+            7.0,
+            5.0,
+            7.25,
+            5.25
           ],
           "texture": "#t"
         },
         "up": {
           "uv": [
-            4.0,
-            12.5,
-            6.0,
-            13.0
-          ],
-          "texture": "#t"
-        },
-        "down": {
-          "uv": [
-            6.0,
-            12.5,
-            8.0,
-            13.0
+            5.25,
+            5.0,
+            6.25,
+            5.25
           ],
           "texture": "#t"
         }
@@ -154,55 +145,46 @@
       "faces": {
         "north": {
           "uv": [
+            8.5,
             0.0,
-            10.0,
-            1.0,
-            12.5
+            9.0,
+            1.25
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            1.0,
-            10.0,
-            2.0,
-            12.5
+            9.0,
+            0.0,
+            9.5,
+            1.25
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            2.0,
-            10.0,
-            2.5,
-            12.5
+            9.5,
+            0.0,
+            9.75,
+            1.25
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            2.5,
+            9.75,
+            0.0,
             10.0,
-            3.0,
-            12.5
+            1.25
           ],
           "texture": "#t"
         },
         "up": {
           "uv": [
-            8.0,
-            12.5,
-            9.0,
-            13.0
-          ],
-          "texture": "#t"
-        },
-        "down": {
-          "uv": [
-            9.0,
-            12.5,
-            10.0,
-            13.0
+            6.25,
+            5.0,
+            6.75,
+            5.25
           ],
           "texture": "#t"
         }
@@ -329,5 +311,217 @@
         1.1
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.01
+      },
+      "model": "rpmedicine:item/glucometer_1"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.02
+      },
+      "model": "rpmedicine:item/glucometer_2"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.03
+      },
+      "model": "rpmedicine:item/glucometer_3"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.04
+      },
+      "model": "rpmedicine:item/glucometer_4"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.05
+      },
+      "model": "rpmedicine:item/glucometer_5"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.06
+      },
+      "model": "rpmedicine:item/glucometer_6"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.07
+      },
+      "model": "rpmedicine:item/glucometer_7"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.08
+      },
+      "model": "rpmedicine:item/glucometer_8"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.09
+      },
+      "model": "rpmedicine:item/glucometer_9"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.1
+      },
+      "model": "rpmedicine:item/glucometer_10"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.11
+      },
+      "model": "rpmedicine:item/glucometer_11"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.12
+      },
+      "model": "rpmedicine:item/glucometer_12"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.13
+      },
+      "model": "rpmedicine:item/glucometer_13"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.14
+      },
+      "model": "rpmedicine:item/glucometer_14"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.15
+      },
+      "model": "rpmedicine:item/glucometer_15"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.16
+      },
+      "model": "rpmedicine:item/glucometer_16"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.17
+      },
+      "model": "rpmedicine:item/glucometer_17"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.18
+      },
+      "model": "rpmedicine:item/glucometer_18"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.19
+      },
+      "model": "rpmedicine:item/glucometer_19"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.2
+      },
+      "model": "rpmedicine:item/glucometer_20"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.21
+      },
+      "model": "rpmedicine:item/glucometer_21"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.22
+      },
+      "model": "rpmedicine:item/glucometer_22"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.23
+      },
+      "model": "rpmedicine:item/glucometer_23"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.24
+      },
+      "model": "rpmedicine:item/glucometer_24"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.25
+      },
+      "model": "rpmedicine:item/glucometer_25"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.26
+      },
+      "model": "rpmedicine:item/glucometer_26"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.27
+      },
+      "model": "rpmedicine:item/glucometer_27"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.28
+      },
+      "model": "rpmedicine:item/glucometer_28"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.29
+      },
+      "model": "rpmedicine:item/glucometer_29"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.3
+      },
+      "model": "rpmedicine:item/glucometer_30"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.31
+      },
+      "model": "rpmedicine:item/glucometer_31"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.32
+      },
+      "model": "rpmedicine:item/glucometer_32"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.33
+      },
+      "model": "rpmedicine:item/glucometer_33"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.34
+      },
+      "model": "rpmedicine:item/glucometer_34"
+    },
+    {
+      "predicate": {
+        "rpmedicine:reading": 0.35
+      },
+      "model": "rpmedicine:item/glucometer_35"
+    }
+  ]
 }

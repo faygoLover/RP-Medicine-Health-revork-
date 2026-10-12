@@ -192,8 +192,11 @@ async function buildModel(item) {
   }
   const proto = await modelCache.get(item.id);
   const inner = new THREE.Group();
+  // Как в игре: JSON-модели и плоские иконки рисуются только снаружи (грани у выгрузки повёрнуты внутрь — BackSide),
+  // client/geo — с обеих сторон. Иначе прижатые друг к другу грани мерцают только в галерее (Г2).
+  const side = item.kind === 'geo' ? THREE.DoubleSide : THREE.BackSide;
   for (const { g, tex } of proto) {
-    const m = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.1, transparent: true });
+    const m = new THREE.MeshLambertMaterial({ map: tex, side, alphaTest: 0.1, transparent: true });
     inner.add(new THREE.Mesh(g, m));
   }
   inner.scale.setScalar(1 / 16);

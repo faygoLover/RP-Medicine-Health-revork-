@@ -8,12 +8,12 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     40,
      0
     ],
     "translation": [
      0,
-     0,
+     1,
      0
     ],
     "scale": [
@@ -41,14 +41,14 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
+     90,
+     180,
      0
     ],
     "translation": [
      0,
-     3,
-     1
+     -1,
+     -2.5
     ],
     "scale": [
      0.55,
@@ -118,9 +118,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -130,10 +135,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -168,7 +178,7 @@
   },
   "icon": "data/tex/28dc74ad5eb6.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "iv_amino_acids",
@@ -178,19 +188,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -200,14 +210,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -222,9 +232,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -280,22 +290,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     0,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     71,
+     0,
+     10
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     0,
+     0.25
     ],
     "scale": [
      0.3,
@@ -336,7 +356,7 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     -40,
      0
     ],
     "translation": [
@@ -354,17 +374,17 @@
     "rotation": [
      0,
      -25,
-     0
+     30
     ],
     "translation": [
-     1,
+     0.5,
      2,
-     0
+     1.5
     ],
     "scale": [
-     0.6,
-     0.6,
-     0.6
+     0.7,
+     0.7,
+     0.7
     ]
    },
    "thirdperson_righthand": {
@@ -375,13 +395,13 @@
     ],
     "translation": [
      0,
-     1.5,
+     0.25,
      1
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.3,
+     0.3,
+     0.3
     ]
    },
    "ground": {
@@ -438,7 +458,7 @@
    "firstperson_righthand": {
     "rotation": [
      5,
-     -40,
+     130,
      0
     ],
     "translation": [
@@ -454,7 +474,7 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     62,
      0,
      0
     ],
@@ -523,8 +543,8 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -25,
-     0
+     180,
+     -9
     ],
     "translation": [
      1,
@@ -540,18 +560,18 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     180,
      0
     ],
     "translation": [
      0,
-     1.5,
-     1
+     0.5,
+     0.75
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.3,
+     0.3,
+     0.3
     ]
    },
    "ground": {
@@ -606,9 +626,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -618,10 +643,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -656,7 +686,7 @@
   },
   "icon": "data/tex/2103d68a5ab9.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "lr_goldenstar",
@@ -671,14 +701,14 @@
      0
     ],
     "translation": [
-     0.0,
-     0.0,
+     0,
+     0,
      0
     ],
     "scale": [
-     1.1328,
-     1.1328,
-     1.1328
+     0.81,
+     0.81,
+     0.81
     ]
    },
    "firstperson_righthand": {
@@ -706,13 +736,13 @@
     ],
     "translation": [
      0,
-     1.5,
+     0.5,
      1
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.21,
+     0.21,
+     0.21
     ]
    },
    "ground": {
@@ -774,30 +804,30 @@
     ],
     "translation": [
      1.88,
-     3.95,
+     5.25,
      -0.87
     ],
     "scale": [
-     0.68,
-     0.68,
-     0.68
+     0.6,
+     0.8,
+     0.6
     ]
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     27,
+     60,
+     37,
      0
     ],
     "translation": [
-     -1.75,
-     3.25,
-     2
+     -2,
+     1.5,
+     3.5
     ],
     "scale": [
-     0.63984,
-     0.63984,
-     0.63984
+     0.5,
+     0.5,
+     0.5
     ]
    },
    "ground": {
@@ -898,8 +928,8 @@
     ]
    }
   },
-  "icon": "data/tex/7baa14e08739.png",
-  "quads": 2
+  "icon": "data/tex/ed1fe30280d6.png",
+  "quads": 102
  },
  {
   "id": "lr_vaseline",
@@ -910,12 +940,12 @@
    "gui": {
     "rotation": [
      30,
-     45,
+     135,
      0
     ],
     "translation": [
-     0.0,
-     -0.0,
+     0,
+     0,
      0
     ],
     "scale": [
@@ -944,7 +974,7 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     67,
      0
     ],
     "translation": [
@@ -953,9 +983,9 @@
      1
     ],
     "scale": [
-     0.32,
-     0.32,
-     0.32
+     0.28,
+     0.28,
+     0.28
     ]
    },
    "ground": {
@@ -1005,9 +1035,9 @@
      0
     ],
     "scale": [
-     0.6,
-     0.6,
-     0.6
+     0.8,
+     0.8,
+     0.8
     ]
    },
    "firstperson_righthand": {
@@ -1018,13 +1048,13 @@
     ],
     "translation": [
      1.13,
-     3.2,
+     3,
      1.13
     ],
     "scale": [
-     0.408,
-     0.408,
-     0.408
+     0.5,
+     0.5,
+     0.5
     ]
    },
    "thirdperson_righthand": {
@@ -1035,7 +1065,7 @@
     ],
     "translation": [
      0,
-     4,
+     2.5,
      0.5
     ],
     "scale": [
@@ -1090,19 +1120,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -1112,14 +1142,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -1134,9 +1164,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -1171,7 +1201,7 @@
  {
   "id": "airway",
   "name": "Воздуховод",
-  "kind": "json",
+  "kind": "geo",
   "light": "side",
   "display": {
    "gui": {
@@ -1181,42 +1211,42 @@
      0
     ],
     "translation": [
-     0,
-     0,
+     -0.248,
+     -0.326,
      0
     ],
     "scale": [
-     0.792,
-     0.792,
-     0.792
+     1.0672,
+     1.0672,
+     1.0672
     ]
    },
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
-     25
+     -25,
+     0
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     1,
+     2,
+     0
     ],
     "scale": [
-     0.748,
-     0.748,
-     0.748
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     90,
      0
     ],
     "translation": [
      0,
-     3,
+     0.75,
      1
     ],
     "scale": [
@@ -1226,42 +1256,32 @@
     ]
    },
    "ground": {
-    "rotation": [
-     0,
-     0,
-     0
-    ],
     "translation": [
      0,
      2,
      0
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.5,
+     0.5,
+     0.5
     ]
    },
    "fixed": {
     "rotation": [
      0,
-     0,
-     0
-    ],
-    "translation": [
-     0,
-     0,
+     180,
      0
     ],
     "scale": [
-     0.88,
-     0.88,
-     0.88
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/d7e4275252f4.png",
-  "quads": 36
+  "icon": "data/tex/d0f54f7100b0.png",
+  "quads": 102
  },
  {
   "id": "gm_scanner",
@@ -1294,13 +1314,13 @@
     ],
     "translation": [
      0,
-     3,
+     2.25,
      1
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.5,
+     0.5,
+     0.5
     ]
    },
    "ground": {
@@ -1334,7 +1354,7 @@
    }
   },
   "icon": "data/tex/f8718e136b04.png",
-  "quads": 2
+  "quads": 42
  },
  {
   "id": "hemoanalyzer",
@@ -1344,13 +1364,13 @@
   "display": {
    "gui": {
     "rotation": [
-     12,
-     -24,
+     15,
+     40,
      0
     ],
     "translation": [
      0,
-     0,
+     -1,
      0
     ],
     "scale": [
@@ -1367,13 +1387,13 @@
     ],
     "translation": [
      1.13,
-     3.2,
-     1.13
+     3.75,
+     -0.25
     ],
     "scale": [
-     0.68,
-     0.68,
-     0.68
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -1384,13 +1404,13 @@
     ],
     "translation": [
      0,
-     3,
+     2.25,
      1
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "ground": {
@@ -1413,7 +1433,7 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
      0
     ],
     "translation": [
@@ -1422,14 +1442,14 @@
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/1f634525a3b2.png",
-  "quads": 300
+  "icon": "data/tex/cda985f28cc9.png",
+  "quads": 36
  },
  {
   "id": "hemostatic_gauze",
@@ -1439,8 +1459,8 @@
   "display": {
    "gui": {
     "rotation": [
-     12,
-     -24,
+     15,
+     40,
      0
     ],
     "translation": [
@@ -1449,9 +1469,9 @@
      0
     ],
     "scale": [
-     0.76,
-     0.76,
-     0.76
+     0.85,
+     0.85,
+     0.85
     ]
    },
    "firstperson_righthand": {
@@ -1473,19 +1493,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
+     60,
+     15,
      0
     ],
     "translation": [
-     0,
-     3,
-     1
+     -1.25,
+     1,
+     2
     ],
     "scale": [
-     0.44,
-     0.44,
-     0.44
+     0.3,
+     0.3,
+     0.3
     ]
    },
    "ground": {
@@ -1534,19 +1554,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -1556,14 +1576,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -1578,9 +1598,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -1621,7 +1641,7 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     40,
      0
     ],
     "translation": [
@@ -1630,9 +1650,9 @@
      0
     ],
     "scale": [
-     0.792,
-     0.792,
-     0.792
+     1,
+     1,
+     1
     ]
    },
    "firstperson_righthand": {
@@ -1660,13 +1680,13 @@
     ],
     "translation": [
      0,
-     3,
+     1.5,
      1
     ],
     "scale": [
-     0.605,
-     0.605,
-     0.605
+     0.45,
+     0.45,
+     0.45
     ]
    },
    "ground": {
@@ -1704,8 +1724,8 @@
     ]
    }
   },
-  "icon": "data/tex/6f9c7cf9177a.png",
-  "quads": 18
+  "icon": "data/tex/72355e1b6104.png",
+  "quads": 16
  },
  {
   "id": "pressure_dressing",
@@ -1716,18 +1736,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     135,
      0
     ],
     "translation": [
-     0.25,
-     2,
+     0,
+     2.5,
      0
     ],
     "scale": [
-     0.9,
-     0.9,
-     0.9
+     0.95,
+     0.95,
+     0.95
     ]
    },
    "firstperson_righthand": {
@@ -1737,8 +1757,8 @@
      0
     ],
     "translation": [
-     0,
-     3.5,
+     -0.5,
+     5.5,
      1.25
     ],
     "scale": [
@@ -1748,15 +1768,20 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     -115,
+     80,
+     0
+    ],
     "translation": [
-     -0.25,
-     -0.25,
+     -1.25,
+     0.25,
      0.25
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.34,
+     0.34,
+     0.34
     ]
    },
    "ground": {
@@ -1779,15 +1804,32 @@
     ]
    }
   },
-  "icon": "data/tex/c87156c5ea9e.png",
+  "icon": "data/tex/4a62907e3927.png",
   "quads": 18
  },
  {
   "id": "peg_leg",
   "name": "Деревянная нога",
-  "kind": "flat",
-  "light": "front",
+  "kind": "json",
+  "light": "side",
   "display": {
+   "gui": {
+    "rotation": [
+     30,
+     40,
+     0
+    ],
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
    "firstperson_righthand": {
     "rotation": [
      0,
@@ -1842,18 +1884,23 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
+     0
+    ],
+    "translation": [
+     0,
+     0,
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/0adb9c628586.png",
-  "quads": 2
+  "icon": "data/tex/0890235cbd89.png",
+  "quads": 38
  },
  {
   "id": "diazepam",
@@ -1879,9 +1926,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -1891,10 +1943,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -1929,7 +1986,7 @@
   },
   "icon": "data/tex/3ba6f14ccbe6.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "chest_drain",
@@ -1940,18 +1997,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     45,
      0
     ],
     "translation": [
      0,
-     0,
+     -1,
      0
     ],
     "scale": [
-     0.792,
-     0.792,
-     0.792
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -1973,19 +2030,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
+     65,
+     -160,
      0
     ],
     "translation": [
-     0,
-     3,
-     1
+     -1.25,
+     0.75,
+     2.75
     ],
     "scale": [
-     0.605,
-     0.605,
-     0.605
+     0.8,
+     0.8,
+     0.8
     ]
    },
    "ground": {
@@ -2035,7 +2092,7 @@
    "gui": {
     "rotation": [
      12,
-     -24,
+     40,
      0
     ],
     "translation": [
@@ -2129,19 +2186,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -2151,14 +2208,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -2173,9 +2230,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -2216,8 +2273,8 @@
    "gui": {
     "rotation": [
      30,
-     225,
-     0
+     40,
+     80
     ],
     "translation": [
      -0.265,
@@ -2232,13 +2289,13 @@
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
-     -90,
+     -156,
+     94,
      -155
     ],
     "translation": [
-     1.13,
-     3.2,
+     0.75,
+     3.25,
      1.13
     ],
     "scale": [
@@ -2255,13 +2312,13 @@
     ],
     "translation": [
      0,
-     2.5,
+     1.75,
      0.5
     ],
     "scale": [
-     0.7,
-     0.7,
-     0.7
+     0.5,
+     0.5,
+     0.5
     ]
    },
    "ground": {
@@ -2316,22 +2373,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     0,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     71,
+     0,
+     10
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     0,
+     0.25
     ],
     "scale": [
      0.3,
@@ -2389,12 +2456,12 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -25,
+     120,
      0
     ],
     "translation": [
      1,
-     2,
+     3,
      0
     ],
     "scale": [
@@ -2405,19 +2472,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
-     0
+     59,
+     -2,
+     9
     ],
     "translation": [
-     0,
-     1.5,
-     1
+     -1.5,
+     0.75,
+     2
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "ground": {
@@ -2472,9 +2539,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -2484,10 +2556,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -2522,7 +2599,7 @@
   },
   "icon": "data/tex/023e9908323f.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "insulin",
@@ -2548,9 +2625,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -2560,10 +2642,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -2598,7 +2685,7 @@
   },
   "icon": "data/tex/e1b2fb233b18.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "endotracheal_tube",
@@ -2642,14 +2729,14 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
+     60,
+     90,
      0
     ],
     "translation": [
-     0,
-     3,
-     1
+     -0.75,
+     1.25,
+     3
     ],
     "scale": [
      0.605,
@@ -2719,22 +2806,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -6.5,
+     0,
      0
     ],
+    "translation": [
+     0.75,
+     -1.25,
+     -0.5
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     18,
+     0
+    ],
     "translation": [
-     0,
-     -4,
-     0.25
+     -1.75,
+     -0.5,
+     0.5
     ],
     "scale": [
      0.25,
@@ -2795,9 +2892,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -2807,10 +2909,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -2845,7 +2952,7 @@
   },
   "icon": "data/tex/87a4bb368d28.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "used_iv_bag",
@@ -2856,18 +2963,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     120,
      0
     ],
     "translation": [
-     0.0,
+     0,
      0.615,
      0
     ],
     "scale": [
-     1.3204,
-     1.3204,
-     1.3204
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -2889,19 +2996,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     -13,
      0,
      90
     ],
     "translation": [
      0,
-     0,
+     0.5,
      1
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
@@ -2957,9 +3064,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5,
      0
     ],
     "scale": [
@@ -2969,10 +3081,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -3007,7 +3124,7 @@
   },
   "icon": "data/tex/200de6467db6.png",
   "quads": 36,
-  "group": "8589ddb645"
+  "group": "63c835f6ed"
  },
  {
   "id": "ketamine",
@@ -3017,19 +3134,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -3039,14 +3156,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -3061,9 +3178,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -3119,9 +3236,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -3131,10 +3253,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -3169,7 +3296,7 @@
   },
   "icon": "data/tex/ad6a0c30201d.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "severed_limb",
@@ -3242,7 +3369,7 @@
    }
   },
   "icon": "data/tex/6806c0941762.png",
-  "quads": 2
+  "quads": 62
  },
  {
   "id": "organ_container",
@@ -3275,7 +3402,7 @@
     ],
     "translation": [
      0,
-     -2,
+     1.5,
      0
     ],
     "scale": [
@@ -3286,19 +3413,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     50,
      0,
      0
     ],
     "translation": [
      0,
-     0,
-     3
+     3.5,
+     1.75
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
@@ -3358,22 +3485,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     1.25,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.35,
+     0.35,
+     0.35
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     15,
+     0
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     -1.25,
+     -0.5
     ],
     "scale": [
      0.3,
@@ -3413,7 +3550,7 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
+     -92,
      25
     ],
     "translation": [
@@ -3475,7 +3612,7 @@
    }
   },
   "icon": "data/tex/189269299343.png",
-  "quads": 2
+  "quads": 70
  },
  {
   "id": "lancet",
@@ -3491,25 +3628,25 @@
     ],
     "translation": [
      0,
-     0,
+     2,
      0
     ],
     "scale": [
-     0.576,
-     0.576,
-     0.576
+     1.5,
+     1.5,
+     1.5
     ]
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
-     -90,
+     156,
+     -87,
      25
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     2.5,
+     2.5,
+     -0.25
     ],
     "scale": [
      0.544,
@@ -3519,14 +3656,14 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     70,
      0,
      0
     ],
     "translation": [
      0,
-     3,
-     1
+     0.25,
+     0.5
     ],
     "scale": [
      0.44,
@@ -3598,35 +3735,35 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
+     105,
      25
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     1,
+     4.25,
+     -2.5
     ],
     "scale": [
-     0.68,
-     0.68,
-     0.68
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
     "rotation": [
      0,
-     -90,
+     89,
      55
     ],
     "translation": [
      0,
-     4,
-     0.5
+     2.5,
+     1.25
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.39,
+     0.39,
+     0.39
     ]
    },
    "ground": {
@@ -3675,19 +3812,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -3697,14 +3834,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -3719,9 +3856,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -3762,12 +3899,12 @@
    "gui": {
     "rotation": [
      30,
-     45,
+     135,
      0
     ],
     "translation": [
-     0.0,
-     -0.0,
+     0,
+     0,
      0
     ],
     "scale": [
@@ -3796,7 +3933,7 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     67,
      0
     ],
     "translation": [
@@ -3805,9 +3942,9 @@
      1
     ],
     "scale": [
-     0.32,
-     0.32,
-     0.32
+     0.28,
+     0.28,
+     0.28
     ]
    },
    "ground": {
@@ -3852,7 +3989,7 @@
      0
     ],
     "translation": [
-     -0.139,
+     0,
      0.41,
      0
     ],
@@ -3874,9 +4011,9 @@
      1.13
     ],
     "scale": [
-     0.6,
-     0.6,
-     0.6
+     0.54,
+     0.54,
+     0.54
     ]
    },
    "thirdperson_righthand": {
@@ -3891,9 +4028,9 @@
      0.5
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.44,
+     0.44,
+     0.44
     ]
    },
    "ground": {
@@ -3966,19 +4103,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
-     0,
+     3,
+     -18,
      0
     ],
     "translation": [
      0,
-     3,
-     1
+     1.75,
+     0.75
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.39,
+     0.39,
+     0.39
     ]
    },
    "ground": {
@@ -4022,24 +4159,41 @@
  {
   "id": "medcard",
   "name": "Медкарта",
-  "kind": "flat",
-  "light": "front",
+  "kind": "json",
+  "light": "side",
   "display": {
-   "firstperson_righthand": {
+   "gui": {
     "rotation": [
-     0,
-     -90,
-     25
+     30,
+     40,
+     0
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     0,
+     0,
+     0
     ],
     "scale": [
-     0.68,
-     0.68,
-     0.68
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "firstperson_righthand": {
+    "rotation": [
+     -13,
+     -34,
+     13
+    ],
+    "translation": [
+     3.25,
+     1.5,
+     -3.25
+    ],
+    "scale": [
+     0.48,
+     0.48,
+     0.48
     ]
    },
    "thirdperson_righthand": {
@@ -4054,9 +4208,9 @@
      1
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.38,
+     0.38,
+     0.38
     ]
    },
    "ground": {
@@ -4079,18 +4233,23 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
+     0
+    ],
+    "translation": [
+     0,
+     0,
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/7545bbd8cf4a.png",
-  "quads": 2
+  "icon": "data/tex/336ea8f94805.png",
+  "quads": 20
  },
  {
   "id": "ambu_bag",
@@ -4117,14 +4276,14 @@
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
-     -90,
+     -11,
+     112,
      25
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     -0.25,
+     3.5,
+     -0.5
     ],
     "scale": [
      0.612,
@@ -4135,13 +4294,13 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     92,
      0
     ],
     "translation": [
      0,
-     3,
-     1
+     1.25,
+     1.5
     ],
     "scale": [
      0.495,
@@ -4229,19 +4388,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     75,
-     45,
+     59,
+     145,
      0
     ],
     "translation": [
-     0,
-     1.5,
+     0.25,
+     2.5,
      3.25
     ],
     "scale": [
-     0.375,
-     0.375,
-     0.375
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -4298,7 +4457,7 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -25,
+     155,
      0
     ],
     "translation": [
@@ -4315,18 +4474,18 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     0,
+     180,
      0
     ],
     "translation": [
      0,
-     1.5,
-     1
+     0.5,
+     0.5
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.45,
+     0.45,
+     0.45
     ]
    },
    "ground": {
@@ -4365,7 +4524,7 @@
   "display": {
    "gui": {
     "rotation": [
-     40,
+     30,
      -135,
      0
     ],
@@ -4375,9 +4534,9 @@
      0
     ],
     "scale": [
-     0.83008,
-     0.83008,
-     0.83008
+     0.8,
+     0.8,
+     0.8
     ]
    },
    "firstperson_righthand": {
@@ -4409,9 +4568,9 @@
      2.75
     ],
     "scale": [
-     0.32,
-     0.32,
-     0.32
+     0.45,
+     0.45,
+     0.45
     ]
    },
    "ground": {
@@ -4466,9 +4625,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5,
      0
     ],
     "scale": [
@@ -4478,10 +4642,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -4516,7 +4685,7 @@
   },
   "icon": "data/tex/963932b42339.png",
   "quads": 42,
-  "group": "16b3606c08"
+  "group": "5e8028028b"
  },
  {
   "id": "naloxone",
@@ -4542,9 +4711,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -4554,10 +4728,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -4592,7 +4771,7 @@
   },
   "icon": "data/tex/6bc950de43c0.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "ammonia",
@@ -4602,9 +4781,9 @@
   "display": {
    "gui": {
     "rotation": [
-     -171.31,
-     28.48,
-     -168.29
+     30,
+     40,
+     0
     ],
     "translation": [
      0.5,
@@ -4641,14 +4820,14 @@
      0
     ],
     "translation": [
-     -1.25,
-     2.25,
-     2.25
+     -0.25,
+     1.25,
+     0
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.38,
+     0.38,
+     0.38
     ]
    },
    "ground": {
@@ -4687,19 +4866,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -4709,14 +4888,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -4731,9 +4910,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -4774,7 +4953,7 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     -40,
      0
     ],
     "translation": [
@@ -4813,8 +4992,8 @@
     ],
     "translation": [
      0,
-     1.5,
-     1
+     0,
+     0
     ],
     "scale": [
      0.55,
@@ -4858,8 +5037,8 @@
   "display": {
    "gui": {
     "rotation": [
-     12,
-     -24,
+     30,
+     20,
      0
     ],
     "translation": [
@@ -4898,8 +5077,8 @@
     ],
     "translation": [
      0,
-     3,
-     1
+     0.75,
+     0
     ],
     "scale": [
      0.3667,
@@ -4948,58 +5127,70 @@
  {
   "id": "organ",
   "name": "Орган в контейнере",
-  "kind": "flat",
-  "light": "front",
+  "kind": "json",
+  "light": "side",
   "display": {
+   "gui": {
+    "rotation": [
+     30,
+     45,
+     0
+    ],
+    "translation": [
+     0,
+     1.75,
+     0
+    ],
+    "scale": [
+     0.625,
+     0.625,
+     0.625
+    ]
+   },
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
-     25
+     0,
+     0
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     0,
+     1.5,
+     0
     ],
     "scale": [
-     0.68,
-     0.68,
-     0.68
+     0.7,
+     0.7,
+     0.7
     ]
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     50,
      0,
      0
     ],
     "translation": [
      0,
-     3,
-     1
+     3.5,
+     1.75
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
-    "rotation": [
-     0,
-     0,
-     0
-    ],
     "translation": [
      0,
-     2,
+     3,
      0
     ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.25,
+     0.25,
+     0.25
     ]
    },
    "fixed": {
@@ -5008,15 +5199,20 @@
      180,
      0
     ],
+    "translation": [
+     0,
+     0,
+     0
+    ],
     "scale": [
-     1,
-     1,
-     1
+     0.9,
+     0.9,
+     0.9
     ]
    }
   },
   "icon": "data/tex/0b7f9260230c.png",
-  "quads": 2
+  "quads": 12
  },
  {
   "id": "blood_bag",
@@ -5027,18 +5223,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     120,
      0
     ],
     "translation": [
-     0.0,
+     0,
      0.615,
      0
     ],
     "scale": [
-     1.3204,
-     1.3204,
-     1.3204
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -5060,19 +5256,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     -13,
      0,
      90
     ],
     "translation": [
      0,
-     0,
+     0.5,
      1
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
@@ -5128,22 +5324,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     0,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     71,
+     0,
+     10
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     0,
+     0.25
     ],
     "scale": [
      0.3,
@@ -5183,8 +5389,8 @@
   "display": {
    "gui": {
     "rotation": [
-     12,
-     -24,
+     30,
+     40,
      0
     ],
     "translation": [
@@ -5201,13 +5407,13 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
-     25
+     -76,
+     10
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     1,
+     1.75,
+     -1
     ],
     "scale": [
      0.68,
@@ -5223,8 +5429,8 @@
     ],
     "translation": [
      0,
-     3,
-     1
+     2,
+     0.75
     ],
     "scale": [
      0.55,
@@ -5252,7 +5458,7 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
      0
     ],
     "translation": [
@@ -5261,14 +5467,14 @@
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/8cb8ae0bf6f4.png",
-  "quads": 258
+  "icon": "data/tex/3917c82c1509.png",
+  "quads": 35
  },
  {
   "id": "blood_sample",
@@ -5294,22 +5500,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -6.5,
+     0,
      0
     ],
+    "translation": [
+     0.75,
+     -1.25,
+     -0.5
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     18,
+     0
+    ],
     "translation": [
-     0,
-     -4,
-     0.25
+     -1.75,
+     -0.5,
+     0.5
     ],
     "scale": [
      0.25,
@@ -5354,19 +5570,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -5376,14 +5592,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -5398,9 +5614,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -5446,7 +5662,7 @@
     ],
     "translation": [
      1.13,
-     3.2,
+     5.75,
      1.13
     ],
     "scale": [
@@ -5503,7 +5719,7 @@
    }
   },
   "icon": "data/tex/7088ae7f3e4e.png",
-  "quads": 2
+  "quads": 64
  },
  {
   "id": "pulse_oximeter",
@@ -5523,21 +5739,21 @@
      0
     ],
     "scale": [
-     0.2376,
-     0.2376,
-     0.2376
+     0.8,
+     0.8,
+     0.8
     ]
    },
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
+     100,
      25
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     -1,
+     4,
+     0.75
     ],
     "scale": [
      0.2244,
@@ -5553,7 +5769,7 @@
     ],
     "translation": [
      0,
-     3,
+     0.25,
      1
     ],
     "scale": [
@@ -5624,22 +5840,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -6.5,
+     0,
      0
     ],
+    "translation": [
+     0.75,
+     -1.25,
+     -0.5
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     18,
+     0
+    ],
     "translation": [
-     0,
-     -4,
-     0.25
+     -1.75,
+     -0.5,
+     0.5
     ],
     "scale": [
      0.25,
@@ -5685,18 +5911,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     120,
      0
     ],
     "translation": [
-     0.0,
+     0,
      0.615,
      0
     ],
     "scale": [
-     1.3204,
-     1.3204,
-     1.3204
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -5718,19 +5944,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     -13,
      0,
      90
     ],
     "translation": [
      0,
-     0,
+     0.5,
      1
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
@@ -5775,8 +6001,8 @@
      0
     ],
     "translation": [
-     -0.126,
-     -0.2,
+     0,
+     -0.75,
      0
     ],
     "scale": [
@@ -5787,19 +6013,19 @@
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
-     -90,
+     16,
+     -89,
      -155
     ],
     "translation": [
-     1.13,
-     3.2,
-     1.13
+     -1.25,
+     5.25,
+     0.75
     ],
     "scale": [
-     0.6,
-     0.6,
-     0.6
+     0.44,
+     0.44,
+     0.44
     ]
    },
    "thirdperson_righthand": {
@@ -5814,9 +6040,9 @@
      0.5
     ],
     "scale": [
-     0.7,
-     0.7,
-     0.7
+     0.42,
+     0.42,
+     0.42
     ]
    },
    "ground": {
@@ -5860,8 +6086,8 @@
      0
     ],
     "translation": [
-     -0.022,
-     0.199,
+     1.5,
+     1.75,
      0
     ],
     "scale": [
@@ -5872,7 +6098,7 @@
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
+     30,
      -90,
      -155
     ],
@@ -5890,18 +6116,18 @@
    "thirdperson_righthand": {
     "rotation": [
      0,
-     90,
+     -90,
      145
     ],
     "translation": [
      0,
-     2.5,
-     0.5
+     -0.5,
+     0.25
     ],
     "scale": [
-     0.7,
-     0.7,
-     0.7
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -5940,19 +6166,19 @@
   "display": {
    "gui": {
     "rotation": [
-     28,
-     137,
-     11
+     30,
+     145,
+     0
     ],
     "translation": [
-     0.5,
+     0,
      5,
      0
     ],
     "scale": [
-     1.36719,
-     1.36719,
-     1.36719
+     1.3,
+     1.3,
+     1.3
     ]
    },
    "firstperson_righthand": {
@@ -5963,7 +6189,7 @@
     ],
     "translation": [
      0,
-     5,
+     6.5,
      1
     ],
     "scale": [
@@ -6039,7 +6265,7 @@
     "rotation": [
      0,
      0,
-     180
+     0
     ],
     "translation": [
      0,
@@ -6073,7 +6299,7 @@
    }
   },
   "icon": "data/tex/4950f8e65d4a.png",
-  "quads": 30,
+  "quads": 27,
   "gui_flat": "data/tex/4950f8e65d4a.png"
  },
  {
@@ -6100,22 +6326,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     0,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     71,
+     0,
+     10
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     0,
+     0.25
     ],
     "scale": [
      0.3,
@@ -6155,8 +6391,8 @@
   "display": {
    "gui": {
     "rotation": [
-     0,
-     0,
+     30,
+     40,
      0
     ],
     "translation": [
@@ -6165,9 +6401,9 @@
      0
     ],
     "scale": [
-     0.8,
-     0.8,
-     0.8
+     1,
+     1,
+     1
     ]
    },
    "firstperson_righthand": {
@@ -6179,7 +6415,7 @@
     "translation": [
      1.13,
      3.2,
-     1.13
+     0.5
     ],
     "scale": [
      0.544,
@@ -6189,14 +6425,14 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     123,
      -90,
      55
     ],
     "translation": [
      0,
-     4,
-     0.5
+     0.5,
+     0
     ],
     "scale": [
      0.68,
@@ -6239,8 +6475,8 @@
     ]
    }
   },
-  "icon": "data/tex/ed4208214f2c.png",
-  "quads": 18
+  "icon": "data/tex/9810edc35a54.png",
+  "quads": 15
  },
  {
   "id": "tonometer",
@@ -6251,7 +6487,7 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     40,
      0
     ],
     "translation": [
@@ -6334,8 +6570,8 @@
     ]
    }
   },
-  "icon": "data/tex/74c50458595e.png",
-  "quads": 30
+  "icon": "data/tex/2f5e0e14dfef.png",
+  "quads": 28
  },
  {
   "id": "tramadol",
@@ -6361,22 +6597,32 @@
     ]
    },
    "firstperson_righthand": {
-    "translation": [
+    "rotation": [
      0,
-     -3,
+     0,
      0
     ],
+    "translation": [
+     0,
+     -1.25,
+     -1
+    ],
     "scale": [
-     0.5,
-     0.5,
-     0.5
+     0.4,
+     0.4,
+     0.4
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     71,
+     0,
+     10
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     0,
+     0.25
     ],
     "scale": [
      0.3,
@@ -6432,9 +6678,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -6444,10 +6695,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -6482,7 +6738,7 @@
   },
   "icon": "data/tex/c6a854e26a2c.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "tourniquet",
@@ -6492,8 +6748,8 @@
   "display": {
    "gui": {
     "rotation": [
-     12,
-     -24,
+     30,
+     40,
      0
     ],
     "translation": [
@@ -6561,7 +6817,7 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
      0
     ],
     "translation": [
@@ -6570,14 +6826,14 @@
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
-  "icon": "data/tex/f889062a0e6d.png",
-  "quads": 696
+  "icon": "data/tex/3fb63c4bd37c.png",
+  "quads": 33
  },
  {
   "id": "saline",
@@ -6588,18 +6844,18 @@
    "gui": {
     "rotation": [
      30,
-     225,
+     120,
      0
     ],
     "translation": [
-     0.0,
+     0,
      0.615,
      0
     ],
     "scale": [
-     1.3204,
-     1.3204,
-     1.3204
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -6621,19 +6877,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     -13,
      0,
      90
     ],
     "translation": [
      0,
-     0,
+     0.5,
      1
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.47,
+     0.47,
+     0.47
     ]
    },
    "ground": {
@@ -6674,12 +6930,12 @@
    "gui": {
     "rotation": [
      30,
-     47,
+     -125,
      0
     ],
     "translation": [
-     0.25,
-     1.75,
+     -0.25,
+     -1,
      0
     ],
     "scale": [
@@ -6691,7 +6947,7 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -90,
+     -92,
      0
     ],
     "translation": [
@@ -6756,6 +7012,23 @@
   "kind": "json",
   "light": "front",
   "display": {
+   "gui": {
+    "rotation": [
+     30,
+     40,
+     0
+    ],
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
    "firstperson_righthand": {
     "rotation": [
      0,
@@ -6810,18 +7083,24 @@
    "fixed": {
     "rotation": [
      0,
-     180,
+     0,
+     0
+    ],
+    "translation": [
+     0,
+     0,
      0
     ],
     "scale": [
-     1,
-     1,
-     1
+     0.8,
+     0.8,
+     0.8
     ]
    }
   },
   "icon": "data/tex/bfa949168bdb.png",
-  "quads": 2
+  "quads": 34,
+  "gui_flat": "data/tex/bfa949168bdb.png"
  },
  {
   "id": "bone_saw",
@@ -6831,19 +7110,19 @@
   "display": {
    "gui": {
     "rotation": [
-     90,
-     -45,
-     90
+     23,
+     -65,
+     0
     ],
     "translation": [
-     2.5,
-     -5.5,
+     -1.5,
+     3,
      0
     ],
     "scale": [
-     1.1,
-     1.1,
-     1.1
+     0.82,
+     0.82,
+     0.82
     ]
    },
    "firstperson_righthand": {
@@ -6856,6 +7135,11 @@
      1,
      7,
      0
+    ],
+    "scale": [
+     0.75,
+     0.75,
+     0.75
     ]
    },
    "thirdperson_righthand": {
@@ -6868,6 +7152,11 @@
      0,
      4.5,
      1.75
+    ],
+    "scale": [
+     0.73,
+     0.73,
+     0.73
     ]
    },
    "ground": {
@@ -6892,6 +7181,23 @@
   "kind": "flat",
   "light": "front",
   "display": {
+   "gui": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
    "firstperson_righthand": {
     "rotation": [
      0,
@@ -6917,8 +7223,8 @@
     ],
     "translation": [
      0,
-     3,
-     1
+     0.25,
+     0
     ],
     "scale": [
      0.55,
@@ -6957,7 +7263,7 @@
    }
   },
   "icon": "data/tex/7d2c595ea772.png",
-  "quads": 2
+  "quads": 34
  },
  {
   "id": "lr_cms",
@@ -6968,11 +7274,11 @@
    "gui": {
     "rotation": [
      30,
-     45,
+     135,
      0
     ],
     "translation": [
-     -0.0,
+     0,
      -0.124,
      0
     ],
@@ -6985,7 +7291,7 @@
    "firstperson_righthand": {
     "rotation": [
      0,
-     -25,
+     13,
      0
     ],
     "translation": [
@@ -7086,19 +7392,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     90,
      0,
      0
     ],
     "translation": [
      0,
-     1.5,
-     1
+     -1.25,
+     -2.25
     ],
     "scale": [
-     0.55,
-     0.55,
-     0.55
+     0.79,
+     0.79,
+     0.79
     ]
    },
    "ground": {
@@ -7137,9 +7443,9 @@
   "display": {
    "gui": {
     "rotation": [
-     0,
-     0,
-     0
+     30,
+     40,
+     -27
     ],
     "translation": [
      0,
@@ -7154,9 +7460,9 @@
    },
    "firstperson_righthand": {
     "rotation": [
-     0,
-     -90,
-     25
+     116,
+     -102,
+     17
     ],
     "translation": [
      1.13,
@@ -7171,19 +7477,19 @@
    },
    "thirdperson_righthand": {
     "rotation": [
-     0,
+     139,
      -90,
      55
     ],
     "translation": [
      0,
-     4,
+     0.25,
      0.5
     ],
     "scale": [
-     0.85,
-     0.85,
-     0.85
+     0.39,
+     0.39,
+     0.39
     ]
    },
    "ground": {
@@ -7260,10 +7566,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     15,
+     0
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     -1,
+     -0.5
     ],
     "scale": [
      0.3,
@@ -7331,10 +7642,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     15,
+     0
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     -1,
+     -0.5
     ],
     "scale": [
      0.3,
@@ -7402,10 +7718,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     60,
+     15,
+     0
+    ],
     "translation": [
-     -0.5,
-     -3,
-     0.75
+     -1.25,
+     -1,
+     -0.5
     ],
     "scale": [
      0.3,
@@ -7445,19 +7766,19 @@
   "display": {
    "gui": {
     "rotation": [
-     163.78,
-     14.88,
-     -166.47
+     30,
+     40,
+     0
     ],
     "translation": [
-     0.25,
+     0,
      3.25,
      0
     ],
     "scale": [
-     1.30978,
-     1.30978,
-     1.30978
+     1.1,
+     1.1,
+     1.1
     ]
    },
    "firstperson_righthand": {
@@ -7467,14 +7788,14 @@
      5
     ],
     "translation": [
-     0.75,
-     4,
+     -0.5,
+     5.75,
      1.25
     ],
     "scale": [
-     0.2977,
-     0.2977,
-     0.2977
+     0.6,
+     0.6,
+     0.6
     ]
    },
    "thirdperson_righthand": {
@@ -7489,9 +7810,9 @@
      3
     ],
     "scale": [
-     0.3699,
-     0.3699,
-     0.3699
+     0.51,
+     0.51,
+     0.51
     ]
    },
    "ground": {
@@ -7547,9 +7868,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -7559,10 +7885,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -7597,7 +7928,7 @@
   },
   "icon": "data/tex/2510af0dbd94.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  },
  {
   "id": "splint",
@@ -7623,17 +7954,32 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -2.75,
+     -1,
      0
+    ],
+    "scale": [
+     1,
+     1,
+     1
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
      -2.75,
-     0.5
+     -0.5
     ],
     "scale": [
      0.55,
@@ -7688,9 +8034,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5,
      0
     ],
     "scale": [
@@ -7700,10 +8051,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -7738,7 +8094,7 @@
   },
   "icon": "data/tex/cda3b03a58d2.png",
   "quads": 36,
-  "group": "8589ddb645"
+  "group": "63c835f6ed"
  },
  {
   "id": "blood_draw_syringe",
@@ -7764,9 +8120,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5,
      0
     ],
     "scale": [
@@ -7776,10 +8137,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -7814,7 +8180,7 @@
   },
   "icon": "data/tex/cda3b03a58d2.png",
   "quads": 42,
-  "group": "16b3606c08"
+  "group": "5e8028028b"
  },
  {
   "id": "morphine",
@@ -7840,9 +8206,14 @@
     ]
    },
    "firstperson_righthand": {
+    "rotation": [
+     0,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -8,
+     -5.75,
      0
     ],
     "scale": [
@@ -7852,10 +8223,15 @@
     ]
    },
    "thirdperson_righthand": {
+    "rotation": [
+     40,
+     0,
+     0
+    ],
     "translation": [
      0,
-     -7,
-     0.25
+     -4,
+     -3
     ],
     "scale": [
      0.4,
@@ -7890,6 +8266,6 @@
   },
   "icon": "data/tex/3c69d44bc561.png",
   "quads": 42,
-  "group": "3054c41eff"
+  "group": "9e6d1fb48f"
  }
 ]
