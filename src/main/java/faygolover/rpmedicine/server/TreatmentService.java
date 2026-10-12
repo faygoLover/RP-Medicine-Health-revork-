@@ -860,6 +860,17 @@ public final class TreatmentService {
         Medical.changed(info.target());
     }
 
+    /** Выход игрока: забыть его незаконченные выборы, дозы, подтверждения и подсказки. */
+    public static void forget(ServerPlayer sp) {
+        UUID id = sp.getUUID();
+        ORGAN_PICKS.remove(id);
+        PENDING_DOSE.remove(id);
+        FORCE.remove(id);
+        LAST_HINT.remove(id);
+        HOLDS.remove(id);
+        HOLD_INFO.remove(id);
+    }
+
     /** Каждый тик: удержание, которое не продлевали, закончилось. */
     public static void tickHolds(net.minecraft.server.MinecraftServer server) {
         if (HOLDS.isEmpty()) return;

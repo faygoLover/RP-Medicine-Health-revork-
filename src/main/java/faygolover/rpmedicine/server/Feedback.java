@@ -13,6 +13,11 @@ public final class Feedback {
 
     private static final java.util.Map<java.util.UUID, Long> LAST_GROAN = new java.util.HashMap<>();
 
+    /** Выход игрока: забыть его записи. */
+    public static void forget(ServerPlayer sp) {
+        LAST_GROAN.remove(sp.getUUID());
+    }
+
     /** Стон от боли при ранении — не чаще раза в 3 секунды; громкость — ползунок «Голос» в настройках звука. */
     private static void groan(ServerPlayer sp, Injuries.Report rep) {
         if (rep.totalSeverity < 8 || Medical.isDown(sp)) return;

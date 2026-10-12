@@ -40,9 +40,18 @@ public final class DamageHandler {
 
     private static final SplittableRandom RANDOM = new SplittableRandom();
 
-    /** Урон, который должен убивать по-настоящему: /kill, пустота, наши типы смерти. */
+    /** Метка типов урона, которые убивают по-настоящему (разрыв Воронки в Zone Artifacts), если так в конфиге. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> TRUE_DEATH =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                    new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "true_death"));
+
+    /** Урон, который должен убивать по-настоящему: /kill, пустота, наши типы смерти, метка true_death (если включено). */
     public static boolean isTrueDeath(DamageSource src) {
-        return src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || DownedService.isOwnDeathType(src);
+        return src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || DownedService.isOwnDeathType(src) || isAnomalyTrueDeath(src);
+    }
+
+    static boolean isAnomalyTrueDeath(DamageSource src) {
+        return MedicalSettings.get().anomalyTrueDeath && src.is(TRUE_DEATH);
     }
 
     public static void onHurt(LivingHurtEvent event) {
@@ -54,8 +63,8 @@ public final class DamageHandler {
         }
         DamageSource src = event.getSource();
         // Пустота — смерть сразу: здоровье пациента каждый тик доливается до полного, и урон пустоты
-        // без этого не убивал (замечание живого теста 8).
-        if (src.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) {
+        // без этого не убивал (замечание живого теста 8). Так же — разрыв Воронки, если в конфиге включено anomaly_true_death.
+        if (src.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD) || isAnomalyTrueDeath(src)) {
             event.setAmount(Math.max(event.getAmount(), target.getMaxHealth() * 10));
             return;
         }
@@ -92,16 +101,43 @@ public final class DamageHandler {
         InjuryProfile prof = DamageRules.INSTANCE.profileFor(src);
         BodyPart part = null;
         double side = 0;
-        if (prof.location == InjuryProfile.Location.HIT_POINT) {
-            part = HitResolver.locate(target, src, target.getRandom());
-            amount = armor(target, part, src, amount);
-        } else if (prof.location == InjuryProfile.Location.EXPLOSION) {
-            side = HitResolver.sideOf(target, src);
-            amount = armorGeneric(target, src, amount);
-        } else if (prof.location != InjuryProfile.Location.NONE) {
-            amount = armorGeneric(target, src, amount);
+        double reach = -1;
+        java.util.Set<BodyPart> exposed = null;
+        switch (prof.location) {
+            case HIT_POINT -> {
+                part = HitResolver.locate(target, src, target.getRandom());
+                amount = armor(target, part, src, amount);
+            }
+            case EXPLOSION -> {
+                side = HitResolver.sideOf(target, src);
+                amount = armorGeneric(target, src, amount);
+            }
+            case FOCUS -> {
+                // Первая часть — по точке удара, если источник её знает (Тесла).
+                net.minecraft.world.phys.Vec3 p = HitResolver.hitPoint(target, src);
+                if (p != null) part = HitResolver.locate(target, p);
+                amount = armorGeneric(target, src, amount);
+            }
+            case BOTTOM_UP, EXTREMITIES -> {
+                net.minecraft.world.phys.Vec3 from = src.getSourcePosition();
+                if (prof.spreadFromSource && from != null && prof.location == InjuryProfile.Location.BOTTOM_UP) {
+                    // Струя из земли: докуда достаёт — по её верху над ступнями.
+                    reach = Math.max(0, Math.min(1, (from.y - target.getY()) / Math.max(0.1, target.getBbHeight())));
+                } else {
+                    reach = Injuries.spreadReach(prof, Injuries.exposure(m, prof, target.level().getGameTime() / 20.0));
+                }
+                amount = armorGeneric(target, src, amount);
+            }
+            // Открытые части: броня их не закрывает.
+            case EXPOSED -> {
+                exposed = HitResolver.exposedParts(target);
+                amount = effectsAndEnchantments(target, src, amount);
+            }
+            case NONE -> { }
+            default -> amount = armorGeneric(target, src, amount);
         }
-        applyInjury(target, m, prof, amount, part, side, src.getEntity());
+        boolean masked = prof.inhaled && GasMasks.worn(target);
+        applyInjury(target, m, prof, amount, new Injuries.Hit(part, side, reach, exposed, masked), src.getEntity());
         if (src.is(DamageTypeTags.IS_EXPLOSION)) VanillaEffects.onExplosion(target, m, amount);
         Profiler.recordOther(System.nanoTime() - t0);
     }
@@ -109,15 +145,21 @@ public final class DamageHandler {
     /** Применить урон к пациенту: мгновенная смерть или раны. Общий путь для обычного урона и пуль. */
     public static void applyInjury(LivingEntity target, MedicalState m, InjuryProfile prof, double amount, BodyPart part, double side,
                                    @Nullable Entity killer) {
+        applyInjury(target, m, prof, amount, Injuries.Hit.of(part, side), killer);
+    }
+
+    public static void applyInjury(LivingEntity target, MedicalState m, InjuryProfile prof, double amount, Injuries.Hit hit,
+                                   @Nullable Entity killer) {
         if (amount <= 0) return;
         Medical.markHurt(target);
         MedicalSettings s = MedicalSettings.get();
         PatientTraits traits = Medical.traits(target);
+        BodyPart part = hit.part();
         if (part != null && Injuries.isInstantlyLethal(part, amount, s) && m.down != MedicalState.Down.CLINICAL) {
-            Injuries.apply(m, prof, amount, part, side, traits, RANDOM.split(), s);
+            Injuries.apply(m, prof, amount, hit, traits, RANDOM.split(), s);
             DownedService.lethal(target, DownedService.FINISHED, killer);
         } else {
-            Injuries.Report rep = Injuries.apply(m, prof, amount, part, side, traits, RANDOM.split(), s);
+            Injuries.Report rep = Injuries.apply(m, prof, amount, hit, traits, RANDOM.split(), s);
             // Ранен в воде — грязная рана, выше шанс заражения (второй этап, п. 5.1).
             if (target.isInWater()) for (var w : rep.wounds) w.infectionRisk = Math.max(w.infectionRisk, s.dirtyWaterInfectionFactor);
             if (target instanceof ServerPlayer sp) Feedback.onInjury(sp, rep);

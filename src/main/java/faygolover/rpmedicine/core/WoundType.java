@@ -11,7 +11,9 @@ public enum WoundType {
     GUNSHOT("gunshot"),
     SHRAPNEL("shrapnel"),
     BURN("burn"),
-    BITE("bite");
+    BITE("bite"),
+    /** Обморожение (аномалии холода): заживает и лечится как ожог, но со своими числами. */
+    FROSTBITE("frostbite");
 
     public static final WoundType[] VALUES = values();
 
@@ -24,6 +26,11 @@ public enum WoundType {
     /** Проникающая рана: в груди даёт пневмоторакс, в груди и животе — внутреннее кровотечение. */
     public boolean isPenetrating() {
         return this == STAB || this == GUNSHOT || this == SHRAPNEL;
+    }
+
+    /** Ожог или обморожение: степени 1–3, мазь, без кровотечения. */
+    public boolean isThermal() {
+        return this == BURN || this == FROSTBITE;
     }
 
     public static Optional<WoundType> byId(String id) {

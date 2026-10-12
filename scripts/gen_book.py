@@ -171,10 +171,10 @@ entry("basics", "body", "minecraft:leather_boots", "Тело и движение
 
 # ---------------------------------------------------------- Раны
 entry("wounds", "types", "rpmedicine:hemostatic_gauze", "Виды ран и кровотечения", "Wounds and bleeding", [
-    T("Раны: **порез**, **колотая**, **огнестрельная**, **осколочная**, **ушиб**, **ожог** (II степени — с {{25}}, III — с {{55}} тяжести).\n\n"
+    T("Раны: **порез**, **колотая**, **огнестрельная**, **осколочная**, **ушиб**, **ожог** и **обморожение** (II степени — с {{25}}, III — с {{55}} тяжести; лечатся одинаково).\n\n"
       "Кровотечение:\n- слабое — до {{30}} мл/мин, само запекается за ~{{4}} мин;\n- среднее — до {{150}};\n- сильное — до {{300}};\n- **артериальное** — ~{{550}} мл/мин, только жгут или хирургия.\n\n"
       "**Внутреннее** кровотечение снаружи не видно: бледность, слабость, падает давление. Нужен хирург или ТХА.",
-      "Wounds: **cut**, **stab**, **gunshot**, **shrapnel**, **bruise**, **burn** (2nd degree from {{25}}, 3rd from {{55}} severity).\n\n"
+      "Wounds: **cut**, **stab**, **gunshot**, **shrapnel**, **bruise**, **burn** and **frostbite** (2nd degree from {{25}}, 3rd from {{55}} severity; treated alike).\n\n"
       "Bleeding:\n- slight — up to {{30}} ml/min, clots by itself in ~{{4}} min;\n- moderate — up to {{150}};\n- heavy — up to {{300}};\n- **arterial** — ~{{550}} ml/min, tourniquet or surgery only.\n\n"
       "**Internal** bleeding is invisible: pale, weak, falling pressure. Needs a surgeon or TXA."),
 ])
@@ -550,13 +550,10 @@ entry("gm", "commands", "minecraft:command_block", "Команды", "Commands",
       "**set <targets> <param> <value>** — blood, SpO₂, consciousness, temperature, organs, tolerance, nutrients, bullets..."),
     T("**time add <игроки> <время> [offline]** — прокрутить время лечения (заживление, жгут, некроз, сепсис).\n**food add <игроки> <время>** — прокрутить голод и жажду (с RP Culinary — его).\n"
       "**bed <цели> <x y z>** — уложить на койку.\n**card <игрок> <поле> <значение>** — поле медкарты.\n**stats [часы] / stats history <игрок>** — журнал.\n"
-      "**panel** — панель ГМа.\n**kit <набор> [игроки]** — выдать набор.\n**reload** — перечитать датапаки.",
+      "**panel** — панель ГМа.\n**reload** — перечитать датапаки.",
       "**time add <players> <time> [offline]** — fast-forward treatment time (healing, tourniquet, necrosis, sepsis).\n**food add <players> <time>** — fast-forward hunger and thirst (RP Culinary's, if installed).\n"
       "**bed <targets> <x y z>** — put on a bed.\n**card <player> <field> <value>** — a medical record field.\n**stats [hours] / stats history <player>** — the log.\n"
-      "**panel** — the GM panel.\n**kit <kit> [players]** — give a kit.\n**reload** — reload datapacks."),
-    T("Наборы: **field** (полевой медик), **resus** (реанимация и капельницы), **diag** (диагностика), **surgeon** (хирург), **transplant** (органы и протезы), **drugs** (все препараты), "
-      "**food**, **substances**, **gm**, **all**.",
-      "Kits: **field**, **resus** (resuscitation and IVs), **diag**, **surgeon**, **transplant** (organs and prostheses), **drugs**, **food**, **substances**, **gm**, **all**."),
+      "**panel** — the GM panel.\n**reload** — reload datapacks."),
 ], gm=True)
 entry("gm", "panel", "rpmedicine:gm_scanner", "Панель ГМа и сканер", "GM panel and scanner", [
     S("rpmedicine:gm_scanner", "Инструмент ведущего: ПКМ по игроку — полная панель с цифрами и правкой.", "Right-click a player — the full panel with numbers and editing."),

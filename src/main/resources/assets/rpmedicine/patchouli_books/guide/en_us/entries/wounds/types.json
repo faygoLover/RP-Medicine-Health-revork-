@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Wounds: $(l)cut$(), $(l)stab$(), $(l)gunshot$(), $(l)shrapnel$(), $(l)bruise$(), $(l)burn$() (2nd degree from $(cfg)25$(), 3rd from $(cfg)55$() severity)."
+      "text": "Wounds: $(l)cut$(), $(l)stab$(), $(l)gunshot$(), $(l)shrapnel$(), $(l)bruise$(), $(l)burn$() and $(l)frostbite$() (2nd degree from $(cfg)25$(), 3rd from $(cfg)55$() severity; treated alike)."
     },
     {
       "type": "patchouli:text",

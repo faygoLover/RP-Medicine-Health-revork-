@@ -49,7 +49,7 @@ for k, (ru, en) in pain_where.items(): t(f"rpmedicine.exam.complaint_pain_{k}", 
 
 wounds = {"bruise": ("Ушиб", "Bruise"), "cut": ("Порез", "Cut"), "stab": ("Колотая рана", "Stab wound"),
  "gunshot": ("Огнестрельная рана", "Gunshot wound"), "shrapnel": ("Осколочная рана", "Shrapnel wound"),
- "burn": ("Ожог", "Burn"), "bite": ("Укус", "Bite")}
+ "burn": ("Ожог", "Burn"), "bite": ("Укус", "Bite"), "frostbite": ("Обморожение", "Frostbite")}
 for k, (ru, en) in wounds.items(): t(f"rpmedicine.wound.{k}", ru, en)
 
 E = "rpmedicine.exam."
@@ -57,6 +57,7 @@ for k, ru, en in [
  ("wound", "Рана", "Wound"), ("wound_type", "%s", "%s"), ("wound_typed_severity", "%s, %s", "%s, %s"),
  ("severity_0", "лёгкая", "minor"), ("severity_1", "средняя", "moderate"), ("severity_2", "тяжёлая", "severe"), ("severity_3", "критическая", "critical"),
  ("burn_degree", "  ожог %s степени", "  degree %s burn"),
+ ("frostbite_degree", "  обморожение %s степени", "  degree %s frostbite"),
  ("dressing_bandage", "  перевязано бинтом", "  bandaged"), ("dressing_pressure", "  давящая повязка", "  pressure dressing"),
  ("dressing_hemostatic", "  гемостатик", "  hemostatic gauze"),
  ("bleeding", "Кровит", "Bleeding"), ("bleeding_heavy", "Сильно кровит", "Bleeding heavily"),
@@ -161,7 +162,7 @@ for k, ru, en in [
  ("rpmedicine.tooltip.charges", "Зарядов: %s", "Charges: %s"), ("rpmedicine.tooltip.container", "Ячеек: %s, только медицина", "%s slots, medical items only"),
  ("rpmedicine.search.title", "Обыск: %s", "Searching: %s"), ("rpmedicine.search.curios", "Снаряжение", "Equipment"),
  ("rpmedicine.cmd.not_patient", "Цель — не игрок и не тело", "Target is not a player or a body"),
- ("rpmedicine.cmd.bad_type", "Тип раны: bruise, cut, stab, gunshot, shrapnel, burn, bite", "Wound type: bruise, cut, stab, gunshot, shrapnel, burn, bite"),
+ ("rpmedicine.cmd.bad_type", "Тип раны: bruise, cut, stab, gunshot, shrapnel, burn, bite, frostbite", "Wound type: bruise, cut, stab, gunshot, shrapnel, burn, bite, frostbite"),
  ("rpmedicine.cmd.bad_part", "Часть тела: head, chest, abdomen, right_arm, left_arm, right_leg, left_leg, right_foot, left_foot", "Body part: head, chest, abdomen, right_arm, left_arm, right_leg, left_leg, right_foot, left_foot"),
  ("rpmedicine.cmd.bad_duration", "Длительность вида 30m, 2h, 1h30m, 600s", "Duration like 30m, 2h, 1h30m, 600s"),
  ("rpmedicine.cmd.reloaded", "RP Medicine: конфиг и датапак перечитаны", "RP Medicine: config and datapack reloaded"),

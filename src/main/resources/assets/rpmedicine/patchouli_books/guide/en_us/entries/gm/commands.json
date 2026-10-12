@@ -22,11 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)stats [hours] / stats history <player>$() — the log. $(l)panel$() — the GM panel. $(l)kit <kit> [players]$() — give a kit. $(l)reload$() — reload datapacks."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Kits: $(l)field$(), $(l)resus$() (resuscitation and IVs), $(l)diag$(), $(l)surgeon$(), $(l)transplant$() (organs and prostheses), $(l)drugs$(), $(l)food$(), $(l)substances$(), $(l)gm$(), $(l)all$()."
+      "text": "$(l)stats [hours] / stats history <player>$() — the log. $(l)panel$() — the GM panel. $(l)reload$() — reload datapacks."
     }
   ],
   "advancement": "rpmedicine:book/gm",

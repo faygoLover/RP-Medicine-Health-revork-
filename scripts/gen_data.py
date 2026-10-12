@@ -30,6 +30,10 @@ for tag in ["bypasses_armor", "bypasses_invulnerability", "bypasses_effects", "b
     write(f"{DATA}/minecraft/tags/damage_type/{tag}.json",
           {"replace": False, "values": [f"rpmedicine:{n}" for n in DEATH_TYPES]})
 
+# Метка «настоящая смерть» (docs/11_anomalies.md): урон с ней убивает и в режиме «без смерти», если в конфиге
+# включено anomaly_true_death. Наполняют другие моды (Zone Artifacts — разрыв Воронки).
+write(f"{DATA}/rpmedicine/tags/damage_type/true_death.json", {"replace": False, "values": []})
+
 # ---------------------------------------------------------------- damage_sources
 DS = f"{DATA}/rpmedicine/rpmedicine/damage_sources"
 rules = {
@@ -125,7 +129,7 @@ rules = {
 cmd = {
     "bruise": rules["melee_blunt"]["complications"], "cut": rules["melee_blade"]["complications"],
     "stab": rules["arrow"]["complications"], "gunshot": rules["gun/penetration"]["complications"],
-    "shrapnel": rules["explosion"]["complications"], "burn": {}, "bite": rules["bite"]["complications"],
+    "shrapnel": rules["explosion"]["complications"], "burn": {}, "bite": rules["bite"]["complications"], "frostbite": {},
 }
 for t, c in cmd.items():
     rules[f"command/{t}"] = {"wound": t, "location": "hit_point", "complications": c}

@@ -10,6 +10,7 @@
 - Две совместные проверки в игре (05–06.10) и живой тест с игроками (07.10, голая сборка, `run_live/`). Замечания живого теста (42) записаны в `docs/test_findings.md` и разобраны в `10_design_final.md` §5 — **не исправлены**.
 - Чек-лист `docs/testing_checklist.md`: пройдено 51 из 60 (дальше — п. 52, диабет).
 - Тесты: 154 юнит-теста ядра, 39 GameTest — проходили на 07.10.
+- **13.10.2026, 0.4.0 (блок 2, `RP Core/docs/02_blocks_2026-10-12.md`):** аномалии Zone Artifacts (`docs/11_anomalies.md`, «Как сделано»), убран `/rpmedicine kit`, `set … bodyfat` (жир тела) отдельно от нутриента `fat`, утечки таблиц по игрокам при выходе, GameTest и площадка не идут в релизный jar. В игре не проверено.
 - Впереди после багов: RP Core (слияние RP Perks, RP Stamina, RP Medicine, Кулинарии), голод «как в жизни», `/rptime` — сначала дизайн и согласование с автором.
 
 ## Сборка, запуск, тесты
@@ -104,8 +105,7 @@ RP Medicine 0.2.0 требует только **RP Core** (`rpcore`, сосед�
 - Сервер: `gradlew.bat runServer -Pwith_optional=true` (папка `run/`, офлайн-режим, `Dev` и `Patient` — операторы, EULA принята автором).
 - Клиенты: `gradlew.bat runClient -Pwith_optional=true -Pusername=Dev -Pquickplay=localhost` и то же с `Patient`.
 - Тестовая площадка: `python scripts/test_site.py` кладёт датапак `rpm_test` в `run/world/datapacks` (ванильные блоки вместо мебели госпиталя, вещества на мёде/борще/бумаге), потом в игре `/execute at Dev run function rpm_test:site`. RCON сервера разработки включён (порт 25575, пароль `rpmtest`).
-- **Живой тест с игроками** (с 07.10.2026): `python scripts/live_world.py` готовит `run_live/` (офлайн, порт 25565, RCON выключен, оператор `obj_a-001`, плоский мир с госпиталем и кнопками наборов; голая сборка — RP Medicine + RP Perks + Patchouli). Запуск: `gradlew.bat runServer -Plive=true`. Моды для игроков — `dist/RP Medicine тест/`.
-- Наборы предметов: `/rpmedicine kit <field|resus|diag|surgeon|transplant|drugs|substances|food|gm|all> [игроки]`.
+- **Живой тест с игроками** (с 07.10.2026): `python scripts/live_world.py` готовит `run_live/` (офлайн, порт 25565, RCON выключен, оператор `obj_a-001`, плоский мир с госпиталем и тестовыми кнопками; голая сборка — RP Medicine + RP Perks + Patchouli). Запуск: `gradlew.bat runServer -Plive=true`. Моды для игроков — `dist/RP Medicine тест/`.
 
 **Прочее**
 - CurseForge закрыт проверкой на ботов; описания модов — через `api.cfwidget.com`, файлы — Modrinth или `edge.forgecdn.net/files/<первые 4 цифры id>/<остаток>/<имя>`.

@@ -7,6 +7,7 @@ import faygolover.rpmedicine.core.MedicalState.Pneumo;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /** Превращение урона в раны и осложнения (п. 3 ТЗ). */
@@ -16,7 +17,7 @@ public final class Injuries {
     /** Что получилось от одного попадания по части тела. */
     public enum Outcome {
         WOUND, FRACTURE, OPEN_FRACTURE, RIB_FRACTURE, ARTERIAL, INTERNAL, FOREIGN_BODY, CONCUSSION,
-        KNOCKOUT, PNEUMOTHORAX, DRESSING_REOPENED, INSTANT_DEATH, DISLOCATION, ORGAN, AMPUTATION
+        KNOCKOUT, PNEUMOTHORAX, DRESSING_REOPENED, INSTANT_DEATH, DISLOCATION, ORGAN, AMPUTATION, FIBRILLATION
     }
 
     public static final class Report {
@@ -46,6 +47,20 @@ public final class Injuries {
 
     /** Доля урона по частям тела. */
     public record Share(BodyPart part, double fraction) {}
+
+    /**
+     * Что слой Minecraft знает об ударе.
+     * @param part      часть по точке удара (null — не определить)
+     * @param side      с какой стороны источник, от −1 (слева) до 1 (справа) — для взрыва
+     * @param reach     докуда доходит урон снизу (0–1 роста; меньше 0 — по правилу) — для BOTTOM_UP и EXTREMITIES
+     * @param exposed   части, не закрытые бронёй (null — все) — для EXPOSED
+     * @param breathingProtected надет противогаз: вдыхаемое не проходит
+     */
+    public record Hit(BodyPart part, double side, double reach, Set<BodyPart> exposed, boolean breathingProtected) {
+        public static Hit of(BodyPart part, double side) {
+            return new Hit(part, side, -1, null, false);
+        }
+    }
 
     /**
      * Добавляет рану: одинаковые раны без повязки на одной части сливаются (тяжесть складывается),
@@ -113,8 +128,14 @@ public final class Injuries {
         double partSev = s.overflowEnabled ? Math.min(sev, Math.max(0, avail)) : sev;
         double overflow = sev - partSev;
         boolean wasIntact = avail > 0;
-        Wound hit = partSev > 0 ? mergeWound(ps, prof.wound, partSev, s) : null;
+        // Вторая рана в той же части (Комета: ожог и ушиб) забирает свою долю тяжести.
+        double mainSev = prof.secondaryWound != null ? partSev * (1 - prof.secondaryShare) : partSev;
+        Wound hit = mainSev > 0 ? mergeWound(ps, prof.wound, mainSev, s) : null;
         if (hit != null) rep.wounds.add(hit);
+        if (prof.secondaryWound != null && partSev - mainSev > 0) {
+            Wound second = mergeWound(ps, prof.secondaryWound, partSev - mainSev, s);
+            if (second != null && !rep.wounds.contains(second)) rep.wounds.add(second);
+        }
         rep.outcomes.add(Outcome.WOUND);
         if (overflow > 0) overflow(m, part, overflow, wasIntact, rep, rnd, s);
 
@@ -224,8 +245,8 @@ public final class Injuries {
             rep.outcomes.add(Outcome.CONCUSSION);
         }
 
-        // Проникающая рана груди — открытый пневмоторакс.
-        if (s.pneumothoraxEnabled && part == BodyPart.CHEST && prof.wound.isPenetrating()
+        // Проникающая рана груди (или ударная волна, если так в правиле) — открытый пневмоторакс.
+        if (s.pneumothoraxEnabled && part == BodyPart.CHEST && (prof.wound.isPenetrating() || prof.pneumothoraxBlunt)
                 && m.pneumo == Pneumo.NONE && rnd.nextDouble() < prof.pneumothorax.at(sev)) {
             m.pneumo = Pneumo.OPEN;
             m.pneumoTimer = Physiology.lerp(s.pneumoSealMinSeconds, s.pneumoSealMaxSeconds, rnd.nextDouble());
@@ -295,24 +316,75 @@ public final class Injuries {
      */
     public static Report apply(MedicalState m, InjuryProfile prof, double damage, BodyPart hitPart, double explosionSideRight,
                                PatientTraits traits, RandomGenerator rnd, MedicalSettings s) {
+        return apply(m, prof, damage, Hit.of(hitPart, explosionSideRight), traits, rnd, s);
+    }
+
+    public static Report apply(MedicalState m, InjuryProfile prof, double damage, Hit hit, PatientTraits traits,
+                               RandomGenerator rnd, MedicalSettings s) {
         Report total = new Report();
         if (damage <= 0) return total;
-        if (prof.wound == null || prof.location == InjuryProfile.Location.NONE) {
-            applyPhysiologyOnly(m, prof, damage, s);
-        } else {
-            for (Share sh : distribute(prof, damage, hitPart, explosionSideRight, rnd)) {
+        applyPhysiology(m, prof, damage, hit.breathingProtected(), s);
+        if (prof.wound != null && prof.location != InjuryProfile.Location.NONE) {
+            for (Share sh : distribute(prof, damage, hit, rnd)) {
                 total.merge(hitPart(m, sh.part, damage * sh.fraction, prof, traits, rnd, s));
             }
+            // Электра и Тесла: остаток урона — боль по всему телу без ран (решение 11.10).
+            if (prof.location == InjuryProfile.Location.FOCUS && prof.focusShare < 1 && prof.restPainPerDamage > 0) {
+                m.painSpike(Math.min(100, damage * (1 - prof.focusShare) * prof.restPainPerDamage), prof.restPainSeconds);
+            }
         }
+        // Фибрилляция от тока — по тяжести всего удара, один бросок.
+        if (m.heart == MedicalState.Heart.NORMAL && !prof.fibrillation.isNever()
+                && rnd.nextDouble() < prof.fibrillation.at(damage * s.severityPerDamage * prof.severityMultiplier)) {
+            m.heart = MedicalState.Heart.FIBRILLATION;
+            m.fibrillationSeconds = 0;
+            total.outcomes.add(Outcome.FIBRILLATION);
+        }
+        // Риск заражения ран из правила (Ржавчина).
+        if (prof.infectionRisk != 1.0) for (Wound w : total.wounds) w.infectionRisk = Math.max(w.infectionRisk, prof.infectionRisk);
         afterInjury(m, total, damage, s, rnd);
         return total;
     }
 
     /** Утопление, голод, магия: без ран, прямо на физиологию. */
     public static void applyPhysiologyOnly(MedicalState m, InjuryProfile prof, double damage, MedicalSettings s) {
-        if (prof.spo2PerDamage != 0) m.spo2 = Physiology.clamp(m.spo2 - prof.spo2PerDamage * damage, 0, 100);
+        applyPhysiology(m, prof, damage, false, s);
+    }
+
+    /**
+     * Физиология правила: кислород, мозг, кровь, лёгкие, температура тела. Действует и вместе с ранами.
+     * В противогазе ({@code breathingProtected}) вдыхаемое ({@link InjuryProfile#inhaled}) не проходит.
+     */
+    public static void applyPhysiology(MedicalState m, InjuryProfile prof, double damage, boolean breathingProtected, MedicalSettings s) {
+        boolean breathes = !(prof.inhaled && breathingProtected);
+        if (breathes && prof.spo2PerDamage != 0) m.spo2 = Physiology.clamp(m.spo2 - prof.spo2PerDamage * damage, 0, 100);
         if (prof.brainPerDamage != 0) m.brain = Math.max(m.down == Down.CLINICAL ? 1 : 0.5, m.brain - prof.brainPerDamage * damage);
         if (prof.bloodPerDamage != 0) m.bloodVolume = Math.max(0, m.bloodVolume - prof.bloodPerDamage * damage);
+        if (breathes && prof.lungsPerDamage > 0 && s.organsEnabled) m.damageOrgan(Organ.LUNGS, prof.lungsPerDamage * damage);
+        if (prof.bodyTempPerDamage != 0)
+            m.bodyTemp = Physiology.clamp(m.bodyTemp + prof.bodyTempPerDamage * damage, MIN_BODY_TEMP, MAX_BODY_TEMP);
+    }
+
+    /** Пределы температуры тела от урона жаром и холодом, °C. */
+    static final double MIN_BODY_TEMP = 28.0;
+    static final double MAX_BODY_TEMP = 43.0;
+
+    /**
+     * Секунд под непрерывным уроном этого правила (Жарка, Иней): перерыв дольше {@code spreadResetSeconds}
+     * или другое правило — счёт заново. {@code now} — секунды (игровое время).
+     */
+    public static double exposure(MedicalState m, InjuryProfile prof, double now) {
+        if (!prof.id.equals(m.exposureRule) || now < m.exposureLast || now - m.exposureLast > prof.spreadResetSeconds) {
+            m.exposureRule = prof.id;
+            m.exposureStart = now;
+        }
+        m.exposureLast = now;
+        return now - m.exposureStart;
+    }
+
+    /** Докуда доходит урон снизу (0–1) после стольких секунд под ним. */
+    public static double spreadReach(InjuryProfile prof, double exposureSeconds) {
+        return Physiology.clamp(prof.spreadStart + prof.spreadPerSecond * exposureSeconds, 0, 1);
     }
 
     /** Адреналин при ранении и сокращение таймера у лежачего. */
@@ -328,7 +400,13 @@ public final class Injuries {
 
     /** Как делится урон между частями тела для способов, отличных от точки попадания. */
     public static List<Share> distribute(InjuryProfile prof, double damage, BodyPart hitPart, double sideRight, RandomGenerator rnd) {
+        return distribute(prof, damage, Hit.of(hitPart, sideRight), rnd);
+    }
+
+    public static List<Share> distribute(InjuryProfile prof, double damage, Hit hit, RandomGenerator rnd) {
         List<Share> out = new ArrayList<>();
+        BodyPart hitPart = hit.part();
+        double sideRight = hit.side();
         switch (prof.location) {
             case HIT_POINT -> out.add(new Share(hitPart != null ? hitPart : randomPart(rnd), 1.0));
             case HEAD -> out.add(new Share(BodyPart.HEAD, 1.0));
@@ -376,9 +454,67 @@ public final class Injuries {
                 for (BodyPart p : chosen) out.add(new Share(p, 1.0 / chosen.size()));
             }
             case RANDOM -> out.add(new Share(randomPart(rnd), 1.0));
+            case LOWER_LEGS -> {
+                out.add(new Share(BodyPart.RIGHT_FOOT, 0.3));
+                out.add(new Share(BodyPart.LEFT_FOOT, 0.3));
+                out.add(new Share(BodyPart.RIGHT_LEG, 0.2));
+                out.add(new Share(BodyPart.LEFT_LEG, 0.2));
+            }
+            case BOTTOM_UP -> layered(out, BOTTOM_UP_LEVELS, reach(prof, hit));
+            case EXTREMITIES -> layered(out, EXTREMITY_LEVELS, reach(prof, hit));
+            case FOCUS -> {
+                int n = Math.max(1, prof.focusPartsMin);
+                if (prof.focusPartsMax > n) n += rnd.nextInt(prof.focusPartsMax - n + 1);
+                List<BodyPart> chosen = new ArrayList<>();
+                chosen.add(hitPart != null ? hitPart : randomPart(rnd));
+                for (int i = 0; i < 20 && chosen.size() < n; i++) {
+                    BodyPart p = randomPart(rnd);
+                    if (!chosen.contains(p)) chosen.add(p);
+                }
+                double share = Physiology.clamp(prof.focusShare, 0, 1);
+                for (BodyPart p : chosen) out.add(new Share(p, share / chosen.size()));
+            }
+            case EXPOSED -> {
+                List<BodyPart> open = new ArrayList<>();
+                for (BodyPart p : BodyPart.VALUES) if (hit.exposed() == null || hit.exposed().contains(p)) open.add(p);
+                for (BodyPart p : open) out.add(new Share(p, 1.0 / open.size()));
+            }
             case NONE -> { }
         }
         return out;
+    }
+
+    /** Слой тела: с какой высоты (доля роста) он начинается и какие части в нём. */
+    private record Level(double from, BodyPart... parts) {}
+
+    /** Снизу вверх: стопы, ноги, живот с опущенными руками, грудь, голова. */
+    private static final Level[] BOTTOM_UP_LEVELS = {
+            new Level(0, BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT),
+            new Level(0.10, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG),
+            new Level(0.45, BodyPart.ABDOMEN, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM),
+            new Level(0.60, BodyPart.CHEST),
+            new Level(0.80, BodyPart.HEAD)};
+    /** Холод: кисти и стопы, потом ноги, туловище, голова (та же шкала 0–1). */
+    private static final Level[] EXTREMITY_LEVELS = {
+            new Level(0, BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM),
+            new Level(0.45, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG),
+            new Level(0.60, BodyPart.ABDOMEN, BodyPart.CHEST),
+            new Level(0.80, BodyPart.HEAD)};
+
+    private static double reach(InjuryProfile prof, Hit hit) {
+        return hit.reach() >= 0 ? hit.reach() : Physiology.clamp(prof.spreadStart, 0, 1);
+    }
+
+    /** Слои ниже {@code reach}; нижний получает больше всех (вес слоя — сколько слоёв задето от него и выше). */
+    private static void layered(List<Share> out, Level[] levels, double reach) {
+        int k = 1;
+        while (k < levels.length && levels[k].from < reach) k++;
+        double total = 0;
+        for (int i = 0; i < k; i++) total += k - i;
+        for (int i = 0; i < k; i++) {
+            double w = (k - i) / total / levels[i].parts.length;
+            for (BodyPart p : levels[i].parts) out.add(new Share(p, w));
+        }
     }
 
     /** Случайная часть с весом по площади: туловище и ноги чаще. */

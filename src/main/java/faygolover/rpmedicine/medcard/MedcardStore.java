@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -29,7 +28,8 @@ public final class MedcardStore {
     private MedcardStore() {}
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final Map<UUID, Medcard> CACHE = new HashMap<>();
+    /** Потокобезопасная: выгрузку делает поток записи (см. {@link #forgetOffline}). */
+    private static final Map<UUID, Medcard> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static ExecutorService writer;
 
     private static Path dir(MinecraftServer server) {
@@ -90,6 +90,22 @@ public final class MedcardStore {
     /** Выход игрока: в следующий вход снова можно попросить снимок, если его так и нет. */
     public static void forgetPhotoRequest(UUID uuid) {
         PHOTO_ASKED.remove(uuid);
+    }
+
+    /**
+     * Выход игрока: убрать из кэша его карту и карты всех, кого нет в сети (их открывали медики). Каждая правка карты
+     * сразу записывается, поэтому кэш можно сбросить — но только после записей, которые ещё в очереди.
+     */
+    public static synchronized void forgetOffline(MinecraftServer server, UUID leaving) {
+        java.util.List<UUID> gone = new java.util.ArrayList<>();
+        for (UUID u : CACHE.keySet()) if (u.equals(leaving) || server.getPlayerList().getPlayer(u) == null) gone.add(u);
+        if (gone.isEmpty()) return;
+        if (writer == null) {
+            gone.forEach(CACHE::remove);
+            return;
+        }
+        // Без блокировки класса: shutdown() ждёт поток записи, держа её.
+        writer.submit(() -> gone.forEach(CACHE::remove));
     }
 
     @Nullable

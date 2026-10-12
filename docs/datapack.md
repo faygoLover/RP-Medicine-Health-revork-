@@ -31,10 +31,47 @@
 ```
 
 - Правило подходит, если тип урона есть в `damage_types` и (если заданы) предмет в главной руке атакующего — в `attacker_items`, атакующий — в `attacker_entities`. Из подходящих берётся правило с наибольшим `priority`. Ничего не подошло — `rpmedicine:default`.
-- `wound`: `bruise`, `cut`, `stab`, `gunshot`, `shrapnel`, `burn`, `bite` или `none` (без ран, только `physiology` — утопление, голод, магия).
-- `location`: `hit_point` (по точке удара), `fall`, `explosion`, `fire`, `lava`, `random`, `head`, `legs`, `chest`.
+- `wound`: `bruise`, `cut`, `stab`, `gunshot`, `shrapnel`, `burn`, `bite`, `frostbite` или `none` (без ран, только `physiology` — утопление, голод, магия).
+- `location`: `hit_point` (по точке удара), `fall`, `explosion`, `fire`, `lava`, `random`, `head`, `legs`, `chest`, а для аномалий (с 0.4.0):
+  - `lower_legs` — стопы и голени;
+  - `bottom_up` — снизу вверх: стопы, ноги, живот с руками, грудь, голова; нижние части получают больше;
+  - `extremities` — кисти и стопы, потом ноги, туловище, голова;
+  - `focus` — доля урона в 1–2 части (первая — по точке удара, если она есть), остаток — боль без ран;
+  - `exposed` — части, не закрытые бронёй (если закрыто всё — ран нет).
 - Тяжесть раны = урон × 5 × `severity_multiplier`. Шанс осложнения = `(тяжесть − min_severity) × per_severity`, не больше `max`.
 - Правила без `damage_types` вызываются по id: `rpmedicine:gun/penetration`, `gun/plate`, `gun/plate_heavy`, `gun/ricochet`, `gun/helmet` (исход пули TaCZ), `command/<тип>` (команда `injure`).
+- `physiology` действует и вместе с ранами.
+
+Поля для аномалий (с 0.4.0, пример правил — Zone Artifacts, `data/fl_zone_arts/rpmedicine/damage_sources/`):
+
+```json
+{
+  "wound": "burn", "location": "focus",
+  "focus_parts": [1, 2], "focus_share": 0.6, "rest_pain_per_damage": 6, "rest_pain_seconds": 15,
+  "spread": {"start": 0.3, "per_second": 0.05, "reset_seconds": 3, "from_source": false},
+  "secondary_wound": "bruise", "secondary_share": 0.4,
+  "infection_risk": 2.0,
+  "complications": {
+    "fibrillation": {"min_severity": 5, "per_severity": 0.002, "max": 0.05},
+    "pneumothorax": {"min_severity": 20, "per_severity": 0.01, "max": 0.3, "blunt": true}
+  },
+  "physiology": {"lungs_per_damage": 1.0, "spo2_per_damage": 2.0, "inhaled": true, "body_temp_per_damage": 0.05}
+}
+```
+
+- `focus_*` (для `focus`): сколько частей принимают удар, какая доля урона уходит в них ранами; остаток — боль без ран
+  (`rest_pain_per_damage` на единицу урона, держится `rest_pain_seconds`).
+- `spread` (для `bottom_up` и `extremities`): докуда доходит урон по шкале 0–1 роста. `start` — сразу, `per_second` —
+  прибавка за каждую секунду непрерывного урона этого правила (перерыв дольше `reset_seconds` — заново). `from_source` —
+  для `bottom_up`: докуда — по высоте источника урона над ступнями (струя из земли).
+- `secondary_wound` и `secondary_share` — вторая рана в той же части (ожог и ушиб).
+- `infection_risk` — риск заражения ран от этого урона (1 — обычный).
+- `fibrillation` — шанс фибрилляции сердца по тяжести всего удара. `pneumothorax.blunt` — пневмоторакс и без проникающей раны.
+- `lungs_per_damage` — урон лёгким (орган); `body_temp_per_damage` — сдвиг температуры тела, °C (минус — холод);
+  `inhaled` — вдыхается: в противогазе (`gas_masks` в конфиге, слот головы и слоты Curios `gas_mask_curios_slots`)
+  кислород и лёгкие не страдают, кожа — страдает.
+- Метка типов урона `#rpmedicine:true_death`: такой урон убивает по-настоящему и в режиме «без смерти», если в конфиге
+  включено `anomaly_true_death` (по умолчанию выключено).
 
 ## items — свойства наших предметов
 `data/<ns>/rpmedicine/items/<имя>.json`

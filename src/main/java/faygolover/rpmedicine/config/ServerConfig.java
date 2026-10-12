@@ -57,6 +57,9 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue MONITOR_MIN_LEVEL;
     public static final ForgeConfigSpec.DoubleValue MONITOR_VIEW_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue RANDOM_BLOOD_TYPE;
+    // Аномалии
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GAS_MASKS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GAS_MASK_CURIOS_SLOTS;
 
     static {
         B.comment("RP Medicine — серверный конфиг. Все значения по умолчанию — из ТЗ первого этапа.").push("general");
@@ -75,6 +78,23 @@ public final class ServerConfig {
         VANILLA_HEAL_BOOST_SECONDS = B.comment("Лечение от зелий и чужих модов не лечит, а ускоряет заживление: секунд ускорения на единицу лечения.").defineInRange("vanilla_heal_boost_seconds", 30.0, 0.0, 3600.0);
         PROTECTED_ARMOR_EFFECT = B.comment("Доля ванильного снижения урона броней, если попали в закрытую часть (1 — как в ванилле).").defineInRange("armor_effect", 1.0, 0.0, 2.0);
         WARN_CONFLICTS = B.comment("Предупреждать в логе о конфликтующих модах (Tactical Medicine, Player Revive).").define("warn_conflicts", true);
+        B.pop();
+
+        B.comment("Аномалии Zone Artifacts и прочий урон из других модов (docs/11_anomalies.md).").push("anomalies");
+        bind("anomalyTrueDeath", "Урон с меткой rpmedicine:true_death (разрыв Воронки в Zone Artifacts) убивает по-настоящему, в том числе в режиме «без смерти».");
+        GAS_MASKS = B.comment("Противогазы: id предметов или теги (#мод:тег). В противогазе вдыхаемый урон (кислотный туман, химические облака) не проходит в лёгкие, ожоги кожи — проходят. Считаются слот головы и слоты Curios ниже.")
+                .defineListAllowEmpty(List.of("gas_masks"), () -> List.of(
+                        "survival_instinct:gas_mask_helmet", "zombie_extreme:gas_mask_helmet", "scpo:gas_mask_helmet",
+                        "selfexpression:gas_mask_helmet", "selfexpression:respirator_helmet", "soviet:adc_gasmask",
+                        "survivorsarsenal:gas_mask", "tacz_tactical_breaching:gas_mask",
+                        "marbledsarsenal:black_gp5_gas_mask", "marbledsarsenal:white_gp5_gas_mask",
+                        "marbledsarsenal:cm6m_gas_mask", "marbledsarsenal:cm7m_gas_mask", "marbledsarsenal:cm8m_gas_mask",
+                        "marbledsarsenal:helmet_cm6m_gas_mask", "marbledsarsenal:helmet_cm7m_gas_mask", "marbledsarsenal:helmet_cm8m_gas_mask",
+                        "marbledsarsenal:olive_helmet_cm6m_gas_mask", "marbledsarsenal:olive_helmet_cm7m_gas_mask", "marbledsarsenal:olive_helmet_cm8m_gas_mask",
+                        "marbledsarsenal:un_helmet_cm6m_gas_mask", "marbledsarsenal:un_helmet_cm7m_gas_mask", "marbledsarsenal:un_helmet_cm8m_gas_mask"),
+                        o -> o instanceof String);
+        GAS_MASK_CURIOS_SLOTS = B.comment("Слоты Curios, где противогаз тоже считается надетым (лицо, маска).")
+                .defineListAllowEmpty(List.of("gas_mask_curios_slots"), () -> List.of("face", "mask", "head"), o -> o instanceof String);
         B.pop();
 
         B.comment("Раны (п. 3.1).").push("wounds");
@@ -96,6 +116,8 @@ public final class ServerConfig {
         bind("internalBleedDecayPerMinute", "Внутреннее кровотечение само спадает на эту долю в минуту.");
         bind("burnDegree2", "Ожог тяжелее этого — вторая степень.");
         bind("burnDegree3", "Ожог тяжелее этого — третья степень.");
+        bind("frostbiteDegree2", "Обморожение тяжелее этого — вторая степень.");
+        bind("frostbiteDegree3", "Обморожение тяжелее этого — третья степень.");
         bind("instantDeathHeadDamage", "Попадание в голову сильнее этого урона убивает сразу (0 — выключено; по умолчанию нокдаун наступает, когда голова разрушена).");
         bind("instantDeathDamage", "Любое попадание сильнее этого урона убивает сразу (0 — выключено).");
         bind("overflowEnabled", "Урон по разрушенной части (целостность 0) переходит на остальное тело, как в Tarkov.");

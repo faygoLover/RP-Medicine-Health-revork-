@@ -117,6 +117,21 @@ public final class HitResolver {
         return locate(target, p);
     }
 
+    /** Части тела, не закрытые бронёй: голова — шлем, туловище и руки — нагрудник, ноги — поножи, стопы — ботинки. */
+    public static java.util.Set<BodyPart> exposedParts(LivingEntity target) {
+        java.util.EnumSet<BodyPart> out = java.util.EnumSet.noneOf(BodyPart.class);
+        for (BodyPart p : BodyPart.VALUES) {
+            net.minecraft.world.entity.EquipmentSlot slot = switch (p.kind) {
+                case HEAD -> net.minecraft.world.entity.EquipmentSlot.HEAD;
+                case TORSO, ARM -> net.minecraft.world.entity.EquipmentSlot.CHEST;
+                case LEG -> net.minecraft.world.entity.EquipmentSlot.LEGS;
+                case FOOT -> net.minecraft.world.entity.EquipmentSlot.FEET;
+            };
+            if (target.getItemBySlot(slot).isEmpty()) out.add(p);
+        }
+        return out;
+    }
+
     /** С какой стороны источник: от −1 (слева) до 1 (справа) — для взрыва. */
     public static double sideOf(LivingEntity target, DamageSource src) {
         Vec3 pos = src.getSourcePosition();

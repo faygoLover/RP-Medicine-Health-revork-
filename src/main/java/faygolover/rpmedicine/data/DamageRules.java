@@ -131,10 +131,42 @@ public final class DamageRules extends SimpleJsonResourceReloadListener {
         if (c.has("concussion") && c.get("concussion").isJsonObject())
             p.concussionPerSeverity = GsonHelper.getAsDouble(c.getAsJsonObject("concussion"), "amount_per_severity", 2.0);
         p.pneumothorax = chance(c, "pneumothorax");
+        if (c.has("pneumothorax") && c.get("pneumothorax").isJsonObject())
+            p.pneumothoraxBlunt = GsonHelper.getAsBoolean(c.getAsJsonObject("pneumothorax"), "blunt", false);
+        p.fibrillation = chance(c, "fibrillation");
+        if (o.has("secondary_wound")) {
+            String sw = GsonHelper.getAsString(o, "secondary_wound");
+            p.secondaryWound = WoundType.byId(sw).orElseThrow(() -> new IllegalArgumentException("неизвестный тип раны " + sw));
+            p.secondaryShare = Math.max(0, Math.min(1, GsonHelper.getAsDouble(o, "secondary_share", 0.5)));
+        }
+        p.infectionRisk = GsonHelper.getAsDouble(o, "infection_risk", 1.0);
+        // focus: Электра, Тесла.
+        if (o.has("focus_parts")) {
+            JsonElement fp = o.get("focus_parts");
+            if (fp.isJsonArray() && fp.getAsJsonArray().size() >= 2) {
+                p.focusPartsMin = fp.getAsJsonArray().get(0).getAsInt();
+                p.focusPartsMax = fp.getAsJsonArray().get(1).getAsInt();
+            } else {
+                p.focusPartsMin = p.focusPartsMax = fp.isJsonArray() ? fp.getAsJsonArray().get(0).getAsInt() : fp.getAsInt();
+            }
+            p.focusPartsMax = Math.max(p.focusPartsMin, p.focusPartsMax);
+        }
+        p.focusShare = GsonHelper.getAsDouble(o, "focus_share", p.focusShare);
+        p.restPainPerDamage = GsonHelper.getAsDouble(o, "rest_pain_per_damage", p.restPainPerDamage);
+        p.restPainSeconds = GsonHelper.getAsDouble(o, "rest_pain_seconds", p.restPainSeconds);
+        // spread: снизу вверх и от кистей и стоп.
+        JsonObject sp = GsonHelper.getAsJsonObject(o, "spread", new JsonObject());
+        p.spreadStart = GsonHelper.getAsDouble(sp, "start", p.spreadStart);
+        p.spreadPerSecond = GsonHelper.getAsDouble(sp, "per_second", p.spreadPerSecond);
+        p.spreadResetSeconds = GsonHelper.getAsDouble(sp, "reset_seconds", p.spreadResetSeconds);
+        p.spreadFromSource = GsonHelper.getAsBoolean(sp, "from_source", false);
         JsonObject ph = GsonHelper.getAsJsonObject(o, "physiology", new JsonObject());
         p.spo2PerDamage = GsonHelper.getAsDouble(ph, "spo2_per_damage", 0);
         p.brainPerDamage = GsonHelper.getAsDouble(ph, "brain_per_damage", 0);
         p.bloodPerDamage = GsonHelper.getAsDouble(ph, "blood_per_damage", 0);
+        p.lungsPerDamage = GsonHelper.getAsDouble(ph, "lungs_per_damage", 0);
+        p.bodyTempPerDamage = GsonHelper.getAsDouble(ph, "body_temp_per_damage", 0);
+        p.inhaled = GsonHelper.getAsBoolean(ph, "inhaled", false);
         return new Rule(id, GsonHelper.getAsInt(o, "priority", 0),
                 Matcher.parse(o.get("damage_types"), Registries.DAMAGE_TYPE),
                 Matcher.parse(o.get("attacker_items"), Registries.ITEM),

@@ -29,6 +29,22 @@ public final class CuriosCompat {
                 .map(top.theillusivec4.curios.api.SlotResult::stack).orElse(ItemStack.EMPTY);
     }
 
+    /** Надет ли в одном из слотов {@code slots} предмет, подходящий под {@code test} (противогаз). */
+    public static boolean wornIn(LivingEntity e, List<? extends String> slots, java.util.function.Predicate<ItemStack> test) {
+        ICuriosItemHandler h = CuriosApi.getCuriosInventory(e).resolve().orElse(null);
+        if (h == null) return false;
+        for (String slot : slots) {
+            ICurioStacksHandler sh = h.getCurios().get(slot);
+            if (sh == null) continue;
+            IDynamicStackHandler stacks = sh.getStacks();
+            for (int i = 0; i < stacks.getSlots(); i++) {
+                ItemStack s = stacks.getStackInSlot(i);
+                if (!s.isEmpty() && test.test(s)) return true;
+            }
+        }
+        return false;
+    }
+
     /** Переносит предметы Curios игрока в заглушку и очищает слоты игрока. */
     public static void moveToStub(LivingEntity player, BodyStubEntity stub) {
         ICuriosItemHandler h = CuriosApi.getCuriosInventory(player).resolve().orElse(null);

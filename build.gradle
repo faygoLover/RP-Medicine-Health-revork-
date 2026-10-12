@@ -183,6 +183,9 @@ tasks.named('jar', Jar).configure {
         ])
     }
 
+    // В сборку для игроков не идут игровые тесты и их площадка (ревью 11.10, п. 4); для разработки они остаются.
+    exclude 'faygolover/rpmedicine/gametest/**', 'data/rpmedicine/structures/**'
+
     finalizedBy 'reobfJar'
 }
 

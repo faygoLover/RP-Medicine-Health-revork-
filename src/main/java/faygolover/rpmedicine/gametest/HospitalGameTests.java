@@ -482,7 +482,7 @@ public final class HospitalGameTests {
         medic.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(faygolover.rpmedicine.registry.ModItems.BANDAGE.get(), 2));
         faygolover.rpmedicine.server.TreatmentService.startWithItem(medic, patient, 0, null);
         // История: снимки раз в 10 секунд.
-        for (int i = 0; i < 3; i++) faygolover.rpmedicine.stats.History.record(patient.getUUID(), m(patient));
+        for (int i = 0; i < 3; i++) faygolover.rpmedicine.stats.History.record(patient.getServer(), patient.getUUID(), m(patient));
         h.runAfterDelay(120, () -> {
             var summary = faygolover.rpmedicine.stats.StatsService.summary(server, medic.getUUID(), medic.getGameProfile().getName(), 1);
             h.assertTrue(summary.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc

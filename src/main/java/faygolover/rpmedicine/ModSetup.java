@@ -143,9 +143,17 @@ public final class ModSetup {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         StubService.onLogout(sp);
         ExamService.onLogout(sp);
-        faygolover.rpmedicine.stats.History.save(sp.server, sp.getUUID());
+        faygolover.rpmedicine.stats.History.saveAndForget(sp.server, sp.getUUID());
         faygolover.rpmedicine.integration.voice.VoiceState.remove(sp.getUUID());
         faygolover.rpmedicine.medcard.MedcardStore.forgetPhotoRequest(sp.getUUID());
+        faygolover.rpmedicine.medcard.MedcardStore.forgetOffline(sp.server, sp.getUUID());
+        // Таблицы по игрокам, которые иначе росли бы до перезапуска сервера (ревью 11.10, п. 7).
+        faygolover.rpmedicine.server.MedicineXp.forget(sp);
+        faygolover.rpmedicine.server.SubstanceService.forget(sp);
+        faygolover.rpmedicine.hospital.IvStandService.forget(sp);
+        faygolover.rpmedicine.server.TreatmentService.forget(sp);
+        faygolover.rpmedicine.server.VialService.forget(sp);
+        faygolover.rpmedicine.server.Feedback.forget(sp);
     }
 
     /** Смерть: после возрождения здоровье чистое; что сохранить — по конфигу (п. 5.6 ТЗ). */

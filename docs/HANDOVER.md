@@ -53,7 +53,6 @@ gradlew.bat runServer -Plive=true          # сервер живого тест�
 - После правки данных: `python scripts/gen_data.py`, `python scripts/gen_lang.py`, `python scripts/gen_book.py`. Сгенерированное коммитится, руками JSON в `src/main/resources` не править.
 - Модели и картинки предметов/блоков — `scripts/item_art.py`, `hospital_art.py`, `iv_stand_art.py`, `art_drawn.py`, `status_icons.py`.
 - Тестовая площадка в dev-мире: `python scripts/test_site.py` (датапак `rpm_test`), в игре `/execute at Dev run function rpm_test:site`.
-- Наборы: `/rpmedicine kit <field|resus|diag|surgeon|transplant|drugs|substances|food|gm|all> [игроки]`.
 
 ### Живой тест с игроками
 - `python scripts/live_world.py` — готовит `run_live/`: офлайн-режим, порт **25565**, RCON выключен, OP — `obj_a-001` (ник автора), плоский мир с госпиталем из наших блоков и стойками кнопок (наборы, лечение, уровни, время). Мир строится датапаком при первом запуске; потом `--clean` (убрать датапак). Пересобрать мир: удалить `run_live/world`, `live_world.py --rcon`, запустить, затем `--clean` и `--no-rcon`.

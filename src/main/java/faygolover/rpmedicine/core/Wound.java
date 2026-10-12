@@ -109,10 +109,11 @@ public final class Wound {
         bandageBoost = false;
     }
 
-    /** Степень ожога 1–3. */
+    /** Степень ожога или обморожения 1–3. */
     public int burnDegree(MedicalSettings s) {
-        if (severity >= s.burnDegree3) return 3;
-        if (severity >= s.burnDegree2) return 2;
+        boolean frost = type == WoundType.FROSTBITE;
+        if (severity >= (frost ? s.frostbiteDegree3 : s.burnDegree3)) return 3;
+        if (severity >= (frost ? s.frostbiteDegree2 : s.burnDegree2)) return 2;
         return 1;
     }
 

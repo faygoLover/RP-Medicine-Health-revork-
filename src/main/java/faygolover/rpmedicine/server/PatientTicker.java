@@ -64,7 +64,7 @@ public final class PatientTicker {
         int step = Math.max(1, s.stepTicks);
         int t = ++d.ticks + sp.getId();
         // История состояния для ГМа: снимок раз в 10 секунд (второй этап, п. 11.1).
-        if (t % faygolover.rpmedicine.stats.History.PERIOD_TICKS == 0) faygolover.rpmedicine.stats.History.record(sp.getUUID(), m);
+        if (t % faygolover.rpmedicine.stats.History.PERIOD_TICKS == 0) faygolover.rpmedicine.stats.History.record(sp.server, sp.getUUID(), m);
         if (t % 600 == 0) SurgeryService.tickMask(sp);
         if (t % step != 0) return;
 
@@ -116,7 +116,7 @@ public final class PatientTicker {
     public static void tickStub(BodyStubEntity stub) {
         MedicalSettings s = MedicalSettings.get();
         if ((stub.tickCount + stub.getId()) % faygolover.rpmedicine.stats.History.PERIOD_TICKS == 0)
-            faygolover.rpmedicine.stats.History.record(stub.ownerId(), stub.state());
+            faygolover.rpmedicine.stats.History.record(stub.getServer(), stub.ownerId(), stub.state());
         int step = Math.max(1, s.stepTicks);
         if ((stub.tickCount + stub.getId()) % step != 0) return;
         MedicalState m = stub.state();

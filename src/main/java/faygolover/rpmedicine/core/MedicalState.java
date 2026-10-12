@@ -184,6 +184,10 @@ public final class MedicalState {
     public final java.util.LinkedHashMap<String, DrugLevels.Level> drugLevels = new java.util.LinkedHashMap<>();
     /** Эффекты от препаратов в крови — пересчитываются каждый шаг. */
     public final java.util.EnumMap<DrugEffect, Double> pkEffects = new java.util.EnumMap<>(DrugEffect.class);
+    /** Непрерывный урон одного правила (Жарка, Иней): какое правило, когда начался и когда был последний удар, секунды. Не сохраняется. */
+    public String exposureRule;
+    public double exposureStart;
+    public double exposureLast;
 
     public MedicalState() {
         for (BodyPart p : BodyPart.VALUES) parts[p.ordinal()] = new BodyPartState(p);

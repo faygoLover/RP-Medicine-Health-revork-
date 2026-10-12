@@ -26,6 +26,11 @@ public final class VialService {
 
     private static final Map<UUID, Long> PENDING = new HashMap<>();
 
+    /** Выход игрока: набор из флакона не закончен — забыть. */
+    public static void forget(ServerPlayer sp) {
+        PENDING.remove(sp.getUUID());
+    }
+
     /** Шприц и флакон в руках — да. */
     public static boolean canDraw(ServerPlayer sp) {
         return sp.getMainHandItem().is(ModItems.SYRINGE.get()) && ModItems.isVial(sp.getOffhandItem());

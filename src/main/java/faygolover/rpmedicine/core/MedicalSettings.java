@@ -18,6 +18,8 @@ public final class MedicalSettings {
     // ---------------- Общие ----------------
     /** Режим «без смерти»: вместо смерти — клиническая смерть. */
     public boolean noDeathMode = false;
+    /** Урон с меткой {@code rpmedicine:true_death} (разрыв Воронки) убивает по-настоящему, и в режиме «без смерти». */
+    public boolean anomalyTrueDeath = false;
     /** Шаг пересчёта физиологии, тики. */
     public int stepTicks = 10;
 
@@ -49,6 +51,9 @@ public final class MedicalSettings {
     /** Ожог: тяжесть до этого порога — первая степень, до второго — вторая, выше — третья. */
     public double burnDegree2 = 25.0;
     public double burnDegree3 = 55.0;
+    /** Обморожение: то же для степеней. */
+    public double frostbiteDegree2 = 25.0;
+    public double frostbiteDegree3 = 55.0;
 
     // ---------------- Повязки и жгуты ----------------
     /** Свежая повязка (минуты), которая может открыться от бега, прыжков, урона. */
@@ -680,12 +685,13 @@ public final class MedicalSettings {
     public double feverHeartRatePerDegree = 10.0;
 
     public MedicalSettings() {
-        put(infectionChance, 0, 0.10, 0.10, 0.15, 0.15, 0.20, 0.30);
-        put(bleedPerSeverity, 0, 2.0, 0.8, 6.0, 3.0, 0, 2.0);
-        put(painPerSeverity, 1.0, 1.2, 1.4, 2.0, 1.8, 2.5, 1.2);
-        put(healMinutesMin, 15, 30, 45, 120, 90, 60, 30);
-        put(healMinutesMax, 30, 60, 90, 180, 150, 180, 60);
-        put(undressedHealFactor, 1.0, 2.0, 2.0, 2.0, 2.0, 1.5, 2.0);
+        // Порядок: ушиб, порез, колотая, огнестрел, осколок, ожог, укус, обморожение.
+        put(infectionChance, 0, 0.10, 0.10, 0.15, 0.15, 0.20, 0.30, 0.15);
+        put(bleedPerSeverity, 0, 2.0, 0.8, 6.0, 3.0, 0, 2.0, 0);
+        put(painPerSeverity, 1.0, 1.2, 1.4, 2.0, 1.8, 2.5, 1.2, 2.0);
+        put(healMinutesMin, 15, 30, 45, 120, 90, 60, 30, 60);
+        put(healMinutesMax, 30, 60, 90, 180, 150, 180, 60, 200);
+        put(undressedHealFactor, 1.0, 2.0, 2.0, 2.0, 2.0, 1.5, 2.0, 1.5);
     }
 
     private static void put(EnumMap<WoundType, Double> map, double... values) {

@@ -132,6 +132,7 @@ public final class Examination {
                 out.add(new Line("wound_typed_severity", new int[]{w.type.ordinal(), severityWord(w.severity)}));
             }
             if (w.type == WoundType.BURN && lvl >= 1) out.add(new Line("burn_degree", new int[]{w.burnDegree(s)}));
+            if (w.type == WoundType.FROSTBITE && lvl >= 1) out.add(new Line("frostbite_degree", new int[]{w.burnDegree(s)}));
             // Признаки инфекции раны — с уровня 4 (второй этап, п. 3).
             if (w.isInfected() && lvl >= 4) out.add(new Line(w.infection >= 60 ? "wound_pus" : "wound_inflamed"));
             if (w.isDressed()) {

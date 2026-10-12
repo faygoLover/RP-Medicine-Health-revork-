@@ -18,11 +18,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)kit <набор> [игроки]$() — выдать набор. $(l)reload$() — перечитать датапаки."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Наборы: $(l)field$() (полевой медик), $(l)resus$() (реанимация и капельницы), $(l)diag$() (диагностика), $(l)surgeon$() (хирург), $(l)transplant$() (органы и протезы), $(l)drugs$() (все препараты), $(l)food$(), $(l)substances$(), $(l)gm$(), $(l)all$()."
+      "text": "$(l)reload$() — перечитать датапаки."
     }
   ],
   "advancement": "rpmedicine:book/gm",

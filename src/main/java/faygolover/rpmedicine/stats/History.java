@@ -36,8 +36,10 @@ public final class History {
         return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rpmedicine").resolve("history").resolve(uuid + ".bin");
     }
 
-    public static synchronized void record(UUID uuid, MedicalState m) {
+    /** Запись раз в {@link #PERIOD_TICKS}. Буфера нет (игрок вышел, пишет его тело) — сначала дочитать файл. */
+    public static synchronized void record(MinecraftServer server, UUID uuid, MedicalState m) {
         MedicalSettings s = MedicalSettings.get();
+        if (!BUFFERS.containsKey(uuid)) load(server, uuid);
         ArrayDeque<float[]> q = BUFFERS.computeIfAbsent(uuid, k -> new ArrayDeque<>());
         q.addLast(new float[]{(float) (m.bloodFraction(s) * 100), (float) m.pressure, (float) m.heartRate, (float) m.spo2,
                 (float) m.consciousness, (float) m.brain, (float) m.bodyTemp, m.down.ordinal()});
@@ -79,6 +81,12 @@ public final class History {
         } catch (IOException e) {
             RpMedicine.LOGGER.error("RP Medicine: не записать историю {}: {}", f, e.getMessage());
         }
+    }
+
+    /** Выход игрока: записать на диск и убрать из памяти (если пишет его тело — дочитается из файла). */
+    public static synchronized void saveAndForget(MinecraftServer server, UUID uuid) {
+        save(server, uuid);
+        BUFFERS.remove(uuid);
     }
 
     public static synchronized void saveAll(MinecraftServer server) {

@@ -73,9 +73,9 @@ public final class Drugs {
         return reason;
     }
 
-    /** Поверхностная рана: ожог или неглубокая (мазь лечит только такие). */
+    /** Поверхностная рана: ожог, обморожение или неглубокая (мазь лечит только такие). */
     public static boolean superficial(Wound w) {
-        return w.type == WoundType.BURN || w.severity < 35;
+        return w.type.isThermal() || w.severity < 35;
     }
 
     public static boolean opioidsActive(MedicalState m) {
