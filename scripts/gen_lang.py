@@ -1198,8 +1198,6 @@ t("rpmedicine.treat.neck_tourniquet_applied", "Жгут на шее затяну
 t("rpmedicine.refuse.neck_level", "Жгут на шею — только с медициной %s", "Neck tourniquet needs Medicine %s")
 t("rpmedicine.refuse.neck_target", "Жгут на шею — только тому, кто без сознания, связан или зафиксирован",
   "A neck tourniquet only goes on someone unconscious, tied up or strapped down")
-t("rpmedicine.refuse.neck_self", "Себе — наденьте жгут в слот головы", "On yourself — put the tourniquet into the head slot")
-t("rpmedicine.msg.neck_self", "Вы затянули жгут на шее", "You tightened the tourniquet around your neck")
 t("rpmedicine.hint.restart_neck_tourniquet", "Сердце не заведётся, пока на шее жгут — снимите его", "The heart won't restart while there is a tourniquet on the neck — remove it")
 t("rpmedicine.treat.shock_blocked_neck_tourniquet", "Разряд без толку: на шее жгут — снимите его", "Shock had no effect: there is a tourniquet on the neck — remove it")
 t("rpmedicine.refuse.head_use_drill", "Череп не раскрыть ретрактором — нужна дрель (трепанация)", "A retractor won't open the skull — use the drill (trepanation)")
