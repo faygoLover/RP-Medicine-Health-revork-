@@ -90,9 +90,10 @@ public final class Examination {
 
     /** Следующий шаг операции на раскрытой части: зажим, ретрактор, затем то, что внутри, и закрыть. */
     public static String nextSurgeryStep(MedicalState m, BodyPartState ps) {
+        boolean head = ps.part == BodyPart.HEAD;
         return switch (ps.surgery) {
             case OPEN -> "clamp";
-            case CLAMPED -> "retract";
+            case CLAMPED -> head ? "trepan" : "retract";
             default -> {
                 if (ps.arterial) yield "vessel";
                 if (ps.hasForeignBodies()) yield "tweezers";
@@ -100,7 +101,7 @@ public final class Examination {
                 if (ps.internalBleed > 0) yield "bleed_suture";
                 if (ps.part == BodyPart.CHEST && m.pneumo != MedicalState.Pneumo.NONE) yield "drain";
                 for (Organ o : Organ.VALUES) if (o.part == ps.part && m.organs[o.ordinal()] > 0) yield "organ_suture";
-                yield "close";
+                yield head ? "skull_back" : "close";
             }
         };
     }
@@ -109,7 +110,9 @@ public final class Examination {
         List<Line> out = new ArrayList<>();
         // Операция — первой строкой, следующий шаг сразу под ней: в конце длинного списка его не находили (замечание живого теста 20).
         if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
-            out.add(new Line("surgery_" + ps.surgery.name().toLowerCase(java.util.Locale.ROOT), new int[]{(int) (ps.surgeryOpenSeconds / 60)}));
+            String stage = ps.part == BodyPart.HEAD && ps.surgery == BodyPartState.SurgeryStage.RETRACTED ? "skull_open"
+                    : ps.surgery.name().toLowerCase(java.util.Locale.ROOT);
+            out.add(new Line("surgery_" + stage, new int[]{(int) (ps.surgeryOpenSeconds / 60)}));
             // Опытный медик видит, какой шаг операции следующий (замечание 74).
             if (lvl >= 6) out.add(new Line("next_step_" + nextSurgeryStep(m, ps)));
         }
@@ -169,6 +172,8 @@ public final class Examination {
             out.add(new Line(ps.tourniquet == BodyPartState.Tourniquet.ESMARCH ? "esmarch" : "tourniquet",
                     new int[]{(int) (ps.tourniquetSeconds / 60)}));
         }
+        if (ps.part == BodyPart.HEAD && m.neckTourniquet != BodyPartState.Tourniquet.NONE)
+            out.add(new Line("neck_tourniquet", new int[]{(int) (m.neckTourniquetSeconds / 60)}));
         if (ps.ischemia > 20 && lvl >= 1) out.add(new Line("ischemia"));
         // Вывих видно с уровня 4; ниже — просто «сустав деформирован».
         if (ps.dislocated) {

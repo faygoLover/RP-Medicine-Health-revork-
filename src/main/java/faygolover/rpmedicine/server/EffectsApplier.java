@@ -39,6 +39,7 @@ public final class EffectsApplier {
         double f = mods.speed;
         // Тащить раненого сильному легче (Сила RP Perks; без него — как обычно).
         if (d.carrying) f *= 1 - Math.min(0.95, s.carrySpeedPenalty / Math.max(0.5, d.carryStrength));
+        if (d.carrying && d.carryPushing) f *= s.carryPushSpeedFactor;
         if (d.treating) f *= 1 - s.treatingSpeedPenalty;
         return Math.max(0, f);
     }

@@ -427,8 +427,43 @@ def sound_entries(k, v):
     if k in foreign_assets.SOUNDS:
         return [{"name": f"rpmedicine:{foreign_assets.sound_file(k, i)}"} for i in range(len(foreign_assets.SOUNDS[k]))]
     return [{"name": v, "type": "event"}]
-write(f"{ASSETS}/sounds.json", {k: {"subtitle": f"subtitles.rpmedicine.{k}", "sounds": sound_entries(k, v)}
-                                for k, v in SOUNDS.items()})
+SOUND_JSON = {k: {"subtitle": f"subtitles.rpmedicine.{k}", "sounds": sound_entries(k, v)} for k, v in SOUNDS.items()}
+
+# Женский голос (замечание 28): те же стоны и вскрики, переделанные scripts/female_voice.py (тон и тембр выше).
+# Долго (секунды на файл) — делается, только если файла ещё нет; чтобы переделать, удалить sounds/bc_f.
+FEMALE = ["pain_groan", "pain_moan", "gasp", "wake_up", "cough", "vomit"]
+import female_voice  # noqa: E402
+os.makedirs(f"{ASSETS}/sounds/bc_f", exist_ok=True)
+for k in FEMALE:
+    entries = []
+    for e in SOUND_JSON[k]["sounds"]:
+        base = e["name"].split("/")[-1]
+        src, dst = f"{ASSETS}/sounds/bc/{base}.ogg", f"{ASSETS}/sounds/bc_f/{base}.ogg"
+        if not os.path.exists(dst) and os.path.exists(src):
+            female_voice.make(src, dst)
+        if os.path.exists(dst):
+            entries.append(dict(e, name=f"rpmedicine:bc_f/{base}"))
+    SOUND_JSON[k + "_f"] = {"subtitle": f"subtitles.rpmedicine.{k}", "sounds": entries}
+
+# Звуки предметов LR Tactical (п. 32): из его анимаций (ключи sound_effects) — играются в такт анимации в руке
+# (client/geo/GeoSounds). Событие rpmedicine:lr.<имя файла>.
+LR_ASSETS = os.path.join(REL, "lrtactical-1.20.1-0.4.3", "assets", "lrtactical")
+LR_REFS = set()
+for fn in sorted(os.listdir(os.path.join(LR_ASSETS, "animations", "consumable"))):
+    anim = json.load(open(os.path.join(LR_ASSETS, "animations", "consumable", fn), encoding="utf-8"))
+    for a in anim.get("animations", {}).values():
+        for key in a.get("sound_effects", {}).values():
+            for e in (key if isinstance(key, list) else [key]):
+                if isinstance(e, dict) and e.get("effect", "").startswith("lrtactical:consumable/"):
+                    LR_REFS.add(e["effect"].split("/")[-1])
+os.makedirs(f"{ASSETS}/sounds/lr", exist_ok=True)
+for name in sorted(LR_REFS):
+    src = os.path.join(LR_ASSETS, "tacz_sounds", "consumable", name + ".ogg")
+    if os.path.exists(src):
+        shutil.copyfile(src, f"{ASSETS}/sounds/lr/{name}.ogg")
+    if os.path.exists(f"{ASSETS}/sounds/lr/{name}.ogg"):
+        SOUND_JSON[f"lr.{name}"] = {"sounds": [{"name": f"rpmedicine:lr/{name}"}]}
+write(f"{ASSETS}/sounds.json", SOUND_JSON)
 
 # ---------------------------------------------------------------- модели и текстуры-заглушки
 def png(path, pixels):

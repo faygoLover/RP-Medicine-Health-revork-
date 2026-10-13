@@ -98,7 +98,7 @@ public final class FirstPersonGeo {
     }
 
     /** Модель LR (есть камера и места под руки), иначе null. */
-    private static GeoLibrary.Entry entry(ItemStack st) {
+    static GeoLibrary.Entry entry(ItemStack st) {
         if (st.isEmpty()) return null;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(st.getItem());
         GeoLibrary.Entry e = id == null ? null : GeoLibrary.get(id);
@@ -106,30 +106,31 @@ public final class FirstPersonGeo {
         return e;
     }
 
-    private static void render(GeoLibrary.Entry e, ItemStack st, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
-        long now = System.currentTimeMillis();
+    /** Какая анимация играет у предмета в руке и с какого места. */
+    record Playing(GeoAnim.Clip clip, float t) {}
+
+    /** «Достать» при смене предмета, «применить» во время прогресса, иначе покой (и для звуков — GeoSounds). */
+    static Playing playing(GeoLibrary.Entry e, ItemStack st, long now) {
         if (!ItemStack.isSameItem(st, lastStack)) {
             lastStack = st.copy();
             drawnAt = now;
         }
-        GeoAnim.Clip clip = null;
-        float t = 0;
         if (ClientState.progressActive() && ClientState.progressTotal > 0 && ItemStack.isSameItem(ClientState.progressIcon, st)) {
-            clip = e.clip("use");
-            if (clip != null) t = Math.min(clip.length, (now - ClientState.progressStart) / 1000f);
+            GeoAnim.Clip use = e.clip("use");
+            if (use != null) return new Playing(use, Math.min(use.length, (now - ClientState.progressStart) / 1000f));
         }
-        if (clip == null) {
-            GeoAnim.Clip draw = e.clip("draw");
-            float since = (now - drawnAt) / 1000f;
-            if (draw != null && since < draw.length) {
-                clip = draw;
-                t = since;
-            } else {
-                clip = e.clip("static_idle");
-                if (clip == null) clip = e.clip("idle");
-                if (clip != null && clip.length > 0) t = (now % 100000L) / 1000f % clip.length;
-            }
-        }
+        GeoAnim.Clip draw = e.clip("draw");
+        float since = (now - drawnAt) / 1000f;
+        if (draw != null && since < draw.length) return new Playing(draw, since);
+        GeoAnim.Clip idle = e.clip("static_idle");
+        if (idle == null) idle = e.clip("idle");
+        return new Playing(idle, idle != null && idle.length > 0 ? (now % 100000L) / 1000f % idle.length : 0);
+    }
+
+    private static void render(GeoLibrary.Entry e, ItemStack st, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
+        Playing pl = playing(e, st, System.currentTimeMillis());
+        GeoAnim.Clip clip = pl.clip();
+        float t = pl.t();
         GeoModel.Bone cam = e.model().bones.get("idle_view");
         pose.pushPose();
         pose.scale(1 / 16f, 1 / 16f, 1 / 16f);

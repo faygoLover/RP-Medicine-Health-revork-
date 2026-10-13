@@ -41,7 +41,8 @@ public final class ExamText {
     public static ChatFormatting color(Examination.Line l) {
         String k = l.key();
         if (k.startsWith("bleeding_class_4") || k.equals("bleeding_heavy") || k.equals("dying") || k.equals("pulse_none")
-                || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")) return ChatFormatting.RED;
+                || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")
+                || k.equals("neck_tourniquet")) return ChatFormatting.RED;
         if (k.startsWith("bleeding") || k.startsWith("fracture") || k.equals("broken") || k.startsWith("suspect") || k.startsWith("hover_bleeding"))
             return ChatFormatting.GOLD;
         if (k.startsWith("dressing") || k.equals("splint") || k.equals("occlusive") || k.equals("tourniquet") || k.equals("esmarch"))

@@ -1188,6 +1188,35 @@ T["rpmedicine.tooltip.mask_dirty"] = ("Отсырела — замените", "
 T["rpmedicine.msg.gloves_dirty"] = ("Перчатки грязные — смените их", "Your gloves are dirty — change them")
 T["rpmedicine.msg.mask_dirty"] = ("Маска отсырела — замените её", "Your mask is damp — replace it")
 
+# Блок 4 (13.10.2026): цианид, жгут на шею, пол, перетаскивание, операция на голове.
+t("item.rpmedicine.cyanide_capsule", "Капсула с цианидом", "Cyanide capsule")
+t("item.rpmedicine.cyanide_capsule.what", "Зажмите ПКМ — раскусить. Через минуту — смерть, спасти нельзя.",
+  "Hold right-click to bite. Death in a minute; there is no saving you.")
+t("rpmedicine.msg.cyanide_bitten", "Горький миндаль во рту… Пути назад нет", "Bitter almonds in your mouth… There is no way back")
+t("rpmedicine.exam.neck_tourniquet", "Жгут на шее (%s мин)", "Tourniquet around the neck (%s min)")
+t("rpmedicine.treat.neck_tourniquet_applied", "Жгут на шее затянут", "The tourniquet is tight around the neck")
+t("rpmedicine.refuse.neck_level", "Жгут на шею — только с медициной %s", "Neck tourniquet needs Medicine %s")
+t("rpmedicine.refuse.neck_target", "Жгут на шею — только тому, кто без сознания, связан или зафиксирован",
+  "A neck tourniquet only goes on someone unconscious, tied up or strapped down")
+t("rpmedicine.refuse.neck_self", "Себе — наденьте жгут в слот головы", "On yourself — put the tourniquet into the head slot")
+t("rpmedicine.msg.neck_self", "Вы затянули жгут на шее", "You tightened the tourniquet around your neck")
+t("rpmedicine.hint.restart_neck_tourniquet", "Сердце не заведётся, пока на шее жгут — снимите его", "The heart won't restart while there is a tourniquet on the neck — remove it")
+t("rpmedicine.treat.shock_blocked_neck_tourniquet", "Разряд без толку: на шее жгут — снимите его", "Shock had no effect: there is a tourniquet on the neck — remove it")
+t("rpmedicine.refuse.head_use_drill", "Череп не раскрыть ретрактором — нужна дрель (трепанация)", "A retractor won't open the skull — use the drill (trepanation)")
+t("rpmedicine.refuse.skull_bone_first", "Сначала верните кость на место — дрелью", "Put the bone flap back first — with the drill")
+t("rpmedicine.treat.skull_opened", "%s: череп вскрыт", "%s: skull opened")
+t("rpmedicine.treat.skull_closed", "%s: кость на месте, можно зашивать", "%s: bone flap back in place, ready to close")
+t("rpmedicine.medcard.entry.surgery_skull_opened", "Операция: трепанация черепа", "Surgery: craniotomy")
+t("rpmedicine.exam.surgery_skull_open", "Череп вскрыт (%s мин)", "Skull opened (%s min)")
+t("rpmedicine.exam.next_step_trepan", "  Дальше: дрель — трепанация черепа", "  Next: drill — open the skull")
+t("rpmedicine.exam.next_step_skull_back", "  Дальше: дрель — кость на место", "  Next: drill — put the bone flap back")
+t("rpmedicine.minigame.trepan", "Трепанация", "Craniotomy")
+t("rpmedicine.minigame.hint_trepan", "Четыре отверстия по линии разреза: наведите дрель и сверлите, держа усилие в зелёной зоне. Потом кость снимается.",
+  "Four burr holes along the incision: aim the drill and drill keeping the force in the green zone. Then the bone flap comes off.")
+t("rpmedicine.minigame.skull_back", "Кость на место", "Bone flap back")
+t("rpmedicine.minigame.hint_skull_back", "Кость на месте — закрепите пластины: четыре винта, усилие в зелёной зоне.",
+  "The bone flap is back — fix the plates: four screws, force in the green zone.")
+
 base = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/rpmedicine/lang")
 for idx, name in ((0, "ru_ru"), (1, "en_us")):
     with open(os.path.join(base, name + ".json"), "w", encoding="utf-8") as f:

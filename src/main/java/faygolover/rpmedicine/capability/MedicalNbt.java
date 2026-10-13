@@ -105,6 +105,11 @@ public final class MedicalNbt {
             t.put("subst", sub);
         }
         if (Math.abs(m.bloodSugar - faygolover.rpmedicine.core.Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
+        if (m.cyanideSeconds >= 0) t.putFloat("cyanide", (float) m.cyanideSeconds);
+        if (m.neckTourniquet != faygolover.rpmedicine.core.BodyPartState.Tourniquet.NONE) {
+            t.putByte("neckTq", (byte) m.neckTourniquet.ordinal());
+            t.putFloat("neckTqSec", (float) m.neckTourniquetSeconds);
+        }
         if (!m.doses.isEmpty()) {
             CompoundTag doses = new CompoundTag();
             for (var e : m.doses.entrySet()) {
@@ -282,6 +287,9 @@ public final class MedicalNbt {
             m.seizureSeconds = sub.getFloat("seiz");
         }
         if (t.contains("sugar")) m.bloodSugar = t.getFloat("sugar");
+        m.cyanideSeconds = t.contains("cyanide") ? t.getFloat("cyanide") : -1;
+        m.neckTourniquet = faygolover.rpmedicine.core.BodyPartState.Tourniquet.byOrdinal(t.getByte("neckTq"));
+        m.neckTourniquetSeconds = t.getFloat("neckTqSec");
         CompoundTag doses = t.getCompound("doses");
         for (String k : doses.getAllKeys()) {
             ListTag l = doses.getList(k, Tag.TAG_FLOAT);

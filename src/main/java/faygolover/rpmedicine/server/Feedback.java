@@ -25,9 +25,9 @@ public final class Feedback {
         Long last = LAST_GROAN.get(sp.getUUID());
         if (last != null && now - last < 60) return;
         LAST_GROAN.put(sp.getUUID(), now);
-        var ev = rep.totalSeverity >= 25 ? ModSounds.PAIN_GROAN.get() : ModSounds.PAIN_MOAN.get();
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ev, SoundSource.VOICE, 0.9f,
-                faygolover.rpmedicine.medcard.MedcardService.voicePitch(sp) * (0.95f + sp.getRandom().nextFloat() * 0.1f));
+        var ev = rep.totalSeverity >= 25 ? faygolover.rpmedicine.medcard.MedcardService.voice(sp, ModSounds.PAIN_GROAN, ModSounds.PAIN_GROAN_F)
+                : faygolover.rpmedicine.medcard.MedcardService.voice(sp, ModSounds.PAIN_MOAN, ModSounds.PAIN_MOAN_F);
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ev, SoundSource.VOICE, 0.9f, 0.95f + sp.getRandom().nextFloat() * 0.1f);
     }
 
     public static void onInjury(ServerPlayer sp, Injuries.Report rep) {

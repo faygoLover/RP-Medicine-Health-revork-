@@ -157,6 +157,11 @@ public final class MedicalState {
     /** Опьянение 0–100; судороги (ломка алкоголя), секунд. */
     public double intoxication;
     public double seizureSeconds;
+    /** Капсула с цианидом (замечание 9): секунд с момента, как раскусил; меньше 0 — не было. */
+    public double cyanideSeconds = -1;
+    /** Жгут на шее (замечание 35): какой (NONE — нет) и сколько секунд затянут. */
+    public BodyPartState.Tourniquet neckTourniquet = BodyPartState.Tourniquet.NONE;
+    public double neckTourniquetSeconds;
     /**
      * Питание: запасы белков, жиров, углеводов, витаминов 0–120 — копия из мода питания (RP Culinary) перед каждым
      * шагом. {@link #nutritionKnown} — копия есть (без мода питания нехватки и баланса нет); плохой аппетит — оттуда же.
@@ -293,6 +298,9 @@ public final class MedicalState {
         dependence = 0;
         intoxication = 0;
         seizureSeconds = 0;
+        cyanideSeconds = -1;
+        neckTourniquet = BodyPartState.Tourniquet.NONE;
+        neckTourniquetSeconds = 0;
         java.util.Arrays.fill(nutrients, 60);
         faintSeconds = 0;
         doses.clear();
@@ -451,6 +459,9 @@ public final class MedicalState {
         dependence = o.dependence;
         intoxication = o.intoxication;
         seizureSeconds = o.seizureSeconds;
+        cyanideSeconds = o.cyanideSeconds;
+        neckTourniquet = o.neckTourniquet;
+        neckTourniquetSeconds = o.neckTourniquetSeconds;
         System.arraycopy(o.nutrients, 0, nutrients, 0, nutrients.length);
         nutritionKnown = o.nutritionKnown;
         poorAppetite = o.poorAppetite;

@@ -81,8 +81,8 @@ public final class DownedService {
     /** Упал: прервать всё, что делал, сообщить окружающим (для позы). */
     public static void onWentDown(ServerPlayer sp, MedicalState m) {
         // Без громкого удара о землю (замечание 13): только тихий выдох.
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.registry.ModSounds.GASP.get(),
-                net.minecraft.sounds.SoundSource.VOICE, 0.3f, faygolover.rpmedicine.medcard.MedcardService.voicePitch(sp));
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
+                faygolover.rpmedicine.registry.ModSounds.GASP, faygolover.rpmedicine.registry.ModSounds.GASP_F), net.minecraft.sounds.SoundSource.VOICE, 0.3f, 1f);
         sp.stopUsingItem();
         if (sp.containerMenu != sp.inventoryMenu) sp.closeContainer();
         ActionManager.cancel(sp, "rpmedicine.action.interrupted");
@@ -94,8 +94,8 @@ public final class DownedService {
     }
 
     public static void onWokeUp(ServerPlayer sp) {
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.registry.ModSounds.WAKE_UP.get(),
-                net.minecraft.sounds.SoundSource.VOICE, 0.3f, faygolover.rpmedicine.medcard.MedcardService.voicePitch(sp));
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
+                faygolover.rpmedicine.registry.ModSounds.WAKE_UP, faygolover.rpmedicine.registry.ModSounds.WAKE_UP_F), net.minecraft.sounds.SoundSource.VOICE, 0.3f, 1f);
         CarryService.dropIfCarried(sp);
         broadcastDowned(sp, false);
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.woke_up"), true);

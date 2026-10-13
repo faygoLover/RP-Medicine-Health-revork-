@@ -122,6 +122,15 @@ public final class TreatmentService {
             return true;
         }
         BodyPart p = part;
+        // Жгут на шею (замечание 35): уровень и кому можно — до проверки «нужно ли»; без мини-игры.
+        boolean neck = p == BodyPart.HEAD && (action == TreatmentAction.TOURNIQUET || action == TreatmentAction.ESMARCH);
+        if (neck) {
+            String nr = NeckTourniquet.refusal(actor, target);
+            if (nr != null) {
+                actor.displayClientMessage(Component.translatable(nr, MedicalSettings.get().neckTourniquetLevel).withStyle(ChatFormatting.YELLOW), true);
+                return true;
+            }
+        }
         // Скальпель ПКМ сам выбирает часть: если что-то уже вскрыто, новую часть молча не режем — назвать вскрытую
         // и отправить в панель, где часть выбирают явно (замечание живого теста 14).
         if (action == TreatmentAction.INCISE && p == null) {
@@ -231,6 +240,7 @@ public final class TreatmentService {
                 Minigames.typeFor(action, extra instanceof faygolover.rpmedicine.core.Drug d ? d : null));
         // Продавленное «не нужно» — без мини-игры, кроме укола: шприц-ручку колют всегда одинаково (замечание 09.10, М4).
         if (forced && mg != Minigames.Type.INJECTION) mg = null;
+        if (neck) mg = null;
         Minigames.Scene scene = surgical != null ? Minigames.Scene.of(m, p, target.getUUID().getLeastSignificantBits() ^ p.ordinal() * 0x9E3779B97F4A7C15L)
                 : Minigames.Scene.NONE;
         if (extra instanceof Treatments.OrganPick op) scene = scene.withOrgan(op.organ());
@@ -583,6 +593,10 @@ public final class TreatmentService {
             if (fromHand && slot < 9 && actor.getInventory().selected != slot) return "rpmedicine.action.item_changed";
             if (still && !Medical.isDown(target) && target.position().distanceToSqr(startPos) > 0.35 * 0.35)
                 return "rpmedicine.action.target_moved";
+            if (part == BodyPart.HEAD && (spec.action() == TreatmentAction.TOURNIQUET || spec.action() == TreatmentAction.ESMARCH)) {
+                String nr = NeckTourniquet.refusal(actor, target);
+                if (nr != null) return nr;
+            }
             // Состояние изменилось по ходу (поставили другую капельницу, кончилась СЛР) — прервать сразу.
             if (!forced) {
                 MedicalState m = Medical.state(target);
@@ -634,7 +648,8 @@ public final class TreatmentService {
                         : !spec.action().isInstrument() && RANDOM.nextDouble() < surgeryError(Math.min(s.maxErrorChance, Skill.errorChance(level, spec.minLevel(), s) * errorFactor), extra);
             }
             // Остеосинтез тратит набор (пластины и винты) из инвентаря хирурга.
-            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && !hasItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get())) {
+            // На голове дрель — трепанация и возврат кости: набор для остеосинтеза не нужен (замечание 18).
+            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && part != BodyPart.HEAD && !hasItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get())) {
                 actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_osteosynthesis_kit").withStyle(ChatFormatting.YELLOW), true);
                 return;
             }
@@ -687,7 +702,7 @@ public final class TreatmentService {
             if (used.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem
                     && (spec.action() == TreatmentAction.TWEEZERS || faygolover.rpmedicine.core.Surgery.isSurgical(spec.action())))
                 faygolover.rpmedicine.item.SurgicalInstrumentItem.setSterile(used, false);
-            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied) consumeItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get());
+            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied && part != BodyPart.HEAD) consumeItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get());
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
             if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, part);
             // Глюкометр и термометр: результат 30 с на экране прибора (Г7, Т2).

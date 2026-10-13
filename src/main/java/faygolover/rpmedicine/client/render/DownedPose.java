@@ -136,6 +136,9 @@ public final class DownedPose {
         // Рисуем всегда из позы стоя, без ванильного наклона плавания.
         if (p.getPose() != Pose.STANDING) p.setPose(Pose.STANDING);
         clearSwim(p);
+        // Тащат волоком — тело лежит головой к медику (замечание 24).
+        Float dragged = CarryPose.draggedYaw(p, e.getPartialTick());
+        if (dragged != null) s.yaw = dragged;
 
         // Тело не крутится вслед за взглядом лежачего; голова лежит ровно.
         SAVED.put(p.getId(), new float[]{p.yBodyRot, p.yBodyRotO, p.yHeadRot, p.yHeadRotO, p.getXRot(), p.xRotO});

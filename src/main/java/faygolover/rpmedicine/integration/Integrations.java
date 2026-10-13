@@ -22,6 +22,7 @@ public final class Integrations {
     private static boolean carryOn;
     private static boolean voicechat;
     private static boolean lso;
+    private static boolean cuffed;
 
     public static void init() {
         ModList ml = ModList.get();
@@ -32,9 +33,10 @@ public final class Integrations {
         carryOn = ml.isLoaded("carryon");
         voicechat = ml.isLoaded("voicechat");
         lso = ml.isLoaded("legendarysurvivaloverhaul");
+        cuffed = ml.isLoaded("cuffed");
         if (tacz) MinecraftForge.EVENT_BUS.register(faygolover.rpmedicine.integration.tacz.GunHits.class);
-        RpMedicine.LOGGER.info("RP Medicine: интеграции — TaCZ {}, Zero Contact {}, RP Stamina {}, Curios {}, Carry On {}, Simple Voice Chat {}, LSO {}",
-                tacz, zeroContact, stamina, curios, carryOn, voicechat, lso);
+        RpMedicine.LOGGER.info("RP Medicine: интеграции — TaCZ {}, Zero Contact {}, RP Stamina {}, Curios {}, Carry On {}, Simple Voice Chat {}, LSO {}, Cuffed {}",
+                tacz, zeroContact, stamina, curios, carryOn, voicechat, lso, cuffed);
     }
 
     /** Предупредить о модах, с которыми RP Medicine конфликтует (п. 9 ТЗ). */
@@ -77,6 +79,11 @@ public final class Integrations {
 
     public static boolean voicechat() {
         return voicechat;
+    }
+
+    /** Связан ли игрок модом Cuffed (наручники, верёвки). */
+    public static boolean cuffed(net.minecraft.world.entity.LivingEntity e) {
+        return cuffed && e instanceof net.minecraft.world.entity.player.Player p && CuffedCompat.restrained(p);
     }
 
     /** Урон от пули TaCZ по пациенту — обрабатывает интеграция. */

@@ -51,6 +51,13 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> MINIGAME_OK = reg("minigame_ok");
     public static final RegistryObject<SoundEvent> MINIGAME_SLIP = reg("minigame_slip");
     public static final RegistryObject<SoundEvent> BODY_FALL = reg("body_fall");
+    // Женский голос (замечание 28): те же звуки, переделанные скриптом scripts/female_voice.py.
+    public static final RegistryObject<SoundEvent> PAIN_GROAN_F = reg("pain_groan_f");
+    public static final RegistryObject<SoundEvent> PAIN_MOAN_F = reg("pain_moan_f");
+    public static final RegistryObject<SoundEvent> GASP_F = reg("gasp_f");
+    public static final RegistryObject<SoundEvent> WAKE_UP_F = reg("wake_up_f");
+    public static final RegistryObject<SoundEvent> COUGH_F = reg("cough_f");
+    public static final RegistryObject<SoundEvent> VOMIT_F = reg("vomit_f");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(RpMedicine.MODID, name)));

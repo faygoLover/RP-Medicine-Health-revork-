@@ -197,7 +197,8 @@ public final class PanelActions {
             return;
         }
         boolean cat = what == Treatments.Removal.TOURNIQUET
-                && m.part(p.part()).tourniquet == faygolover.rpmedicine.core.BodyPartState.Tourniquet.CAT;
+                && (p.part() == faygolover.rpmedicine.core.BodyPart.HEAD ? m.neckTourniquet : m.part(p.part()).tourniquet)
+                == faygolover.rpmedicine.core.BodyPartState.Tourniquet.CAT;
         if (Treatments.remove(m, p.part(), what)) {
             // Турникет многоразовый — возвращается в руки; жгут Эсмарха одноразовый (п. 6.2 ТЗ).
             if (cat) {

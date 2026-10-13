@@ -31,6 +31,7 @@ public final class Physiology {
         Limbs.tickNecrosis(m, in, s);
         Metabolism.tick(m, in, s);
         Substances.tick(m, in, s);
+        tickCyanideAndNeck(m, in, s);
         Nutrition.tick(m, in, s);
         Organs.tick(m, in, s);
         tickPain(m, in, s, r);
@@ -94,6 +95,29 @@ public final class Physiology {
             else a.seconds = dec(a.seconds, dt);
             if (a.seconds <= 0 && a.delay <= 0) it.remove();
         }
+    }
+
+    /**
+     * Цианид (замечание 9): раскусил капсулу — через полминуты судороги до самой смерти, через минуту настоящая смерть
+     * (её проверяет {@link #tickBrainAndConsciousness}). Жгут на шее (замечание 35): идёт время под жгутом.
+     */
+    private static void tickCyanideAndNeck(MedicalState m, StepInput in, MedicalSettings s) {
+        if (m.cyanideSeconds >= 0) {
+            m.cyanideSeconds += in.dt;
+            if (m.cyanideSeconds >= s.cyanideSeizureSeconds) m.seizureSeconds = Math.max(m.seizureSeconds, 2 * in.dt + 1);
+        }
+        if (m.neckTourniquet != BodyPartState.Tourniquet.NONE) {
+            m.neckTourniquetSeconds += in.dt;
+            // Под жгутом на шее мозг гибнет и после удачной реанимации — таймер нокдауна идёт.
+            m.knockdownNoTimer = false;
+        } else {
+            m.neckTourniquetSeconds = 0;
+        }
+    }
+
+    /** Жгут на шее пережимает сосуды к мозгу. */
+    public static boolean neckCompressed(MedicalState m) {
+        return m.neckTourniquet != BodyPartState.Tourniquet.NONE;
     }
 
     private static double dec(double v, double dt) {
@@ -551,6 +575,7 @@ public final class Physiology {
      * Что мешает запустить сердце (ключ для подсказки медику) или null. Причины, как в {@link #canRestartHeart}.
      */
     public static String restartBlocker(MedicalState m, MedicalSettings s) {
+        if (neckCompressed(m)) return "neck_tourniquet";
         if (m.bloodFraction(s) <= 1 - s.arrestBloodLossFraction + 0.05) return "low_blood";
         if (m.pneumo == Pneumo.TENSION) return "tension_pneumo";
         if (m.organ(Organ.HEART) >= 100) return "heart_destroyed";
@@ -561,6 +586,7 @@ public final class Physiology {
     }
 
     public static boolean canRestartHeart(MedicalState m, MedicalSettings s) {
+        if (neckCompressed(m)) return false;
         if (m.bloodFraction(s) <= 1 - s.arrestBloodLossFraction + 0.05) return false;
         if (m.pneumo == Pneumo.TENSION) return false;
         if (m.organ(Organ.HEART) >= 100) return false;
@@ -684,12 +710,14 @@ public final class Physiology {
         if (m.heart == Heart.NORMAL) perfusion = clamp((m.pressure - 30) / 50.0, 0, 1);
         else perfusion = m.cprSeconds > 0 ? s.cprPerfusion : 0;
         double oxygen = clamp((m.spo2 - 50) / 35.0, 0, 1);
+        if (neckCompressed(m)) perfusion *= clamp(s.neckTourniquetPerfusion, 0, 1);
         return perfusion * oxygen;
     }
 
     /** Есть ли угроза жизни (нокдаун, а не обморок; таймер-мозг тает). */
     public static boolean lifeThreat(MedicalState m, MedicalSettings s) {
         if (m.heart != Heart.NORMAL) return true;
+        if (neckCompressed(m)) return true;
         if (m.respiratoryArrest && m.ambuSeconds <= 0) return true;
         if (m.bloodFraction(s) < 0.6) return true;
         if (m.spo2 < 60 || m.pressure < 60) return true;
@@ -710,6 +738,7 @@ public final class Physiology {
         c = Math.min(c, stepLimit(m.pressure, 90, 80, 60, 40));
         c = Math.min(c, stepLimit(m.spo2, 90, 80, 60, 40));
         if (m.heart != Heart.NORMAL) c = 0;
+        if (neckCompressed(m) && m.neckTourniquetSeconds >= s.neckTourniquetFaintSeconds) c = 0;
         if (m.painShock) c = Math.min(c, 10);
         if (m.concussionKoSeconds > 0) c = Math.min(c, 10);
         // Голодный обморок или от жажды (RP Culinary): ненадолго, без угрозы — человек сам очнётся.
@@ -775,6 +804,12 @@ public final class Physiology {
         // Мозг изъят — смерть сразу, даже в клинической смерти (решения, п. 1.16).
         // Режим «без смерти» тут не спасает: клиническая смерть без мозга — бесконечные стоны (замечание живого теста 15).
         if (!m.hasOrgan(Organ.BRAIN)) {
+            m.brain = 0;
+            r.add(Event.DIED);
+            return;
+        }
+        // Цианид — так же: настоящая смерть, клиническая смерть и режим «без смерти» не спасают (замечание 9).
+        if (m.cyanideSeconds >= s.cyanideDeathSeconds) {
             m.brain = 0;
             r.add(Event.DIED);
             return;

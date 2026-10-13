@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Сетевой канал мода. Сервер → клиент: только изменения и только то, что клиенту положено видеть. */
 public final class Network {
-    private static final String PROTOCOL = "10";
+    private static final String PROTOCOL = "11";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(RpMedicine.MODID, "main"),
@@ -35,6 +35,7 @@ public final class Network {
         toClient(ProgressPacket.class, ProgressPacket::encode, ProgressPacket::decode, ProgressPacket::handle);
         toClient(OpenHudEditorPacket.class, OpenHudEditorPacket::encode, OpenHudEditorPacket::decode, OpenHudEditorPacket::handle);
         toClient(EntityDownedPacket.class, EntityDownedPacket::encode, EntityDownedPacket::decode, EntityDownedPacket::handle);
+        toClient(CarryPacket.class, CarryPacket::encode, CarryPacket::decode, CarryPacket::handle);
         toClient(HospitalBlocksPacket.class, HospitalBlocksPacket::encode, HospitalBlocksPacket::decode, HospitalBlocksPacket::handle);
         toClient(ItemInfoPacket.class, ItemInfoPacket::encode, ItemInfoPacket::decode, ItemInfoPacket::handle);
         toClient(MonitorPacket.class, MonitorPacket::encode, MonitorPacket::decode, MonitorPacket::handle);

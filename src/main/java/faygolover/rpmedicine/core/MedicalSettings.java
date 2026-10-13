@@ -251,6 +251,8 @@ public final class MedicalSettings {
     public double highPainSpeedPenalty = 0.15;
     public double dazedSpeedPenalty = 0.2;
     public double carrySpeedPenalty = 0.35;
+    /** Волоком «пациентом вперёд» (медик идёт на тело и толкает его): скорость ещё умножается на это (замечание 24). */
+    public double carryPushSpeedFactor = 0.5;
     public double treatingSpeedPenalty = 0.5;
     public double armUseSlowMain = 2.5;
     public double armUseSlowOff = 1.75;
@@ -485,8 +487,6 @@ public final class MedicalSettings {
     public double goldenAppleAdrenalineSeconds = 60.0;
     /** Тотем бессмертия: кровь не ниже этой доли нормы. */
     public double totemBloodFraction = 0.6;
-    /** Высота стонов и вскриков женского персонажа (пол — в медкарте). */
-    public double femaleVoicePitch = 1.3;
     /** Острая боль от процедуры в сознании на столе с фиксацией (воздуховод, интубация). */
     public double restrainedProcedurePain = 70;
     /** Хирургия (третий этап, п. 4): боль шага без обезболивания, разрез, кровотечение вскрытой части, мл/мин. */
@@ -683,6 +683,15 @@ public final class MedicalSettings {
     public double sepsisFeverMax = 2.4;
     /** Пульс чаще на столько за каждый градус выше 37. */
     public double feverHeartRatePerDegree = 10.0;
+
+    // ---------------- Цианид и жгут на шею (блок 4, замечания 9 и 35) ----------------
+    /** Капсула с цианидом: через столько секунд судороги, через столько — настоящая смерть (реанимация не спасает). */
+    public double cyanideSeizureSeconds = 30.0;
+    public double cyanideDeathSeconds = 60.0;
+    /** Жгут на шею: с какого уровня медицины, через сколько секунд без сознания, доля кровотока к мозгу под жгутом. */
+    public int neckTourniquetLevel = 10;
+    public double neckTourniquetFaintSeconds = 12.0;
+    public double neckTourniquetPerfusion = 0.05;
 
     public MedicalSettings() {
         // Порядок: ушиб, порез, колотая, огнестрел, осколок, ожог, укус, обморожение.

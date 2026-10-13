@@ -78,6 +78,7 @@ ICONS = {
     "used_iv_bag": ("recolor", TM + "textures/item/saline.png",
                     {(175, 205, 230): (214, 220, 226), (140, 175, 205): (196, 202, 210), (210, 225, 235): (232, 236, 240)}),
     "lab_report": ("drawn", "lab_report"),
+    "cyanide_capsule": ("drawn", "cyanide_capsule"),
     # Испорченная кровь — бурая (решения, п. 1.16).
     "blood_bag_spoiled": ("recolor", TM + "textures/item/saline.png",
                           {(175, 205, 230): (96, 52, 30), (140, 175, 205): (70, 36, 20), (210, 225, 235): (120, 72, 44)}),

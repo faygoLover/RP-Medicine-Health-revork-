@@ -65,6 +65,8 @@
 | `textures/gui/status/`: fever, cold, stabilized, concussion | Legendary Survival Overhaul 2.4.2, `textures/mob_effect/` | Sfiomn | GPL-3.0 |
 | `textures/gui/nutrition/` (protein, fats_and_oil, dietary_fiber, vitamin) и `textures/gui/status/` (protein_low, fat_low, carbs_low, vitamins_low) | Health & Disease 1.4.2, `textures/screens/`, `textures/item/` | JEDIGD | MIT |
 | `sounds/bc/hbm_vomit.ogg` | HBM's Nuclear Tech Mod | HBM и соавторы | см. репозиторий HBM |
+| `sounds/bc_f/*.ogg` — женский голос (21 звук: стоны, вскрики, кашель, рвота) | переделаны из `sounds/bc/` скриптом `scripts/female_voice.py` (тон и тембр выше, моно) | VKM; HBM (рвота) | MIT; см. репозиторий HBM |
+| `sounds/lr/*.ogg` — звуки предметов LR (достать, открыть, колпачок, укол, ножницы и др.; список — ключи `sound_effects` его анимаций) | LesRaisins Tactical Equipments 0.4.3, `assets/lrtactical/tacz_sounds/consumable/` | LesRaisins Studio | GPL-3.0 |
 
 Иконки состояний уменьшены до 18×18; звуки — без изменений.
 

@@ -83,6 +83,7 @@ public final class ClientEvents {
             }
         }
         faygolover.rpmedicine.client.render.DownedPose.tick(mc);
+        faygolover.rpmedicine.client.geo.GeoSounds.tick(mc);
         // Без рук или без ног по лестнице не залезть — сползает вниз (замечание живого теста 26).
         if (p.onClimbable() && !p.getAbilities().flying
                 && !faygolover.rpmedicine.core.Limbs.canClimb(ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0))) {

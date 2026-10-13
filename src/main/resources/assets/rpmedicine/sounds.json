@@ -485,5 +485,364 @@
         "name": "rpmedicine:bc/fall"
       }
     ]
+  },
+  "pain_groan_f": {
+    "subtitle": "subtitles.rpmedicine.pain_groan",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/cramp_groan_1"
+      },
+      {
+        "name": "rpmedicine:bc_f/cramp_groan_2"
+      },
+      {
+        "name": "rpmedicine:bc_f/cramp_groan_3"
+      },
+      {
+        "name": "rpmedicine:bc_f/cramp_groan_4"
+      }
+    ]
+  },
+  "pain_moan_f": {
+    "subtitle": "subtitles.rpmedicine.pain_moan",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/old_groan_1"
+      },
+      {
+        "name": "rpmedicine:bc_f/old_groan_2"
+      },
+      {
+        "name": "rpmedicine:bc_f/old_groan_3"
+      },
+      {
+        "name": "rpmedicine:bc_f/old_groan_4"
+      },
+      {
+        "name": "rpmedicine:bc_f/old_groan_5"
+      }
+    ]
+  },
+  "gasp_f": {
+    "subtitle": "subtitles.rpmedicine.gasp",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/breathe_gasp1"
+      },
+      {
+        "name": "rpmedicine:bc_f/breathe_gasp2"
+      },
+      {
+        "name": "rpmedicine:bc_f/breathe_gasp3"
+      },
+      {
+        "name": "rpmedicine:bc_f/breathe_gasp4"
+      }
+    ]
+  },
+  "wake_up_f": {
+    "subtitle": "subtitles.rpmedicine.wake_up",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/second_wind"
+      }
+    ]
+  },
+  "cough_f": {
+    "subtitle": "subtitles.rpmedicine.cough",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/cough1"
+      },
+      {
+        "name": "rpmedicine:bc_f/cough2"
+      }
+    ]
+  },
+  "vomit_f": {
+    "subtitle": "subtitles.rpmedicine.vomit",
+    "sounds": [
+      {
+        "name": "rpmedicine:bc_f/vomit_1"
+      },
+      {
+        "name": "rpmedicine:bc_f/vomit_2"
+      },
+      {
+        "name": "rpmedicine:bc_f/vomit_3"
+      },
+      {
+        "name": "rpmedicine:bc_f/vomit_4"
+      },
+      {
+        "name": "rpmedicine:bc_f/hbm_vomit"
+      }
+    ]
+  },
+  "lr.ai_close": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/ai_close"
+      }
+    ]
+  },
+  "lr.bandage_use2": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/bandage_use2"
+      }
+    ]
+  },
+  "lr.gs_cap_rotate_open": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/gs_cap_rotate_open"
+      }
+    ]
+  },
+  "lr.gs_use1": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/gs_use1"
+      }
+    ]
+  },
+  "lr.gs_use2": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/gs_use2"
+      }
+    ]
+  },
+  "lr.gs_use3": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/gs_use3"
+      }
+    ]
+  },
+  "lr.item_chemlight_on": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_chemlight_on"
+      }
+    ]
+  },
+  "lr.item_chemlight_shake": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_chemlight_shake"
+      }
+    ]
+  },
+  "lr.item_cloth_generic_pickup": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_cloth_generic_pickup"
+      }
+    ]
+  },
+  "lr.item_hemostatic_injection_off": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_hemostatic_injection_off"
+      }
+    ]
+  },
+  "lr.item_injector_00_draw": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_injector_00_draw"
+      }
+    ]
+  },
+  "lr.item_injector_01_kolpachok": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_injector_01_kolpachok"
+      }
+    ]
+  },
+  "lr.item_injector_02_injection": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_injector_02_injection"
+      }
+    ]
+  },
+  "lr.item_injector_03_putaway": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_injector_03_putaway"
+      }
+    ]
+  },
+  "lr.item_medkit_ai_00_draw": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_ai_00_draw"
+      }
+    ]
+  },
+  "lr.item_medkit_ai_01_open": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_ai_01_open"
+      }
+    ]
+  },
+  "lr.item_medkit_grizzly_01_open": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_grizzly_01_open"
+      }
+    ]
+  },
+  "lr.item_medkit_grizzly_02_medtake": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_grizzly_02_medtake"
+      }
+    ]
+  },
+  "lr.item_medkit_salewa_03_use": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_salewa_03_use"
+      }
+    ]
+  },
+  "lr.item_medkit_salewa_04_end": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_medkit_salewa_04_end"
+      }
+    ]
+  },
+  "lr.item_pillsbottle_03_use": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_pillsbottle_03_use"
+      }
+    ]
+  },
+  "lr.item_rollupkit_01_fastex1": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_rollupkit_01_fastex1"
+      }
+    ]
+  },
+  "lr.item_rollupkit_02_fastex2": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_rollupkit_02_fastex2"
+      }
+    ]
+  },
+  "lr.item_rollupkit_04_close": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_rollupkit_04_close"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_03_scissors_putaway": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_03_scissors_putaway"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_05_picker_use": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_05_picker_use"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_06_picker_putaway": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_06_picker_putaway"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_07_stapler_draw": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_07_stapler_draw"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_09_stapler_putaway": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_09_stapler_putaway"
+      }
+    ]
+  },
+  "lr.item_surgicalkit_12_close_button": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_surgicalkit_12_close_button"
+      }
+    ]
+  },
+  "lr.item_vaseline_01_open": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/item_vaseline_01_open"
+      }
+    ]
+  },
+  "lr.movement1": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/movement1"
+      }
+    ]
+  },
+  "lr.movement2": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/movement2"
+      }
+    ]
+  },
+  "lr.movement3": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/movement3"
+      }
+    ]
+  },
+  "lr.picker_draw": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/picker_draw"
+      }
+    ]
+  },
+  "lr.scissor_use": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/scissor_use"
+      }
+    ]
+  },
+  "lr.stapler_use": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/stapler_use"
+      }
+    ]
+  },
+  "lr.vaseline_close": {
+    "sounds": [
+      {
+        "name": "rpmedicine:lr/vaseline_close"
+      }
+    ]
   }
 }

@@ -47,6 +47,8 @@ public final class ClientState {
     public static final java.util.Map<Integer, Integer> MISSING_LIMBS = new java.util.HashMap<>();
     /** Игроки рядом, которые ползут (сломаны или отняты ноги). */
     public static final java.util.Set<Integer> CRAWLING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Кто кого тащит волоком: id медика → id тела (замечание 24). */
+    public static final java.util.Map<Integer, Integer> CARRYING = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Последний ответ монитора, на который смотрит игрок. */
     @Nullable
@@ -63,6 +65,7 @@ public final class ClientState {
         lastOverlay = null;
         DOWNED.clear();
         CRAWLING.clear();
+        CARRYING.clear();
         MISSING_LIMBS.clear();
         faygolover.rpmedicine.hospital.BedPose.CLIENT_ON_BED.clear();
         faygolover.rpmedicine.hospital.BedPose.CLIENT_BED_YAW.clear();

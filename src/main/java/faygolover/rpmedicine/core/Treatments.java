@@ -146,6 +146,8 @@ public final class Treatments {
                 return "no_heavy_bleeding";
             }
             case TOURNIQUET, ESMARCH -> {
+                // Жгут на шею (замечание 35): кому и кто может — решает сервер (уровень, пациент без сознания или связан).
+                if (part == BodyPart.HEAD) return m.neckTourniquet != Tourniquet.NONE ? "tourniquet_already" : null;
                 if (!part.acceptsTourniquet()) return "tourniquet_limb_only";
                 if (ps.hasTourniquet()) return "tourniquet_already";
                 if (limbNeedsTourniquet(m, part, s)) return null;
@@ -253,6 +255,8 @@ public final class Treatments {
             }
             case SUTURE -> {
                 // На вскрытой части — остановить кровотечение, восстановить орган или закрыть операцию.
+                // Вскрытый череп не зашивают, пока кость не на месте (замечание 18).
+                if (Surgery.skullBoneFirst(m, ps)) return "skull_bone_first";
                 if (Surgery.sutureOnOpen(ps)) return null;
                 boolean any = false;
                 for (Wound w : ps.wounds) if (w.canBeSutured() && !w.sutured) any = true;
@@ -297,6 +301,8 @@ public final class Treatments {
         BodyPart best = null;
         double bestScore = 0;
         for (BodyPart p : BodyPart.VALUES) {
+            // Жгут сам на шею не ложится — только если медик выбрал голову в панели.
+            if (p == BodyPart.HEAD && (a == TreatmentAction.TOURNIQUET || a == TreatmentAction.ESMARCH)) continue;
             if (check(m, p, a, s, extra) != null) continue;
             double score = partScore(m, m.part(p), a, s);
             if (best == null || score > bestScore) {
@@ -448,6 +454,11 @@ public final class Treatments {
             case TOURNIQUET, ESMARCH -> {
                 if (a == TreatmentAction.ESMARCH && rnd.nextDouble() < s.esmarchBreakChance) return Result.failed("esmarch_broke");
                 if (error) return Result.failed("tourniquet_loose");
+                if (part == BodyPart.HEAD) {
+                    m.neckTourniquet = a == TreatmentAction.ESMARCH ? Tourniquet.ESMARCH : Tourniquet.CAT;
+                    m.neckTourniquetSeconds = 0;
+                    return Result.ok("neck_tourniquet_applied");
+                }
                 ps.tourniquet = a == TreatmentAction.ESMARCH ? Tourniquet.ESMARCH : Tourniquet.CAT;
                 ps.tourniquetSeconds = 0;
                 return Result.ok("tourniquet_applied");
@@ -727,6 +738,12 @@ public final class Treatments {
                 return any;
             }
             case TOURNIQUET -> {
+                if (part == BodyPart.HEAD) {
+                    if (m.neckTourniquet == Tourniquet.NONE) return false;
+                    m.neckTourniquet = Tourniquet.NONE;
+                    m.neckTourniquetSeconds = 0;
+                    return true;
+                }
                 if (!ps.hasTourniquet()) return false;
                 ps.tourniquet = Tourniquet.NONE;
                 ps.tourniquetSeconds = 0;

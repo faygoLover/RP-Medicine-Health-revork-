@@ -11,6 +11,10 @@ import java.util.random.RandomGenerator;
  * Пошаговая хирургия (ТЗ третьего этапа, п. 4): вскрыть скальпелем, зажать, раскрыть ретрактором,
  * специальный шаг на раскрытой части, зашить. Вскрытая часть кровит и может заразиться; без
  * обезболивания каждый шаг — сильная острая боль.
+ * <p>
+ * Голова (замечание 18, решение брата 13.10.2026): вместо ретрактора — трепанация. Разрез кожи → зажимы → дрель:
+ * отверстия в черепе, кусок кости снят (стадия «раскрыто») → работа внутри (мозг, гематома, осколки) → дрель:
+ * кость на место (стадия «зажато»; перелом черепа заодно скреплён) → набор для швов закрывает.
  */
 public final class Surgery {
     private Surgery() {}
@@ -75,6 +79,7 @@ public final class Surgery {
                 return st == SurgeryStage.OPEN ? null : "already_clamped";
             }
             case RETRACT -> {
+                if (part == BodyPart.HEAD) return "head_use_drill";
                 if (st == SurgeryStage.NONE) return "not_open";
                 if (st == SurgeryStage.OPEN) return "clamp_first";
                 return st == SurgeryStage.RETRACTED ? "already_retracted" : null;
@@ -84,6 +89,11 @@ public final class Surgery {
                 return ps.arterial ? null : "no_arterial";
             }
             case OSTEOSYNTHESIS -> {
+                if (part == BodyPart.HEAD) {
+                    // Трепанация (на зажатой) или кость на место (на вскрытом черепе).
+                    if (st == SurgeryStage.NONE) return "not_open";
+                    return st == SurgeryStage.OPEN ? "clamp_first" : null;
+                }
                 if (st != SurgeryStage.RETRACTED) return "not_retracted";
                 if (!ps.hasFracture()) return "no_fracture";
                 return ps.fixated ? "already_fixated" : null;
@@ -118,6 +128,13 @@ public final class Surgery {
                 return null;
             }
         }
+    }
+
+    /** Вскрытый череп: внутри больше нечего делать — пора вернуть кость (дрелью), а не зашивать. */
+    public static boolean skullBoneFirst(MedicalState m, BodyPartState ps) {
+        if (ps.part != BodyPart.HEAD || ps.surgery != SurgeryStage.RETRACTED || ps.internalBleed > 0) return false;
+        for (Organ o : Organ.VALUES) if (o.part == ps.part && m.organs[o.ordinal()] > 0) return false;
+        return true;
     }
 
     /** Набор для швов на вскрытой части: есть что делать (кровотечение, орган или закрыть). */
@@ -160,6 +177,15 @@ public final class Surgery {
                 return Result.ok("artery_repaired");
             }
             case OSTEOSYNTHESIS -> {
+                if (part == BodyPart.HEAD) {
+                    if (ps.surgery == SurgeryStage.CLAMPED) {
+                        ps.surgery = SurgeryStage.RETRACTED;
+                        return Result.okKeep("skull_opened");
+                    }
+                    ps.surgery = SurgeryStage.CLAMPED;
+                    if (ps.hasFracture()) ps.fixated = true;
+                    return Result.okKeep("skull_closed");
+                }
                 ps.fixated = true;
                 return Result.ok("bone_fixated");
             }

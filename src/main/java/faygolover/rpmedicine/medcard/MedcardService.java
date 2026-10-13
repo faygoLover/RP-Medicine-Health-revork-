@@ -90,12 +90,17 @@ public final class MedcardService {
         MedcardStore.save(server, c);
     }
 
-    /** Высота голоса по полу из медкарты: женский выше. */
-    public static float voicePitch(@Nullable Entity e) {
+    /** Женский персонаж (пол — в медкарте; замечание 28). */
+    public static boolean female(@Nullable Entity e) {
         UUID uuid = ownerOf(e);
-        if (uuid == null || e.getServer() == null) return 1f;
-        String g = MedcardStore.get(e.getServer(), uuid).gender;
-        return g.equals("f") ? (float) faygolover.rpmedicine.core.MedicalSettings.get().femaleVoicePitch : 1f;
+        if (uuid == null || e.getServer() == null) return false;
+        return MedcardStore.get(e.getServer(), uuid).gender.equals("f");
+    }
+
+    /** Голос по полу: мужской или женский вариант звука (стоны, вскрики, кашель). */
+    public static net.minecraft.sounds.SoundEvent voice(@Nullable Entity e, net.minecraftforge.registries.RegistryObject<net.minecraft.sounds.SoundEvent> male,
+                                                        net.minecraftforge.registries.RegistryObject<net.minecraft.sounds.SoundEvent> female) {
+        return female(e) ? female.get() : male.get();
     }
 
     /** Открыть карту: проверяется, что у игрока карта этого персонажа (или он оператор). */

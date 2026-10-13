@@ -18,11 +18,16 @@ public final class GeoAnim {
     /** Ключевой кадр: время, значение до (pre) и после (post), сглаживание catmullrom. */
     record Key(float t, float[] pre, float[] post, boolean smooth) {}
 
+    /** Звук в момент t (ключи sound_effects анимации). */
+    public record Sound(float t, net.minecraft.resources.ResourceLocation id) {}
+
     /** Канал: 0 — поворот, 1 — сдвиг, 2 — масштаб. */
     public static final class Clip {
         public float length;
         public final boolean loop;
         final Map<String, List<Key>[]> bones = new HashMap<>();
+        /** Звуки по времени (п. 32: родные звуки LR Tactical). */
+        public final List<Sound> sounds = new ArrayList<>();
 
         Clip(float length, boolean loop) {
             this.length = length;
@@ -77,10 +82,36 @@ public final class GeoAnim {
                     clip.bones.put(be.getKey(), ch);
                 }
             }
+            if (a.has("sound_effects") && a.get("sound_effects").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> se : a.getAsJsonObject("sound_effects").entrySet()) {
+                    float t;
+                    try {
+                        t = Float.parseFloat(se.getKey());
+                    } catch (NumberFormatException ex) {
+                        continue;
+                    }
+                    List<JsonElement> list = new ArrayList<>();
+                    if (se.getValue().isJsonArray()) se.getValue().getAsJsonArray().forEach(list::add);
+                    else list.add(se.getValue());
+                    for (JsonElement el : list) {
+                        if (!el.isJsonObject() || !el.getAsJsonObject().has("effect")) continue;
+                        net.minecraft.resources.ResourceLocation id = soundId(el.getAsJsonObject().get("effect").getAsString());
+                        if (id != null) clip.sounds.add(new Sound(t, id));
+                    }
+                }
+                clip.sounds.sort((x, y) -> Float.compare(x.t(), y.t()));
+            }
             if (clip.length <= 0) clip.length = maxT;
             out.clips.put(e.getKey(), clip);
         }
         return out;
+    }
+
+    /** Звуки LR Tactical лежат у нас как rpmedicine:lr.<имя> (sounds.json, scripts/gen_data.py); чужие — пропускаем. */
+    private static net.minecraft.resources.ResourceLocation soundId(String effect) {
+        String prefix = "lrtactical:consumable/";
+        if (!effect.startsWith(prefix)) return null;
+        return net.minecraft.resources.ResourceLocation.tryBuild(faygolover.rpmedicine.RpMedicine.MODID, "lr." + effect.substring(prefix.length()));
     }
 
     private static List<Key> keys(JsonElement el, boolean scale) {

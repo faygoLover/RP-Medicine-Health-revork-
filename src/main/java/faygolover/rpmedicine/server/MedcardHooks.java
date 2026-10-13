@@ -124,7 +124,7 @@ public final class MedcardHooks {
     }
 
     /** Итоги операции, которые идут в медкарту. */
-    public static final java.util.Set<String> SURGERY_KEYS = java.util.Set.of("incised", "surgery_closed", "surgery_closed_weak",
+    public static final java.util.Set<String> SURGERY_KEYS = java.util.Set.of("incised", "skull_opened", "surgery_closed", "surgery_closed_weak",
             "internal_stopped", "organ_repaired", "artery_repaired", "bone_fixated", "chest_drained", "foreign_all_removed",
             "amputated", "prosthesis_installed", "organ_removed", "organ_transplanted", "organ_transplanted_dead", "limb_reattached");
 

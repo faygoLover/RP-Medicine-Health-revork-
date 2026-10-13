@@ -22,6 +22,7 @@ public final class ItemPoses {
             "stabilization_kit");
 
     private static HumanoidModel.ArmPose twoHands;
+    private static HumanoidModel.ArmPose carry;
 
     /**
      * Создать позу при запуске клиента: позже нельзя — HumanoidModel уже построил таблицу поз,
@@ -36,6 +37,20 @@ public final class ItemPoses {
             model.leftArm.xRot = -0.85f + model.head.xRot * 0.3f;
             model.leftArm.yRot = 0.35f;
         });
+        // Волоком, как в Carry On (замечание 24): обе руки вытянуты вперёд-вниз, к телу на земле.
+        carry = HumanoidModel.ArmPose.create("RPMEDICINE_CARRY", true, (model, entity, arm) -> {
+            model.rightArm.xRot = -0.8f;
+            model.rightArm.yRot = -0.12f;
+            model.rightArm.zRot = 0f;
+            model.leftArm.xRot = -0.8f;
+            model.leftArm.yRot = 0.12f;
+            model.leftArm.zRot = 0f;
+        });
+    }
+
+    /** Поза рук того, кто тащит тело (null до запуска клиента). */
+    public static HumanoidModel.ArmPose carry() {
+        return carry;
     }
 
     public static boolean twoHanded(ItemStack stack) {

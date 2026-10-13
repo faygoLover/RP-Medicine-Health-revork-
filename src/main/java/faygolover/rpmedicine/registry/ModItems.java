@@ -28,8 +28,9 @@ public final class ModItems {
     public static final RegistryObject<Item> BANDAGE = medical("bandage", 16);
     public static final RegistryObject<Item> PRESSURE_DRESSING = medical("pressure_dressing", 8);
     public static final RegistryObject<Item> HEMOSTATIC_GAUZE = medical("hemostatic_gauze", 8);
-    public static final RegistryObject<Item> TOURNIQUET = medical("tourniquet", 4);
-    public static final RegistryObject<Item> ESMARCH = medical("esmarch", 8);
+    // Жгуты — свой класс: медик 10-го уровня может надеть жгут в слот головы (жгут на шею, замечание 35).
+    public static final RegistryObject<Item> TOURNIQUET = tool("tourniquet", () -> new faygolover.rpmedicine.item.TourniquetItem(new Item.Properties().stacksTo(4)));
+    public static final RegistryObject<Item> ESMARCH = tool("esmarch", () -> new faygolover.rpmedicine.item.TourniquetItem(new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> SPLINT = medical("splint", 4);
     public static final RegistryObject<Item> OCCLUSIVE_DRESSING = medical("occlusive_dressing", 8);
     public static final RegistryObject<Item> DECOMPRESSION_NEEDLE = medical("decompression_needle", 8);
@@ -51,6 +52,8 @@ public final class ModItems {
     public static final RegistryObject<Item> LR_VASELINE = medical("lr_vaseline", 4);
     public static final RegistryObject<Item> LR_IBUPROFEN = medical("lr_ibuprofen", 16);
     public static final RegistryObject<Item> LR_AMOXYCILLIN = medical("lr_amoxycillin", 16);
+    /** Капсула с цианидом (замечание 9): раскусить — настоящая смерть через минуту. */
+    public static final RegistryObject<Item> CYANIDE_CAPSULE = tool("cyanide_capsule", () -> new faygolover.rpmedicine.item.CyanideCapsuleItem(new Item.Properties().stacksTo(16)));
     /** Бланк анализа крови (замечание 06.10). */
     public static final RegistryObject<Item> LAB_REPORT = tool("lab_report", () -> new faygolover.rpmedicine.item.LabReportItem(new Item.Properties().stacksTo(1)));
     // Мебель госпиталя — свои блоки (решения, п. 1.16).

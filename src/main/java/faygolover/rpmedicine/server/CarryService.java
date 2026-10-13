@@ -19,6 +19,10 @@ import java.util.UUID;
  * Переноска лежачего — волоком по земле (решения, п. 1.16; было «на плече»). Тело лежит и тянется за
  * медиком, медик идёт медленнее, не бегает и не стреляет. Взять — Shift+ПКМ по лежачему, положить —
  * Shift+ПКМ по блоку или по койке.
+ * <p>
+ * Как в Carry On (замечание 24): медик развёрнут к телу и тянет к нему руки (рисуют клиенты по {@link CarryPacket}),
+ * тело лежит головой к медику и держится на длине рук, как на верёвке. Отходит — тело тянется следом; идёт на тело —
+ * толкает его перед собой, ещё медленнее.
  */
 public final class CarryService {
     private CarryService() {}
@@ -28,6 +32,13 @@ public final class CarryService {
     private static final Map<UUID, Entity> CARRIED = new HashMap<>();
     /** Разрешённое нами слезание (сброс). */
     private static boolean dropping;
+    /** Где был несущий в прошлый тик (куда идёт — от тела или на тело). */
+    private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
+    /** Тиков осталось держать «толкает»: без дрожания скорости на границе. */
+    private static final Map<UUID, Integer> PUSH_HOLD = new HashMap<>();
+    /** Тело на длине рук (от медика до середины тела); ближе — толкает, дальше — тянет. */
+    private static final double REACH = 1.6;
+    private static final double REACH_MIN = 1.3;
 
     public static boolean isCarrying(ServerPlayer sp) {
         return CARRIED.containsKey(sp.getUUID());
@@ -64,6 +75,7 @@ public final class CarryService {
         if (target instanceof ServerPlayer tp) ActionManager.cancel(tp, null);
         ActionManager.cancel(carrier, null);
         setCarrying(carrier, true);
+        broadcast(carrier, target.getId());
         carrier.displayClientMessage(Component.translatable("rpmedicine.msg.carrying"), true);
         return true;
     }
@@ -72,7 +84,10 @@ public final class CarryService {
     public static void dropCarried(ServerPlayer carrier) {
         Entity e = CARRIED.remove(carrier.getUUID());
         setCarrying(carrier, false);
+        LAST_POS.remove(carrier.getUUID());
+        PUSH_HOLD.remove(carrier.getUUID());
         if (e == null) return;
+        broadcast(carrier, -1);
         // Волоком: тело и так лежит на земле позади — отпустить там, где есть.
         e.setDeltaMovement(Vec3.ZERO);
         Medical.changed(e);
@@ -115,18 +130,39 @@ public final class CarryService {
             dropCarried(carrier);
             return;
         }
-        // Тело тянется позади медика, за руки: ноги волочатся (решения, п. 1.16).
-        Vec3 back = carrier.getLookAngle().multiply(1, 0, 1);
-        if (back.lengthSqr() < 1e-4) back = Vec3.directionFromRotation(0, carrier.getYRot());
-        back = back.normalize().scale(-1.2);
-        Vec3 want = carrier.position().add(back);
+        // Тело на длине рук, как на верёвке (замечание 24): отходит — тянется следом, идёт на тело — толкает.
+        Vec3 c = carrier.position();
         Vec3 cur = e.position();
-        // Плавно, без рывков; по высоте — как медик (ступеньки, склоны).
-        Vec3 next = cur.lerp(new Vec3(want.x, carrier.getY(), want.z), 0.35);
-        if (cur.distanceToSqr(next) > 1e-4) {
-            if (e instanceof ServerPlayer tp) tp.connection.teleport(next.x, next.y, next.z, carrier.getYRot() + 180, tp.getXRot());
-            else e.moveTo(next.x, next.y, next.z, carrier.getYRot() + 180, e.getXRot());
+        Vec3 d = new Vec3(cur.x - c.x, 0, cur.z - c.z);
+        double dist = d.length();
+        if (dist < 1e-3) {
+            d = Vec3.directionFromRotation(0, carrier.getYRot()).multiply(1, 0, 1);
+            dist = 0;
+        }
+        Vec3 dir = d.normalize();
+        double keep = dist > REACH ? REACH : dist < REACH_MIN ? REACH_MIN : dist;
+        Vec3 want = c.add(dir.scale(keep));
+        // Плавно, без рывков; по высоте — как медик (ступеньки, склоны). Тело лежит головой к медику.
+        Vec3 next = cur.lerp(new Vec3(want.x, carrier.getY(), want.z), 0.5);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+        if (cur.distanceToSqr(next) > 1e-4 || Math.abs(net.minecraft.util.Mth.wrapDegrees(e.getYRot() - yaw)) > 2) {
+            if (e instanceof ServerPlayer tp) tp.connection.teleport(next.x, next.y, next.z, yaw, tp.getXRot());
+            else e.moveTo(next.x, next.y, next.z, yaw, e.getXRot());
             e.fallDistance = 0;
+        }
+        // Идёт на тело (пациентом вперёд) — медленнее (замечание 24).
+        Vec3 last = LAST_POS.put(carrier.getUUID(), c);
+        if (last != null) {
+            Vec3 mv = new Vec3(c.x - last.x, 0, c.z - last.z);
+            int hold = PUSH_HOLD.getOrDefault(carrier.getUUID(), 0);
+            if (mv.lengthSqr() > 1e-4 && mv.normalize().dot(dir) > 0.3) hold = 10;
+            else if (hold > 0) hold--;
+            PUSH_HOLD.put(carrier.getUUID(), hold);
+            MedicalData md = Medical.data(carrier);
+            if (md != null && md.carryPushing != (hold > 0)) {
+                md.carryPushing = hold > 0;
+                md.markDirty();
+            }
         }
         if (carrier.tickCount % 20 == 0) Integrations.consumeStamina(carrier, ServerConfig.CARRY_STAMINA_PER_SECOND.get().floatValue());
     }
@@ -147,12 +183,29 @@ public final class CarryService {
 
     public static void clear() {
         CARRIED.clear();
+        LAST_POS.clear();
+        PUSH_HOLD.clear();
+    }
+
+    /** Сказать всем, кто видит медика (и ему), кого он тащит; −1 — никого. */
+    private static void broadcast(ServerPlayer carrier, int carriedId) {
+        faygolover.rpmedicine.network.Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                new faygolover.rpmedicine.network.CarryPacket(carrier.getId(), carriedId));
+    }
+
+    /** Новый наблюдатель увидел медика, который тащит тело. */
+    public static void onStartTracking(ServerPlayer viewer, Entity target) {
+        if (!(target instanceof ServerPlayer carrier)) return;
+        Entity e = CARRIED.get(carrier.getUUID());
+        if (e != null) faygolover.rpmedicine.network.Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> viewer),
+                new faygolover.rpmedicine.network.CarryPacket(carrier.getId(), e.getId()));
     }
 
     private static void setCarrying(ServerPlayer sp, boolean on) {
         MedicalData d = Medical.data(sp);
-        if (d != null && d.carrying != on) {
+        if (d != null && (d.carrying != on || !on && d.carryPushing)) {
             d.carrying = on;
+            if (!on) d.carryPushing = false;
             d.markDirty();
         }
     }

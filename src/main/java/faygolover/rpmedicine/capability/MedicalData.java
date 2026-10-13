@@ -45,6 +45,8 @@ public final class MedicalData {
     public boolean carrying;
     /** Сила того, кто тащит (множитель от RP Perks; 1 — средняя): меньше замедление при переноске. */
     public double carryStrength = 1.0;
+    /** Тащит «пациентом вперёд» — идёт на тело и толкает его перед собой (ещё медленнее, замечание 24). */
+    public boolean carryPushing;
     /** Идёт лечение с прогресс-баром (замедление). */
     public boolean treating;
 

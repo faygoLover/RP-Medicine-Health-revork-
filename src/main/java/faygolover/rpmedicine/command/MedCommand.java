@@ -108,6 +108,9 @@ public final class MedCommand {
                     m.weightKg = v;
                     m.bloodVolume = m.normalBlood(MedicalSettings.get()) * f;
                 }))
+                // Пол персонажа (замечание 28): поле медкарты, от него — мужские или женские звуки боли.
+                .then(Commands.literal("sex").then(Commands.literal("male").executes(c -> sex(c, "m")))
+                        .then(Commands.literal("female").executes(c -> sex(c, "f"))))
                 .then(scalar("height", 100, 250, (m, v) -> m.heightCm = v))
                 .then(scalar("bodyfat", 2, 60, (m, v) -> m.bodyFat = v))
                 .then(scalar("brain", 0, 100, (m, v) -> m.brain = Math.max(m.down == MedicalState.Down.CLINICAL ? 1 : 0.5, v)))
@@ -215,6 +218,19 @@ public final class MedCommand {
             for (Component line : faygolover.rpmedicine.stats.History.graph(gp.getId(), gp.getName())) c.getSource().sendSuccess(() -> line, false);
             n++;
         }
+        return n;
+    }
+
+    private static int sex(CommandContext<CommandSourceStack> c, String value) throws CommandSyntaxException {
+        int n = 0;
+        for (Entity e : EntityArgument.getEntities(c, "targets")) {
+            if (!(e instanceof ServerPlayer sp)) continue;
+            Component msg = faygolover.rpmedicine.medcard.MedcardService.gmSet(c.getSource().getServer(), sp.getUUID(),
+                    sp.getGameProfile().getName(), "gender", value);
+            c.getSource().sendSuccess(() -> msg, true);
+            n++;
+        }
+        if (n == 0) throw NOT_PATIENT.create();
         return n;
     }
 

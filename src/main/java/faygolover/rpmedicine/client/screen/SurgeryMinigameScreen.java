@@ -40,6 +40,9 @@ public class SurgeryMinigameScreen extends Screen {
     private static final int CY = 120;
     /** Полуширина раскрытой раны. */
     private static final double OPEN_H = 34;
+    /** Овал головы (вид сверху): полуоси. */
+    private static final double HEAD_RX = 104;
+    private static final double HEAD_RY = 70;
 
     private final MinigameStartPacket task;
     private final Minigames.Type type;
@@ -52,6 +55,8 @@ public class SurgeryMinigameScreen extends Screen {
     private final double timeLimit;
     private final BodyPart part;
     private final boolean torso;
+    /** Голова — своя сцена: кожа головы, трепанация дрелью вместо ретрактора, внутри мозг (замечание 18). */
+    private final boolean head;
     // Геометрия сцены (из сида сцены).
     private final double amp;
     private final double phaseShift;
@@ -109,7 +114,7 @@ public class SurgeryMinigameScreen extends Screen {
     private final List<double[]> drops = new ArrayList<>();
 
     public SurgeryMinigameScreen(MinigameStartPacket task, @Nullable Screen back) {
-        super(Component.translatable("rpmedicine.minigame." + task.type().id()));
+        super(Component.translatable("rpmedicine.minigame." + titleKey(task)));
         this.task = task;
         this.type = task.type();
         this.scene = task.scene();
@@ -120,6 +125,7 @@ public class SurgeryMinigameScreen extends Screen {
         this.timeLimit = baseTime(type) * (0.8 + 0.5 * ease);
         this.part = scene.part() >= 0 && scene.part() < BodyPart.VALUES.length ? BodyPart.VALUES[scene.part()] : BodyPart.ABDOMEN;
         this.torso = part.isTorso();
+        this.head = part == BodyPart.HEAD;
         Random sr = new Random(scene.seed());
         this.amp = 4 + sr.nextDouble() * 7;
         this.phaseShift = sr.nextDouble() * Math.PI;
@@ -135,6 +141,13 @@ public class SurgeryMinigameScreen extends Screen {
         for (int i = 0; i < nf; i++)
             foreign[i] = new double[]{Mth.lerp(0.15 + sr.nextDouble() * 0.7, X0, X1), CY + (sr.nextDouble() - 0.5) * 36};
         setupGame();
+    }
+
+    /** Дрелью на голове — трепанация (стадия «зажато») или кость на место (череп вскрыт). */
+    private static String titleKey(MinigameStartPacket task) {
+        if (task.type() == Minigames.Type.DRILL && task.scene().part() == BodyPart.HEAD.ordinal())
+            return task.scene().stage() >= 3 ? "skull_back" : "trepan";
+        return task.type().id();
     }
 
     private static ItemStack itemFor(String descriptionId) {
@@ -329,7 +342,9 @@ public class SurgeryMinigameScreen extends Screen {
         g.renderOutline(l, t, W, H, flash > 0 ? 0xFFFF4040 : 0xFF4A6A60);
         g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), width / 2, t + 5, 0xFFFFFF);
         int hy = t + 16;
-        for (var line : font.split(Component.translatable("rpmedicine.minigame.hint_" + type.id()).withStyle(ChatFormatting.GRAY), W - 16)) {
+        // Голова: дрелью — трепанация или кость на место (замечание 18).
+        String hint = head && type == Minigames.Type.DRILL ? (stage() >= 3 ? "skull_back" : "trepan") : type.id();
+        for (var line : font.split(Component.translatable("rpmedicine.minigame.hint_" + hint).withStyle(ChatFormatting.GRAY), W - 16)) {
             g.drawCenteredString(font, line, width / 2, hy, 0xFFFFFF);
             hy += 9;
         }
@@ -423,13 +438,42 @@ public class SurgeryMinigameScreen extends Screen {
         tiled(g, T_DRAPE, l + 4, t + 34, l + W - 4, t + H - 34);
     }
 
+    /** Полувысота овала головы в столбце x (0 — вне головы). */
+    private static double headHalf(double x) {
+        double u = (x - 160) / HEAD_RX;
+        return Math.abs(u) >= 1 ? 0 : HEAD_RY * Math.sqrt(1 - u * u);
+    }
+
+    /** Бритая кожа головы — овал (вид сверху). */
+    private void drawScalp(GuiGraphics g, int l, int t) {
+        for (int x = (int) (160 - HEAD_RX); x <= 160 + HEAD_RX; x++) {
+            double hh = headHalf(x);
+            if (hh <= 1) continue;
+            int y0 = (int) (CY - hh), y1 = (int) (CY + hh);
+            columnTex(g, T_SKIN, l + x, t + y0, t + y1);
+            g.fill(l + x, t + y0, l + x + 1, t + y0 + 2, 0x80603020);
+            g.fill(l + x, t + y1 - 2, l + x + 1, t + y1, 0x80603020);
+        }
+    }
+
+    /** Отверстие в черепе: трепанация — по линии разреза; кость на место — у края вскрытого окна. */
+    private double holeY(int i) {
+        double x = holeX(i);
+        if (head && stage() >= 3) return incisionY(x) - OPEN_H * halfOpen(x, 1) + 4;
+        return head ? incisionY(x) : CY;
+    }
+
     private void drawBody(GuiGraphics g, int l, int t) {
-        // Кожа в окне белья: туловище — всё поле, конечность — полоса.
+        // Кожа в окне белья: туловище — всё поле, конечность — полоса, голова — овал.
         int sy0 = torso ? 44 : 78;
         int sy1 = torso ? H - 44 : 164;
-        tiled(g, T_SKIN, l + 40, t + sy0, l + W - 40, t + sy1);
-        g.fill(l + 40, t + sy0, l + W - 40, t + sy0 + 2, 0x60603020);
-        g.fill(l + 40, t + sy1 - 2, l + W - 40, t + sy1, 0x60603020);
+        if (head) {
+            drawScalp(g, l, t);
+        } else {
+            tiled(g, T_SKIN, l + 40, t + sy0, l + W - 40, t + sy1);
+            g.fill(l + 40, t + sy0, l + W - 40, t + sy0 + 2, 0x60603020);
+            g.fill(l + 40, t + sy1 - 2, l + W - 40, t + sy1, 0x60603020);
+        }
         // Разметка разреза (до разреза) — пунктир хирургическим маркером.
         if (stage() == 0) {
             for (double x = X0; x <= X1; x += 6) g.fill(l + (int) x, t + (int) incisionY(x), l + (int) x + 3, t + (int) incisionY(x) + 1, 0xFF6A4AA0);
@@ -437,7 +481,25 @@ public class SurgeryMinigameScreen extends Screen {
         double top = curTop();
         double bottom = curBottom();
         if (top > 0.5 || bottom > 0.5) drawInterior(g, l, t, top, bottom);
-        if (stage() >= 1 && top < 0.5) {
+        // Голова, трепанация: кожа разведена — по разрезу видна кость, в ней отверстия от дрели.
+        if (head && stage() == 2 && type == Minigames.Type.DRILL) {
+            maskedTex(g, l, t, X0, 0, X1, H, T_BONE, 10, 10);
+            for (int i = 0; i < hole; i++) {
+                int hy = (int) holeY(i);
+                g.fill(l + holeX(i) - 2, t + hy - 2, l + holeX(i) + 2, t + hy + 2, 0xFF201810);
+            }
+        }
+        // Голова, кость на место: лоскут кости закрывает окно, пластины у края.
+        if (head && stage() >= 3 && type == Minigames.Type.DRILL) {
+            maskedTex(g, l, t, X0, 0, X1, H, T_BONE, top - 3, bottom - 3);
+            for (int i = 0; i < 4; i++) {
+                int hx = holeX(i);
+                int hy = (int) holeY(i);
+                g.fill(l + hx - 4, t + hy - 3, l + hx + 4, t + hy + 3, 0xFFA8B0B8);
+                g.fill(l + hx - 1, t + hy - 1, l + hx + 2, t + hy + 2, i < hole ? 0xFF505860 : 0xFF202020);
+            }
+        }
+        if (stage() >= 1 && top < 0.5 && !(head && stage() == 2 && type == Minigames.Type.DRILL)) {
             // Разрез.
             for (double x = X0; x <= X1; x += 1) {
                 int y = (int) incisionY(x);
@@ -446,8 +508,8 @@ public class SurgeryMinigameScreen extends Screen {
         }
         // Зажимы: стоят со своего шага и до закрытия.
         if (stage() >= 2 && type != Minigames.Type.CLOSE) for (int i = 0; i < bleedPoints.length; i++) drawClamp(g, l, t, i, top, bottom);
-        // Ретракторы.
-        if ((stage() >= 3 || type == Minigames.Type.RETRACT && (top > 1 || bottom > 1)) && type != Minigames.Type.CLOSE)
+        // Ретракторы (на голове их нет — кость снята).
+        if (!head && (stage() >= 3 || type == Minigames.Type.RETRACT && (top > 1 || bottom > 1)) && type != Minigames.Type.CLOSE)
             drawRetractors(g, l, t, top, bottom);
         // Открытая рана без зажима кровит.
         if (stage() == 1 && type != Minigames.Type.CLOSE) for (double[] p : bleedPoints) bleedSpot(g, l, t, p[0], p[1], 1.0);
@@ -461,9 +523,16 @@ public class SurgeryMinigameScreen extends Screen {
             int yc = (int) incisionY(x);
             int y0 = (int) (yc - top * f);
             int y1 = (int) (yc + bottom * f);
-            columnTex(g, torso ? T_CAVITY : T_MUSCLE, l + x, t + y0, t + y1);
-            g.fill(l + x, t + y0, l + x + 1, t + y0 + 2, 0xFFE8C468);
-            g.fill(l + x, t + y1 - 2, l + x + 1, t + y1, 0xFFE8C468);
+            if (head) {
+                // Окно в черепе: по краю срез кости, внутри мозг в оболочке.
+                g.fill(l + x, t + y0, l + x + 1, t + y1, 0xFFD8B0AC);
+                g.fill(l + x, t + y0, l + x + 1, t + y0 + 3, 0xFFE8DCC0);
+                g.fill(l + x, t + y1 - 3, l + x + 1, t + y1, 0xFFE8DCC0);
+            } else {
+                columnTex(g, torso ? T_CAVITY : T_MUSCLE, l + x, t + y0, t + y1);
+                g.fill(l + x, t + y0, l + x + 1, t + y0 + 2, 0xFFE8C468);
+                g.fill(l + x, t + y1 - 2, l + x + 1, t + y1, 0xFFE8C468);
+            }
             g.fill(l + x, t + y0, l + x + 1, t + y0 + 1, 0xFF5A1010);
             g.fill(l + x, t + y1 - 1, l + x + 1, t + y1, 0xFF5A1010);
         }
@@ -497,6 +566,18 @@ public class SurgeryMinigameScreen extends Screen {
                         masked(g, l, t, cx - 10, cy - 1, cx + 10, cy + 1, 0xFFB87A70, top, bottom);
                     }
                 }
+            }
+        } else if (head) {
+            // Извилины мозга; изъятого мозга нет — пустая полость.
+            if (inBody(Organ.BRAIN)) {
+                for (int k = -3; k <= 3; k++) {
+                    for (int x = X0; x <= X1; x++) {
+                        int y = (int) (CY + k * 9 + Math.sin(x * 0.17 + k * 1.7) * 3);
+                        masked(g, l, t, x, y, x + 1, y + 1, 0xFFA87070, top - 3, bottom - 3);
+                    }
+                }
+            } else {
+                masked(g, l, t, X0, CY - 40, X1, CY + 40, 0xFF4A0A0E, top - 3, bottom - 3);
             }
         } else {
             // Мышца с волокнами, кость, артерия.
@@ -827,7 +908,7 @@ public class SurgeryMinigameScreen extends Screen {
         if (hole >= 4) return;
         double breath = Math.sin(time * 1.4) * 3 * (1.2 - ease);
         int hx = holeX(hole);
-        circle(g, l + hx, t + CY + breath, 5, 0xFFFFD040);
+        circle(g, l + hx, t + holeY(hole) + breath, 5, 0xFFFFD040);
         if (phase == 0) return;
         // Сверлить: усилие в плывущей зоне; пережал — сверло соскальзывает.
         zoneCenter = 0.55 + Math.sin(time * (1.0 + (1 - ease)) + hole) * 0.2;
@@ -850,7 +931,7 @@ public class SurgeryMinigameScreen extends Screen {
     private void drillClick() {
         if (phase != 0 || hole >= 4) return;
         double breath = Math.sin(time * 1.4) * 3 * (1.2 - ease);
-        if (Math.hypot(toolX - holeX(hole), toolY - (CY + breath)) < 4 + 3 * ease) {
+        if (Math.hypot(toolX - holeX(hole), toolY - (holeY(hole) + breath)) < 4 + 3 * ease) {
             phase = 1;
             sound(ModSounds.BONE_DRILL.get(), 0.9f);
         } else {

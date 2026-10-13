@@ -23,6 +23,7 @@ import faygolover.rpmedicine.server.ExamService;
 import faygolover.rpmedicine.server.InteractionHandler;
 import faygolover.rpmedicine.server.Medical;
 import faygolover.rpmedicine.server.MobInjuries;
+import faygolover.rpmedicine.server.NeckTourniquet;
 import faygolover.rpmedicine.server.PatientTicker;
 import faygolover.rpmedicine.server.Profiler;
 import faygolover.rpmedicine.server.SelfSync;
@@ -105,6 +106,7 @@ public final class ModSetup {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) return;
         PatientTicker.tickPlayer(sp);
         CarryService.tickCarrier(sp);
+        NeckTourniquet.tickHeadSlot(sp);
         MedicalData d = Medical.data(sp);
         if (d != null) HospitalService.tickPlayer(sp, d);
         faygolover.rpmedicine.server.GuideBook.tick(sp);
@@ -208,6 +210,7 @@ public final class ModSetup {
 
     /** Новый наблюдатель увидел лежачего игрока — сообщить ему позу. */
     private static void onStartTracking(PlayerEvent.StartTracking e) {
+        if (e.getEntity() instanceof ServerPlayer viewer) CarryService.onStartTracking(viewer, e.getTarget());
         // Отсутствующие конечности — новому наблюдателю (третий этап, п. 12).
         if (e.getTarget() instanceof ServerPlayer target && e.getEntity() instanceof ServerPlayer viewer) {
             var m = Medical.state(target);
