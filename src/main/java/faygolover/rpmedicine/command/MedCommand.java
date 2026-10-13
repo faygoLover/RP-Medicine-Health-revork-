@@ -9,10 +9,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import faygolover.rpmedicine.capability.MedicalNbt;
+import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
-import faygolover.rpmedicine.core.Healing;
 import faygolover.rpmedicine.core.InjuryProfile;
 import faygolover.rpmedicine.core.Injuries;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -20,8 +19,6 @@ import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Physiology;
 import faygolover.rpmedicine.core.WoundType;
 import faygolover.rpmedicine.entity.BodyStubEntity;
-import faygolover.rpmedicine.network.Network;
-import faygolover.rpmedicine.network.OpenHudEditorPacket;
 import faygolover.rpmedicine.server.DownedService;
 import faygolover.rpmedicine.server.Medical;
 import faygolover.rpmedicine.server.MedicalReports;
@@ -33,48 +30,55 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import java.util.UUID;
 import java.util.function.BiConsumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-/** Команды ГМа {@code /rpmedicine …} (п. 10 ТЗ). Уровень оператора 2, кроме {@code hud}. */
+/** Команды ГМа {@code /rpmedicine …} (п. 10 ТЗ). Уровень оператора 2. Общий список команд — {@link #describe}. */
 public final class MedCommand {
     private MedCommand() {}
 
     private static final SimpleCommandExceptionType NOT_PATIENT = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.not_patient"));
     private static final SimpleCommandExceptionType BAD_TYPE = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.bad_type"));
     private static final SimpleCommandExceptionType BAD_PART = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.bad_part"));
-    private static final SimpleCommandExceptionType BAD_DURATION = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.bad_duration"));
-    private static final SuggestionProvider<CommandSourceStack> PARTS = (c, b) -> SharedSuggestionProvider.suggest(
+        private static final SuggestionProvider<CommandSourceStack> PARTS = (c, b) -> SharedSuggestionProvider.suggest(
             Arrays.stream(BodyPart.VALUES).map(p -> p.id), b);
     private static final SuggestionProvider<CommandSourceStack> PARTS_ALL = (c, b) -> SharedSuggestionProvider.suggest(
             java.util.stream.Stream.concat(Arrays.stream(BodyPart.VALUES).map(p -> p.id), java.util.stream.Stream.of("all")), b);
     private static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> SharedSuggestionProvider.suggest(
             Arrays.stream(WoundType.VALUES).map(t -> t.id), b);
 
+    /** Команды мода в общий список RP Core ({@code /rpcore commands}); один раз, в FMLCommonSetupEvent. */
+    public static void describe() {
+        String m = faygolover.rpmedicine.RpMedicine.MODID;
+        RpCoreAPI.registerCommand(m, "/rpmedicine reload", "rpmedicine.help.reload", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine profile", "rpmedicine.help.profile", 2, true);
+        RpCoreAPI.registerCommand(m, "/rpmedicine inspect <цель> [full]", "rpmedicine.help.inspect", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine injure <цели> <тип> <часть> [тяжесть]", "rpmedicine.help.injure", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine amputate|restore <цели> <часть>", "rpmedicine.help.amputate", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine heal <цели> [часть|all]", "rpmedicine.help.heal", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine revive|kill <цели>", "rpmedicine.help.revive", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine set <цели> <параметр> <значение>", "rpmedicine.help.set", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine stats [history] <игрок> [часы]", "rpmedicine.help.stats", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine bed <цели> <место>", "rpmedicine.help.bed", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine panel", "rpmedicine.help.panel", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine card <игрок> <поле> <значение>", "rpmedicine.help.card", 2, false);
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("rpmedicine");
-        root.then(Commands.literal("hud").executes(c -> {
-            Network.send(c.getSource().getPlayerOrException(), new OpenHudEditorPacket());
-            return 1;
-        }));
         root.then(op("reload").executes(MedCommand::reload));
-        root.then(op("profile").executes(MedCommand::profile));
+        // Отладочная: только если в конфиге RP Core включены отладочные команды (ревью 11.10, п. 6).
+        root.then(Commands.literal("profile").requires(s -> s.hasPermission(2) && RpCoreAPI.debugCommands()).executes(MedCommand::profile));
         root.then(op("inspect").then(Commands.argument("target", EntityArgument.entity()).executes(c -> {
             LivingEntity t = patient(EntityArgument.getEntity(c, "target"));
             for (Component line : MedicalReports.report(t, false)) c.getSource().sendSuccess(() -> line, false);
@@ -103,16 +107,16 @@ public final class MedCommand {
         root.then(op("kill").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::kill)));
         root.then(op("set").then(Commands.argument("targets", EntityArgument.entities())
                 .then(scalar("blood", 0, 20000, (m, v) -> m.bloodVolume = Math.min(v, m.normalBlood(MedicalSettings.get()))))
-                .then(scalar("weight", 20, 300, (m, v) -> {
+                .then(nutrition(scalar("weight", 20, 300, (m, v) -> {
                     double f = m.bloodFraction(MedicalSettings.get());
                     m.weightKg = v;
                     m.bloodVolume = m.normalBlood(MedicalSettings.get()) * f;
-                }))
+                })))
                 // Пол персонажа (замечание 28): поле медкарты, от него — мужские или женские звуки боли.
                 .then(Commands.literal("sex").then(Commands.literal("male").executes(c -> sex(c, "m")))
                         .then(Commands.literal("female").executes(c -> sex(c, "f"))))
                 .then(scalar("height", 100, 250, (m, v) -> m.heightCm = v))
-                .then(scalar("bodyfat", 2, 60, (m, v) -> m.bodyFat = v))
+                .then(nutrition(scalar("bodyfat", 2, 60, (m, v) -> m.bodyFat = v)))
                 .then(scalar("brain", 0, 100, (m, v) -> m.brain = Math.max(m.down == MedicalState.Down.CLINICAL ? 1 : 0.5, v)))
                 .then(scalar("spo2", 0, 100, (m, v) -> m.spo2 = v))
                 .then(scalar("concussion", 0, 100, (m, v) -> m.concussion = v))
@@ -128,27 +132,16 @@ public final class MedCommand {
                 .then(scalar("sugar", 1, 35, (m, v) -> m.bloodSugar = v))
                 .then(scalar("intoxication", 0, 100, (m, v) -> m.intoxication = v))
                 .then(tolerance())
-                .then(scalar("protein", 0, 120, (m, v) -> m.nutrients[0] = v))
-                .then(scalar("fat", 0, 120, (m, v) -> m.nutrients[1] = v))
-                .then(scalar("carbs", 0, 120, (m, v) -> m.nutrients[2] = v))
-                .then(scalar("vitamins", 0, 120, (m, v) -> m.nutrients[3] = v))
+                .then(nutrition(scalar("protein", 0, 120, (m, v) -> m.nutrients[0] = v)))
+                .then(nutrition(scalar("fat", 0, 120, (m, v) -> m.nutrients[1] = v)))
+                .then(nutrition(scalar("carbs", 0, 120, (m, v) -> m.nutrients[2] = v)))
+                .then(nutrition(scalar("vitamins", 0, 120, (m, v) -> m.nutrients[3] = v)))
                 .then(scalar("temperature", 30, 43, (m, v) -> m.bodyTemp = v))
                 .then(organ())
                 .then(foreign("bullets", true))
                 .then(foreign("fragments", false))));
-        root.then(op("time").then(Commands.literal("add").then(Commands.argument("targets", EntityArgument.players())
-                .then(Commands.argument("duration", StringArgumentType.word())
-                        .executes(c -> timeAdd(c, false))
-                        .then(Commands.literal("offline").executes(c -> timeAdd(c, true)))))));
-        // Прокрутка голода и жажды (второй этап, п. 12).
-        root.then(op("food").then(Commands.literal("add").then(Commands.argument("targets", EntityArgument.players())
-                .then(Commands.argument("duration", StringArgumentType.word())
-                        .executes(c -> foodAdd(c, false))
-                        .then(Commands.literal("offline").executes(c -> foodAdd(c, true)))))));
-        // Уровень «Медицины» (второй этап, п. 11.2).
-        root.then(op("skill").then(Commands.argument("targets", EntityArgument.players())
-                .then(Commands.argument("level", IntegerArgumentType.integer(0, 10)).executes(c -> skill(c, IntegerArgumentType.getInteger(c, "level"))))
-                .then(Commands.literal("reset").executes(c -> skill(c, -1)))));
+        // Прокрутка времени (time add, food add) — теперь /rptime RP Core (server/RpTimeService).
+        // Уровень «Медицины» — /rpcore skill <игрок> rpcore:medicine (ревью 11.10, п. 6).
         // Статистика и история (второй этап, п. 11.1).
         root.then(op("stats")
                 .then(Commands.literal("history").then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
@@ -185,20 +178,6 @@ public final class MedCommand {
                                 java.util.List.of("height", "weight", "blood_type", "full_name", "callsign", "birth_date", "service_date", "gender", "department", "allergies", "chronic", "medications", "implants", "disability", "comment"), b))
                         .then(Commands.argument("value", StringArgumentType.greedyString()).executes(MedCommand::card)))));
         d.register(root);
-    }
-
-    private static int skill(CommandContext<CommandSourceStack> c, int level) throws CommandSyntaxException {
-        int n = 0;
-        for (ServerPlayer sp : EntityArgument.getPlayers(c, "targets")) {
-            // С RP Perks уровень ведёт он (через RP Core), без него — хранится в RP Medicine.
-            boolean attr = faygolover.rpmedicine.integration.CoreCompat.setMedicine(sp, level);
-            var d = Medical.data(sp);
-            if (d != null) d.skillOverride = attr ? -1 : level;
-            n++;
-            c.getSource().sendSuccess(() -> Component.translatable(attr ? "rpmedicine.cmd.skill_attribute" : "rpmedicine.cmd.skill_own",
-                    sp.getDisplayName(), level < 0 ? "—" : String.valueOf(level), Medical.medicineLevel(sp)), true);
-        }
-        return n;
     }
 
     private static int stats(CommandContext<CommandSourceStack> c, double hours) throws CommandSyntaxException {
@@ -249,6 +228,11 @@ public final class MedCommand {
             }
         }
         return n;
+    }
+
+    /** Данные питания: с модом питания (RP Culinary) их ведёт он — тогда ветки нет, чтобы не было двух команд. */
+    private static LiteralArgumentBuilder<CommandSourceStack> nutrition(LiteralArgumentBuilder<CommandSourceStack> branch) {
+        return branch.requires(src -> faygolover.rpmedicine.integration.CoreNutrition.provider() == null);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
@@ -496,89 +480,5 @@ public final class MedCommand {
                     }
                     return n;
                 })));
-    }
-
-    // ------------------------------------------------------------------ time add
-
-    private static final Pattern DURATION = Pattern.compile("(\\d+(?:\\.\\d+)?)([hms])");
-
-    /** Длительность вида 2h, 90m, 1h30m, 600s → секунды. */
-    static double parseDuration(String s) throws CommandSyntaxException {
-        Matcher mt = DURATION.matcher(s.toLowerCase(Locale.ROOT));
-        double total = 0;
-        int end = 0;
-        while (mt.find()) {
-            if (mt.start() != end) throw BAD_DURATION.create();
-            double v = Double.parseDouble(mt.group(1));
-            total += switch (mt.group(2)) {
-                case "h" -> v * 3600;
-                case "m" -> v * 60;
-                default -> v;
-            };
-            end = mt.end();
-        }
-        if (end != s.length() || total <= 0) throw BAD_DURATION.create();
-        return total;
-    }
-
-    private static int timeAdd(CommandContext<CommandSourceStack> c, boolean offline) throws CommandSyntaxException {
-        double seconds = parseDuration(StringArgumentType.getString(c, "duration"));
-        MedicalSettings s = MedicalSettings.get();
-        Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "targets");
-        int n = 0;
-        for (ServerPlayer sp : players) {
-            MedicalState m = Medical.state(sp);
-            if (m == null) continue;
-            Healing.fastForward(m, seconds, s);
-            Medical.changed(sp);
-            n++;
-        }
-        if (offline) n += forOffline(c.getSource().getServer(), s, m -> Healing.fastForward(m, seconds, s));
-        int count = n;
-        c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.time_added", count,
-                String.format(Locale.ROOT, "%.0f", seconds / 60)), true);
-        return n;
-    }
-
-    private static int foodAdd(CommandContext<CommandSourceStack> c, boolean offline) throws CommandSyntaxException {
-        double hours = parseDuration(StringArgumentType.getString(c, "duration")) / 3600.0;
-        MedicalSettings s = MedicalSettings.get();
-        int n = 0;
-        for (ServerPlayer sp : EntityArgument.getPlayers(c, "targets")) {
-            faygolover.rpmedicine.server.SurvivalService.advance(sp, hours);
-            n++;
-        }
-        // Офлайн: снимется при входе (ванильная еда и вода LSO живут в игроке, не в теле).
-        if (offline) n += forOffline(c.getSource().getServer(), s, m -> faygolover.rpmedicine.server.SurvivalService.advanceOffline(m, hours));
-        int count = n;
-        c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.food_added", count,
-                String.format(Locale.ROOT, "%.0f", hours * 60)), true);
-        return n;
-    }
-
-    /** Офлайн-игроки с заглушкой: загруженные тела и снимки незагруженных. */
-    private static int forOffline(MinecraftServer server, MedicalSettings s, java.util.function.Consumer<MedicalState> action) {
-        StubRegistry reg = StubRegistry.get(server);
-        int n = 0;
-        for (UUID owner : reg.owners()) {
-            StubRegistry.Record r = reg.get(owner);
-            if (r == null) continue;
-            ServerLevel level = server.getLevel(r.dimension);
-            Entity e = level != null ? level.getEntity(r.entityId) : null;
-            if (e instanceof BodyStubEntity stub) {
-                action.accept(stub.state());
-                stub.markChanged();
-            } else {
-                MedicalState m = new MedicalState(s);
-                MedicalNbt.read(m, r.snapshot.getCompound("Medical"), s);
-                action.accept(m);
-                CompoundTag snap = r.snapshot.copy();
-                snap.put("Medical", MedicalNbt.write(m));
-                r.snapshot = snap;
-                reg.setDirty();
-            }
-            n++;
-        }
-        return n;
     }
 }

@@ -344,7 +344,7 @@ public final class TreatmentService {
     @Nullable
     /** То же для действия: шаги хирургии несут обстановку операции (место, стерильность, экипировка). */
     static Treatments.Extra extraFor(ItemStack stack, ServerPlayer actor, LivingEntity target, TreatmentAction a) {
-        long now = actor.level().getGameTime();
+        long now = RpClock.now(actor.level());
         switch (a) {
             case ORGAN_REMOVE -> {
                 var o = ORGAN_PICKS.get(actor.getUUID());
@@ -371,7 +371,7 @@ public final class TreatmentService {
 
     static Treatments.Extra extraFor(ItemStack stack, ServerPlayer actor) {
         if (stack.getItem() instanceof faygolover.rpmedicine.item.BloodBagItem)
-            return faygolover.rpmedicine.item.BloodBagItem.bag(stack, actor.level().getGameTime());
+            return faygolover.rpmedicine.item.BloodBagItem.bag(stack, faygolover.rpmedicine.server.RpClock.now(actor.level()));
         if (stack.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem)
             return new Treatments.Instrument(faygolover.rpmedicine.item.SurgicalInstrumentItem.isSterile(stack));
         if (stack.getItem() instanceof faygolover.rpmedicine.item.ProstheticItem pi) return new Treatments.Prosthetic(pi.type);
@@ -664,7 +664,7 @@ public final class TreatmentService {
             if (spec.action() == TreatmentAction.ORGAN_REMOVE) ORGAN_PICKS.remove(actor.getUUID());
             if (r.applied && r.key.equals("organ_removed") && taken != null) {
                 ItemStack organ = faygolover.rpmedicine.item.OrganItem.create(faygolover.rpmedicine.registry.ModItems.ORGAN.get(), taken, takenDamage,
-                        m.bloodType, target.getName().getString(), actor.level().getGameTime());
+                        m.bloodType, target.getName().getString(), faygolover.rpmedicine.server.RpClock.now(actor.level()));
                 if (!actor.getInventory().add(organ)) actor.drop(organ, false);
             }
             if (r.applied && spec.action() == TreatmentAction.TRANSPLANT) {

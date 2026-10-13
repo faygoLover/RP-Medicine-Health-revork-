@@ -45,7 +45,7 @@ public final class BloodService {
      */
     public static void onContainerClose(PlayerContainerEvent.Close e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        long now = sp.level().getGameTime();
+        long now = faygolover.rpmedicine.server.RpClock.now(sp.level());
         Set<Container> seen = new HashSet<>();
         for (Slot slot : e.getContainer().slots) {
             Container c = slot.container;
@@ -63,7 +63,7 @@ public final class BloodService {
     public static void giveFilledBag(ServerPlayer medic, LivingEntity donor) {
         MedicalState m = Medical.state(donor);
         ItemStack bag = new ItemStack(ModItems.BLOOD_BAG.get());
-        BloodBagItem.fill(bag, m != null ? m.bloodType : null, medic.level().getGameTime(), donor.getName().getString());
+        BloodBagItem.fill(bag, m != null ? m.bloodType : null, RpClock.now(medic.level()), donor.getName().getString());
         if (!medic.getInventory().add(bag)) medic.drop(bag, false);
         BloodType t = m != null ? m.bloodType : null;
         medic.displayClientMessage(Component.translatable("rpmedicine.msg.bag_filled", t != null ? t.label : "?")

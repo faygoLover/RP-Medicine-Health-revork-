@@ -93,7 +93,7 @@ public class BloodBagItem extends MedicalItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         // Вынули из холодильника в инвентарь — с этого момента пакет снова «тёплый».
-        if (!level.isClientSide && stack.hasTag() && stack.getTag().getBoolean(COLD)) setCold(stack, false, level.getGameTime());
+        if (!level.isClientSide && stack.hasTag() && stack.getTag().getBoolean(COLD)) setCold(stack, false, faygolover.rpmedicine.server.RpClock.now(level));
     }
 
     @Override
@@ -102,12 +102,12 @@ public class BloodBagItem extends MedicalItem {
         if (!stack.hasTag() || !stack.getTag().contains(COLLECTED)) return;
         BloodType type = type(stack);
         tooltip.add(Component.translatable("rpmedicine.tooltip.blood_type", type != null ? type.label : "?").withStyle(ChatFormatting.RED));
-        if (level != null && isSpoiled(stack, level.getGameTime())) {
+        if (level != null && isSpoiled(stack, faygolover.rpmedicine.server.RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.blood_spoiled").withStyle(ChatFormatting.DARK_RED));
         } else if (level != null) {
             // Срок хранения и холод (замечание 37).
             MedicalSettings s = MedicalSettings.get();
-            long now = level.getGameTime();
+            long now = faygolover.rpmedicine.server.RpClock.now(level);
             tooltip.add(Perishable.shelfLine(stack.getTag().getBoolean(COLD), warmTicks(stack, now), now - stack.getTag().getLong(COLLECTED),
                     s.bloodSpoilWarmHours, Perishable.NO_LIMIT));
         }

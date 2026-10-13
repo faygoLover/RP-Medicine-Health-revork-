@@ -416,7 +416,7 @@ public final class MedicalSettings {
     /** Сытость ниже этой доли — голод: заживление и иммунитет медленнее. */
     public double hungerThreshold = 0.3;
     public double hungerHealFactor = 0.7;
-    /** Команда food add: ванильной сытости за час, единиц (из 20), и воды LSO за час (из 20). */
+    /** Прокрутка голода {@code /rptime} без RP Culinary: ванильной сытости за час, единиц (из 20), и воды LSO за час (из 20). */
     public double foodLossPerHour = 4.0;
     public double lsoThirstLossPerHour = 4.0;
     /** Без LSO: сдвиг температуры тела в холодном и жарком биоме и в рыхлом снегу, °C. */

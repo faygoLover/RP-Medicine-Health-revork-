@@ -6,7 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Все команды — $(l)/rpmedicine ...$(), для операторов.$(br2)$(l)inspect <цель> [full]$() — состояние в чат.$(br)$(l)heal <цели> [часть]$() — вылечить.$(br)$(l)revive <цели>$() — поднять.$(br)$(l)kill <цели>$() — смерть.$(br)$(l)skill <игрок> <0–10|reset>$() — уровень медицины."
+      "text": "Все команды — $(l)/rpmedicine ...$(), для операторов."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)inspect <цель> [full]$() — состояние в чат.$(br)$(l)heal <цели> [часть]$() — вылечить.$(br)$(l)revive <цели>$() — поднять.$(br)$(l)kill <цели>$() — смерть.$(br)Уровень медицины — $(l)/rpcore skill <игрок> rpcore:medicine <0–10|reset>$() (с RP Perks)."
     },
     {
       "type": "patchouli:text",
@@ -14,11 +18,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)time add <игроки> <время> [offline]$() — прокрутить время лечения (заживление, жгут, некроз, сепсис). $(l)food add <игроки> <время>$() — прокрутить голод и жажду (с RP Culinary — его). $(l)bed <цели> <x y z>$() — уложить на койку. $(l)card <игрок> <поле> <значение>$() — поле медкарты. $(l)stats [часы] / stats history <игрок>$() — журнал. $(l)panel$() — панель ГМа."
+      "text": "Время — $(l)/rptime$() (RP Core): $(l)sleep / skip <время> <игроки> [all|wounds|food] [online|all|offline]$() — прокрутить заживление, жгут, некроз, сепсис и голод; $(l)stop / start$() — остановить и пустить. $(l)bed <цели> <x y z>$() — уложить на койку. $(l)card <игрок> <поле> <значение>$() — поле медкарты. $(l)stats [часы] / stats history <игрок>$() — журнал."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)reload$() — перечитать датапаки."
+      "text": "$(l)panel$() — панель ГМа. $(l)reload$() — перечитать датапаки."
     }
   ],
   "advancement": "rpmedicine:book/gm",

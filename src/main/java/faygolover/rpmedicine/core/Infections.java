@@ -14,9 +14,9 @@ public final class Infections {
 
     public static void tick(MedicalState m, StepInput in, MedicalSettings s, StepResult r) {
         double maxInfection = 0;
-        if (s.infectionEnabled && in.online) maxInfection = tickWounds(m, in, s, r);
+        if (s.infectionEnabled && in.slow()) maxInfection = tickWounds(m, in, s, r);
         else maxInfection = maxInfection(m);
-        if (in.online) tickSepsis(m, in, s);
+        if (in.slow()) tickSepsis(m, in, s);
         tickTemperature(m, in, s, maxInfection);
     }
 

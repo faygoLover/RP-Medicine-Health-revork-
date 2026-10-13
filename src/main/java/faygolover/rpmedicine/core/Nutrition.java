@@ -20,7 +20,7 @@ public final class Nutrition {
 
     /** Условия шага: нехватка и баланс — заживление, иммунитет, холод. */
     public static void tick(MedicalState m, StepInput in, MedicalSettings s) {
-        if (!s.nutritionEnabled || !m.nutritionKnown || !in.online) return;
+        if (!s.nutritionEnabled || !m.nutritionKnown || !in.slow()) return;
         if (low(m, PROTEIN, s)) in.healFactor *= s.proteinLowHealFactor;
         if (low(m, VITAMINS, s)) {
             in.immunityFactor *= s.vitaminsLowImmunityFactor;

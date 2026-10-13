@@ -72,6 +72,7 @@ public final class PatientTicker {
         StepInput in = new StepInput(step / 20.0);
         in.traits = Medical.traits(sp);
         in.online = true;
+        in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
         in.sprintSeconds = d.sprintTicks / 20.0;
         in.jumps = d.jumps;
         in.distance = d.distance;
@@ -125,6 +126,7 @@ public final class PatientTicker {
         StepInput in = new StepInput(step / 20.0);
         in.traits = stub.traits();
         in.online = false;
+        in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
         in.still = true;
         in.random = RANDOM.split();
         // Заглушка на койке: заживление у неё не идёт и так (online = false), множители не нужны.

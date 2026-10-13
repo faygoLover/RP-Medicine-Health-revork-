@@ -42,7 +42,7 @@ public final class LabService {
         t.putString("Patient", patient.getName().getString());
         t.putUUID("PatientId", patient instanceof faygolover.rpmedicine.entity.BodyStubEntity stub ? stub.ownerId() : patient.getUUID());
         // Проба портится в тепле, в термостате — нет (решения, п. 1.16).
-        faygolover.rpmedicine.item.Perishable.start(tube, medic.level().getGameTime());
+        faygolover.rpmedicine.item.Perishable.start(tube, faygolover.rpmedicine.server.RpClock.now(medic.level()));
         t.put("Medical", MedicalNbt.write(m));
         if (!medic.getInventory().add(tube)) medic.drop(tube, false);
     }
@@ -60,7 +60,7 @@ public final class LabService {
             sp.displayClientMessage(Component.translatable("rpmedicine.lab.need_level", MedicalSettings.get().labMinLevel).withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
-        if (faygolover.rpmedicine.item.BloodSampleItem.spoiled(sp.getMainHandItem(), sp.level().getGameTime())) {
+        if (faygolover.rpmedicine.item.BloodSampleItem.spoiled(sp.getMainHandItem(), faygolover.rpmedicine.server.RpClock.now(sp.level()))) {
             sp.displayClientMessage(Component.translatable("rpmedicine.lab.spoiled").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }

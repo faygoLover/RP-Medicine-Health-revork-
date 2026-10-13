@@ -88,6 +88,11 @@ public final class ModSetup {
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.FoodEatenEvent.class,
                 faygolover.rpmedicine.integration.CoreNutrition::onEaten);
         bus.addListener(faygolover.rpmedicine.server.VanillaEffects::onUseFinish);
+        // Время RP (/rptime RP Core): прокрутка ран и голода, у вышедших — их тел.
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpTimeSkipEvent.class,
+                faygolover.rpmedicine.server.RpTimeService::onSkip);
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpTimeSkipOfflineEvent.class,
+                faygolover.rpmedicine.server.RpTimeService::onSkipOffline);
         // Чат
         bus.addListener(EventPriority.HIGH, ChatHandler::onChat);
         bus.addListener(EventPriority.HIGH, ChatHandler::onCommand);
@@ -121,6 +126,7 @@ public final class ModSetup {
         TreatmentService.tickHolds(e.getServer());
         ExamService.tick(e.getServer());
         Integrations.endServerTick();
+        faygolover.rpmedicine.server.RpClock.tick(e.getServer());
         Profiler.recordOther(System.nanoTime() - t0);
         Profiler.serverTick();
     }
@@ -131,6 +137,7 @@ public final class ModSetup {
         faygolover.rpmedicine.server.BloodService.onLogin(sp);
         faygolover.rpmedicine.medcard.MedcardService.onLogin(sp);
         faygolover.rpmedicine.server.SurvivalService.onLogin(sp);
+        faygolover.rpmedicine.server.RpClock.onLogin(sp);
         Medical.migrateSkill(sp);
         faygolover.rpmedicine.server.GuideBook.onLogin(sp);
         faygolover.rpmedicine.stats.History.load(sp.server, sp.getUUID());
@@ -145,7 +152,6 @@ public final class ModSetup {
         ExamService.onLogout(sp);
         faygolover.rpmedicine.stats.History.saveAndForget(sp.server, sp.getUUID());
         faygolover.rpmedicine.integration.voice.VoiceState.remove(sp.getUUID());
-        faygolover.rpmedicine.medcard.MedcardStore.forgetPhotoRequest(sp.getUUID());
         faygolover.rpmedicine.medcard.MedcardStore.forgetOffline(sp.server, sp.getUUID());
         // Таблицы по игрокам, которые иначе росли бы до перезапуска сервера (ревью 11.10, п. 7).
         faygolover.rpmedicine.server.MedicineXp.forget(sp);
@@ -258,6 +264,7 @@ public final class ModSetup {
     }
 
     private static void onServerStopped(ServerStoppedEvent e) {
+        faygolover.rpmedicine.server.RpClock.onServerStopped();
         ActionManager.clear();
         CarryService.clear();
         ExamService.clear();

@@ -175,13 +175,13 @@ def build():
     counter_button(-2, 3,'give @p patchouli:guide_book{"patchouli:book":"rpmedicine:guide"}', ["КНИГА", "Справочник", "медика", "нажми кнопку"])
     tests = [("rpmedicine heal @p", ["ЛЕЧЕНИЕ", "вылечить", "меня", ""]),
              ("rpmedicine revive @p", ["ПОДНЯТЬ", "из нокдауна", "", ""]),
-             ("rpmedicine skill @p 0", ["МЕДИЦИНА", "уровень 0", "", ""]),
-             ("rpmedicine skill @p 3", ["МЕДИЦИНА", "уровень 3", "", ""]),
-             ("rpmedicine skill @p 5", ["МЕДИЦИНА", "уровень 5", "", ""]),
-             ("rpmedicine skill @p 7", ["МЕДИЦИНА", "уровень 7", "", ""]),
-             ("rpmedicine skill @p 10", ["МЕДИЦИНА", "уровень 10", "", ""]),
-             ("rpmedicine time add @p 30m", ["ВРЕМЯ", "+30 минут", "лечения", ""]),
-             ("rpmedicine food add @p 2h", ["ГОЛОД", "+2 часа", "", ""])]
+             ("rpcore skill @p rpcore:medicine 0", ["МЕДИЦИНА", "уровень 0", "", ""]),
+             ("rpcore skill @p rpcore:medicine 3", ["МЕДИЦИНА", "уровень 3", "", ""]),
+             ("rpcore skill @p rpcore:medicine 5", ["МЕДИЦИНА", "уровень 5", "", ""]),
+             ("rpcore skill @p rpcore:medicine 7", ["МЕДИЦИНА", "уровень 7", "", ""]),
+             ("rpcore skill @p rpcore:medicine 10", ["МЕДИЦИНА", "уровень 10", "", ""]),
+             ("rptime skip 30m @p wounds", ["ВРЕМЯ", "+30 минут", "лечения", ""]),
+             ("rptime skip 2h @p food", ["ГОЛОД", "+2 часа", "", ""])]
     x = 2
     for cmd, lines in tests:
         counter_button(x, 3, cmd, lines, "minecraft:polished_andesite")

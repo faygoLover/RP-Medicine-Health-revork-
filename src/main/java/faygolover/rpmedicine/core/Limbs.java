@@ -35,7 +35,7 @@ public final class Limbs {
     }
 
     public static void tickNecrosis(MedicalState m, StepInput in, MedicalSettings s) {
-        if (!in.online) return;
+        if (!in.slow()) return;
         double dt = in.dt;
         RandomGenerator rnd = in.random;
         boolean antibiotic = m.effect(DrugEffect.ANTIBIOTIC) > 0;

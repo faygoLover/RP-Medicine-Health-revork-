@@ -62,8 +62,8 @@
 | `/rpmedicine heal <цели> [часть\|all]` | вылечить |
 | `/rpmedicine revive <цели>`, `/rpmedicine kill <цели>` | поднять, убить |
 | `/rpmedicine amputate\|restore <цели> <часть>` | ампутировать или вернуть конечность |
-| `/rpmedicine set <цели> <параметр> <значение>` | кровь, вес, рост, мозг, кислород, сахар, температура, органы… |
-| `/rpmedicine time add <игроки> <время> [offline]` | прокрутить заживление |
+| `/rpmedicine set <цели> <параметр> <значение>` | кровь, рост, мозг, кислород, сахар, температура, органы…; вес, жир и нутриенты — только без RP Culinary (с ним — `/rpculinary set`) |
+| `/rptime sleep\|skip <время> <игроки> [all\|wounds\|food] [online\|all\|offline]` | прокрутить заживление и голод (команда RP Core; `offline` — тела вышедших игроков) |
 | `/rpmedicine bed <цели> <позиция>` | положить на койку |
 | `/rpmedicine stats <игрок> [часы]`, `/rpmedicine stats history <игрок>` | журнал и история показателей |
 | `/rpmedicine card <игрок> <поле> <значение>` | заполнить медкарту |

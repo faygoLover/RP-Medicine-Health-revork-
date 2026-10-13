@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * HUD (п. 7.4 ТЗ): мини-силуэт, значки состояний, прогресс-бар действия, таймер нокдауна, сводка при
- * наведении, ощущения текстом. Положение элементов — клиентский конфиг и редактор {@code /rpmedicine hud}.
+ * наведении, ощущения текстом. Положение элементов — клиентский конфиг и редактор {@code /rphud}.
  */
 public final class MedicalHud {
     private MedicalHud() {}
@@ -50,7 +50,7 @@ public final class MedicalHud {
 
     /**
      * Элемент общего HUD RP Core: положение, масштаб и видимость хранит Core, двигать — в общем редакторе
-     * ({@code /rphud} или {@code /rpmedicine hud}). Первое положение — из старого клиентского конфига мода.
+     * ({@code /rphud}). Первое положение — из старого клиентского конфига мода.
      */
     public static final class CoreElement implements faygolover.rpcore.client.hud.HudElement {
         private final HudElement e;

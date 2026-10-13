@@ -20,7 +20,7 @@ public final class Metabolism {
             m.bloodSugar += (NORMAL_SUGAR - m.bloodSugar) * Math.min(1, hours * 10);
             return;
         }
-        if (!in.online) return;
+        if (!in.slow()) return;
         double insulin = m.effect(DrugEffect.INSULIN);
         m.bloodSugar = Physiology.clamp(m.bloodSugar - (s.sugarDeclinePerHour + insulin) * hours, 1.0, 35.0);
         // Гипогликемия глубже 2,5 — мозг страдает.

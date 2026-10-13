@@ -87,7 +87,7 @@ public final class Substances {
         // Опьянение уходит и в сети, и вне её (организм работает).
         if (m.intoxication > 0) m.intoxication = Math.max(0, m.intoxication - s.alcoholDecayPerHour * hours);
         if (m.seizureSeconds > 0) m.seizureSeconds = Math.max(0, m.seizureSeconds - dt);
-        if (!in.online) return;
+        if (!in.slow()) return;
         for (Substance x : Substance.VALUES) {
             int i = x.ordinal();
             m.sinceDose[i] += dt;
@@ -118,7 +118,7 @@ public final class Substances {
         return 100;
     }
 
-    /** Время, прокрученное командой {@code time add}: толерантность, ломка, опьянение. */
+    /** Время, прокрученное {@code /rptime}: толерантность, ломка, опьянение. */
     public static void advance(MedicalState m, double seconds, MedicalSettings s) {
         double hours = seconds / 3600.0;
         m.intoxication = Math.max(0, m.intoxication - s.alcoholDecayPerHour * hours);

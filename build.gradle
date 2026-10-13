@@ -96,7 +96,7 @@ dependencies {
 
     // RP Core — обязательная зависимость: навыки и черты (от RP Perks), общий HUD и редактор.
     implementation fg.deobf("blank:rpcore:${rpcore_version}")
-    // RP Perks и RP Stamina — необязательные: связь с ними только через RP Core и API.
+    // RP Perks, RP Stamina и RP Culinary — необязательные: связь с ними только через RP Core.
     // В разработке по умолчанию стоят оба; проверить мод отдельно: -Pno_perks=true, -Pno_stamina=true.
     if (!(project.findProperty('no_perks') ?: 'false').toString().toBoolean()) runtimeOnly fg.deobf("blank:rpperks:${rpperks_version}")
 
@@ -104,7 +104,6 @@ dependencies {
     runtimeOnly fg.deobf("blank:patchouli:1.20.1-85-FORGE")
 
     // Необязательные моды: только для компиляции. Код интеграций загружается, лишь когда мод установлен.
-    compileOnly fg.deobf("blank:rpstamina:${rpstamina_version}")
     compileOnly fg.deobf("maven.modrinth:timeless-and-classics-zero:${tacz_version}")
     compileOnly fg.deobf("maven.modrinth:zerocontact:${zerocontact_version}")
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}:api")

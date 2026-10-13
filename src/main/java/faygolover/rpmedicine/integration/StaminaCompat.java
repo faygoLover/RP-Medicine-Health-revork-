@@ -1,24 +1,29 @@
 package faygolover.rpmedicine.integration;
 
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.StaminaProvider;
 import faygolover.rpmedicine.RpMedicine;
-import faygolover.rpstamina.api.StaminaAPI;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * RP Stamina (необязательная). Потолок и восстановление меняются атрибутами
- * ({@code EffectsApplier}); здесь — расход на переноску тела. Загружается только при наличии мода.
+ * Выносливость через розетку RP Core ({@link StaminaProvider}; ведёт её RP Stamina). Потолок и восстановление
+ * меняются атрибутами ({@code EffectsApplier}, атрибуты — {@link RpCoreAPI#staminaAttribute}); здесь — расход на
+ * переноску тела и прибавка от стимуляторов. Без мода выносливости ничего не делает.
  */
 public final class StaminaCompat {
     private StaminaCompat() {}
 
     private static final ResourceLocation CARRY = new ResourceLocation(RpMedicine.MODID, "carry_body");
+    private static final ResourceLocation STIMULANT = new ResourceLocation(RpMedicine.MODID, "stimulant");
 
     public static void consume(ServerPlayer sp, float amount) {
-        StaminaAPI.consume(sp, amount, CARRY);
+        StaminaProvider s = RpCoreAPI.stamina();
+        if (s != null) s.spend(sp, amount, CARRY);
     }
 
     public static void add(ServerPlayer sp, float amount) {
-        StaminaAPI.add(sp, amount);
+        StaminaProvider s = RpCoreAPI.stamina();
+        if (s != null) s.restore(sp, amount, STIMULANT);
     }
 }

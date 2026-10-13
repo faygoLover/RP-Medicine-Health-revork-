@@ -24,17 +24,17 @@ public class BloodSampleItem extends Item implements Perishable.Item {
 
     @Override
     public void inventoryTick(ItemStack st, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
-        if (!level.isClientSide) Perishable.inventoryTick(st, level.getGameTime());
+        if (!level.isClientSide) Perishable.inventoryTick(st, faygolover.rpmedicine.server.RpClock.now(level));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         String name = LabService.patientName(stack);
         tooltip.add(Component.translatable("rpmedicine.tooltip.sample_of", name != null ? name : "?").withStyle(ChatFormatting.GRAY));
-        if (level != null && spoiled(stack, level.getGameTime())) {
+        if (level != null && spoiled(stack, faygolover.rpmedicine.server.RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.sample_spoiled").withStyle(ChatFormatting.DARK_RED));
         } else if (level != null && Perishable.started(stack)) {
-            long now = level.getGameTime();
+            long now = faygolover.rpmedicine.server.RpClock.now(level);
             tooltip.add(Perishable.shelfLine(Perishable.cold(stack), Perishable.warmTicks(stack, now), Perishable.ageTicks(stack, now),
                     faygolover.rpmedicine.core.MedicalSettings.get().sampleSpoilWarmHours, Perishable.NO_LIMIT));
         }

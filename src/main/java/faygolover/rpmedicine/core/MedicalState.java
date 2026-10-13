@@ -140,7 +140,7 @@ public final class MedicalState {
     public double transfusionReactionSeconds;
     /** Вода 0–100: копия из мода питания (RP Culinary) или LSO; без них — 100. */
     public double thirst = 100;
-    /** Команда food add для офлайн-игроков: сколько часов голода и жажды прокрутить при входе. */
+    /** {@code /rptime} для вышедших игроков: сколько часов голода и жажды прокрутить при входе. */
     public double pendingFoodHours;
     /** Повреждение органов 0–100 (третий этап, п. 2), по {@link Organ#ordinal()}. */
     public final double[] organs = new double[Organ.COUNT];

@@ -99,13 +99,13 @@ public final class Integrations {
         if (tacz) faygolover.rpmedicine.integration.tacz.GunHits.clear();
     }
 
-    /** Расход выносливости RP Stamina (переноска тела). */
+    /** Расход выносливости (переноска тела) — через розетку RP Core. */
     public static void consumeStamina(ServerPlayer sp, float amount) {
-        if (stamina) StaminaCompat.consume(sp, amount);
+        StaminaCompat.consume(sp, amount);
     }
 
-    /** Прибавить выносливость (стимулятор). */
+    /** Прибавить выносливость (стимулятор) — через розетку RP Core. */
     public static void addStamina(ServerPlayer sp, float amount) {
-        if (stamina) StaminaCompat.add(sp, amount);
+        StaminaCompat.add(sp, amount);
     }
 }

@@ -17,7 +17,7 @@ public final class LimbDrops {
         var owner = target instanceof BodyStubEntity stub ? stub.ownerId() : target.getUUID();
         String name = target instanceof BodyStubEntity stub ? stub.ownerName()
                 : target instanceof ServerPlayer sp ? sp.getGameProfile().getName() : target.getName().getString();
-        var stack = SeveredLimbItem.create(ModItems.SEVERED_LIMB.get(), part, owner, name, target.level().getGameTime());
+        var stack = SeveredLimbItem.create(ModItems.SEVERED_LIMB.get(), part, owner, name, faygolover.rpmedicine.server.RpClock.now(target.level()));
         ItemEntity e = new ItemEntity(target.level(), target.getX(), target.getY() + 0.3, target.getZ(), stack);
         e.setDefaultPickUpDelay();
         target.level().addFreshEntity(e);

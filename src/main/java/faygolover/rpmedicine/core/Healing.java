@@ -4,7 +4,7 @@ import faygolover.rpmedicine.core.BodyPartState.Fracture;
 
 import java.util.Iterator;
 
-/** Заживление по времени игрока в сети (п. 6.4 ТЗ). Используется шагом физиологии и командой {@code time add}. */
+/** Заживление по времени игрока в сети (п. 6.4 ТЗ). Используется шагом физиологии и прокруткой {@code /rptime}. */
 public final class Healing {
     private Healing() {}
 
@@ -69,7 +69,7 @@ public final class Healing {
     }
 
     /**
-     * Прокрутка времени командой {@code /rpmedicine time add}: заживление и восстановление крови
+     * Прокрутка времени ({@code /rptime sleep|skip}, {@code server/RpTimeService}): заживление и восстановление крови
      * (только при отсутствии кровотечения), инфекция и сепсис, действие и окна доз лекарств.
      * Идёт шагами по минуте, чтобы раны успевали закрываться.
      */

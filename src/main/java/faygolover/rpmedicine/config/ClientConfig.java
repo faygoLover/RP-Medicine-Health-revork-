@@ -6,7 +6,7 @@ import java.util.EnumMap;
 
 /**
  * Клиентский конфиг (п. 11 ТЗ): эффекты экрана и звука, положение элементов HUD.
- * Положение HUD меняется прямо в игре: {@code /rpmedicine hud}.
+ * Положение HUD меняется прямо в игре: {@code /rphud}.
  */
 public final class ClientConfig {
     private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();

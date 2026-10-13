@@ -9,6 +9,16 @@ public final class StepInput {
     public PatientTraits traits = PatientTraits.NONE;
     /** Игрок в сети (у заглушки false: заживление и восстановление не идут). */
     public boolean online = true;
+    /**
+     * Идёт ли время RP ({@code /rptime} RP Core). Стоит — замирает медленное: заживление, инфекции и сепсис, некроз,
+     * время жгута, возраст повязок, порча органов, нехватка нутриентов; кровотечение, дыхание, боль, лекарства идут.
+     */
+    public boolean rpTime = true;
+
+    /** Идёт ли «медленное время тела»: игрок в сети и время RP не стоит. */
+    public boolean slow() {
+        return online && rpTime;
+    }
     /** Секунд бега за шаг и число прыжков. */
     public double sprintSeconds;
     public int jumps;

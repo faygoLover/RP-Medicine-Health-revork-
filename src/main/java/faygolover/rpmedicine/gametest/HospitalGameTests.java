@@ -474,8 +474,9 @@ public final class HospitalGameTests {
         ServerPlayer patient = player(h, 3.5, 2.5);
         // Тестовый сервер даёт операторам уровень 0 — задаём уровень явно.
         server.getPlayerList().getOps().add(new net.minecraft.server.players.ServerOpListEntry(gm.getGameProfile(), 4, false));
-        h.assertTrue(MedicalGameTests.command(h, "rpmedicine skill " + medic.getGameProfile().getName() + " 6") == 1, "команда skill");
-        h.assertTrue(Medical.medicineLevel(medic) == 6, "свой уровень «Медицины» вместо перков, было " + Medical.medicineLevel(medic));
+        // /rpmedicine skill убран (уровень — /rpcore skill): с RP Perks — через Core, без него — свой уровень мода.
+        if (!faygolover.rpmedicine.integration.CoreCompat.setMedicine(medic, 6)) data(medic).skillOverride = 6;
+        h.assertTrue(Medical.medicineLevel(medic) == 6, "уровень «Медицины» 6, было " + Medical.medicineLevel(medic));
         // Лечение попадает в журнал.
         m(patient).part(faygolover.rpmedicine.core.BodyPart.LEFT_ARM).wounds.add(new faygolover.rpmedicine.core.Wound(faygolover.rpmedicine.core.WoundType.CUT, 20));
         medic.getInventory().selected = 0;
@@ -504,7 +505,8 @@ public final class HospitalGameTests {
             faygolover.rpmedicine.server.GmPanelService.onAction(medic, new faygolover.rpmedicine.network.GmActionPacket(patient.getUUID(),
                     faygolover.rpmedicine.network.GmActionPacket.Action.HEAL));
             h.assertTrue(m(patient).bloodVolume == 3000, "не оператор — нельзя");
-            MedicalGameTests.command(h, "rpmedicine skill " + medic.getGameProfile().getName() + " reset");
+            faygolover.rpmedicine.integration.CoreCompat.setMedicine(medic, -1);
+            data(medic).skillOverride = -1;
             server.getPlayerList().getOps().remove(gm.getGameProfile());
             remove(h, gm, medic, patient);
             h.succeed();
@@ -561,7 +563,7 @@ public final class HospitalGameTests {
 
     /**
      * Голод и жажда: с 0.3.0 их ведёт RP Culinary (через RP Core). Без него — ванильная сытость, воды нет (или LSO);
-     * food add прокручивает и офлайн. С ним — Medicine берёт сытость, воду, нутриенты и вес у него.
+     * /rptime прокручивает и вышедших. С ним — Medicine берёт сытость, воду, нутриенты и вес у него.
      */
     @GameTest(template = T, timeoutTicks = 100)
     public static void hungerThirstAndFoodCommand(GameTestHelper h) {
@@ -581,9 +583,9 @@ public final class HospitalGameTests {
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), in, 0);
         h.assertTrue(in.hydration == 1.0 && in.satiety == 1.0 && m.thirst == 100, "без мода питания и LSO — сыт и напоен");
         h.assertFalse(m.nutritionKnown, "без мода питания нутриенты неизвестны");
-        // Команда food add: ванильная сытость за 3 часа.
+        // /rptime … food: ванильная сытость за 3 часа.
         p.getFoodData().setFoodLevel(20);
-        h.assertTrue(MedicalGameTests.command(h, "rpmedicine food add " + p.getGameProfile().getName() + " 3h") == 1, "команда food add");
+        h.assertTrue(MedicalGameTests.command(h, "rptime skip 3h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
         h.assertTrue(p.getFoodData().getFoodLevel() == 20 - (int) Math.round(s.foodLossPerHour * 3), "сытость снята, было " + p.getFoodData().getFoodLevel());
         StepInput in2 = new StepInput(0.5);
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), in2, 0);
@@ -607,14 +609,14 @@ public final class HospitalGameTests {
         h.assertTrue(Math.abs(in.satiety - Math.min(1, n.satiety(p))) < 1e-9 && Math.abs(in.hydration - n.hydration(p)) < 1e-9,
                 "сытость и вода — от Кулинарии");
         h.assertTrue(Math.abs(m.weightKg - n.weightKg(p)) < 1e-6, "вес — от Кулинарии");
-        // ГМ выставил вес в Medicine — Кулинария узнаёт на следующем шаге.
-        h.assertTrue(MedicalGameTests.command(h, "rpmedicine set " + p.getGameProfile().getName() + " weight 92") == 1, "set weight");
+        // Вес поменялся в Medicine (команда set … weight при Кулинарии не работает) — Кулинария узнаёт на следующем шаге.
+        m.weightKg = 92;
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), new StepInput(0.5), 0);
         h.assertTrue(Math.abs(n.weightKg(p) - 92) < 1e-6 && Math.abs(m.weightKg - 92) < 1e-6, "вес 92 и там, и там: " + n.weightKg(p));
-        // food add — прокрутка Кулинарии.
+        // /rptime … food — прокрутка Кулинарии (её собственная).
         double sat = n.satiety(p);
-        h.assertTrue(MedicalGameTests.command(h, "rpmedicine food add " + p.getGameProfile().getName() + " 2h") == 1, "команда food add");
-        h.assertTrue(n.satiety(p) < sat, "food add — голоднее: " + n.satiety(p));
+        h.assertTrue(MedicalGameTests.command(h, "rptime skip 2h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
+        h.assertTrue(n.satiety(p) < sat, "rptime — голоднее: " + n.satiety(p));
         // Рвота: вода уходит через Кулинарию.
         double w = n.hydration(p);
         faygolover.rpmedicine.integration.CoreNutrition.vomit(p, s.vomitThirstLoss);
@@ -634,14 +636,14 @@ public final class HospitalGameTests {
         h.succeed();
     }
 
-    /** С LSO: вода берётся из него, food add снимает его воду, лихорадка поднимает его температуру. */
+    /** С LSO: вода берётся из него, /rptime … food снимает его воду, лихорадка поднимает его температуру. */
     private static void lsoThirstAndFood(GameTestHelper h, ServerPlayer p, MedicalState m, MedicalSettings s) {
         // Классы LSO — только через LsoCompat, чтобы тест загружался и без LSO.
         h.assertTrue(faygolover.rpmedicine.integration.lso.LsoCompat.hydration(p) == 1.0, "новый игрок LSO напоен");
         StepInput in = new StepInput(3600);
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), in, 0);
         h.assertTrue(m.thirst == 100 && in.hydration == 1.0, "своя жажда не убывает, вода из LSO");
-        h.assertTrue(MedicalGameTests.command(h, "rpmedicine food add " + p.getGameProfile().getName() + " 2h") == 1, "команда food add");
+        h.assertTrue(MedicalGameTests.command(h, "rptime skip 2h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
         int expected = 20 - (int) Math.round(s.lsoThirstLossPerHour * 2);
         double h20 = faygolover.rpmedicine.integration.lso.LsoCompat.hydration(p) * 20;
         h.assertTrue(Math.abs(h20 - expected) < 1e-6, "вода LSO снята, было " + h20);

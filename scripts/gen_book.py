@@ -131,9 +131,9 @@ entry("basics", "interface", "rpmedicine:portable_scanner", "Интерфейс 
       "**HUD**: body silhouette (part colour shows its state), overall condition bar, sensations as text, treatment progress.\n\n"
       "**H** — examination panel: your own or the one you look at. It shows body parts, wounds, what is applied, and your medical items — drag them straight onto a body part.\n\n"
       "**K** — nutrition (the RP Culinary mod).\n**G** (hold) — finish off a downed player."),
-    T("Положение элементов HUD меняется командой **/rpmedicine hud**.\n\nКлиентские настройки (эффекты экрана, звуки, громкость, «без мини-игр») — Esc → «Моды» → RP Medicine → «Настройки».\n\n"
+    T("Положение элементов HUD меняется командой **/rphud** (общий редактор RP Core).\n\nКлиентские настройки (эффекты экрана, звуки, громкость, «без мини-игр») — Esc → «Моды» → RP Medicine → «Настройки».\n\n"
       "Взгляд на пациента с медицинским предметом в руке показывает короткую сводку: кровит ли, в сознании ли.",
-      "Move HUD elements with **/rpmedicine hud**.\n\nClient settings (screen effects, sounds, volume, \"no minigames\") — Esc → Mods → RP Medicine → Config.\n\n"
+      "Move HUD elements with **/rphud** (the shared RP Core editor).\n\nClient settings (screen effects, sounds, volume, \"no minigames\") — Esc → Mods → RP Medicine → Config.\n\n"
       "Looking at a patient with a medical item in hand shows a short summary: bleeding, conscious or not."),
 ])
 entry("basics", "treating", "rpmedicine:bandage", "Как лечить", "How to treat", [
@@ -541,17 +541,17 @@ entry("medcard", "card", "rpmedicine:medcard", "Медкарта", "Medical reco
 # ---------------------------------------------------------- ГМ
 entry("gm", "commands", "minecraft:command_block", "Команды", "Commands", [
     T("Все команды — **/rpmedicine ...**, для операторов.\n\n**inspect <цель> [full]** — состояние в чат.\n**heal <цели> [часть]** — вылечить.\n**revive <цели>** — поднять.\n"
-      "**kill <цели>** — смерть.\n**skill <игрок> <0–10|reset>** — уровень медицины.",
+      "**kill <цели>** — смерть.\nУровень медицины — **/rpcore skill <игрок> rpcore:medicine <0–10|reset>** (с RP Perks).",
       "All commands are **/rpmedicine ...**, for operators.\n\n**inspect <target> [full]** — state in chat.\n**heal <targets> [part]** — heal.\n**revive <targets>** — revive.\n"
-      "**kill <targets>** — death.\n**skill <player> <0–10|reset>** — Medicine level."),
+      "**kill <targets>** — death.\nMedicine level — **/rpcore skill <player> rpcore:medicine <0–10|reset>** (with RP Perks)."),
     T("**injure <цели> <тип> <часть> <тяжесть>** — нанести рану (cut, stab, gunshot, shrapnel, bruise, burn...).\n**amputate / restore <цели> <часть>** — отнять или вернуть конечность.\n"
       "**set <цели> <параметр> <значение>** — кровь, SpO₂, сознание, температура, органы (organ), толерантность, нутриенты, пули...",
       "**injure <targets> <type> <part> <severity>** — inflict a wound (cut, stab, gunshot, shrapnel, bruise, burn...).\n**amputate / restore <targets> <part>** — remove or restore a limb.\n"
       "**set <targets> <param> <value>** — blood, SpO₂, consciousness, temperature, organs, tolerance, nutrients, bullets..."),
-    T("**time add <игроки> <время> [offline]** — прокрутить время лечения (заживление, жгут, некроз, сепсис).\n**food add <игроки> <время>** — прокрутить голод и жажду (с RP Culinary — его).\n"
+    T("Время — **/rptime** (RP Core): **sleep / skip <время> <игроки> [all|wounds|food] [online|all|offline]** — прокрутить заживление, жгут, некроз, сепсис и голод; **stop / start** — остановить и пустить.\n"
       "**bed <цели> <x y z>** — уложить на койку.\n**card <игрок> <поле> <значение>** — поле медкарты.\n**stats [часы] / stats history <игрок>** — журнал.\n"
       "**panel** — панель ГМа.\n**reload** — перечитать датапаки.",
-      "**time add <players> <time> [offline]** — fast-forward treatment time (healing, tourniquet, necrosis, sepsis).\n**food add <players> <time>** — fast-forward hunger and thirst (RP Culinary's, if installed).\n"
+      "Time is **/rptime** (RP Core): **sleep / skip <time> <players> [all|wounds|food] [online|all|offline]** — fast-forward healing, tourniquet, necrosis, sepsis and hunger; **stop / start** — stop and resume.\n"
       "**bed <targets> <x y z>** — put on a bed.\n**card <player> <field> <value>** — a medical record field.\n**stats [hours] / stats history <player>** — the log.\n"
       "**panel** — the GM panel.\n**reload** — reload datapacks."),
 ], gm=True)

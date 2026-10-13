@@ -53,43 +53,16 @@ public final class MedcardStore {
     }
 
     /**
-     * Снимок для карты — один раз, пока персонаж в сети (скин на момент заведения карты). Профиль сервера — запасной
-     * вариант; главный — картинка скина с клиента: сервер просит её, пока её нет (за запуск — один раз на игрока).
+     * Запасное фото для карты — скин из профиля сервера, один раз, пока персонаж в сети. Главное фото — служба фото
+     * RP Core (снимок скина с клиента, просит его сам Core): медкарта показывает его, а это — если его нет.
      */
     public static void takePhoto(MinecraftServer server, Medcard c) {
         var sp = server.getPlayerList().getPlayer(c.uuid);
-        if (sp == null) return;
-        if (!c.photoTaken) {
-            var tex = sp.getGameProfile().getProperties().get("textures");
-            c.photo = tex.isEmpty() ? "" : tex.iterator().next().getValue();
-            c.photoTaken = true;
-            save(server, c);
-        }
-        if (c.photoPng.isEmpty() && PHOTO_ASKED.add(c.uuid))
-            faygolover.rpmedicine.network.Network.send(sp, new faygolover.rpmedicine.network.MedcardPhotoPacket.Request());
-    }
-
-    /** Кого уже просили о снимке за этот запуск сервера. */
-    private static final java.util.Set<UUID> PHOTO_ASKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    /** Снимок скина пришёл: только если его ещё нет (карта не переснимается) и это настоящая картинка скина. */
-    public static synchronized void onPhoto(net.minecraft.server.level.ServerPlayer sp, byte[] png) {
-        Medcard c = get(sp.server, sp.getUUID());
-        if (!c.photoPng.isEmpty() || png.length == 0 || png.length > faygolover.rpmedicine.network.MedcardPhotoPacket.MAX_BYTES) return;
-        try {
-            var img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
-            if (img == null || img.getWidth() < 64 || img.getWidth() > 512 || img.getHeight() < 32 || img.getHeight() > 512) return;
-        } catch (Exception e) {
-            return;
-        }
-        c.photoPng = java.util.Base64.getEncoder().encodeToString(png);
-        save(sp.server, c);
-        RpMedicine.LOGGER.info("RP Medicine: фото для медкарты {} снято ({} байт)", sp.getGameProfile().getName(), png.length);
-    }
-
-    /** Выход игрока: в следующий вход снова можно попросить снимок, если его так и нет. */
-    public static void forgetPhotoRequest(UUID uuid) {
-        PHOTO_ASKED.remove(uuid);
+        if (sp == null || c.photoTaken) return;
+        var tex = sp.getGameProfile().getProperties().get("textures");
+        c.photo = tex.isEmpty() ? "" : tex.iterator().next().getValue();
+        c.photoTaken = true;
+        save(server, c);
     }
 
     /**

@@ -25,7 +25,7 @@ public final class Physiology {
         tickLimbs(m, in, s, r);
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
-        if (in.online) Healing.advance(m, dt * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0), s);
+        if (in.slow()) Healing.advance(m, dt * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0), s);
         Infections.tick(m, in, s, r);
         Surgery.tick(m, in, s);
         Limbs.tickNecrosis(m, in, s);
@@ -69,7 +69,7 @@ public final class Physiology {
         m.nauseaSeconds = dec(m.nauseaSeconds, dt);
         if (m.nauseaSeconds <= 0) m.vomitTimer = 0;
         m.deafSeconds = dec(m.deafSeconds, dt);
-        if (in.online) m.postClinicalSeconds = dec(m.postClinicalSeconds, dt);
+        if (in.slow()) m.postClinicalSeconds = dec(m.postClinicalSeconds, dt);
         if (m.cprSeconds <= 0) m.cprAccum = 0;
         // Воздуховод выпадает, когда человек приходит в себя; трубку в сознании не терпят — вынимают.
         if (m.down == Down.NONE) {
@@ -132,15 +132,18 @@ public final class Physiology {
         for (BodyPartState ps : m.parts) {
             // Жгут: безопасное время, потом ишемия.
             if (ps.hasTourniquet()) {
-                ps.tourniquetSeconds += dt;
-                double over = ps.tourniquetSeconds - s.tourniquetSafeMinutes * 60.0;
-                if (over > 0) ps.ischemia = Math.min(100, ps.ischemia + s.tourniquetIschemiaPerMinute * dt / 60.0);
-            } else if (ps.ischemia > 0 && in.online) {
+                // Время RP стоит — время под жгутом тоже.
+                if (in.rpTime) {
+                    ps.tourniquetSeconds += dt;
+                    double over = ps.tourniquetSeconds - s.tourniquetSafeMinutes * 60.0;
+                    if (over > 0) ps.ischemia = Math.min(100, ps.ischemia + s.tourniquetIschemiaPerMinute * dt / 60.0);
+                }
+            } else if (ps.ischemia > 0 && in.slow()) {
                 ps.ischemia = Math.max(0, ps.ischemia - s.ischemiaRecoveryPerMinute * dt / 60.0);
             }
 
             for (Wound w : ps.wounds) {
-                if (w.isDressed()) w.dressingAge += dt;
+                if (w.isDressed() && in.rpTime) w.dressingAge += dt;
                 if (w.rawBleed(s) <= s.slightBleedMax && w.rawBleed(s) > 0 && w.clot < 1)
                     w.clot = Math.min(1, w.clot + dt / (s.clotMinutes * 60.0));
             }
@@ -298,7 +301,7 @@ public final class Physiology {
             m.bloodVolume -= out;
         }
         // Восстановление крови: только в сети и без кровотечения.
-        if (in.online && perMin < 0.01) regenerateBlood(m, s.bloodRegenPerHour * in.bloodRegenFactor * dt / 3600.0, s);
+        if (in.slow() && perMin < 0.01) regenerateBlood(m, s.bloodRegenPerHour * in.bloodRegenFactor * dt / 3600.0, s);
         m.bloodVolume = clamp(m.bloodVolume, 0, normal);
         return perMin;
     }
@@ -798,7 +801,7 @@ public final class Physiology {
                 if (delivery < 0.6) m.brain -= s.hypoxiaBrainLossPerSecond * (0.6 - delivery) / 0.6 * 2 * dt;
             }
         }
-        if (m.down == Down.NONE && delivery >= 0.9 && in.online && m.brain < 100 && !Organs.toxicBrain(m))
+        if (m.down == Down.NONE && delivery >= 0.9 && in.slow() && m.brain < 100 && !Organs.toxicBrain(m))
             m.brain = Math.min(100, m.brain + 100.0 / (s.brainRecoveryHours * 3600.0) * in.brainRecoveryFactor * dt);
 
         // Мозг изъят — смерть сразу, даже в клинической смерти (решения, п. 1.16).

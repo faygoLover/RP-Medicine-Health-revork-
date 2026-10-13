@@ -60,7 +60,7 @@ public final class SurvivalService {
         return 0;
     }
 
-    /** Команда food add: голод и жажда за {@code hours} часов (с RP Culinary — его прокрутка). */
+    /** Прокрутка голода {@code /rptime} без RP Culinary (и при входе вышедшего): голод и жажда за {@code hours} часов. */
     public static void advance(ServerPlayer sp, double hours) {
         NutritionProvider n = CoreNutrition.provider();
         if (n != null) {
@@ -83,7 +83,7 @@ public final class SurvivalService {
         m.pendingFoodHours += hours;
     }
 
-    /** Вход: прокрутить накопленное командой food add, пока игрок был офлайн. */
+    /** Вход: прокрутить голод, накопленный {@code /rptime … offline}, пока игрока не было. */
     public static void onLogin(ServerPlayer sp) {
         MedicalState m = Medical.state(sp);
         if (m == null || m.pendingFoodHours <= 0) return;

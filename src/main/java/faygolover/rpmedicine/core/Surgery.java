@@ -333,7 +333,7 @@ public final class Surgery {
      * экипировка) × условия (койка снижает). Заражается операционный разрез.
      */
     public static void tick(MedicalState m, StepInput in, MedicalSettings s) {
-        if (!in.online) return;
+        if (!in.slow()) return;
         for (BodyPartState ps : m.parts) {
             if (ps.surgery == SurgeryStage.NONE) continue;
             ps.surgeryOpenSeconds += in.dt;

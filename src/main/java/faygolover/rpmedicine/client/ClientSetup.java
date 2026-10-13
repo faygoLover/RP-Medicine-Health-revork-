@@ -91,7 +91,7 @@ public final class ClientSetup {
                         var o = faygolover.rpmedicine.item.OrganItem.organ(st);
                         if (o == null) return 0f;
                         var lvl = net.minecraft.client.Minecraft.getInstance().level;
-                        if (lvl != null && faygolover.rpmedicine.item.OrganItem.spoiled(st, lvl.getGameTime())) return 0.9f;
+                        if (lvl != null && faygolover.rpmedicine.item.OrganItem.spoiled(st, faygolover.rpmedicine.server.RpClock.now(lvl))) return 0.9f;
                         return (o.ordinal() + 1) / 10f;
                     });
             // Грязные перчатки и отсыревшая маска — своя иконка (замечание 09.10, И38).
@@ -112,7 +112,7 @@ public final class ClientSetup {
             net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.BLOOD_BAG.get(),
                     new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "spoiled"), (st, level, entity, seed) -> {
                         var lvl = net.minecraft.client.Minecraft.getInstance().level;
-                        return lvl != null && faygolover.rpmedicine.item.BloodBagItem.isSpoiled(st, lvl.getGameTime()) ? 1f : 0f;
+                        return lvl != null && faygolover.rpmedicine.item.BloodBagItem.isSpoiled(st, faygolover.rpmedicine.server.RpClock.now(lvl)) ? 1f : 0f;
                     });
             net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.SEVERED_LIMB.get(),
                     new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "part"), (st, level, entity, seed) -> {

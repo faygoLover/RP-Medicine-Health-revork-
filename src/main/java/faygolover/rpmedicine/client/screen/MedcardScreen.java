@@ -559,10 +559,13 @@ public class MedcardScreen extends Screen {
         g.drawString(font, value, x + font.width(k) + 4, y, INK, false);
     }
 
-    /** Скины для фото по карте: снимок делается один раз при заведении карты (замечание 50). */
+    /** Запасные скины для фото по карте (старый снимок или профиль), если у службы фото Core фото нет (замечание 50). */
     private static final Map<UUID, net.minecraft.resources.ResourceLocation> PHOTO_SKINS = new HashMap<>();
 
     private net.minecraft.resources.ResourceLocation photoSkin() {
+        // Главное — фото из службы фото RP Core; пока оно не пришло или его нет — запасное.
+        var core = faygolover.rpcore.client.photo.ClientPhotos.skin(card.uuid);
+        if (core != null) return core;
         // Ключ — с учётом снимка: пришёл позже — нарисуется он, а не скин по умолчанию.
         java.util.UUID key = new java.util.UUID(card.uuid.getMostSignificantBits(), card.uuid.getLeastSignificantBits() ^ card.photoPng.hashCode());
         return PHOTO_SKINS.computeIfAbsent(key, u -> {

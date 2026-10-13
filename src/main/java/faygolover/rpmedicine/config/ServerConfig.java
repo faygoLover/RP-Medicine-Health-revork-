@@ -423,8 +423,8 @@ public final class ServerConfig {
         bind("dehydrationVolumeLoss", "При полном обезвоживании давление считается как при объёме крови меньше на эту долю.");
         bind("hungerThreshold", "Сытость ниже этой доли (0–1) — голод.");
         bind("hungerHealFactor", "Заживление при голоде: множитель.");
-        bind("foodLossPerHour", "Команда food add без RP Culinary: ванильной сытости за час, единиц из 20.");
-        bind("lsoThirstLossPerHour", "Команда food add без RP Culinary, с LSO: воды LSO за час, единиц из 20.");
+        bind("foodLossPerHour", "Прокрутка голода /rptime без RP Culinary: ванильной сытости за час, единиц из 20.");
+        bind("lsoThirstLossPerHour", "Прокрутка голода /rptime без RP Culinary, с LSO: воды LSO за час, единиц из 20.");
         bind("coldBiomeTempShift", "Без LSO: сдвиг температуры тела в холодном биоме, °C.");
         bind("hotBiomeTempShift", "Без LSO: сдвиг температуры тела в жарком биоме, °C.");
         bind("powderSnowTempShift", "Без LSO: сдвиг температуры тела в рыхлом снегу, °C.");

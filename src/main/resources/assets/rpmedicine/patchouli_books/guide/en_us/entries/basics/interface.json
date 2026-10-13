@@ -14,7 +14,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Move HUD elements with $(l)/rpmedicine hud$().$(br2)Client settings (screen effects, sounds, volume, \"no minigames\") — Esc → Mods → RP Medicine → Config.$(br2)Looking at a patient with a medical item in hand shows a short summary: bleeding, conscious or not."
+      "text": "Move HUD elements with $(l)/rphud$() (the shared RP Core editor).$(br2)Client settings (screen effects, sounds, volume, \"no minigames\") — Esc → Mods → RP Medicine → Config."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Looking at a patient with a medical item in hand shows a short summary: bleeding, conscious or not."
     }
   ]
 }

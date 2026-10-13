@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)inspect <target> [full]$() — state in chat.$(br)$(l)heal <targets> [part]$() — heal.$(br)$(l)revive <targets>$() — revive.$(br)$(l)kill <targets>$() — death.$(br)$(l)skill <player> <0–10|reset>$() — Medicine level."
+      "text": "$(l)inspect <target> [full]$() — state in chat.$(br)$(l)heal <targets> [part]$() — heal.$(br)$(l)revive <targets>$() — revive.$(br)$(l)kill <targets>$() — death.$(br)Medicine level — $(l)/rpcore skill <player> rpcore:medicine <0–10|reset>$() (with RP Perks)."
     },
     {
       "type": "patchouli:text",
@@ -18,11 +18,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)time add <players> <time> [offline]$() — fast-forward treatment time (healing, tourniquet, necrosis, sepsis). $(l)food add <players> <time>$() — fast-forward hunger and thirst (RP Culinary's, if installed). $(l)bed <targets> <x y z>$() — put on a bed. $(l)card <player> <field> <value>$() — a medical record field."
+      "text": "Time is $(l)/rptime$() (RP Core): $(l)sleep / skip <time> <players> [all|wounds|food] [online|all|offline]$() — fast-forward healing, tourniquet, necrosis, sepsis and hunger; $(l)stop / start$() — stop and resume. $(l)bed <targets> <x y z>$() — put on a bed. $(l)card <player> <field> <value>$() — a medical record field. $(l)stats [hours] / stats history <player>$() — the log."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)stats [hours] / stats history <player>$() — the log. $(l)panel$() — the GM panel. $(l)reload$() — reload datapacks."
+      "text": "$(l)panel$() — the GM panel. $(l)reload$() — reload datapacks."
     }
   ],
   "advancement": "rpmedicine:book/gm",

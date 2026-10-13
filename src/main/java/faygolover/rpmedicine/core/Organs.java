@@ -11,7 +11,7 @@ public final class Organs {
     static void tick(MedicalState m, StepInput in, MedicalSettings s) {
         if (!s.organsEnabled) return;
         double hours = in.dt / 3600.0;
-        if (in.online) {
+        if (in.slow()) {
             if (m.sepsis >= 30) for (Organ o : Organ.VALUES) m.damageOrgan(o, s.sepsisOrganPerHour * hours);
             if (m.spo2 < s.hypoxiaOrganSpo2 && m.heart == MedicalState.Heart.NORMAL) m.damageOrgan(Organ.HEART, s.hypoxiaHeartPerHour * hours);
             if (m.pressure < s.lowPressureKidneys && m.heart == MedicalState.Heart.NORMAL)

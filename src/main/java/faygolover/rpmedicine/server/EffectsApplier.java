@@ -1,5 +1,7 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.StaminaProvider;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -17,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Применяет последствия травм к игроку (п. 2.4, 4.4, 9 ТЗ) через атрибуты: скорость, удар,
- * выносливость RP Stamina (её атрибуты читаются по id, жёсткой зависимости нет).
+ * выносливость (атрибуты — из розетки выносливости RP Core; без мода выносливости их нет).
  */
 public final class EffectsApplier {
     private EffectsApplier() {}
@@ -30,9 +32,6 @@ public final class EffectsApplier {
     private static final UUID GUN_RELOAD_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a06");
     private static final ResourceLocation TAA_SPREAD = new ResourceLocation("taa", "inaccuracy");
     private static final ResourceLocation TAA_RELOAD = new ResourceLocation("taa", "reload_time");
-
-    private static final ResourceLocation STAMINA_MAX = new ResourceLocation("rpstamina", "max_stamina");
-    private static final ResourceLocation STAMINA_REGEN = new ResourceLocation("rpstamina", "regen_multiplier");
 
     /** Итоговый множитель скорости с учётом переноски и лечения. */
     public static double speedFactor(MedicalData d, GameplayEffects.Mods mods, MedicalSettings s) {
@@ -67,8 +66,8 @@ public final class EffectsApplier {
             d.lastModsHash = hash;
             setModifier(sp.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, "rpmedicine speed", speed - 1.0);
             setModifier(sp.getAttribute(Attributes.ATTACK_DAMAGE), ATTACK_ID, "rpmedicine attack", mods.attackFactor - 1.0);
-            setModifier(attribute(sp, STAMINA_MAX), STAMINA_MAX_ID, "rpmedicine stamina cap", mods.staminaCap - 1.0);
-            setModifier(attribute(sp, STAMINA_REGEN), STAMINA_REGEN_ID, "rpmedicine stamina regen", mods.staminaRegen - 1.0);
+            setModifier(stamina(sp, StaminaProvider.Stat.MAX), STAMINA_MAX_ID, "rpmedicine stamina cap", mods.staminaCap - 1.0);
+            setModifier(stamina(sp, StaminaProvider.Stat.REGEN), STAMINA_REGEN_ID, "rpmedicine stamina regen", mods.staminaRegen - 1.0);
             setModifier(attribute(sp, TAA_SPREAD), GUN_SPREAD_ID, "rpmedicine gun spread", spread - 1.0);
             setModifier(attribute(sp, TAA_RELOAD), GUN_RELOAD_ID, "rpmedicine gun reload", reload - 1.0);
         }
@@ -100,10 +99,15 @@ public final class EffectsApplier {
         d.lastModsHash = 0;
         setModifier(sp.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, "", 0);
         setModifier(sp.getAttribute(Attributes.ATTACK_DAMAGE), ATTACK_ID, "", 0);
-        setModifier(attribute(sp, STAMINA_MAX), STAMINA_MAX_ID, "", 0);
-        setModifier(attribute(sp, STAMINA_REGEN), STAMINA_REGEN_ID, "", 0);
+        setModifier(stamina(sp, StaminaProvider.Stat.MAX), STAMINA_MAX_ID, "", 0);
+        setModifier(stamina(sp, StaminaProvider.Stat.REGEN), STAMINA_REGEN_ID, "", 0);
         setModifier(attribute(sp, TAA_SPREAD), GUN_SPREAD_ID, "", 0);
         setModifier(attribute(sp, TAA_RELOAD), GUN_RELOAD_ID, "", 0);
+    }
+
+    private static AttributeInstance stamina(ServerPlayer sp, StaminaProvider.Stat stat) {
+        Attribute a = RpCoreAPI.staminaAttribute(stat);
+        return a == null ? null : sp.getAttribute(a);
     }
 
     private static AttributeInstance attribute(ServerPlayer sp, ResourceLocation id) {

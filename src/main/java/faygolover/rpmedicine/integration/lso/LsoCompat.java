@@ -45,7 +45,7 @@ public final class LsoCompat {
         TemperatureUtil.addTemperatureModifier(sp, lsoUnits, FEVER_ID);
     }
 
-    /** Команда food add: снять воду LSO. */
+    /** Прокрутка голода {@code /rptime}: снять воду LSO. */
     public static void loseThirst(ServerPlayer sp, double points) {
         ThirstCapability c = sp.getCapability(ThirstProvider.THIRST_CAPABILITY).resolve().orElse(null);
         if (c == null) return;

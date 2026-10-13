@@ -1,0 +1,78 @@
+package faygolover.rpmedicine.server;
+
+import faygolover.rpcore.api.event.RpTimeSkipEvent;
+import faygolover.rpcore.api.event.RpTimeSkipOfflineEvent;
+import faygolover.rpmedicine.capability.MedicalNbt;
+import faygolover.rpmedicine.core.Healing;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.integration.CoreNutrition;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/**
+ * Время RP ({@code /rptime} RP Core, итоговый дизайн §6.2) — вместо прежних {@code /rpmedicine time add} и
+ * {@code food add}. Прокрутка: раны — заживление, жгут, некроз, сепсис, лекарства ({@link Healing#fastForward});
+ * голод — только без мода питания (с RP Culinary его крутит он сам). Вышедшие игроки — их тела (заглушки);
+ * голод им прокручивается при входе.
+ */
+public final class RpTimeService {
+    private RpTimeService() {}
+
+    public static void onSkip(RpTimeSkipEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        MedicalSettings s = MedicalSettings.get();
+        if (e.wounds()) {
+            MedicalState m = Medical.state(sp);
+            if (m != null) {
+                Healing.fastForward(m, e.seconds(), s);
+                Medical.changed(sp);
+            }
+        }
+        if (e.food() && CoreNutrition.provider() == null) SurvivalService.advance(sp, e.hours());
+    }
+
+    public static void onSkipOffline(RpTimeSkipOfflineEvent e) {
+        MedicalSettings s = MedicalSettings.get();
+        double seconds = e.seconds();
+        double hours = e.hours();
+        // Голод вышедшего живёт в игроке (ванильная сытость, LSO, RP Culinary), а не в теле: снимется при входе.
+        e.count(forOffline(e.server(), s, m -> {
+            if (e.wounds()) Healing.fastForward(m, seconds, s);
+            if (e.food()) SurvivalService.advanceOffline(m, hours);
+        }));
+    }
+
+    /** Вышедшие игроки с заглушкой: загруженные тела и снимки незагруженных. Возвращает, скольких обработал. */
+    static int forOffline(MinecraftServer server, MedicalSettings s, Consumer<MedicalState> action) {
+        StubRegistry reg = StubRegistry.get(server);
+        int n = 0;
+        for (UUID owner : reg.owners()) {
+            StubRegistry.Record r = reg.get(owner);
+            if (r == null) continue;
+            ServerLevel level = server.getLevel(r.dimension);
+            Entity e = level != null ? level.getEntity(r.entityId) : null;
+            if (e instanceof BodyStubEntity stub) {
+                action.accept(stub.state());
+                stub.markChanged();
+            } else {
+                MedicalState m = new MedicalState(s);
+                MedicalNbt.read(m, r.snapshot.getCompound("Medical"), s);
+                action.accept(m);
+                CompoundTag snap = r.snapshot.copy();
+                snap.put("Medical", MedicalNbt.write(m));
+                r.snapshot = snap;
+                reg.setDirty();
+            }
+            n++;
+        }
+        return n;
+    }
+}

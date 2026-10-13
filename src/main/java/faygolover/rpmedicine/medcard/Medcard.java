@@ -71,7 +71,10 @@ public final class Medcard {
      */
     public String photo = "";
     public boolean photoTaken;
-    /** Снимок скина с клиента (PNG в base64, замечание 09.10, М2): делается один раз; есть — важнее {@link #photo}. */
+    /**
+     * Снимок скина с клиента (PNG в base64, замечание 09.10, М2) — только у старых карт: с 0.6.0 фото ведёт служба фото
+     * RP Core. Нового снимка здесь больше не бывает; старый показывается, пока у Core фото нет.
+     */
     public String photoPng = "";
 
     public int nextId = 1;

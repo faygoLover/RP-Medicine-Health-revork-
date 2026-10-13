@@ -188,7 +188,7 @@ public class IvStandBlockEntity extends BlockEntity {
                 if (m != null) {
                     boolean blood = bags[active].is(ModItems.BLOOD_BAG.get());
                     setVolume(active, Math.max(0, blood ? m.bloodDripRemaining : m.salineDripRemaining));
-                    if (blood) BloodBagItem.setCold(bags[active], false, level.getGameTime());
+                    if (blood) BloodBagItem.setCold(bags[active], false, faygolover.rpmedicine.server.RpClock.now(level));
                     stopDrip(m, blood);
                     Medical.changed(p);
                 }
@@ -296,9 +296,9 @@ public class IvStandBlockEntity extends BlockEntity {
         for (int i = 0; i < HOOKS; i++) {
             if (bags[i].isEmpty() || volume[i] <= 0.5) continue;
             if (bags[i].is(ModItems.BLOOD_BAG.get())) {
-                var bag = BloodBagItem.bag(bags[i], level.getGameTime());
+                var bag = BloodBagItem.bag(bags[i], faygolover.rpmedicine.server.RpClock.now(level));
                 // Пока кровь течёт пациенту — не портится.
-                BloodBagItem.setCold(bags[i], true, level.getGameTime());
+                BloodBagItem.setCold(bags[i], true, faygolover.rpmedicine.server.RpClock.now(level));
                 m.bloodDripRemaining = volume[i];
                 m.bloodDripRate = s.bloodBagVolume / Math.max(1, s.transfusionSeconds);
                 m.bloodDripType = bag.type();

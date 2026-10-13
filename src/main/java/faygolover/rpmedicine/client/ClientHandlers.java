@@ -101,8 +101,10 @@ public final class ClientHandlers {
         ClientState.progressSubtitle = p.subtitle();
     }
 
-    public static void openHudEditor() {
-        Minecraft.getInstance().setScreen(new faygolover.rpcore.client.hud.HudEditorScreen());
+    /** Часы времени RP (сроки годности): запомнить с текущим временем мира клиента. */
+    public static void rpClock(long stopped, boolean running) {
+        var level = Minecraft.getInstance().level;
+        faygolover.rpmedicine.server.RpClock.onClientSync(stopped, running, level == null ? 0 : level.getGameTime());
     }
 
     public static void onEntityDowned(EntityDownedPacket p) {
