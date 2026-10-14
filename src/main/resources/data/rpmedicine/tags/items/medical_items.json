@@ -11,6 +11,7 @@
     "rpmedicine:decompression_needle",
     "rpmedicine:painkillers",
     "rpmedicine:morphine",
+    "rpmedicine:inhaler",
     "rpmedicine:adrenaline",
     "rpmedicine:txa",
     "rpmedicine:stabilization_kit",

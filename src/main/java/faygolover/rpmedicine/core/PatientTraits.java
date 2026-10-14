@@ -24,6 +24,8 @@ public final class PatientTraits {
     /** «Непьющий» — опьянение вдвое сильнее; «Зависимость от кофеина». */
     public final boolean teetotaler;
     public final boolean caffeineAddict;
+    /** Особенности RP Perks 2.0 (0.7.0): Живучий, Нежный, Алкоголик (зависимость; {@link #alcoholic} — «Закалённый»: только переносит), Астматик, Гемофоб. */
+    public boolean hardy, delicate, alcoholAddict, asthmatic, hemophobic, amputee;
 
     public PatientTraits(boolean tough, boolean fragile, boolean brave, boolean coward, boolean leftHanded) {
         this(tough, fragile, brave, coward, leftHanded, false, false, false);
@@ -58,7 +60,26 @@ public final class PatientTraits {
     }
 
     public double bleedFactor(MedicalSettings s) {
-        return tough ? s.toughBleedFactor : 1.0;
+        double f = tough ? s.toughBleedFactor : 1.0;
+        if (hardy) f *= s.hardyBleedFactor;
+        if (delicate) f *= s.delicateBleedFactor;
+        return f;
+    }
+
+    /** Живучий чувствует боль слабее, Нежный — сильнее. */
+    public double painFactor(MedicalSettings s) {
+        double f = 1.0;
+        if (hardy) f *= s.hardyPainFactor;
+        if (delicate) f *= s.delicatePainFactor;
+        return f;
+    }
+
+    /** Урон по частям тела: Крепкий — меньше, Хрупкий — больше. */
+    public double damageFactor(MedicalSettings s) {
+        double f = 1.0;
+        if (tough) f *= s.toughDamageFactor;
+        if (fragile) f *= s.fragileDamageFactor;
+        return f;
     }
 
     public double knockdownFactor(MedicalSettings s) {

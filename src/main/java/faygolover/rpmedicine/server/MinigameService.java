@@ -63,6 +63,7 @@ public final class MinigameService {
                              Minigames.Scene scene, DoubleFunction<ActionManager.TimedAction> next, java.util.function.Supplier<String> checkContinue) {
         int session = ++nextSession;
         float ease = (float) Minigames.ease(level, minLevel);
+        if (TraitService.panicking(actor)) ease *= (float) MedicalSettings.get().hemophobiaMinigameEase;
         ActionManager.start(new MinigameAction(actor, target, type, session, next, checkContinue));
         Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
     }

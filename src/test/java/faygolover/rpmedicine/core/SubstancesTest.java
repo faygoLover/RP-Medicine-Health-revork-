@@ -70,9 +70,23 @@ class SubstancesTest {
         StepInput in = input(1);
         in.traits = new PatientTraits(false, false, false, false, false, false, true, true, false, true);
         run(m, in, s, 1);
-        assertTrue(m.tolerance[Substance.ALCOHOL.ordinal()] >= s.alcoholicTolerance - 0.01 && Substances.dependent(m, Substance.ALCOHOL));
+        // «Закалённый алкоголик» (Perks 2.0) только переносит спиртное — без зависимости.
+        assertTrue(m.tolerance[Substance.ALCOHOL.ordinal()] >= s.alcoholicTolerance - 0.01 && !Substances.dependent(m, Substance.ALCOHOL));
         assertTrue(m.tolerance[Substance.NICOTINE.ordinal()] >= s.smokerNicotineTolerance - 0.01 && Substances.dependent(m, Substance.NICOTINE));
         assertTrue(Substances.dependent(m, Substance.CAFFEINE));
+    }
+
+    @Test
+    void alcoholAddictIsDependent() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        StepInput in = input(1);
+        PatientTraits t = new PatientTraits(false, false, false, false, false);
+        t.alcoholAddict = true;
+        in.traits = t;
+        run(m, in, s, 1);
+        // «Алкоголик» (Perks 2.0) — зависимость: без спиртного будет ломка.
+        assertTrue(Substances.dependent(m, Substance.ALCOHOL));
     }
 
     @Test

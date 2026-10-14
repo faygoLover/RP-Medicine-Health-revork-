@@ -110,7 +110,7 @@ public final class Injuries {
         Report rep = new Report();
         if (damage <= 0 || prof.wound == null) return rep;
         part = Limbs.present(m, part);
-        double sev = damage * s.severityPerDamage * prof.severityMultiplier;
+        double sev = damage * s.severityPerDamage * prof.severityMultiplier * traits.damageFactor(s);
         if (sev <= 0) return rep;
         BodyPartState ps = m.part(part);
         rep.parts.add(part);

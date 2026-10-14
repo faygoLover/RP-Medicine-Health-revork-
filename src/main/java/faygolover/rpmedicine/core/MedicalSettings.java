@@ -236,11 +236,11 @@ public final class MedicalSettings {
     public double braveShockBonus = 10.0;
     public double cowardShockPenalty = 10.0;
     /** «Живучий»: раны и переломы заживают быстрее; «Хрупкий» — медленнее. */
-    public double fastHealingFactor = 1.3;
-    public double slowHealingFactor = 0.75;
+    public double fastHealingFactor = 1.2;
+    public double slowHealingFactor = 0.8;
     /** «Турист»: иммунитет сильнее; «Домашний» — слабее. */
-    public double strongImmunityFactor = 1.3;
-    public double weakImmunityFactor = 0.75;
+    public double strongImmunityFactor = 1.2;
+    public double weakImmunityFactor = 0.8;
 
     // ---------------- Последствия в игре ----------------
     public double limbIntegrityThreshold = 50.0;
@@ -692,6 +692,36 @@ public final class MedicalSettings {
     public int neckTourniquetLevel = 10;
     public double neckTourniquetFaintSeconds = 12.0;
     public double neckTourniquetPerfusion = 0.05;
+
+    // ---- Особенности RP Perks 2.0 (0.7.0)
+    /** Живучий / Нежный: кровопотеря и боль. (Заживление — через черты быстрого/медленного заживления.) */
+    public double hardyBleedFactor = 0.8;
+    public double delicateBleedFactor = 1.2;
+    public double hardyPainFactor = 0.8;
+    public double delicatePainFactor = 1.2;
+    /** Крепкий / Хрупкий: урон по частям тела. */
+    public double toughDamageFactor = 0.8;
+    public double fragileDamageFactor = 1.2;
+
+    /** Астматик: нагрузка за секунду бега и спад в покое; с какой нагрузки кислород проседает на бегу и на сколько. */
+    public double asthmaLoadPerSprintSecond = 4.0;
+    public double asthmaLoadDecayPerSecond = 1.5;
+    public double asthmaSprintSpo2Drop = 6.0;
+    /** Приступ: при нагрузке 100; сколько длится без ингалятора, насколько падает кислород, плюс к дыханию. */
+    public double asthmaAttackSeconds = 90.0;
+    public double asthmaAttackSpo2Drop = 20.0;
+    public double asthmaAttackRespRate = 14.0;
+    /** Ингалятор: снимает приступ; потом столько секунд нагрузка копится во столько раз медленнее. */
+    public double inhalerSeconds = 300.0;
+    public double inhalerLoadFactor = 0.3;
+
+    /** Гемофоб: сколько видит кровь — паника столько секунд; радиус; с какого кровотечения (мл/мин) «видно кровь». */
+    public double hemophobiaPanicSeconds = 15.0;
+    public double hemophobiaRadius = 8.0;
+    public double hemophobiaBleedSeen = 0.3;
+    /** Гемофоб в панике: лечит во столько раз дольше, мини-игры во столько раз легче (меньше 1 — труднее). */
+    public double hemophobiaTreatmentFactor = 1.4;
+    public double hemophobiaMinigameEase = 0.75;
 
     // ---- Тренировки и общие розетки Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение, ощущения других модов
     /** Ушиб от тренировки (RP Stamina Sports): тяжесть раны при силе 0 и 1. */

@@ -46,9 +46,16 @@ public final class CoreCompat {
 
     public static PatientTraits traits(Player player) {
         boolean left = player.getMainArm() == HumanoidArm.LEFT;
-        return new PatientTraits(has(player, RpIds.TOUGH), has(player, RpIds.FRAGILE), has(player, RpIds.BRAVE),
+        PatientTraits t = new PatientTraits(has(player, RpIds.TOUGH), has(player, RpIds.FRAGILE), has(player, RpIds.BRAVE),
                 has(player, RpIds.COWARD), left, has(player, RpIds.DIABETIC), has(player, RpIds.SMOKER),
                 has(player, RpIds.ALCOHOLIC), has(player, RpIds.TEETOTALER), has(player, RpIds.CAFFEINE_ADDICT));
+        t.hardy = has(player, RpIds.HARDY);
+        t.delicate = has(player, RpIds.DELICATE);
+        t.alcoholAddict = has(player, RpIds.ALCOHOL_ADDICT);
+        t.asthmatic = has(player, RpIds.ASTHMATIC);
+        t.hemophobic = has(player, RpIds.HEMOPHOBIC);
+        t.amputee = has(player, RpIds.AMPUTEE);
+        return t;
     }
 
     /** Множитель заживления от черт: быстрое и медленное заживление. */

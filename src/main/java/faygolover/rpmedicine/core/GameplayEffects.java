@@ -107,6 +107,10 @@ public final class GameplayEffects {
             r.noJump = true;
         }
         if (sorePartsLower > 0) r.noSprint = true;
+        // Паника гемофоба — руки трясутся.
+        if (m.panicSeconds > 0) r.aimSway = Math.max(r.aimSway, 0.5);
+        // Приступ астмы — не побежать.
+        if (m.asthmaAttackSeconds > 0) r.noSprint = true;
         if (soreNoJump) r.noJump = true;
         speed -= prostheticPenalty;
         if (brokenLegs >= 2 && !masked || missingLower) {

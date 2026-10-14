@@ -638,6 +638,28 @@ public final class ServerConfig {
         bind("neckTourniquetPerfusion", "Жгут на шею: какая доля крови доходит до мозга (дальше мозг гибнет как в нокдауне).");
         B.pop();
 
+        B.comment("Особенности RP Perks 2.0 (0.7.0).").push("traits_2");
+        bind("hardyBleedFactor", "Живучий: кровопотеря во столько раз.");
+        bind("delicateBleedFactor", "Нежный: кровопотеря во столько раз.");
+        bind("hardyPainFactor", "Живучий: боль во столько раз.");
+        bind("delicatePainFactor", "Нежный: боль во столько раз.");
+        bind("toughDamageFactor", "Крепкий: урон по частям тела во столько раз.");
+        bind("fragileDamageFactor", "Хрупкий: урон по частям тела во столько раз.");
+        bind("asthmaLoadPerSprintSecond", "Астматик: нагрузка за секунду бега (приступ — при 100).");
+        bind("asthmaLoadDecayPerSecond", "Астматик: нагрузка спадает в секунду без бега.");
+        bind("asthmaSprintSpo2Drop", "Астматик: на бегу кислород ниже на столько (при нагрузке 100).");
+        bind("asthmaAttackSeconds", "Приступ астмы без ингалятора длится столько секунд.");
+        bind("asthmaAttackSpo2Drop", "Приступ астмы: кислород ниже на столько.");
+        bind("asthmaAttackRespRate", "Приступ астмы: дыхание чаще на столько вдохов в минуту.");
+        bind("inhalerSeconds", "Ингалятор: потом столько секунд нагрузка копится медленнее.");
+        bind("inhalerLoadFactor", "Ингалятор: во столько раз медленнее.");
+        bind("hemophobiaPanicSeconds", "Гемофоб: увидел кровь — паника столько секунд.");
+        bind("hemophobiaRadius", "Гемофоб: видит кровь на таком расстоянии (блоки).");
+        bind("hemophobiaBleedSeen", "Гемофоб: кровь «видно» с такого кровотечения, мл/мин.");
+        bind("hemophobiaTreatmentFactor", "Гемофоб в панике: лечит во столько раз дольше.");
+        bind("hemophobiaMinigameEase", "Гемофоб в панике: мини-игры легче во столько раз (меньше 1 — труднее).");
+        B.pop();
+
         B.comment("Тренировки и розетки RP Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение.").push("training");
         bind("bruiseMinSeverity", "Ушиб от тренировки (RP Stamina Sports): тяжесть раны при самой слабой силе.");
         bind("bruiseMaxSeverity", "Ушиб от тренировки: тяжесть раны при самой сильной.");

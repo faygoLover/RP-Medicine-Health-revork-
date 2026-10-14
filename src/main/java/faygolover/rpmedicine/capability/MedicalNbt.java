@@ -52,6 +52,7 @@ public final class MedicalNbt {
         putIf(t, "shock", m.shockAccum);
         putIf(t, "shockLimit", m.shockLimit);
         if (m.painShock) t.putBoolean("painShock", true);
+        if (m.amputeeDone) t.putBoolean("amputeeDone", true);
         putIf(t, "pain", m.pain);
         putIf(t, "rawPain", m.rawPain);
         t.putFloat("cons", (float) m.consciousness);
@@ -248,6 +249,7 @@ public final class MedicalNbt {
         m.shockAccum = t.getFloat("shock");
         m.shockLimit = t.getFloat("shockLimit");
         m.painShock = t.getBoolean("painShock");
+        m.amputeeDone = t.getBoolean("amputeeDone");
         m.pain = t.getFloat("pain");
         m.rawPain = t.getFloat("rawPain");
         if (t.contains("cons")) m.consciousness = t.getFloat("cons");

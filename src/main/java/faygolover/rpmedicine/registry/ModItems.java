@@ -34,6 +34,8 @@ public final class ModItems {
     public static final RegistryObject<Item> OCCLUSIVE_DRESSING = medical("occlusive_dressing", 8);
     public static final RegistryObject<Item> DECOMPRESSION_NEEDLE = medical("decompression_needle", 8);
     public static final RegistryObject<Item> PAINKILLERS = medical("painkillers", 16);
+    /** Ингалятор: 10 вдохов (особенность «Астматик», 0.7.0). */
+    public static final RegistryObject<Item> INHALER = tool("inhaler", () -> new MedicalItem(new Item.Properties().durability(10)));
     public static final RegistryObject<Item> MORPHINE = pen("morphine");
     public static final RegistryObject<Item> ADRENALINE = pen("adrenaline");
     public static final RegistryObject<Item> TXA = pen("txa");
@@ -230,7 +232,7 @@ public final class ModItems {
             "bandage", "pressure_dressing", "hemostatic_gauze", "tourniquet", "esmarch", "occlusive_dressing", "antiseptic",
             "chlorhexidine_hands", "chlorhexidine_skin", "chlorhexidine_concentrate",
             "antibiotic_ointment", "suture_kit", "scissors", "splint",
-            "decompression_needle", "airway", "ambu_bag", "laryngoscope", "endotracheal_tube", "defibrillator", "ammonia",
+            "decompression_needle", "airway", "ambu_bag", "laryngoscope", "endotracheal_tube", "defibrillator", "ammonia", "inhaler",
             "painkillers", "paracetamol", "ibuprofen", "tramadol", "amoxicillin", "cyclosporine", "glucose_tablets",
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
             "propofol", "insulin", "syringe", "filled_syringe", "dirty_syringe", "used_pen",

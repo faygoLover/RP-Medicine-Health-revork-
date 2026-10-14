@@ -79,6 +79,21 @@ public final class MedCommand {
         root.then(op("reload").executes(MedCommand::reload));
         // Отладочная: только если в конфиге RP Core включены отладочные команды (ревью 11.10, п. 6).
         root.then(Commands.literal("profile").requires(s -> s.hasPermission(2) && RpCoreAPI.debugCommands()).executes(MedCommand::profile));
+        // «Ампутант»: выбор, какой конечности нет (кликом из чата; сам себе и один раз).
+        LiteralArgumentBuilder<CommandSourceStack> amputee = Commands.literal("amputee");
+        for (BodyPart p : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
+            amputee.then(Commands.literal(p.id).executes(c -> {
+                net.minecraft.server.level.ServerPlayer sp = c.getSource().getPlayerOrException();
+                if (!faygolover.rpmedicine.server.TraitService.chooseAmputation(sp, p)) {
+                    c.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("rpmedicine.amputee.cannot"));
+                    return 0;
+                }
+                c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("rpmedicine.amputee.done",
+                        net.minecraft.network.chat.Component.translatable("rpmedicine.part." + p.id)), false);
+                return 1;
+            }));
+        }
+        root.then(amputee);
         root.then(op("inspect").then(Commands.argument("target", EntityArgument.entity()).executes(c -> {
             LivingEntity t = patient(EntityArgument.getEntity(c, "target"));
             for (Component line : MedicalReports.report(t, false)) c.getSource().sendSuccess(() -> line, false);

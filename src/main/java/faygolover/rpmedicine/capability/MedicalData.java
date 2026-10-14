@@ -23,6 +23,8 @@ public final class MedicalData {
     public double nutritionFat = Double.NaN;
     public double nutritionThirst = Double.NaN;
     public double sprintTicks;
+    /** Когда последний раз напомнили «Ампутанту» выбрать конечность (тик сервера). */
+    public long amputeePromptTick;
     public int jumps;
     public double distance;
     public double lastX = Double.NaN;

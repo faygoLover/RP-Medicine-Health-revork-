@@ -171,6 +171,12 @@ public final class MedicalState {
     public boolean poorAppetite;
     /** Обморок по вызову (голодный, от жажды — RP Culinary через RP Core): ещё секунд без сознания. */
     public double faintSeconds;
+    /** Астма (особенность «Астматик», 0.7.0): нагрузка 0–100 (бег), идёт ли приступ, сколько ещё действует ингалятор. */
+    public double asthmaLoad, asthmaAttackSeconds, inhalerSeconds;
+    /** Гемофоб видит кровь — паника, секунды. */
+    public double panicSeconds;
+    /** Ампутант уже выбрал, какой конечности нет (сохраняется). */
+    public boolean amputeeDone;
     /** Тошнота от отравления и до следующей рвоты, секунд (не сохраняется: короткое). */
     public double nauseaSeconds;
     public double vomitTimer;
@@ -261,6 +267,10 @@ public final class MedicalState {
         shockAccum = 0;
         shockLimit = 0;
         painShock = false;
+        asthmaLoad = 0;
+        asthmaAttackSeconds = 0;
+        inhalerSeconds = 0;
+        panicSeconds = 0;
         consciousness = 100;
         brain = 100;
         concussion = 0;
@@ -341,6 +351,7 @@ public final class MedicalState {
      */
     public boolean isQuiet(MedicalSettings s) {
         if (down != Down.NONE || heart != Heart.NORMAL || pneumo != Pneumo.NONE || respiratoryArrest) return false;
+        if (asthmaLoad > 0 || asthmaAttackSeconds > 0 || inhalerSeconds > 0 || panicSeconds > 0) return false;
         for (BodyPartState ps : parts) if (!ps.isHealthy()) return false;
         if (bloodVolume < normalBlood(s) - 0.5 || saline > 0 || salineDripRemaining > 0) return false;
         if (brain < 100 || concussion > 0 || concussionKoSeconds > 0 || postClinicalSeconds > 0) return false;
@@ -422,6 +433,11 @@ public final class MedicalState {
         shockAccum = o.shockAccum;
         shockLimit = o.shockLimit;
         painShock = o.painShock;
+        asthmaLoad = o.asthmaLoad;
+        asthmaAttackSeconds = o.asthmaAttackSeconds;
+        inhalerSeconds = o.inhalerSeconds;
+        panicSeconds = o.panicSeconds;
+        amputeeDone = o.amputeeDone;
         consciousness = o.consciousness;
         brain = o.brain;
         concussion = o.concussion;

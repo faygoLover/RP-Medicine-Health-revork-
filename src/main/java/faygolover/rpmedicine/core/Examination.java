@@ -226,6 +226,9 @@ public final class Examination {
             break;
         }
         if (m.seizureSeconds > 0) out.add(new Line("seizure"));
+        if (m.panicSeconds > 0) out.add(new Line("panicking"));
+        // Приступ астмы: хрипы и одышка видно всем, что это астма — с уровня 3.
+        if (m.asthmaAttackSeconds > 0) out.add(new Line(lvl >= 3 ? "asthma_attack" : "wheezing"));
         // Сахар (диабет): холодный пот при низком, запах ацетона при высоком.
         if (m.bloodSugar < s.sugarLow) out.add(new Line("cold_sweat"));
         if (m.bloodSugar > s.sugarHigh && lvl >= 3) out.add(new Line("acetone_breath"));
@@ -310,7 +313,8 @@ public final class Examination {
         if (worst != null && m.pain >= 15) c.add("pain_" + worst.id);
         if (m.concussion > 30 || m.part(BodyPart.ABDOMEN).internalBleed > 0 || m.nauseaSeconds > 0) c.add("nausea");
         if (m.concussion > 20) c.add("ringing");
-        if (m.heartRate > 115) c.add("heart_pounding");
+        if (m.heartRate > 115 || m.panicSeconds > 0) c.add("heart_pounding");
+        if (m.panicSeconds > 0) c.add("panic");
         if (m.postClinicalSeconds > 0 || loss >= 0.3 || m.sepsis >= 30) c.add("weak");
         if (m.bodyTemp >= 37.8) c.add("fever");
         if (m.transfusionReactionSeconds > 0) c.add("back_pain");

@@ -171,6 +171,9 @@ public final class Treatments {
                 if (m.pneumo != Pneumo.TENSION) return "no_tension";
                 return null;
             }
+            case INHALER -> {
+                return null;
+            }
             case PAINKILLER -> {
                 if (m.painkillerSeconds > 0) return "already_active";
                 return m.rawPain >= 5 ? null : "no_pain";
@@ -378,7 +381,7 @@ public final class Treatments {
                 }
                 return Result.failed("forced_defib");
             }
-            case TOURNIQUET, ESMARCH, SPLINT, OCCLUSIVE, PAINKILLER, MORPHINE, TXA, SALINE, AMMONIA, CATHETER, ADRENALINE, DRUG, DRUG_TOPICAL -> {
+            case TOURNIQUET, ESMARCH, SPLINT, OCCLUSIVE, PAINKILLER, MORPHINE, TXA, SALINE, AMMONIA, CATHETER, ADRENALINE, DRUG, DRUG_TOPICAL, INHALER -> {
                 // Эффект как обычно: жгут без нужды пережимает здоровую ногу, лишняя доза — передозировка.
                 if (a == TreatmentAction.PAINKILLER && m.painkillerSeconds > 0) m.nauseaSeconds = Math.max(m.nauseaSeconds, 120);
                 if ((a == TreatmentAction.TOURNIQUET || a == TreatmentAction.ESMARCH) && ps.hasTourniquet())
@@ -482,6 +485,13 @@ public final class Treatments {
                 m.tensionProgress = 0;
                 m.pneumoTimer = Physiology.lerp(s.pneumoSealMinSeconds, s.pneumoSealMaxSeconds, rnd.nextDouble());
                 return Result.ok("decompressed");
+            }
+            case INHALER -> {
+                boolean attack = m.asthmaAttackSeconds > 0;
+                m.asthmaAttackSeconds = 0;
+                m.asthmaLoad = Math.min(m.asthmaLoad, 30);
+                m.inhalerSeconds = s.inhalerSeconds;
+                return Result.ok(attack ? "inhaler_attack_stopped" : "inhaler_used");
             }
             case PAINKILLER -> {
                 m.painkillerDelay = s.painkillerDelaySeconds;

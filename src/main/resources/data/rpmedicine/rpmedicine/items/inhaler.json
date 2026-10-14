@@ -1,0 +1,7 @@
+{
+  "item": "rpmedicine:inhaler",
+  "action": "inhaler",
+  "seconds": 2,
+  "min_level": 0,
+  "consume": true
+}

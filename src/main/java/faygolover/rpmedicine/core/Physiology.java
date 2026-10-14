@@ -428,7 +428,7 @@ public final class Physiology {
             sum += s.transfusionReactionPain;
             max = Math.max(max, s.transfusionReactionPain);
         }
-        double raw = Math.min(100, (max + (sum - max) * s.otherPainFactor) * s.painMultiplier);
+        double raw = Math.min(100, (max + (sum - max) * s.otherPainFactor) * s.painMultiplier * in.traits.painFactor(s));
         m.rawPain = raw;
         double suppress = analgesia(m, s) + (adrenalineActive(m) ? s.adrenalinePainSuppression : 0);
         m.pain = clamp(raw - suppress, 0, 100);
@@ -671,6 +671,26 @@ public final class Physiology {
         if (in.oxygen && ceiling < s.spo2Normal) ceiling += (s.spo2Normal - ceiling) * clamp(s.oxygenTherapyFactor, 0, 1);
         // Мешок Амбу — принудительные вдохи: тоже поднимает потолок, хоть и меньше кислорода (замечание 69).
         if (m.ambuSeconds > 0 && ceiling < s.spo2Normal) ceiling += (s.spo2Normal - ceiling) * clamp(s.ambuCeilingFactor, 0, 1);
+        // Астма (особенность «Астматик»): бег копит нагрузку; на бегу кислород проседает, при 100 — приступ.
+        double asthmaDrop = 0;
+        if (in.traits.asthmatic) {
+            if (m.inhalerSeconds > 0) m.inhalerSeconds = Math.max(0, m.inhalerSeconds - dt);
+            double gain = s.asthmaLoadPerSprintSecond * in.sprintSeconds * (m.inhalerSeconds > 0 ? s.inhalerLoadFactor : 1.0);
+            if (in.sprintSeconds > 0) m.asthmaLoad = Math.min(100, m.asthmaLoad + gain);
+            else m.asthmaLoad = Math.max(0, m.asthmaLoad - s.asthmaLoadDecayPerSecond * dt);
+            if (m.asthmaLoad >= 100 && m.asthmaAttackSeconds <= 0) {
+                m.asthmaAttackSeconds = s.asthmaAttackSeconds;
+                m.asthmaLoad = 60;
+            }
+            if (in.sprintSeconds > 0) asthmaDrop = s.asthmaSprintSpo2Drop * m.asthmaLoad / 100.0;
+        } else {
+            m.asthmaLoad = 0;
+        }
+        if (m.asthmaAttackSeconds > 0) {
+            m.asthmaAttackSeconds = Math.max(0, m.asthmaAttackSeconds - dt);
+            asthmaDrop = Math.max(asthmaDrop, s.asthmaAttackSpo2Drop);
+        }
+        ceiling -= asthmaDrop;
         double target;
         double fall;
         if (v <= 0.01) {
@@ -692,7 +712,7 @@ public final class Physiology {
             m.respRate = m.ambuSeconds > 0 ? 12 : 0;
             return;
         }
-        double rr = s.normalRespRate + m.pain * 0.08;
+        double rr = s.normalRespRate + m.pain * 0.08 + (m.asthmaAttackSeconds > 0 ? s.asthmaAttackRespRate : 0);
         BodyPartState chest = m.part(BodyPart.CHEST);
         rr += (100 - chest.integrity()) * 0.05;
         if (m.pneumo == Pneumo.OPEN) rr += chest.occlusive ? 3 : 6;

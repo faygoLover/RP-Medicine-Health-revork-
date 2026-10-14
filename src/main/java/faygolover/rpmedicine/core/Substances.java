@@ -81,7 +81,9 @@ public final class Substances {
         double dt = in.dt;
         double hours = dt / 3600.0;
         // Перки: стартовая толерантность и зависимость.
-        if (in.traits.alcoholic) holdAtLeast(m, Substance.ALCOHOL, s.alcoholicTolerance);
+        // «Закалённый алкоголик» — только переносит; «Алкоголик» (Perks 2.0) — зависим, без спиртного ломка.
+        if (in.traits.alcoholic) holdTolerance(m, Substance.ALCOHOL, s.alcoholicTolerance);
+        if (in.traits.alcoholAddict) holdAtLeast(m, Substance.ALCOHOL, s.alcoholicTolerance);
         if (in.traits.smoker) holdAtLeast(m, Substance.NICOTINE, s.smokerNicotineTolerance);
         if (in.traits.caffeineAddict) holdAtLeast(m, Substance.CAFFEINE, s.caffeineAddictTolerance);
         // Опьянение уходит и в сети, и вне её (организм работает).
@@ -102,6 +104,11 @@ public final class Substances {
         }
         // Сильное опьянение — рвота (сервер играет по флагу тошноты).
         if (m.intoxication >= s.intoxicationVomit) m.nauseaSeconds = Math.max(m.nauseaSeconds, 10);
+    }
+
+    private static void holdTolerance(MedicalState m, Substance x, double tol) {
+        int i = x.ordinal();
+        if (m.tolerance[i] < tol) m.tolerance[i] = tol;
     }
 
     private static void holdAtLeast(MedicalState m, Substance x, double tol) {

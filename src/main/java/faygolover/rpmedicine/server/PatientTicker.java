@@ -84,6 +84,8 @@ public final class PatientTicker {
         SurvivalService.prepareStep(sp, d, in, in.sprintSeconds);
         VanillaEffects.prepareStep(sp, m, in.dt);
         SubstanceService.tick(sp, m);
+        TraitService.step(sp, d, m, in.traits, in.dt, s);
+        if (t % 600 < step) TraitService.amputeeReminder(sp, d, m, in.traits);
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
         if (!quiet) {
             long t0 = System.nanoTime();

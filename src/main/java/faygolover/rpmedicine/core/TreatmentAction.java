@@ -80,7 +80,9 @@ public enum TreatmentAction {
     /** Пришить отнятую конечность. */
     REATTACH("reattach", Target.PART),
     /** Глюкометр: сахар крови цифрой (третий этап, п. 8). */
-    GLUCOMETER("glucometer", Target.BODY);
+    GLUCOMETER("glucometer", Target.BODY),
+    /** Ингалятор (особенность «Астматик», 0.7.0): снимает приступ астмы. */
+    INHALER("inhaler", Target.BODY);
 
     /** Куда применяется: на часть тела, на человека целиком, удержанием. */
     public enum Target { PART, BODY, HOLD }
