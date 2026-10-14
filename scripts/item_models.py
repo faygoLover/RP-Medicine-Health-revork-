@@ -894,6 +894,21 @@ def part_c():
             k.box([x0 + 0.5, y0 + 0.4, 8.6], [x0 + 3.1, y0 + 1.8, 9.2], (246, 246, 246) if row < 3 else (236, 120, 110))
     k.done(display=EXTR)
 
+    # И45. Ингалятор (0.7.0, находка 104): дозированный — синий корпус-«сапожок», мундштук с крышкой вперёд,
+    # серебристый баллончик сверху, этикетка и окошко счётчика доз спереди.
+    k = Kit("inhaler")
+    BLUE, DARK = (66, 124, 196), (46, 92, 156)
+    k.box([6.0, 4.6, 6.4], [10.0, 12.2, 9.6], BLUE)                                     # корпус
+    k.box([6.2, 2.4, 6.6], [9.8, 5.4, 12.2], BLUE)                                      # мундштук
+    k.box([6.0, 2.2, 11.6], [10.0, 5.6, 12.8], DARK)                                    # крышка мундштука
+    k.box([7.0, 3.0, 12.8], [9.0, 5.0, 13.0], (36, 70, 120), faces="s")                 # ушко крышки
+    k.box([6.6, 11.4, 7.1], [9.4, 14.6, 8.9], (204, 208, 216))                          # баллончик
+    k.box([6.8, 14.6, 7.3], [9.2, 15.2, 8.7], (168, 174, 184))                          # донце баллончика
+    k.box([6.3, 7.2, 9.6], [9.7, 9.6, 9.7], (238, 238, 242), faces="s")                 # этикетка
+    k.box([7.4, 10.0, 9.6], [8.6, 11.0, 9.75], (30, 34, 40), faces="s")                 # окошко счётчика
+    k.box([5.9, 12.0, 6.3], [10.1, 12.4, 9.7], DARK)                                    # ободок горловины
+    k.done(scale=1.1)
+
     # И28. Венозный катетер: зелёные крылья и порт, прозрачная канюля, игла, белая заглушка; лежит по диагонали.
     k = Kit("iv_catheter")
     R = ((8, 8, 8), "z", 45)
@@ -2227,6 +2242,29 @@ def apply_review():
         write(path, m)
         n += 1
     print("item_models: правки вида из галереи —", n)
+    write_holds(data)
+
+
+# Двумя руками по умолчанию (пока в галерее не выбрали иначе). Набор стабилизации — одной (находка 103, 14.10).
+TWO_HANDED = ("defibrillator", "first_aid_kit", "organ_container", "ambu_bag")
+HOLD_ARMS = [-48.7, 20.05]
+HOLD_FP = {"translation": [0, -1.92, -1.92], "rotation": [0, 0, 0], "scale": [0.55, 0.55, 0.55]}
+
+
+def write_holds(review):
+    """Хват (галерея: «Хват» — одной или двумя руками) -> assets/rpmedicine/hold.json, читает client/HoldPoses."""
+    two = {}
+    ids = set(TWO_HANDED) | set(review)
+    for item in sorted(ids):
+        h = (review.get(item) or {}).get("hold") or {}
+        mode = h.get("mode") or ("two" if item in TWO_HANDED else "one")
+        if mode != "two":
+            continue
+        fp = h.get("fp") or {}
+        two[item] = {"arms": h.get("arms") or HOLD_ARMS,
+                     "fp": {k: fp.get(k) or HOLD_FP[k] for k in ("translation", "rotation", "scale")}}
+    write(os.path.join(HERE, "..", "src", "main", "resources", "assets", "rpmedicine", "hold.json"), {"two_handed": two})
+    print("item_models: двумя руками —", len(two))
 
 
 # ================================================================== запуск

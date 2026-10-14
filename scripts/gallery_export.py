@@ -18,6 +18,8 @@ ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "rpmedicine")
 OUT = os.path.join(ROOT, "tools", "model_gallery", "data")
 LANG = json.load(open(os.path.join(ASSETS, "lang", "ru_ru.json"), encoding="utf-8"))
 INDEX = json.load(open(os.path.join(ASSETS, "rpgeo", "items.json"), encoding="utf-8"))
+_HOLD = os.path.join(ASSETS, "hold.json")
+HOLDS = json.load(open(_HOLD, encoding="utf-8")).get("two_handed", {}) if os.path.exists(_HOLD) else {}
 
 # Значения ванильных родителей.
 GENERATED = {
@@ -188,7 +190,9 @@ def main():
         disp = {c: display.get(c) for c in CONTEXTS if display.get(c)}
         icon = os.path.join(ASSETS, "textures", "item", f"{item}.png")
         rec = {"id": item, "name": name, "kind": kind, "light": light, "display": disp,
-               "icon": tex_url(icon) if os.path.exists(icon) else None, "quads": len(quads)}
+               "icon": tex_url(icon) if os.path.exists(icon) else None, "quads": len(quads),
+               # Хват по умолчанию (hold.json игры): двумя руками — наклон рук и вид от 1-го лица.
+               "hold": dict(HOLDS[item], mode="two") if item in HOLDS else {"mode": "one"}}
         if "_gui_flat" in display:
             rec["gui_flat"] = tex_url(preview.texture_path(display["_gui_flat"]))
         with open(os.path.join(OUT, "models", f"{item}.json"), "w", encoding="utf-8") as f:

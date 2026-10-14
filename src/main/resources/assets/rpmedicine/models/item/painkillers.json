@@ -25,34 +25,17 @@
         "rotation": [
           0,
           -25,
-          0
+          30
         ],
         "translation": [
-          1,
+          0.5,
           2,
-          0
+          1.5
         ],
         "scale": [
-          0.6,
-          0.6,
-          0.6
-        ]
-      },
-      "firstperson_lefthand": {
-        "rotation": [
-          0,
-          25,
-          0
-        ],
-        "translation": [
-          -1,
-          2,
-          0
-        ],
-        "scale": [
-          0.6,
-          0.6,
-          0.6
+          0.7,
+          0.7,
+          0.7
         ]
       },
       "ground": {

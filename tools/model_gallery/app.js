@@ -110,7 +110,33 @@ function disp(item, c) {
   };
 }
 
-function changed(item) { return !!review.items[item.id]?.display && Object.keys(review.items[item.id].display).length > 0; }
+function changed(item) {
+  const r = review.items[item.id];
+  return (!!r?.display && Object.keys(r.display).length > 0) || !!r?.hold;
+}
+
+// Хват: одной рукой (как обычно) или двумя (руки перед грудью, предмет между ними) — как в игре (client/HoldPoses).
+const HOLD_DEF = { arms: [-48.7, 20.05], fp: { translation: [0, -1.92, -1.92], rotation: [0, 0, 0], scale: [0.55, 0.55, 0.55] } };
+function hold(item) {
+  const base = item.hold || { mode: 'one' };
+  const r = review.items[item.id]?.hold || {};
+  const fp = { ...HOLD_DEF.fp, ...(base.fp || {}), ...(r.fp || {}) };
+  return {
+    mode: r.mode || base.mode || 'one',
+    arms: [...(r.arms || base.arms || HOLD_DEF.arms)],
+    fp: { translation: [...fp.translation], rotation: [...fp.rotation], scale: [...fp.scale] },
+  };
+}
+function twoHands() { return !!cur && hold(cur).mode === 'two'; }
+/** Правки хвата — целиком (режим, руки, вид от 1-го лица), чтобы игра получила всё сразу. */
+function setHold(fn) {
+  const h = hold(cur);
+  fn(h);
+  forAll(r => { r.hold = structuredClone(h); });
+  refreshDisplay();
+  save();
+  renderList();
+}
 function entryChanged(e) { return e.members.some(changed); }
 
 // ------------------------------------------------------------------ список
@@ -295,10 +321,21 @@ function partMatrix(p) {
   return m;
 }
 
-function buildPlayer() {
+/** Руки по хвату: одной — правая чуть вперёд (ванильная поза с предметом), двумя — обе вперёд и внутрь. */
+function armParts(h) {
+  const parts = structuredClone(PARTS);
+  if (h.mode === 'two') {
+    const x = THREE.MathUtils.degToRad(h.arms[0]), y = THREE.MathUtils.degToRad(h.arms[1]);
+    parts.rightArm.rot = [x, -y, 0];
+    parts.leftArm.rot = [x, y, 0];
+  }
+  return parts;
+}
+
+function buildPlayer(parts = PARTS) {
   const root = new THREE.Group();
   const em = entityMatrix();
-  for (const p of Object.values(PARTS)) {
+  for (const p of Object.values(parts)) {
     const geo = new THREE.BoxGeometry(p.size[0] / 16, p.size[1] / 16, p.size[2] / 16);
     geo.translate((p.from[0] + p.size[0] / 2) / 16, (p.from[1] + p.size[1] / 2) / 16, (p.from[2] + p.size[2] / 2) / 16);
     const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: p.color }));
@@ -310,8 +347,8 @@ function buildPlayer() {
 }
 
 /** Предмет в правой руке: рука · XP(−90) · YP(180) · translate(1/16; 0,125; −0,625), дальше display. */
-function handMatrix() {
-  const m = entityMatrix().multiply(partMatrix(PARTS.rightArm));
+function handMatrix(parts = PARTS) {
+  const m = entityMatrix().multiply(partMatrix(parts.rightArm));
   m.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
   m.multiply(new THREE.Matrix4().makeRotationY(Math.PI));
   m.multiply(new THREE.Matrix4().makeTranslation(1 / 16, 0.125, -0.625));
@@ -319,6 +356,40 @@ function handMatrix() {
 }
 
 let scenes = null;
+
+/** Рука игрока (ModelPart без поворота, как PlayerRenderer.renderRightHand/LeftHand): пиксели модели, ось y вниз. */
+function fpArm(right) {
+  const p = right ? PARTS.rightArm : PARTS.leftArm;
+  const geo = new THREE.BoxGeometry(p.size[0] / 16, p.size[1] / 16, p.size[2] / 16);
+  geo.translate((p.pivot[0] + p.from[0] + p.size[0] / 2) / 16, (p.pivot[1] + p.from[1] + p.size[1] / 2) / 16,
+    (p.pivot[2] + p.from[2] + p.size[2] / 2) / 16);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: p.color }));
+  mesh.matrixAutoUpdate = false;
+  const f = right ? 1 : -1;
+  const m = new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(90));
+  m.multiply(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(92)));
+  m.multiply(new THREE.Matrix4().makeRotationX(THREE.MathUtils.degToRad(45)));
+  m.multiply(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(f * -41)));
+  m.multiply(new THREE.Matrix4().makeTranslation(f * 0.3, -1.1, 0.45));
+  mesh.matrix.copy(m);
+  return mesh;
+}
+
+/** Корень вида двумя руками от 1-го лица (взгляд прямо): translate(0; −0,46; −0,72) · XP(−85). */
+function fpTwoRoot() {
+  const g = new THREE.Group();
+  g.matrixAutoUpdate = false;
+  g.matrix.copy(new THREE.Matrix4().makeTranslation(0, 0.04 - 0.5, -0.72)
+    .multiply(new THREE.Matrix4().makeRotationX(THREE.MathUtils.degToRad(-85))));
+  g.add(fpArm(true), fpArm(false));
+  return g;
+}
+
+/** Предмет между руками: сдвиг/поворот/размер хвата, дальше display «fixed» (renderStatic FIXED). */
+function fixedDisplay(item) {
+  const d = item.display.fixed || { rotation: [0, 180, 0], translation: [0, 0, 0], scale: [1, 1, 1] };
+  return { rotation: d.rotation || [0, 0, 0], translation: d.translation || [0, 0, 0], scale: d.scale || [1, 1, 1] };
+}
 
 async function show(item) {
   // Слот
@@ -341,16 +412,23 @@ async function show(item) {
   fpRoot.position.set(0.56, -0.52, -0.72);
   fpRoot.add(fm);
   fs.add(fpRoot);
+  // Двумя руками: руки и предмет (внутри — holdFp: сдвиг хвата, в нём — модель с display «fixed»).
+  const two = fpTwoRoot();
+  const holdFp = new THREE.Group();
+  const fm2 = await buildModel(item);
+  holdFp.add(fm2);
+  two.add(holdFp);
+  fs.add(two);
 
   // 3-е лицо
   const ts = new THREE.Scene();
   lights(ts, false);
   ts.add(skyGround(ts));
-  ts.add(buildPlayer());
+  const player = new THREE.Group();
+  ts.add(player);
   const tm = await buildModel(item);
   const handRoot = new THREE.Group();
   handRoot.matrixAutoUpdate = false;
-  handRoot.matrix.copy(handMatrix());
   handRoot.add(tm);
   ts.add(handRoot);
 
@@ -362,7 +440,7 @@ async function show(item) {
   xs.add(xm);
   xs.add(new THREE.GridHelper(1, 16, 0x555555, 0x3a3a3a)).position.y = -0.5;
 
-  scenes = { gs, gm, fs, fm, ts, tm, xs };
+  scenes = { gs, gm, fs, fm, fpRoot, two, holdFp, fm2, ts, tm, player, handRoot, xs };
   refreshDisplay();
 }
 
@@ -371,6 +449,20 @@ function refreshDisplay() {
   applyDisplay(scenes.gm, disp(cur, 'gui'));
   applyDisplay(scenes.fm, disp(cur, 'firstperson_righthand'));
   applyDisplay(scenes.tm, disp(cur, 'thirdperson_righthand'));
+  const h = hold(cur);
+  scenes.fpRoot.visible = h.mode !== 'two';
+  scenes.two.visible = h.mode === 'two';
+  applyDisplay(scenes.holdFp, h.fp);
+  applyDisplay(scenes.fm2, fixedDisplay(cur));
+  // 3-е лицо: игрок с руками по хвату, предмет — в правой руке.
+  const parts = armParts(h);
+  scenes.player.clear();
+  scenes.player.add(buildPlayer(parts));
+  scenes.handRoot.matrix.copy(handMatrix(parts));
+  document.querySelectorAll('#hold button').forEach(b => b.classList.toggle('on', b.dataset.h === h.mode));
+  $('#holdhint').textContent = h.mode === 'two'
+    ? '1-е лицо — где предмет между руками; 3-е лицо — наклон и разведение рук.'
+    : '';
 }
 
 function fit(r, w, h) {
@@ -461,6 +553,13 @@ const AXES = [
 ];
 
 function setValue(kind, axis, v) {
+  if (kind === 'arms') return setHold(h => { h.arms[axis] = v; });
+  if (twoHands() && ctx === 'firstperson_righthand') {
+    return setHold(h => {
+      if (kind === 'scale' && axis === 3) h.fp.scale = [v, v, v];
+      else h.fp[kind][axis] = v;
+    });
+  }
   const d = disp(cur, ctx);
   if (kind === 'scale' && axis === 3) d.scale = [v, v, v];
   else d[kind][axis] = v;
@@ -472,8 +571,12 @@ function setValue(kind, axis, v) {
 function buildSliders() {
   const box = $('#sliders');
   box.innerHTML = '';
-  const d = disp(cur, ctx);
-  const orig = cur.display[ctx] || DEF[ctx];
+  const fpTwo = twoHands() && ctx === 'firstperson_righthand';
+  const h = hold(cur);
+  const baseHold = { ...HOLD_DEF, ...(cur.hold || {}) };
+  const d = fpTwo ? h.fp : disp(cur, ctx);
+  const orig = fpTwo ? { ...HOLD_DEF.fp, ...(baseHold.fp || {}) } : cur.display[ctx] || DEF[ctx];
+  if (fpTwo) box.insertAdjacentHTML('beforeend', '<div class="sep">Предмет между руками (двумя руками)</div>');
   for (const [kind, label, min, max, step] of AXES) {
     const axes = kind === 'scale' ? [3, 0, 1, 2] : [0, 1, 2];
     for (const a of axes) {
@@ -490,10 +593,31 @@ function buildSliders() {
       box.appendChild(row);
     }
   }
+  if (twoHands() && ctx === 'thirdperson_righthand') {
+    box.insertAdjacentHTML('beforeend', '<div class="sep">Руки (двумя руками)</div>');
+    [['Наклон рук вперёд', -120, 30], ['Разведение рук', -30, 60]].forEach(([name, min, max], a) => {
+      const val = h.arms[a], o = (baseHold.arms || HOLD_DEF.arms)[a];
+      const row = document.createElement('div');
+      row.className = 'row' + (Math.abs(val - o) > 1e-6 ? ' changed' : '');
+      row.innerHTML = `<label title="исходное: ${o}">${name}</label><input type="range" min="${min}" max="${max}" step="0.5" value="${val}">
+        <input type="number" min="${min}" max="${max}" step="0.5" value="${val}">`;
+      const [rng, num] = row.querySelectorAll('input');
+      rng.oninput = () => { num.value = rng.value; setValue('arms', a, +rng.value); row.classList.toggle('changed', Math.abs(+rng.value - o) > 1e-6); };
+      num.onchange = () => { rng.value = num.value; setValue('arms', a, +num.value); row.classList.toggle('changed', Math.abs(+num.value - o) > 1e-6); };
+      box.appendChild(row);
+    });
+  }
 }
 
+document.querySelectorAll('#hold button').forEach(b => b.onclick = () => {
+  setHold(h => { h.mode = b.dataset.h; });
+  buildSliders();
+});
+
 $('#reset').onclick = () => {
+  const resetHold = twoHands() && (ctx === 'firstperson_righthand' || ctx === 'thirdperson_righthand');
   forAll(r => {
+    if (resetHold) delete r.hold;
     if (r.display) {
       delete r.display[ctx];
       if (!Object.keys(r.display).length) delete r.display;

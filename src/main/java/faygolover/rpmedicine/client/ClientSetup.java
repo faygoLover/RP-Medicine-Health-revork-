@@ -51,6 +51,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) {
         e.registerReloadListener(faygolover.rpmedicine.client.geo.GeoLibrary.INSTANCE);
+        e.registerReloadListener(HoldPoses.INSTANCE);
     }
 
     @SubscribeEvent

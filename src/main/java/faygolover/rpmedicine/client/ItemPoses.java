@@ -2,24 +2,17 @@ package faygolover.rpmedicine.client;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
-
-import java.util.Set;
 
 /**
  * Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать
- * как положено). Крупные вещи — двумя руками перед собой.
+ * как положено). Крупные вещи — двумя руками перед собой; какие и как — {@link HoldPoses} (настраивается в галерее).
  */
 public final class ItemPoses {
     private ItemPoses() {}
-
-    private static final Set<String> TWO_HANDED = Set.of("defibrillator", "first_aid_kit", "organ_container", "ambu_bag",
-            "stabilization_kit");
 
     private static HumanoidModel.ArmPose twoHands;
     private static HumanoidModel.ArmPose carry;
@@ -30,12 +23,15 @@ public final class ItemPoses {
      */
     public static void init() {
         if (twoHands != null) return;
-        // Обе руки вперёд и чуть внутрь: несёт перед грудью.
+        // Обе руки вперёд и чуть внутрь: несёт перед грудью (наклон и разведение — из hold.json предмета).
         twoHands = HumanoidModel.ArmPose.create("RPMEDICINE_TWO_HANDS", true, (model, entity, arm) -> {
-            model.rightArm.xRot = -0.85f + model.head.xRot * 0.3f;
-            model.rightArm.yRot = -0.35f;
-            model.leftArm.xRot = -0.85f + model.head.xRot * 0.3f;
-            model.leftArm.yRot = 0.35f;
+            HoldPoses.Hold h = HoldPoses.of(entity.getMainHandItem());
+            if (h == null) h = HoldPoses.of(entity.getOffhandItem());
+            if (h == null) h = HoldPoses.Hold.DEFAULT;
+            model.rightArm.xRot = h.armX() + model.head.xRot * 0.3f;
+            model.rightArm.yRot = -h.armY();
+            model.leftArm.xRot = h.armX() + model.head.xRot * 0.3f;
+            model.leftArm.yRot = h.armY();
         });
         // Волоком, как в Carry On (замечание 24): обе руки вытянуты вперёд-вниз, к телу на земле.
         carry = HumanoidModel.ArmPose.create("RPMEDICINE_CARRY", true, (model, entity, arm) -> {
@@ -54,8 +50,7 @@ public final class ItemPoses {
     }
 
     public static boolean twoHanded(ItemStack stack) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return id != null && id.getNamespace().equals(faygolover.rpmedicine.RpMedicine.MODID) && TWO_HANDED.contains(id.getPath());
+        return HoldPoses.of(stack) != null;
     }
 
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {

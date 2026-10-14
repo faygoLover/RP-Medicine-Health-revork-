@@ -70,9 +70,13 @@ public final class FirstPersonGeo {
             hand(pose, buffers, light, renderer, player, false);
             pose.popPose();
         }
-        // Предмет — между руками, лицом к игроку.
-        pose.translate(0, -0.12f, -0.12f);
-        pose.scale(0.55f, 0.55f, 0.55f);
+        // Предмет — между руками, лицом к игроку (сдвиг, поворот и размер — из hold.json, галерея).
+        var h = faygolover.rpmedicine.client.HoldPoses.of(st);
+        if (h == null) h = faygolover.rpmedicine.client.HoldPoses.Hold.DEFAULT;
+        pose.translate(h.translation()[0] / 16f, h.translation()[1] / 16f, h.translation()[2] / 16f);
+        pose.mulPose(new org.joml.Quaternionf().rotationXYZ((float) Math.toRadians(h.rotation()[0]),
+                (float) Math.toRadians(h.rotation()[1]), (float) Math.toRadians(h.rotation()[2])));
+        pose.scale(h.scale()[0], h.scale()[1], h.scale()[2]);
         mc.getItemRenderer().renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                 player.level(), player.getId());
         pose.popPose();

@@ -53,3 +53,8 @@ canvas { display: block; width: 100%; border-radius: 4px; }
 #variants button.on { border-color: var(--acc); color: var(--acc); }
 #variants img { width: 20px; height: 20px; image-rendering: pixelated; }
 #list .grp { color: #7fb3ff; font-size: 11px; }
+
+#hold { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+#hold > span:first-child { color: #aab; }
+#hold button.on { outline: 2px solid #e3b341; }
+#sliders .sep { grid-column: 1 / -1; margin-top: 6px; color: #e3b341; font-size: 12px; }

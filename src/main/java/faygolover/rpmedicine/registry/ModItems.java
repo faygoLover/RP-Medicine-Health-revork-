@@ -226,21 +226,27 @@ public final class ModItems {
         return st;
     }
 
-    /** Порядок во вкладке: наборы, раны, дыхание, таблетки, уколы, капельницы и кровь, диагностика, хирургия, протезы и органы, документы. */
+    /**
+     * Порядок во вкладке: наборы, раны, дыхание, таблетки, уколы, капельницы и кровь, диагностика, хирургия, мебель
+     * госпиталя, протезы и органы, документы.
+     */
     private static final String[] TAB_ORDER = {
-            "first_aid_kit", "medical_pouch", "stabilization_kit",
+            "first_aid_kit", "medical_pouch", "stabilization_kit", "lr_ai2", "lr_cms", "lr_surv12", "lr_goldenstar",
             "bandage", "pressure_dressing", "hemostatic_gauze", "tourniquet", "esmarch", "occlusive_dressing", "antiseptic",
             "chlorhexidine_hands", "chlorhexidine_skin", "chlorhexidine_concentrate",
-            "antibiotic_ointment", "suture_kit", "scissors", "splint",
+            "antibiotic_ointment", "lr_vaseline", "suture_kit", "scissors", "splint",
             "decompression_needle", "airway", "ambu_bag", "laryngoscope", "endotracheal_tube", "defibrillator", "ammonia", "inhaler",
-            "painkillers", "paracetamol", "ibuprofen", "tramadol", "amoxicillin", "cyclosporine", "glucose_tablets",
+            "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine",
+            "glucose_tablets", "cyanide_capsule",
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
             "propofol", "insulin", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
-            "hospital_bed", "operating_table", "vitals_monitor", "medicine_cabinet", "medicine_crate", "sterilizer", "lab_table", "thermostat", "oxygen_tank",
-            "iv_stand", "iv_catheter", "saline", "used_iv_bag", "norepinephrine", "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins", "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "dirty_test_tube", "lancet", "lab_report",
+            "iv_catheter", "saline", "used_iv_bag", "norepinephrine", "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins",
+            "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "dirty_test_tube", "lancet", "lab_report",
             "pulse_oximeter", "tonometer", "stethoscope", "thermometer", "glucometer", "hemoanalyzer", "portable_scanner",
             "surgical_mask", "surgical_gloves", "scalpel", "hemostat", "retractor", "surgical_tweezers", "vascular_suture",
             "surgical_drill", "osteosynthesis_kit", "chest_drain", "bone_saw",
+            "hospital_bed", "operating_table", "iv_stand", "vitals_monitor", "medicine_cabinet", "medicine_crate", "sterilizer",
+            "lab_table", "thermostat", "oxygen_tank",
             "prosthetic_foot", "peg_leg", "prosthetic_hook", "organ_container", "organ", "severed_limb",
             "medcard", "gm_scanner"};
 
