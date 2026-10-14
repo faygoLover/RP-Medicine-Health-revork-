@@ -640,7 +640,11 @@ public final class Treatments {
             case HEMOANALYZER -> {
                 if (error) return Result.reading("unclear");
                 String type = m.bloodType != null ? "blood_" + m.bloodType.id : "blood_unknown";
-                return Result.reading("hemoanalyzer", type, Diagnostics.hemoglobinWord(m, s), Diagnostics.infectionWord(m));
+                // Перепил воды — низкий натрий; нехватка белка видна по белку крови (0.7.0).
+                java.util.List<String> w = new java.util.ArrayList<>(java.util.List.of(type, Diagnostics.hemoglobinWord(m, s), Diagnostics.infectionWord(m)));
+                if (m.cond[NutritionConditions.OVERHYDRATION] > 0) w.add(m.cond[NutritionConditions.OVERHYDRATION] >= 0.5 ? "sodium_very_low" : "sodium_low");
+                if (m.cond[NutritionConditions.PROTEIN] > 0) w.add("protein_low");
+                return Result.reading("hemoanalyzer", w.toArray(new String[0]));
             }
             case BLOOD_SAMPLE -> {
                 if (error) return Result.failed("collect_failed");

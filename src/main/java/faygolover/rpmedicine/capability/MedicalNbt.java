@@ -53,6 +53,11 @@ public final class MedicalNbt {
         putIf(t, "shockLimit", m.shockLimit);
         if (m.painShock) t.putBoolean("painShock", true);
         if (m.amputeeDone) t.putBoolean("amputeeDone", true);
+        net.minecraft.nbt.CompoundTag cond = new net.minecraft.nbt.CompoundTag();
+        for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
+            if (m.cond[i] > 0) cond.putDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i], m.cond[i]);
+        if (!cond.isEmpty()) t.put("cond", cond);
+        if (m.hematuriaSeconds > 0) t.putDouble("hematuria", m.hematuriaSeconds);
         putIf(t, "pain", m.pain);
         putIf(t, "rawPain", m.rawPain);
         t.putFloat("cons", (float) m.consciousness);
@@ -250,6 +255,10 @@ public final class MedicalNbt {
         m.shockLimit = t.getFloat("shockLimit");
         m.painShock = t.getBoolean("painShock");
         m.amputeeDone = t.getBoolean("amputeeDone");
+        net.minecraft.nbt.CompoundTag cond = t.getCompound("cond");
+        for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
+            m.cond[i] = cond.getDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i]);
+        m.hematuriaSeconds = t.getDouble("hematuria");
         m.pain = t.getFloat("pain");
         m.rawPain = t.getFloat("rawPain");
         if (t.contains("cons")) m.consciousness = t.getFloat("cons");

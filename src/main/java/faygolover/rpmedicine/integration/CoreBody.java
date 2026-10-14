@@ -22,7 +22,7 @@ import java.util.Set;
  */
 public final class CoreBody implements BodyProvider {
     private static final Set<ResourceLocation> HANDLES = Set.of(RpIds.BODY_HEALTH, RpIds.BODY_CAFFEINE, RpIds.BODY_SPRAIN, RpIds.BODY_NUTRITION,
-            RpIds.BODY_BRUISES, RpIds.BODY_MUSCLES, RpIds.BODY_SENSATIONS);
+            RpIds.BODY_BRUISES, RpIds.BODY_MUSCLES, RpIds.BODY_SENSATIONS, RpIds.BODY_CONDITIONS);
 
     /** Ощущения других модов (ключ перевода → до какого времени, мс) — в ряду своих жалоб над панелью. */
     private static final java.util.Map<java.util.UUID, java.util.Map<String, Long>> SENSATIONS = new java.util.HashMap<>();
@@ -139,6 +139,24 @@ public final class CoreBody implements BodyProvider {
         double t = (m.pain - s.learningPainFrom) / Math.max(1, s.learningPainTo - s.learningPainFrom);
         t = Math.max(0, Math.min(1, t));
         return 1.0 - t * (1.0 - s.learningMin);
+    }
+
+    /** Последствие питания от RP Culinary: храним тяжесть, физиология и осмотр — у нас ({@code NutritionConditions}). */
+    @Override
+    public boolean condition(Player player, ResourceLocation id, double severity) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return false;
+        int i = id.equals(RpIds.COND_OVERFILL) ? faygolover.rpmedicine.core.NutritionConditions.OVERFILL
+                : id.equals(RpIds.COND_STOMACH_INJURY) ? faygolover.rpmedicine.core.NutritionConditions.STOMACH
+                : id.equals(RpIds.COND_OVERHYDRATION) ? faygolover.rpmedicine.core.NutritionConditions.OVERHYDRATION
+                : id.equals(RpIds.COND_SCURVY) ? faygolover.rpmedicine.core.NutritionConditions.SCURVY
+                : id.equals(RpIds.COND_KIDNEY_STONES) ? faygolover.rpmedicine.core.NutritionConditions.KIDNEY
+                : id.equals(RpIds.COND_PROTEIN_DEFICIENCY) ? faygolover.rpmedicine.core.NutritionConditions.PROTEIN
+                : id.equals(RpIds.COND_HIGH_PRESSURE) ? faygolover.rpmedicine.core.NutritionConditions.PRESSURE : -1;
+        if (i < 0) return false;
+        faygolover.rpmedicine.core.NutritionConditions.set(m, i, severity, MedicalSettings.get());
+        Medical.changed(player);
+        return true;
     }
 
     /** Ощущение от другого мода — показать так же, как свои жалобы (в их ряду над панелью). */

@@ -173,6 +173,10 @@ public final class MedicalState {
     public double faintSeconds;
     /** Астма (особенность «Астматик», 0.7.0): нагрузка 0–100 (бег), идёт ли приступ, сколько ещё действует ингалятор. */
     public double asthmaLoad, asthmaAttackSeconds, inhalerSeconds;
+    /** Последствия питания от RP Culinary, тяжесть 0–1 ({@link NutritionConditions}); сохраняется. */
+    public final double[] cond = new double[NutritionConditions.COUNT];
+    /** Кровь в моче после приступа камней (видно медику), секунды. */
+    public double hematuriaSeconds;
     /** Гемофоб видит кровь — паника, секунды. */
     public double panicSeconds;
     /** Ампутант уже выбрал, какой конечности нет (сохраняется). */
@@ -271,6 +275,8 @@ public final class MedicalState {
         asthmaAttackSeconds = 0;
         inhalerSeconds = 0;
         panicSeconds = 0;
+        java.util.Arrays.fill(cond, 0);
+        hematuriaSeconds = 0;
         consciousness = 100;
         brain = 100;
         concussion = 0;
@@ -351,7 +357,8 @@ public final class MedicalState {
      */
     public boolean isQuiet(MedicalSettings s) {
         if (down != Down.NONE || heart != Heart.NORMAL || pneumo != Pneumo.NONE || respiratoryArrest) return false;
-        if (asthmaLoad > 0 || asthmaAttackSeconds > 0 || inhalerSeconds > 0 || panicSeconds > 0) return false;
+        if (asthmaLoad > 0 || asthmaAttackSeconds > 0 || inhalerSeconds > 0 || panicSeconds > 0 || hematuriaSeconds > 0) return false;
+        for (double c : cond) if (c > 0) return false;
         for (BodyPartState ps : parts) if (!ps.isHealthy()) return false;
         if (bloodVolume < normalBlood(s) - 0.5 || saline > 0 || salineDripRemaining > 0) return false;
         if (brain < 100 || concussion > 0 || concussionKoSeconds > 0 || postClinicalSeconds > 0) return false;
@@ -438,6 +445,8 @@ public final class MedicalState {
         inhalerSeconds = o.inhalerSeconds;
         panicSeconds = o.panicSeconds;
         amputeeDone = o.amputeeDone;
+        System.arraycopy(o.cond, 0, cond, 0, cond.length);
+        hematuriaSeconds = o.hematuriaSeconds;
         consciousness = o.consciousness;
         brain = o.brain;
         concussion = o.concussion;

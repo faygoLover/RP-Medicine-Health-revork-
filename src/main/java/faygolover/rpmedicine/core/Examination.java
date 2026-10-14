@@ -227,6 +227,15 @@ public final class Examination {
         }
         if (m.seizureSeconds > 0) out.add(new Line("seizure"));
         if (m.panicSeconds > 0) out.add(new Line("panicking"));
+        // Последствия питания (RP Culinary): чем опытнее медик, тем точнее.
+        double over = m.cond[NutritionConditions.OVERFILL];
+        if (over > 0 && lvl >= 3) out.add(new Line(lvl >= 5 ? (over >= 0.6 ? "overfilled_vomit" : "overfilled") : "bloated"));
+        double water = m.cond[NutritionConditions.OVERHYDRATION];
+        if (water > 0 && lvl >= 5) out.add(new Line(water >= 0.5 && lvl >= 7 ? "brain_edema_risk" : "overhydrated"));
+        if (m.cond[NutritionConditions.SCURVY] > 0 && lvl >= 4) out.add(new Line(lvl >= 7 ? "scurvy" : "gums_bleeding"));
+        if (m.cond[NutritionConditions.KIDNEY] > 0 && lvl >= 6) out.add(new Line("kidney_stones"));
+        if (m.hematuriaSeconds > 0 && lvl >= 4) out.add(new Line("hematuria"));
+        if (m.cond[NutritionConditions.PROTEIN] > 0 && lvl >= 5) out.add(new Line("protein_exhausted"));
         // Приступ астмы: хрипы и одышка видно всем, что это астма — с уровня 3.
         if (m.asthmaAttackSeconds > 0) out.add(new Line(lvl >= 3 ? "asthma_attack" : "wheezing"));
         // Сахар (диабет): холодный пот при низком, запах ацетона при высоком.
@@ -315,6 +324,11 @@ public final class Examination {
         if (m.concussion > 20) c.add("ringing");
         if (m.heartRate > 115 || m.panicSeconds > 0) c.add("heart_pounding");
         if (m.panicSeconds > 0) c.add("panic");
+        if (m.cond[NutritionConditions.OVERFILL] >= 0.6) c.add("belly_pain");
+        else if (m.cond[NutritionConditions.OVERFILL] > 0) c.add("belly_heavy");
+        if (m.cond[NutritionConditions.OVERHYDRATION] > 0) c.add("headache");
+        if (m.cond[NutritionConditions.SCURVY] > 0) c.add("gums");
+        if (m.cond[NutritionConditions.KIDNEY] > 0 && !c.contains("side_pain")) c.add("side_pain");
         if (m.postClinicalSeconds > 0 || loss >= 0.3 || m.sepsis >= 30) c.add("weak");
         if (m.bodyTemp >= 37.8) c.add("fever");
         if (m.transfusionReactionSeconds > 0) c.add("back_pain");

@@ -660,6 +660,26 @@ public final class ServerConfig {
         bind("hemophobiaMinigameEase", "Гемофоб в панике: мини-игры легче во столько раз (меньше 1 — труднее).");
         B.pop();
 
+        B.comment("Последствия питания (RP Culinary, 0.7.0).").push("nutrition_conditions");
+        bind("stomachInjuryOrganDamage", "Травма желудка: повреждение ЖКТ (кишечника), %.");
+        bind("stomachInjuryPain", "Травма желудка: острая боль.");
+        bind("overfillPain", "Переполнение желудка: боль в животе при самом сильном.");
+        bind("kidneyStonePain", "Камни в почках: фоновая боль в боку.");
+        bind("overhydrationHeadache", "Перепил воды: головная боль.");
+        bind("brainEdemaHeadache", "Отёк мозга: головная боль.");
+        bind("highPressureHeadache", "Высокое давление: головная боль.");
+        bind("brainEdemaLossPerSecond", "Отёк мозга: мозг гибнет на столько в секунду (на тяжесть сверх 0,4).");
+        bind("brainEdemaSeizurePerHour", "Отёк мозга: судорог в час.");
+        bind("kidneyAttackPerHour", "Камни в почках: приступов в час.");
+        bind("kidneyAttackPain", "Камни в почках: боль приступа.");
+        bind("scurvyHealFactor", "Цинга: заживление во столько раз (при полной тяжести).");
+        bind("scurvyBruiseFactor", "Цинга: ушибы тяжелее на эту долю.");
+        bind("scurvyReopenPerHour", "Тяжёлая цинга: старая рана открывается столько раз в час.");
+        bind("scurvyReopenSeverity", "Тяжёлая цинга: тяжесть открывшейся раны.");
+        bind("proteinDeficiencyHealFactor", "Нехватка белка: заживление во столько раз.");
+        bind("highPressureShift", "Высокое давление: плюс к давлению, мм рт. ст.");
+        B.pop();
+
         B.comment("Тренировки и розетки RP Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение.").push("training");
         bind("bruiseMinSeverity", "Ушиб от тренировки (RP Stamina Sports): тяжесть раны при самой слабой силе.");
         bind("bruiseMaxSeverity", "Ушиб от тренировки: тяжесть раны при самой сильной.");

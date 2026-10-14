@@ -25,7 +25,8 @@ public final class Physiology {
         tickLimbs(m, in, s, r);
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
-        if (in.slow()) Healing.advance(m, dt * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0), s);
+        if (in.slow()) Healing.advance(m, dt * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
+                * NutritionConditions.healFactor(m, s), s);
         Infections.tick(m, in, s, r);
         Surgery.tick(m, in, s);
         Limbs.tickNecrosis(m, in, s);
@@ -33,6 +34,7 @@ public final class Physiology {
         Substances.tick(m, in, s);
         tickCyanideAndNeck(m, in, s);
         Nutrition.tick(m, in, s);
+        NutritionConditions.tick(m, in, s);
         Organs.tick(m, in, s);
         tickPain(m, in, s, r);
         tickChest(m, dt, s, r);
@@ -382,6 +384,9 @@ public final class Physiology {
         double np = Limbs.necrosisPain(ps);
         sum += np;
         max = Math.max(max, np);
+        double cp = NutritionConditions.pain(m, ps.part, s);
+        sum += cp;
+        max = Math.max(max, cp);
         double op = Organs.pain(m, ps.part, s);
         sum += op;
         max = Math.max(max, op);
@@ -544,6 +549,7 @@ public final class Physiology {
             if (m.adrenalineInjectionSeconds > 0) target += s.adrenalineInjectionPressure;
             if (m.pain >= 60) target += 8;
             if (Body.obese(m)) target += s.obesePressure;
+            target += NutritionConditions.pressureShift(m, s);
             if (m.morphineSeconds > 0 && m.morphineDelay <= 0) target -= 5;
             if (m.pneumo == Pneumo.TENSION) target -= s.tensionPressureDrop * m.tensionProgress;
             target += m.effect(DrugEffect.PRESSURE);

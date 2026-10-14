@@ -723,6 +723,32 @@ public final class MedicalSettings {
     public double hemophobiaTreatmentFactor = 1.4;
     public double hemophobiaMinigameEase = 0.75;
 
+    // ---- Последствия питания (RP Culinary, 0.7.0)
+    /** Травма желудка: повреждение ЖКТ (кишечник) и острая боль. */
+    public double stomachInjuryOrganDamage = 35.0;
+    public double stomachInjuryPain = 50.0;
+    /** Боль: переполнение желудка (при тяжести 1), камни в почках (фон), голова от перепоя и отёка мозга, от давления. */
+    public double overfillPain = 30.0;
+    public double kidneyStonePain = 10.0;
+    public double overhydrationHeadache = 15.0;
+    public double brainEdemaHeadache = 35.0;
+    public double highPressureHeadache = 8.0;
+    /** Отёк мозга: потеря мозга в секунду (на тяжесть сверх 0,4), судорог в час. */
+    public double brainEdemaLossPerSecond = 0.05;
+    public double brainEdemaSeizurePerHour = 4.0;
+    /** Камни: приступов в час при тяжести 1, боль приступа. */
+    public double kidneyAttackPerHour = 3.0;
+    public double kidneyAttackPain = 55.0;
+    /** Цинга: заживление при тяжести 1, ушибы тяжелее на столько, тяжёлая — открытие ран в час и их тяжесть. */
+    public double scurvyHealFactor = 0.5;
+    public double scurvyBruiseFactor = 0.6;
+    public double scurvyReopenPerHour = 1.0;
+    public double scurvyReopenSeverity = 6.0;
+    /** Нехватка белка — заживление во столько раз. */
+    public double proteinDeficiencyHealFactor = 0.7;
+    /** Высокое давление: плюс к давлению, мм рт. ст. */
+    public double highPressureShift = 25.0;
+
     // ---- Тренировки и общие розетки Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение, ощущения других модов
     /** Ушиб от тренировки (RP Stamina Sports): тяжесть раны при силе 0 и 1. */
     public double bruiseMinSeverity = 5.0;
