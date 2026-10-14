@@ -92,6 +92,12 @@ public final class MedcardService {
 
     /** Женский персонаж (пол — в медкарте; замечание 28). */
     public static boolean female(@Nullable Entity e) {
+        // Пол из анкеты тела RP Core, если она заполнена; иначе — из медкарты.
+        if (e instanceof net.minecraft.world.entity.player.Player p) {
+            faygolover.rpcore.api.BodyProfile prof = faygolover.rpcore.api.RpCoreAPI.profile(p);
+            if (prof.filled() && prof.sex() != faygolover.rpcore.api.BodyProfile.Sex.NONE)
+                return prof.sex() == faygolover.rpcore.api.BodyProfile.Sex.FEMALE;
+        }
         UUID uuid = ownerOf(e);
         if (uuid == null || e.getServer() == null) return false;
         return MedcardStore.get(e.getServer(), uuid).gender.equals("f");

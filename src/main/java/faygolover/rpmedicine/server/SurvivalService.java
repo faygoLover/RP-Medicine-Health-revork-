@@ -36,6 +36,15 @@ public final class SurvivalService {
         if (sp.isSleeping()) in.immunityFactor *= s.immunitySleepFactor;
         // Перки RP Perks через черты Core: «Живучий»/«Хрупкий» — заживление, «Турист»/«Домашний» — иммунитет.
         in.healFactor *= faygolover.rpmedicine.integration.CoreCompat.healingFactor(sp, s);
+        // Анкета тела RP Core: возраст — заживление, пол, рост и вес — объём крови по Надлеру.
+        faygolover.rpcore.api.BodyProfile prof = faygolover.rpcore.api.RpCoreAPI.profile(sp);
+        MedicalState pm = m;
+        if (prof.filled()) {
+            in.healFactor *= faygolover.rpcore.api.BodyNorms.ageHealing(prof.age());
+            pm.profileBloodMl = faygolover.rpcore.api.BodyNorms.bloodVolumeMl(prof.sex(), prof.heightCm(), pm.weightKg);
+        } else {
+            pm.profileBloodMl = 0;
+        }
         in.immunityFactor *= faygolover.rpmedicine.integration.CoreCompat.immunityFactor(sp, s);
         boolean survival = !sp.isCreative() && !sp.isSpectator();
         if (Integrations.lso()) {

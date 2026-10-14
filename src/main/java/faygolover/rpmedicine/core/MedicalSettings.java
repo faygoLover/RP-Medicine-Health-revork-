@@ -749,6 +749,12 @@ public final class MedicalSettings {
     /** Высокое давление: плюс к давлению, мм рт. ст. */
     public double highPressureShift = 25.0;
 
+    /** Стимуляторы (0.7.0): сколько выносливости даёт доза стимулятора и укол адреналина (RP Stamina). */
+    public double stimulantStamina = 300.0;
+    public double adrenalineStamina = 500.0;
+    /** Переноска раненого: Сила делает её дешевле (расход делится на множитель Силы). */
+    public boolean carryStrengthDiscount = true;
+
     // ---- Тренировки и общие розетки Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение, ощущения других модов
     /** Ушиб от тренировки (RP Stamina Sports): тяжесть раны при силе 0 и 1. */
     public double bruiseMinSeverity = 5.0;

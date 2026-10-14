@@ -218,8 +218,13 @@ public final class MedicalState {
         return parts[p.ordinal()];
     }
 
+    /** Объём крови по анкете тела RP Core (Надлер: пол, рост, вес), мл; 0 — анкеты нет, по весу как раньше. Не сохраняется. */
+    public double profileBloodMl;
+    /** Выносливость, которую ещё надо отдать моду выносливости (стимуляторы, адреналин); не сохраняется. */
+    public double pendingStamina;
+
     public double normalBlood(MedicalSettings s) {
-        return s.normalBlood(weightKg);
+        return profileBloodMl > 0 ? profileBloodMl : s.normalBlood(weightKg);
     }
 
     /** Доля объёма от нормы. */
@@ -447,6 +452,7 @@ public final class MedicalState {
         amputeeDone = o.amputeeDone;
         System.arraycopy(o.cond, 0, cond, 0, cond.length);
         hematuriaSeconds = o.hematuriaSeconds;
+        profileBloodMl = o.profileBloodMl;
         consciousness = o.consciousness;
         brain = o.brain;
         concussion = o.concussion;

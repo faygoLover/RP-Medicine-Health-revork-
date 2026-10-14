@@ -85,6 +85,11 @@ public final class PatientTicker {
         VanillaEffects.prepareStep(sp, m, in.dt);
         SubstanceService.tick(sp, m);
         TraitService.step(sp, d, m, in.traits, in.dt, s);
+        // Стимуляторы и адреналин — силы появляются (через розетку выносливости Core).
+        if (m.pendingStamina > 0) {
+            faygolover.rpmedicine.integration.Integrations.addStamina(sp, (float) m.pendingStamina);
+            m.pendingStamina = 0;
+        }
         if (t % 600 < step) TraitService.amputeeReminder(sp, d, m, in.traits);
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
         if (!quiet) {

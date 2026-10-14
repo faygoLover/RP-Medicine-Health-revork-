@@ -164,7 +164,12 @@ public final class CarryService {
                 md.markDirty();
             }
         }
-        if (carrier.tickCount % 20 == 0) Integrations.consumeStamina(carrier, ServerConfig.CARRY_STAMINA_PER_SECOND.get().floatValue());
+        if (carrier.tickCount % 20 == 0) {
+            // Сильному нести легче (0.7.0): расход делится на множитель Силы.
+            double k = faygolover.rpmedicine.core.MedicalSettings.get().carryStrengthDiscount
+                    ? Math.max(0.5, faygolover.rpmedicine.integration.CoreCompat.strengthFactor(carrier)) : 1.0;
+            Integrations.consumeStamina(carrier, (float) (ServerConfig.CARRY_STAMINA_PER_SECOND.get() / k));
+        }
     }
 
     /** Лежачий не может слезть сам. */

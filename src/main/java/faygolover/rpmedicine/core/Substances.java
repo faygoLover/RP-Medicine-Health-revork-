@@ -65,6 +65,8 @@ public final class Substances {
             case STIMULANT -> {
                 m.addEffect(DrugEffect.HEART_RATE, 15 * amount, 30, 1200 * (1 - 0.5 * tol));
                 m.addEffect(DrugEffect.ANALGESIA, 10 * amount, 30, 1200 * (1 - 0.5 * tol));
+                // Стимулятор — силы появляются (RP Stamina через розетку Core; привычный — слабее).
+                m.pendingStamina += s.stimulantStamina * amount * (1 - 0.5 * tol);
             }
             default -> { }
         }

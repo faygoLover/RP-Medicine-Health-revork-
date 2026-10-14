@@ -678,6 +678,9 @@ public final class ServerConfig {
         bind("scurvyReopenSeverity", "Тяжёлая цинга: тяжесть открывшейся раны.");
         bind("proteinDeficiencyHealFactor", "Нехватка белка: заживление во столько раз.");
         bind("highPressureShift", "Высокое давление: плюс к давлению, мм рт. ст.");
+        bind("stimulantStamina", "Доза стимулятора: столько выносливости (RP Stamina).");
+        bind("adrenalineStamina", "Укол адреналина: столько выносливости.");
+        bind("carryStrengthDiscount", "Переноска раненого дешевле с Силой.");
         B.pop();
 
         B.comment("Тренировки и розетки RP Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение.").push("training");

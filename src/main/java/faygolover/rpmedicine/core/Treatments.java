@@ -516,6 +516,7 @@ public final class Treatments {
                 boolean healthy = m.heart == Heart.NORMAL && m.down == Down.NONE && m.pressure >= 90;
                 double dz = effectiveDose(m, extra);
                 m.adrenalineInjectionSeconds = s.adrenalineInjectionSeconds * (error ? 0.5 : 1.0) * Math.min(2.0, dz);
+                m.pendingStamina += s.adrenalineStamina * Math.min(2.0, dz);
                 // Двойная доза на вес может сорвать ритм и у лежачего.
                 double fib = healthy ? s.adrenalineHealthyFibrillationChance : 0;
                 if (dz >= 1.75 && m.heart == Heart.NORMAL) fib = Math.max(fib, s.adrenalineHealthyFibrillationChance * dz);
