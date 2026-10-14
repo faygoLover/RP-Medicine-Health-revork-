@@ -638,6 +638,24 @@ public final class ServerConfig {
         bind("neckTourniquetPerfusion", "Жгут на шею: какая доля крови доходит до мозга (дальше мозг гибнет как в нокдауне).");
         B.pop();
 
+        B.comment("Тренировки и розетки RP Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение.").push("training");
+        bind("bruiseMinSeverity", "Ушиб от тренировки (RP Stamina Sports): тяжесть раны при самой слабой силе.");
+        bind("bruiseMaxSeverity", "Ушиб от тренировки: тяжесть раны при самой сильной.");
+        bind("muscleSorePain", "Боль в мышцах (перетрудил): боль.");
+        bind("muscleStrainPain", "Растяжение мышцы: боль.");
+        bind("muscleTearPain", "Надрыв мышцы: боль.");
+        bind("muscleSoreMinutes", "Боль в мышцах проходит за столько минут в сети.");
+        bind("muscleStrainMinutes", "Растяжение заживает за столько минут.");
+        bind("muscleTearMinutes", "Надрыв заживает за столько минут (нагружать нельзя до конца).");
+        bind("muscleSplintFactor", "С шиной на части мышцы заживают во столько раз быстрее.");
+        bind("muscleSpeedPenalty", "Растяжение или надрыв ноги: минус скорость.");
+        bind("exertPainLimit", "Тренировать часть нельзя, если её боль выше этого.");
+        bind("learningPainFrom", "Боль режет опыт навыков с этой боли.");
+        bind("learningPainTo", "При этой боли опыт — минимальный.");
+        bind("learningMin", "Минимальный множитель опыта от боли.");
+        bind("externalSensationSeconds", "Ощущение от другого мода семейства (Culinary, Sports) держится столько секунд.");
+        B.pop();
+
         SPEC = B.build();
     }
 

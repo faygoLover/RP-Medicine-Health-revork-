@@ -49,6 +49,7 @@ public final class Healing {
                 w.severity -= rate * dt;
                 if (w.severity <= 0.01) it.remove();
             }
+            Body.healMuscle(ps, dt, s);
             // Артерия: тампонада гемостатиком убирает флаг сразу; иначе — когда зажила последняя рана части.
             if (ps.arterial && hadWounds && ps.wounds.isEmpty()) ps.arterial = false;
 

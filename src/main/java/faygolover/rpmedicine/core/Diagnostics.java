@@ -51,6 +51,7 @@ public final class Diagnostics {
         if (ps.hasFracture()) out.add(part == BodyPart.CHEST ? "scan_rib_fracture" : ps.fracture == Fracture.OPEN ? "scan_fracture_open" : "scan_fracture_closed");
         else out.add("scan_no_fracture");
         if (ps.dislocated) out.add("scan_dislocation");
+        if (ps.muscle == 3) out.add("scan_muscle_tear");
         // Органы части (третий этап): ушиб, повреждение, тяжёлое, нет органа.
         if (part.isTorso()) {
             boolean any = false;

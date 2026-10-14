@@ -78,7 +78,10 @@ public final class SelfSync {
         v.overall = (byte) Math.round(ExamService.overall(m, s));
         v.carrying = d.carrying;
         v.carried = CarryService.isCarried(sp);
-        if (!m.isDown()) v.sensations.addAll(Examination.complaints(m, s));
+        if (!m.isDown()) {
+            v.sensations.addAll(Examination.complaints(m, s));
+            for (String k : faygolover.rpmedicine.integration.CoreBody.sensations(sp)) v.sensations.add("!" + k);
+        }
         // Глухота после взрыва (второй этап, п. 13): секунды, не больше 127.
         v.deaf = (byte) Math.min(127, Math.ceil(m.deafSeconds));
         return v;

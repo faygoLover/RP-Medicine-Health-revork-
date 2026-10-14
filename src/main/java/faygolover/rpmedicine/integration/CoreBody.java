@@ -21,7 +21,11 @@ import java.util.Set;
  * голеностоп настоящим вывихом, кофеиновая ломка — физиология веществ.
  */
 public final class CoreBody implements BodyProvider {
-    private static final Set<ResourceLocation> HANDLES = Set.of(RpIds.BODY_HEALTH, RpIds.BODY_CAFFEINE, RpIds.BODY_SPRAIN, RpIds.BODY_NUTRITION);
+    private static final Set<ResourceLocation> HANDLES = Set.of(RpIds.BODY_HEALTH, RpIds.BODY_CAFFEINE, RpIds.BODY_SPRAIN, RpIds.BODY_NUTRITION,
+            RpIds.BODY_BRUISES, RpIds.BODY_MUSCLES, RpIds.BODY_SENSATIONS);
+
+    /** Ощущения других модов (ключ перевода → до какого времени, мс) — в ряду своих жалоб над панелью. */
+    private static final java.util.Map<java.util.UUID, java.util.Map<String, Long>> SENSATIONS = new java.util.HashMap<>();
 
     @Override
     public boolean handles(ResourceLocation feature) {
@@ -69,6 +73,99 @@ public final class CoreBody implements BodyProvider {
         m.faintSeconds = Math.max(m.faintSeconds, seconds);
         Medical.changed(player);
         return true;
+    }
+
+    // ------------------------------------------------------------------ розетки Core 0.5 (0.7.0)
+
+    /** Часть тела RP Core ({@code rpcore:part/left_arm}) → наша; null — не знаем такую. */
+    static BodyPart part(ResourceLocation id) {
+        String path = id.getPath();
+        if (path.startsWith("part/")) path = path.substring(5);
+        return BodyPart.byId(path).orElse(null);
+    }
+
+    /** Ушиб (тренировки: уронил гантель, сорвался с турника): рана-ушиб по силе, короткая боль. Хрупкий — сильнее, Крепкий — слабее. */
+    @Override
+    public boolean bruise(Player player, ResourceLocation partId, double severity) {
+        MedicalState m = Medical.state(player);
+        BodyPart part = part(partId);
+        if (m == null || part == null) return false;
+        BodyPartState ps = m.part(part);
+        if (ps.missing) return true;
+        MedicalSettings s = MedicalSettings.get();
+        double k = 1.0;
+        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(player, RpIds.FRAGILE)) k *= 1.2;
+        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(player, RpIds.TOUGH)) k *= 0.8;
+        double sev = (s.bruiseMinSeverity + (s.bruiseMaxSeverity - s.bruiseMinSeverity) * Math.max(0, Math.min(1, severity))) * k;
+        ps.wounds.add(new Wound(WoundType.BRUISE, sev));
+        m.painSpike(Math.min(60, sev * 1.2), 6);
+        Medical.changed(player);
+        return true;
+    }
+
+    /** Перегрузка мышц: 1 — боль в мышцах, 2 — растяжение, 3 — надрыв (заживают по времени, см. {@code Body.strain}). */
+    @Override
+    public boolean strain(Player player, ResourceLocation partId, int stage) {
+        MedicalState m = Medical.state(player);
+        BodyPart part = part(partId);
+        if (m == null || part == null) return false;
+        MedicalSettings s = MedicalSettings.get();
+        if (!faygolover.rpmedicine.core.Body.strain(m.part(part), stage, s)) return false;
+        if (stage >= 2) m.painSpike(stage >= 3 ? 55 : 35, stage >= 3 ? 20 : 10);
+        Medical.changed(player);
+        return true;
+    }
+
+    /** Нагружать нельзя: нет части, перелом, вывих, надрыв, сильная боль в ней. */
+    @Override
+    public boolean canExert(Player player, ResourceLocation partId) {
+        MedicalState m = Medical.state(player);
+        BodyPart part = part(partId);
+        if (m == null || part == null) return true;
+        if (m.isDown()) return false;
+        BodyPartState ps = m.part(part);
+        if (ps.missing || ps.hasFracture() || ps.dislocated || ps.muscle >= 3) return false;
+        MedicalSettings s = MedicalSettings.get();
+        return faygolover.rpmedicine.core.Physiology.partPain(m, ps, s) < s.exertPainLimit;
+    }
+
+    /** Боль режет опыт: ощущаемая боль (обезболивание её снимает) от «с этой боли» до «минимум». */
+    @Override
+    public double learningFactor(Player player) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return 1.0;
+        if (m.isDown()) return 0.0;
+        MedicalSettings s = MedicalSettings.get();
+        double t = (m.pain - s.learningPainFrom) / Math.max(1, s.learningPainTo - s.learningPainFrom);
+        t = Math.max(0, Math.min(1, t));
+        return 1.0 - t * (1.0 - s.learningMin);
+    }
+
+    /** Ощущение от другого мода — показать так же, как свои жалобы (в их ряду над панелью). */
+    @Override
+    public boolean sensation(Player player, String key) {
+        if (key == null || key.isEmpty()) return false;
+        long until = System.currentTimeMillis() + (long) (MedicalSettings.get().externalSensationSeconds * 1000);
+        SENSATIONS.computeIfAbsent(player.getUUID(), k -> new java.util.LinkedHashMap<>()).put(key, until);
+        Medical.changed(player);
+        return true;
+    }
+
+    /** Действующие ощущения других модов (просроченные убираются). */
+    public static java.util.List<String> sensations(Player player) {
+        var map = SENSATIONS.get(player.getUUID());
+        if (map == null) return java.util.List.of();
+        long now = System.currentTimeMillis();
+        map.values().removeIf(t -> t < now);
+        if (map.isEmpty()) {
+            SENSATIONS.remove(player.getUUID());
+            return java.util.List.of();
+        }
+        return new java.util.ArrayList<>(map.keySet());
+    }
+
+    public static void forget(Player player) {
+        SENSATIONS.remove(player.getUUID());
     }
 
     /** Вес и жир, которые Medicine хранила до мода питания: он берёт их при первом знакомстве с игроком. */

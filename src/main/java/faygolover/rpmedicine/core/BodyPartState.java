@@ -71,6 +71,10 @@ public final class BodyPartState {
 
     /** Вывих (второй этап, п. 7): плечо, локоть, колено, голеностоп. */
     public boolean dislocated;
+    /** Мышцы части (тренировки, 0.7.0): 0 — норма, 1 — боль в мышцах, 2 — растяжение, 3 — надрыв. */
+    public int muscle;
+    /** Сколько секунд в сети ещё заживать нынешней ступени (дойдёт до 0 — ступень ниже). */
+    public double muscleSeconds;
     /** Местная анестезия этой части (третий этап, п. 3), секунд. */
     public double localAnesthesiaSeconds;
 
@@ -124,7 +128,7 @@ public final class BodyPartState {
     /** Есть ли что-то, что требует пересчёта (иначе часть «здорова»). */
     public boolean isHealthy() {
         return wounds.isEmpty() && fracture == Fracture.NONE && bullets == 0 && fragments == 0 && !arterial
-                && internalBleed <= 0 && tourniquet == Tourniquet.NONE && ischemia <= 0 && !occlusive && !splint && !dislocated
+                && internalBleed <= 0 && tourniquet == Tourniquet.NONE && ischemia <= 0 && !occlusive && !splint && !dislocated && muscle == 0
                 && localAnesthesiaSeconds <= 0 && surgery == SurgeryStage.NONE && !fixated && necrosis <= 0 && !missing;
     }
 
@@ -149,6 +153,8 @@ public final class BodyPartState {
         ischemia = 0;
         occlusive = false;
         dislocated = false;
+        muscle = 0;
+        muscleSeconds = 0;
         localAnesthesiaSeconds = 0;
         surgery = SurgeryStage.NONE;
         surgeryOpenSeconds = 0;
@@ -177,6 +183,8 @@ public final class BodyPartState {
         ischemia = o.ischemia;
         occlusive = o.occlusive;
         dislocated = o.dislocated;
+        muscle = o.muscle;
+        muscleSeconds = o.muscleSeconds;
         localAnesthesiaSeconds = o.localAnesthesiaSeconds;
         surgery = o.surgery;
         surgeryOpenSeconds = o.surgeryOpenSeconds;

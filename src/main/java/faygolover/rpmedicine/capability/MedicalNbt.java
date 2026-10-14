@@ -192,6 +192,10 @@ public final class MedicalNbt {
             putIf(p, "isch", ps.ischemia);
             if (ps.occlusive) p.putBoolean("occl", true);
             if (ps.dislocated) p.putBoolean("disl", true);
+            if (ps.muscle > 0) {
+                p.putInt("mus", ps.muscle);
+                p.putDouble("musT", ps.muscleSeconds);
+            }
             if (ps.localAnesthesiaSeconds > 0) p.putFloat("local", (float) ps.localAnesthesiaSeconds);
             if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
                 p.putByte("surg", (byte) ps.surgery.ordinal());
@@ -351,6 +355,8 @@ public final class MedicalNbt {
             ps.ischemia = p.getFloat("isch");
             ps.occlusive = p.getBoolean("occl");
             ps.dislocated = p.getBoolean("disl");
+            ps.muscle = p.getInt("mus");
+            ps.muscleSeconds = p.getDouble("musT");
             ps.localAnesthesiaSeconds = p.getFloat("local");
             ps.surgery = BodyPartState.SurgeryStage.byOrdinal(p.getByte("surg"));
             ps.surgeryOpenSeconds = p.getFloat("surgSec");

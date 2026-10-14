@@ -374,6 +374,11 @@ public final class Physiology {
             sum += dp;
             max = Math.max(max, dp);
         }
+        if (ps.muscle > 0) {
+            double mp = Body.musclePain(ps, s);
+            sum += mp;
+            max = Math.max(max, mp);
+        }
         double np = Limbs.necrosisPain(ps);
         sum += np;
         max = Math.max(max, np);

@@ -90,7 +90,7 @@ public final class GameplayEffects {
             boolean fracture = ps.hasFracture() && !masked;
             boolean weak = ps.integrity() < s.limbIntegrityThreshold;
             if (fracture || weak) badLower++;
-            else if (ps.dislocated && !masked) dislocatedLower++;
+            else if ((ps.dislocated || ps.muscle >= 2) && !masked) dislocatedLower++;
             else {
                 // Рана без перелома: нога болит — хромает (огнестрел, порез, ожог ноги).
                 double legPain = Physiology.partPain(m, ps, s) - suppress;
@@ -211,7 +211,8 @@ public final class GameplayEffects {
         // Нет руки: без протеза — как сломанная без обезболивания; крюк — наполовину.
         if (arm.missing) return arm.prosthesis == BodyPartState.Prosthesis.HOOK ? 0.5 : 1.0;
         double share = 0;
-        if (arm.hasFracture() || arm.dislocated) share = masked ? s.maskedArmPenaltyShare : 1.0;
+        if (arm.hasFracture() || arm.dislocated || arm.muscle >= 3) share = masked ? s.maskedArmPenaltyShare : 1.0;
+        else if (arm.muscle == 2 && share < 0.5) share = 0.5;
         if (arm.integrity() < s.limbIntegrityThreshold || arm.ischemia > 30) share = 1.0;
         return share;
     }

@@ -160,6 +160,7 @@ public final class ModSetup {
         faygolover.rpmedicine.server.TreatmentService.forget(sp);
         faygolover.rpmedicine.server.VialService.forget(sp);
         faygolover.rpmedicine.server.Feedback.forget(sp);
+        faygolover.rpmedicine.integration.CoreBody.forget(sp);
     }
 
     /** Смерть: после возрождения здоровье чистое; что сохранить — по конфигу (п. 5.6 ТЗ). */

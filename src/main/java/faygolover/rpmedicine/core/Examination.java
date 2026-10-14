@@ -74,6 +74,9 @@ public final class Examination {
         else if (b == 1) c = Math.max(c, 1);
         if (ps.hasFracture()) c = Math.max(c, ps.fracture == Fracture.OPEN ? 3 : 2);
         if (ps.dislocated) c = Math.max(c, 2);
+        // Мышцы (тренировки): боль — слегка подсвечена, растяжение и надрыв — заметно.
+        if (ps.muscle == 1) c = Math.max(c, 1);
+        else if (ps.muscle >= 2) c = Math.max(c, ps.muscle == 3 ? 3 : 2);
         return c;
     }
 
@@ -180,6 +183,12 @@ public final class Examination {
             if (lvl >= 4) out.add(new Line("dislocation_" + ps.part.kind.name().toLowerCase(java.util.Locale.ROOT)));
             else if (lvl >= 1) out.add(new Line("joint_deformed"));
             else out.add(new Line("broken"));
+        }
+        // Мышцы: что именно — чем опытнее медик, тем точнее.
+        if (ps.muscle > 0) {
+            if (ps.muscle == 1) out.add(new Line(lvl >= 1 ? "muscle_sore" : "muscle_hurts"));
+            else if (lvl >= (ps.muscle == 3 ? 5 : 3)) out.add(new Line(ps.muscle == 3 ? "muscle_tear" : "muscle_strain"));
+            else out.add(new Line(lvl >= 1 ? "muscle_injured" : "muscle_hurts"));
         }
         // Отторжение пересаженного органа видно анализами и врачу опытному.
         if (lvl >= 6) for (Organ o : Organ.VALUES)

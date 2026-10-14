@@ -7,6 +7,54 @@ package faygolover.rpmedicine.core;
  * Жир пока выставляет ГМ ({@code /rpmedicine set … fat}); дальше его будет менять мод питания (калории).
  */
 public final class Body {
+    // ------------------------------------------------------------------ мышцы (тренировки, 0.7.0)
+
+    /** Боль мышц части по ступени; с шиной — меньше, как у перелома. */
+    public static double musclePain(BodyPartState ps, MedicalSettings s) {
+        double p = switch (ps.muscle) {
+            case 1 -> s.muscleSorePain;
+            case 2 -> s.muscleStrainPain;
+            case 3 -> s.muscleTearPain;
+            default -> 0;
+        };
+        return ps.splint ? p * s.splintPainFactor : p;
+    }
+
+    /** Сколько секунд заживает ступень мышц. */
+    public static double muscleSeconds(int stage, MedicalSettings s) {
+        return 60.0 * switch (stage) {
+            case 1 -> s.muscleSoreMinutes;
+            case 2 -> s.muscleStrainMinutes;
+            default -> s.muscleTearMinutes;
+        };
+    }
+
+    /**
+     * Перегрузка мышц части: ступень не понижается (боль в мышцах после растяжения не «лечит» его), повтор той же
+     * ступени продлевает заживление. Нет части или протез — ничего.
+     */
+    public static boolean strain(BodyPartState ps, int stage, MedicalSettings s) {
+        if (ps.missing || ps.prosthesis != BodyPartState.Prosthesis.NONE || stage <= 0) return false;
+        stage = Math.min(3, stage);
+        if (stage > ps.muscle) {
+            ps.muscle = stage;
+            ps.muscleSeconds = muscleSeconds(stage, s);
+        } else if (stage == ps.muscle) {
+            ps.muscleSeconds = Math.max(ps.muscleSeconds, muscleSeconds(stage, s));
+        }
+        return true;
+    }
+
+    /** Заживление мышц за {@code dt} секунд (уже с множителями заживления). */
+    public static void healMuscle(BodyPartState ps, double dt, MedicalSettings s) {
+        if (ps.muscle <= 0) return;
+        ps.muscleSeconds -= dt * (ps.splint ? s.muscleSplintFactor : 1.0);
+        if (ps.muscleSeconds <= 0) {
+            ps.muscle--;
+            ps.muscleSeconds = ps.muscle > 0 ? muscleSeconds(ps.muscle, s) * 0.5 : 0;
+        }
+    }
+
     private Body() {}
 
     public static double bmi(MedicalState m) {

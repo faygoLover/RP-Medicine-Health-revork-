@@ -126,7 +126,10 @@ public final class MedicalHud {
         SelfView v = ClientState.self;
         if (ClientConfig.SENSATION_MESSAGES.get() && !v.isDown() && !v.sensations.isEmpty()) {
             int idx = (int) ((System.currentTimeMillis() / 4000) % v.sensations.size());
-            Component t = Component.translatable("rpmedicine.exam.complaint_" + v.sensations.get(idx)).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY);
+            String key = v.sensations.get(idx);
+            // «!» — ощущение другого мода семейства: полный ключ перевода.
+            Component t = Component.translatable(key.startsWith("!") ? key.substring(1) : "rpmedicine.exam.complaint_" + key)
+                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY);
             g.pose().pushPose();
             g.pose().translate(0, 0, 300);
             g.drawCenteredString(mc.font, t, sw / 2, sh - 62, 0xFFFFFF);

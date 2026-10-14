@@ -693,6 +693,30 @@ public final class MedicalSettings {
     public double neckTourniquetFaintSeconds = 12.0;
     public double neckTourniquetPerfusion = 0.05;
 
+    // ---- Тренировки и общие розетки Core 0.5 (0.7.0): ушибы, мышцы, нагрузка, обучение, ощущения других модов
+    /** Ушиб от тренировки (RP Stamina Sports): тяжесть раны при силе 0 и 1. */
+    public double bruiseMinSeverity = 5.0;
+    public double bruiseMaxSeverity = 40.0;
+    /** Мышцы: боль ступеней (1 — боль в мышцах, 2 — растяжение, 3 — надрыв). */
+    public double muscleSorePain = 8.0;
+    public double muscleStrainPain = 25.0;
+    public double muscleTearPain = 45.0;
+    /** Мышцы: сколько минут в сети заживает ступень (с шиной на части — быстрее). */
+    public double muscleSoreMinutes = 40.0;
+    public double muscleStrainMinutes = 180.0;
+    public double muscleTearMinutes = 600.0;
+    public double muscleSplintFactor = 1.5;
+    /** Растяжение или надрыв ноги — минус скорость (как вывих). */
+    public double muscleSpeedPenalty = 0.08;
+    /** Нагружать часть нельзя, если её боль выше этого. */
+    public double exertPainLimit = 50.0;
+    /** Боль режет опыт навыков: с какой боли начинается, при какой — минимум, сам минимум. */
+    public double learningPainFrom = 15.0;
+    public double learningPainTo = 85.0;
+    public double learningMin = 0.3;
+    /** Ощущение от другого мода показывается столько секунд (в ряду своих). */
+    public double externalSensationSeconds = 8.0;
+
     public MedicalSettings() {
         // Порядок: ушиб, порез, колотая, огнестрел, осколок, ожог, укус, обморожение.
         put(infectionChance, 0, 0.10, 0.10, 0.15, 0.15, 0.20, 0.30, 0.15);
