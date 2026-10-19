@@ -377,7 +377,8 @@ BC_SOUNDS = {
     "heartbeat": ["heartbeat"], "heartbeat_fast": ["heartbeat_fast"],
     "heavy_breathing": ["heavy_breathing"], "gasp": ["breathe_gasp1", "breathe_gasp2", "breathe_gasp3", "breathe_gasp4"],
     "cough": ["cough1", "cough2"], "pain_groan": ["cramp_groan_1", "cramp_groan_2", "cramp_groan_3", "cramp_groan_4"],
-    "pain_moan": ["old_groan_1", "old_groan_2", "old_groan_3", "old_groan_4", "old_groan_5"],
+    # old_groan_* из BodyControl убраны: в них речь («Я такой старый», 19.10.2026).
+    "pain_moan": ["cramp_groan_1", "cramp_groan_2", "cramp_groan_3", "cramp_groan_4"],
     "bone_break": ["fracture1", "fracture2", "fracture3", "fracture4"],
     "vomit": ["vomit_1", "vomit_2", "vomit_3", "vomit_4", "x:hbm_vomit"],
     "pills": ["pill_swallow"], "injection": ["mark_done"],

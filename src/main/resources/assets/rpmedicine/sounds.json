@@ -173,19 +173,16 @@
     "subtitle": "subtitles.rpmedicine.pain_moan",
     "sounds": [
       {
-        "name": "rpmedicine:bc/old_groan_1"
+        "name": "rpmedicine:bc/cramp_groan_1"
       },
       {
-        "name": "rpmedicine:bc/old_groan_2"
+        "name": "rpmedicine:bc/cramp_groan_2"
       },
       {
-        "name": "rpmedicine:bc/old_groan_3"
+        "name": "rpmedicine:bc/cramp_groan_3"
       },
       {
-        "name": "rpmedicine:bc/old_groan_4"
-      },
-      {
-        "name": "rpmedicine:bc/old_groan_5"
+        "name": "rpmedicine:bc/cramp_groan_4"
       }
     ]
   },
@@ -507,19 +504,16 @@
     "subtitle": "subtitles.rpmedicine.pain_moan",
     "sounds": [
       {
-        "name": "rpmedicine:bc_f/old_groan_1"
+        "name": "rpmedicine:bc_f/cramp_groan_1"
       },
       {
-        "name": "rpmedicine:bc_f/old_groan_2"
+        "name": "rpmedicine:bc_f/cramp_groan_2"
       },
       {
-        "name": "rpmedicine:bc_f/old_groan_3"
+        "name": "rpmedicine:bc_f/cramp_groan_3"
       },
       {
-        "name": "rpmedicine:bc_f/old_groan_4"
-      },
-      {
-        "name": "rpmedicine:bc_f/old_groan_5"
+        "name": "rpmedicine:bc_f/cramp_groan_4"
       }
     ]
   },
