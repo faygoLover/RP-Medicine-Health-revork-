@@ -66,8 +66,7 @@ public final class SelfSync {
         if (m.morphineSeconds > 0 && m.morphineDelay <= 0) high = Math.max(high, m.morphineOverdoseSeconds > 0 ? 1.0 : 0.6);
         high = Math.max(high, Math.min(1.0, m.effect(faygolover.rpmedicine.core.DrugEffect.SEDATION) / 60.0));
         if (m.effect(faygolover.rpmedicine.core.DrugEffect.ANALGESIA) >= 30) high = Math.max(high, 0.35);
-        // Раскрутился — мир плывёт.
-        if (m.dizzySeconds > 0) high = Math.max(high, 0.5);
+        // Кружение «плывущих» цветов не даёт: небо меняло цвет и экран мигал на входе и выходе (Алекс, 20.10.2026).
         v.high = pct(high);
         // Пороги кружения: клиент считает обороты сам и шлёт пакет, только когда дошёл до порога.
         v.spinDizzy = (short) Math.round(Math.min(3000, s.spinDizzyTurns * 10));
