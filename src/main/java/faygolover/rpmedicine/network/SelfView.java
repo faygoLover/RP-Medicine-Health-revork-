@@ -68,6 +68,10 @@ public final class SelfView {
     public short useTimePct = 100;
     /** Свой уровень медицины (подсказки предметов). */
     public byte medLevel;
+    /** Кружение: пороги в десятых оборота (0 — выключено) и сколько отпускает, сотые оборота в секунду. */
+    public short spinDizzy;
+    public short spinVomit;
+    public short spinDecay;
 
     /** Ощущения: ключи {@code rpmedicine.exam.complaint_<k>}. */
     public final List<String> sensations = new ArrayList<>();
@@ -117,6 +121,9 @@ public final class SelfView {
         buf.writeByte(breakSpeedPct);
         buf.writeShort(useTimePct);
         buf.writeByte(medLevel);
+        buf.writeShort(spinDizzy);
+        buf.writeShort(spinVomit);
+        buf.writeShort(spinDecay);
         buf.writeVarInt(sensations.size());
         for (String s : sensations) buf.writeUtf(s, 64);
     }
@@ -163,6 +170,9 @@ public final class SelfView {
         v.breakSpeedPct = buf.readByte();
         v.useTimePct = buf.readShort();
         v.medLevel = buf.readByte();
+        v.spinDizzy = buf.readShort();
+        v.spinVomit = buf.readShort();
+        v.spinDecay = buf.readShort();
         int s = Math.min(32, buf.readVarInt());
         for (int i = 0; i < s; i++) v.sensations.add(buf.readUtf(64));
         return v;
@@ -184,6 +194,7 @@ public final class SelfView {
                 && heavyBreathing == v.heavyBreathing && sway == v.sway && high == v.high && noSprint == v.noSprint && noJump == v.noJump
                 && crawl == v.crawl && armsDisabled == v.armsDisabled && carrying == v.carrying && carried == v.carried
                 && breakSpeedPct == v.breakSpeedPct && useTimePct == v.useTimePct && medLevel == v.medLevel
+                && spinDizzy == v.spinDizzy && spinVomit == v.spinVomit && spinDecay == v.spinDecay
                 && fever == v.fever && cold == v.cold && nausea == v.nausea && concussion == v.concussion
                 && stabilized == v.stabilized && drip == v.drip && splint == v.splint && sedated == v.sedated
                 && sensations.equals(v.sensations);
@@ -193,7 +204,8 @@ public final class SelfView {
     public int hashCode() {
         int h = Objects.hash(down, knockdownSeconds, bleed, pain, fracture, analgesia, dyspnea, vignette, blur, darken,
                 tunnel, gray, ringing, deaf, heartbeat, heavyBreathing, sway, noSprint, noJump, crawl, armsDisabled, carrying,
-                carried, breakSpeedPct, useTimePct, fever, cold, nausea, concussion, stabilized, drip, splint, sedated, sensations);
+                carried, breakSpeedPct, useTimePct, fever, cold, nausea, concussion, stabilized, drip, splint, sedated, sensations,
+                spinDizzy, spinVomit, spinDecay);
         h = h * 31 + Arrays.hashCode(partColors);
         for (int[] t : tourniquets) h = h * 31 + Arrays.hashCode(t);
         return h;

@@ -984,6 +984,8 @@
   "rpmedicine.msg.removed_tourniquet": "%s: tourniquet removed",
   "rpmedicine.msg.restrained": "Patient restrained",
   "rpmedicine.msg.something_cracked": "Something cracked…",
+  "rpmedicine.msg.spin_dizzy": "Your head is spinning…",
+  "rpmedicine.msg.spin_sick": "Ugh… you're going to be sick",
   "rpmedicine.msg.sterilized": "Instrument sterilized",
   "rpmedicine.msg.treated_by": "%s: %s",
   "rpmedicine.msg.vomit": "You threw up",

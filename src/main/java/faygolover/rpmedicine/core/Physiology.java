@@ -70,6 +70,8 @@ public final class Physiology {
         if (m.acutePainSeconds <= 0) m.acutePain = 0;
         m.nauseaSeconds = dec(m.nauseaSeconds, dt);
         if (m.nauseaSeconds <= 0) m.vomitTimer = 0;
+        m.dizzySeconds = dec(m.dizzySeconds, dt);
+        m.spinVomitCooldown = dec(m.spinVomitCooldown, dt);
         m.deafSeconds = dec(m.deafSeconds, dt);
         if (in.slow()) m.postClinicalSeconds = dec(m.postClinicalSeconds, dt);
         if (m.cprSeconds <= 0) m.cprAccum = 0;

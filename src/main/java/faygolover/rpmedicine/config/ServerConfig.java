@@ -589,6 +589,21 @@ public final class ServerConfig {
         bind("breathlessSpo2", "… или SpO2 ниже.");
         B.pop();
 
+        B.comment("Кружение, как в MGS3: быстро крутишь персонажа (мышью или модельку в инвентаре) — кружится голова, потом тошнит.").push("spin");
+        bind("spinDizzyTurns", "Обороты подряд, с которых кружится голова. 0 — выключить всё кружение.");
+        bind("spinVomitTurns", "Обороты подряд, с которых тошнит.");
+        bind("spinDecayPerSecond", "Сколько оборотов в секунду отпускает само (медленное оглядывание не копится).");
+        bind("spinDizzySeconds", "Голова кружится столько секунд после последнего кружения.");
+        bind("spinVomitDelaySeconds", "От «дурно» до рвоты, секунд.");
+        bind("spinVomitCooldownSeconds", "Рвёт от кружения не чаще раза в столько секунд.");
+        bind("spinVomitStaminaFraction", "Рвота от кружения: минус такая доля выносливости (0–1, RP Stamina).");
+        bind("spinVomitThirstLoss", "Рвота от кружения: воды минус столько процентов (RP Culinary).");
+        bind("spinVomitLsoThirstLoss", "Рвота от кружения без RP Culinary, с LSO: его воды минус столько единиц из 20.");
+        bind("spinVomitKcal", "Рвота от кружения с RP Culinary: желудок пустеет и ещё минус столько ккал из запаса.");
+        bind("spinVomitExhaustion", "Рвота от кружения без RP Culinary: истощение ванильного голода (4 = одна единица сытости).");
+        bind("spinVomitIntoxicationCut", "Рвота от кружения выводит выпитое: опьянение минус столько (из 100); «Отравление» снимается.");
+        B.pop();
+
         B.comment("Температура тела (второй этап, п. 5.4).").push("body_temperature");
         bind("normalBodyTemp", "Нормальная температура тела, °C.");
         bind("bodyTempChangePerMinute", "Температура меняется не быстрее, °C в минуту.");

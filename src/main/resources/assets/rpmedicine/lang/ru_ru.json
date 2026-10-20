@@ -984,6 +984,8 @@
   "rpmedicine.msg.removed_tourniquet": "%s: жгут снят",
   "rpmedicine.msg.restrained": "Пациент зафиксирован",
   "rpmedicine.msg.something_cracked": "Что-то хрустнуло…",
+  "rpmedicine.msg.spin_dizzy": "Голова кружится…",
+  "rpmedicine.msg.spin_sick": "Ох, дурно… сейчас стошнит",
   "rpmedicine.msg.sterilized": "Инструмент стерилизован",
   "rpmedicine.msg.treated_by": "%s: %s",
   "rpmedicine.msg.vomit": "Тебя вырвало",

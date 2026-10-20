@@ -480,6 +480,29 @@ public final class MedicalSettings {
     /** Рвота: воды минус столько процентов (через RP Culinary; без него, с LSO — единиц воды LSO из 20). */
     public double vomitThirstLoss = 5.0;
     public double vomitLsoThirstLoss = 1.0;
+
+    // ---------------- Кружение (как в MGS3: раскрутил персонажа — закружилась голова, стошнило) ----------------
+    /** Обороты подряд (мышью или модельку в инвентаре), с которых кружится голова; 0 — выключено. */
+    public double spinDizzyTurns = 5.0;
+    /** Обороты подряд, с которых тошнит. */
+    public double spinVomitTurns = 10.0;
+    /** Сколько оборотов в секунду «отпускает» само: медленное оглядывание не копится. */
+    public double spinDecayPerSecond = 0.5;
+    /** Голова кружится столько секунд после последнего кружения. */
+    public double spinDizzySeconds = 10.0;
+    /** От «дурно» до рвоты, секунд. */
+    public double spinVomitDelaySeconds = 2.0;
+    /** Не чаще раза в столько секунд рвёт от кружения. */
+    public double spinVomitCooldownSeconds = 60.0;
+    /** Рвота от кружения: доля выносливости, воды минус проценты (RP Culinary; с LSO — единиц из 20). */
+    public double spinVomitStaminaFraction = 0.2;
+    public double spinVomitThirstLoss = 3.0;
+    public double spinVomitLsoThirstLoss = 1.0;
+    /** Голод: с RP Culinary желудок пустеет и минус ккал из запаса; без него — истощение ванильного голода. */
+    public double spinVomitKcal = 100.0;
+    public double spinVomitExhaustion = 6.0;
+    /** Выводит выпитое: опьянение минус столько (из 100); яд (ванильное «Отравление») снимается. */
+    public double spinVomitIntoxicationCut = 20.0;
     /** Мгновенный урон: острая боль за единицу урона и сколько секунд. */
     public double instantDamagePainPerDamage = 15.0;
     public double instantDamagePainSeconds = 60.0;

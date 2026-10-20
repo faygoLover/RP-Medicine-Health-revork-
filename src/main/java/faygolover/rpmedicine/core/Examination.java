@@ -301,7 +301,7 @@ public final class Examination {
     public static List<String> complaints(MedicalState m, MedicalSettings s) {
         List<String> c = new ArrayList<>();
         double loss = 1 - m.bloodFraction(s);
-        if (m.pressure < 95 || loss >= 0.2 || m.concussion > 40) c.add("dizzy");
+        if (m.pressure < 95 || loss >= 0.2 || m.concussion > 40 || m.dizzySeconds > 0) c.add("dizzy");
         if (m.spo2 < 92 || m.pneumo != Pneumo.NONE || m.respRate > 24) c.add("hard_to_breathe");
         if (loss >= 0.15) c.add("cold_fingers");
         for (BodyPart arm : new BodyPart[]{BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM}) {

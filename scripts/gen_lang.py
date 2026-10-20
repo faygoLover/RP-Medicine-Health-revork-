@@ -319,6 +319,8 @@ for k, ru, en in [
  ("rpmedicine.exam.complaint_freezing", "Трясёт от холода", "Shivering with cold"),
  ("rpmedicine.exam.complaint_deaf", "Ничего не слышно, звенит в ушах", "Can't hear a thing, ears ringing"),
  ("rpmedicine.msg.vomit", "Тебя вырвало", "You threw up"),
+ ("rpmedicine.msg.spin_dizzy", "Голова кружится…", "Your head is spinning…"),
+ ("rpmedicine.msg.spin_sick", "Ох, дурно… сейчас стошнит", "Ugh… you're going to be sick"),
  ("subtitles.rpmedicine.vomit", "Рвота", "Vomiting"),
  ("rpmedicine.refuse.must_be_conscious", "Таблетку можно дать только тому, кто в сознании", "Pills only for a conscious patient"),
  ("rpmedicine.refuse.no_opioids", "Опиатов в крови нет", "No opioids in the system"),

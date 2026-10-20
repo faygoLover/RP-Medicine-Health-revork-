@@ -184,6 +184,10 @@ public final class MedicalState {
     /** Тошнота от отравления и до следующей рвоты, секунд (не сохраняется: короткое). */
     public double nauseaSeconds;
     public double vomitTimer;
+    /** Кружение (как в MGS3): голова кружится ещё секунд; через сколько стошнит (0 — нет); перерыв до следующей рвоты. Не сохраняется. */
+    public double dizzySeconds;
+    public double spinVomitIn;
+    public double spinVomitCooldown;
     /** Глухота после взрыва (баротравма), секунд. */
     public double deafSeconds;
     /** Острая боль от манипуляций (вправление, пинцет) и сколько ещё секунд. */
@@ -309,6 +313,9 @@ public final class MedicalState {
         thirst = 100;
         nauseaSeconds = 0;
         vomitTimer = 0;
+        dizzySeconds = 0;
+        spinVomitIn = 0;
+        spinVomitCooldown = 0;
         deafSeconds = 0;
         java.util.Arrays.fill(organs, 0);
         organsMissing = 0;
@@ -372,7 +379,7 @@ public final class MedicalState {
         if (pain > 0 || shockAccum > 0 || painShock || healBoostSeconds > 0) return false;
         if (bloodDripRemaining > 0 || transfusionReactionSeconds > 0) return false;
         if (opioidSeconds > 0 || !doses.isEmpty() || acutePainSeconds > 0) return false;
-        if (nauseaSeconds > 0 || deafSeconds > 0) return false;
+        if (nauseaSeconds > 0 || deafSeconds > 0 || dizzySeconds > 0 || spinVomitCooldown > 0) return false;
         if (organsMissing != 0 || intubated) return false;
         for (double d : organs) if (d > 0) return false;
         if (thirst < s.dehydrationThreshold * 100) return false;

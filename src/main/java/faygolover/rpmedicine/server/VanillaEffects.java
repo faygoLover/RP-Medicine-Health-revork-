@@ -69,6 +69,11 @@ public final class VanillaEffects {
     /** Шаг пациента: отравление держит тошноту, раз в интервал — рвота. */
     public static void prepareStep(ServerPlayer sp, MedicalState m, double dt) {
         MedicalSettings s = MedicalSettings.get();
+        // Раскрутился до тошноты — через пару секунд рвёт (если за это время не упал).
+        if (m.spinVomitIn > 0) {
+            m.spinVomitIn = Math.max(0, m.spinVomitIn - dt);
+            if (m.spinVomitIn <= 0 && !m.isDown()) spinVomit(sp, m, s);
+        }
         if (sp.hasEffect(MobEffects.POISON)) m.nauseaSeconds = Math.max(m.nauseaSeconds, s.poisonNauseaSeconds);
         if (m.nauseaSeconds <= 0 || m.isDown()) return;
         m.vomitTimer += dt;
@@ -77,11 +82,48 @@ public final class VanillaEffects {
         vomit(sp, m, s);
     }
 
+    /**
+     * Кружение (как в MGS3): клиент досчитал обороты до порога. Голова кружится; со второго порога — дурно, через
+     * {@code spinVomitDelaySeconds} рвёт (не чаще раза в {@code spinVomitCooldownSeconds}, иначе только кружится).
+     */
+    public static void onSpin(ServerPlayer sp, boolean sick) {
+        MedicalSettings s = MedicalSettings.get();
+        MedicalState m = Medical.state(sp);
+        if (m == null || s.spinDizzyTurns <= 0 || m.isDown() || sp.isSleeping() || sp.isCreative() || sp.isSpectator()) return;
+        boolean wasDizzy = m.dizzySeconds > 0;
+        m.dizzySeconds = Math.max(m.dizzySeconds, s.spinDizzySeconds);
+        if (sick && m.spinVomitIn <= 0 && m.spinVomitCooldown <= 0) {
+            m.spinVomitIn = Math.max(0.05, s.spinVomitDelaySeconds);
+            m.spinVomitCooldown = s.spinVomitCooldownSeconds;
+            m.nauseaSeconds = Math.max(m.nauseaSeconds, s.spinVomitDelaySeconds + 1);
+            sp.displayClientMessage(Component.translatable("rpmedicine.msg.spin_sick").withStyle(ChatFormatting.DARK_GREEN), true);
+        } else if (!wasDizzy) {
+            sp.displayClientMessage(Component.translatable("rpmedicine.msg.spin_dizzy").withStyle(ChatFormatting.GRAY), true);
+        }
+        Medical.changed(sp);
+    }
+
+    /** Рвота от кружения: обычная рвота (вода — своя), плюс немного выносливости и сытости; выпитое и яд выходят. */
+    static void spinVomit(ServerPlayer sp, MedicalState m, MedicalSettings s) {
+        vomit(sp, m, s, s.spinVomitThirstLoss, s.spinVomitLsoThirstLoss);
+        faygolover.rpmedicine.integration.StaminaCompat.spendFraction(sp, (float) s.spinVomitStaminaFraction);
+        var food = faygolover.rpmedicine.integration.CoreNutrition.provider();
+        if (food != null && food.handles(faygolover.rpcore.api.RpIds.FOOD_HUNGER)) food.burnKcal(sp, s.spinVomitKcal);
+        else sp.causeFoodExhaustion((float) s.spinVomitExhaustion);
+        sp.removeEffect(MobEffects.POISON);
+        m.intoxication = Math.max(0, m.intoxication - s.spinVomitIntoxicationCut);
+        Medical.changed(sp);
+    }
+
     /** Рвота: минус вода, будит спящего, звук и брызги. */
     static void vomit(ServerPlayer sp, MedicalState m, MedicalSettings s) {
+        vomit(sp, m, s, s.vomitThirstLoss, s.vomitLsoThirstLoss);
+    }
+
+    private static void vomit(ServerPlayer sp, MedicalState m, MedicalSettings s, double thirstLoss, double lsoThirstLoss) {
         // Желудок пустеет, вода уходит (RP Culinary); без него — только вода LSO.
-        if (!faygolover.rpmedicine.integration.CoreNutrition.vomit(sp, s.vomitThirstLoss) && Integrations.lso())
-            LsoCompat.loseThirst(sp, s.vomitLsoThirstLoss);
+        if (!faygolover.rpmedicine.integration.CoreNutrition.vomit(sp, thirstLoss) && Integrations.lso())
+            LsoCompat.loseThirst(sp, lsoThirstLoss);
         if (sp.isSleeping()) sp.stopSleepInBed(true, true);
         var look = sp.getLookAngle();
         // Брызги зелёно-жёлтого цвета и лужа, которая пару минут лежит на земле.

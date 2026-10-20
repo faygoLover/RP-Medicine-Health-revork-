@@ -90,7 +90,10 @@ public final class ClientEvents {
             if (dm.y > -0.15) p.setDeltaMovement(dm.x, -0.15, dm.z);
         }
         if (tick % 10 == 0) updateMonitor(mc, v);
+        // Кружение считает поворот мышью до раскачки прицела, а свою точку отсчёта берёт после неё: раскачка не в счёт.
+        Dizziness.tick(mc, p, v);
         if (mc.screen == null) AimSway.tick(p, v);
+        Dizziness.afterSway(p);
         ClientSounds.tick(mc, v);
         PostEffects.tick();
     }
