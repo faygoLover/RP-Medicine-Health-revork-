@@ -73,6 +73,7 @@ public final class StubService {
         BodyStubEntity stub = BodyStubEntity.create(level);
         stub.initFrom(sp, Medical.traits(sp));
         stub.state().copyFrom(m);
+        stub.hiddenSlots = SearchService.hiddenSlots(sp);
         Inventory inv = sp.getInventory();
         for (int i = 0; i < BodyStubEntity.INV_SIZE && i < inv.getContainerSize(); i++) {
             stub.inventory().setItem(i, inv.getItem(i).copy());

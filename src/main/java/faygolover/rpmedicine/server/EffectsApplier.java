@@ -45,6 +45,8 @@ public final class EffectsApplier {
 
     public static void apply(ServerPlayer sp, MedicalData d, MedicalState m, GameplayEffects.Mods mods) {
         MedicalSettings s = MedicalSettings.get();
+        // Руки отказали или заработали — RP Inventory сразу заморозит/отпустит хотбар (остальное — сам раз в секунду).
+        if (d.lastMods == null || d.lastMods.armsDisabled != mods.armsDisabled) faygolover.rpcore.api.RpCoreAPI.inventoryChanged(sp);
         d.lastMods = mods;
         d.carryStrength = faygolover.rpmedicine.integration.CoreCompat.strengthFactor(sp);
         m.strength = faygolover.rpmedicine.integration.CoreCompat.strength(sp);
@@ -84,7 +86,8 @@ public final class EffectsApplier {
             var inv = sp.getInventory();
             boolean stored = false;
             for (int i = 9; i < 36 && !held.isEmpty(); i++) {
-                if (inv.getItem(i).isEmpty()) {
+                // Только открытые незамороженные ячейки (RP Inventory через Core; без него — все).
+                if (inv.getItem(i).isEmpty() && faygolover.rpcore.api.RpCoreAPI.slotUsable(sp, i)) {
                     inv.setItem(i, held);
                     stored = true;
                     break;

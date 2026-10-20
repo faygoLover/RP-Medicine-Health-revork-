@@ -15,6 +15,8 @@ final class SlotScreens {
 
     static void drawSlots(GuiGraphics g, AbstractContainerMenu menu, int left, int top) {
         for (Slot s : menu.slots) {
+            // Неактивный слот (ячейки нет — RP Inventory) — без рамки, будто его нет.
+            if (!s.isActive()) continue;
             int x = left + s.x;
             int y = top + s.y;
             g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);

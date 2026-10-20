@@ -62,12 +62,15 @@ public final class SearchService {
     static void open(ServerPlayer actor, LivingEntity target) {
         IItemHandlerModifiable curios = null;
         net.minecraft.world.Container container;
+        long hidden;
         if (target instanceof ServerPlayer tp) {
             container = tp.getInventory();
             if (Integrations.curios()) curios = CuriosCompat.equipped(tp);
+            hidden = hiddenSlots(tp);
         } else if (target instanceof BodyStubEntity stub) {
             container = stub.inventory();
             curios = stubCurios(stub);
+            hidden = stub.hiddenSlots;
         } else {
             return;
         }
@@ -75,8 +78,22 @@ public final class SearchService {
         Predicate<Player> validator = p -> valid(p, target);
         int curiosCount = c != null ? c.getSlots() : 0;
         Component title = Component.translatable("rpmedicine.search.title", target.getDisplayName());
-        NetworkHooks.openScreen(actor, new SimpleMenuProvider((id, inv, p) -> new SearchMenu(id, inv, container, c, target, validator), title),
-                buf -> buf.writeVarInt(curiosCount));
+        long fHidden = hidden;
+        NetworkHooks.openScreen(actor,
+                new SimpleMenuProvider((id, inv, p) -> new SearchMenu(id, inv, container, c, target, validator, fHidden), title),
+                buf -> {
+                    buf.writeVarInt(curiosCount);
+                    buf.writeLong(fHidden);
+                });
+    }
+
+    /** Ячейки инвентаря, которых у игрока нет (RP Inventory через Core): бит на индекс 0–40. */
+    public static long hiddenSlots(net.minecraft.world.entity.player.Player p) {
+        long mask = 0;
+        for (int i = 0; i < SearchMenu.TARGET_SIZE; i++) {
+            if (!faygolover.rpcore.api.RpCoreAPI.slotOpen(p, i)) mask |= 1L << i;
+        }
+        return mask;
     }
 
     /** Слоты Curios заглушки как обработчик предметов с записью обратно в заглушку. */

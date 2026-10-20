@@ -51,6 +51,8 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     private final SimpleContainer inventory = new SimpleContainer(INV_SIZE);
     /** Слоты Curios: идентификатор слота, индекс, предмет. */
     public final List<CurioEntry> curios = new ArrayList<>();
+    /** Ячейки инвентаря, которых у владельца не было, когда он вышел (RP Inventory): бит на индекс 0–40. */
+    public long hiddenSlots;
 
     private UUID ownerId = new UUID(0, 0);
     private String ownerName = "";
@@ -247,6 +249,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         if (skinSignature != null) tag.putString("SkinSig", skinSignature);
         tag.putInt("Selected", selectedSlot);
         tag.putInt("Traits", traitFlags);
+        if (hiddenSlots != 0) tag.putLong("Hidden", hiddenSlots);
         if (bedPos != null) tag.putLong("Bed", bedPos.asLong());
     }
 
@@ -262,6 +265,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         skinSignature = tag.contains("SkinSig") ? tag.getString("SkinSig") : null;
         selectedSlot = tag.getInt("Selected");
         traitFlags = tag.getInt("Traits");
+        hiddenSlots = tag.getLong("Hidden");
         bedPos = tag.contains("Bed") ? net.minecraft.core.BlockPos.of(tag.getLong("Bed")) : null;
     }
 
