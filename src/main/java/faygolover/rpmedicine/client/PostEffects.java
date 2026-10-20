@@ -25,6 +25,9 @@ public final class PostEffects {
     private static float blur;
     private static float high;
     private static long lastNanos;
+    /** Когда последний раз грузили цепочку: если её снимает другой мод, не грузим заново каждый тик. */
+    private static long lastLoadNanos;
+    private static final long RELOAD_GAP_NANOS = 5_000_000_000L;
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -44,7 +47,11 @@ public final class PostEffects {
         // Чужой постэффект (вид от лица моба и т.п.) не перебиваем.
         if (cur != null && !ours) return;
         if (!ours) {
+            // Мы её не снимали, а её нет — снял другой мод. Сборка цепочки дорогая (шейдеры), каждый тик — рывки.
+            long now = System.nanoTime();
+            if (active && now - lastLoadNanos < RELOAD_GAP_NANOS) return;
             mc.gameRenderer.loadEffect(CHAIN);
+            lastLoadNanos = now;
             active = true;
         }
         // F4 выключает постэффекты ванили — наш нужен для состояния, включаем обратно.
