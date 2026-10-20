@@ -31,6 +31,7 @@ public final class InventoryGameTests {
     static final class Recorder implements InventoryModifier.Changes {
         final Map<Part, Integer> limits = new EnumMap<>(Part.class);
         final Set<Part> frozen = EnumSet.noneOf(Part.class);
+        final Map<String, Integer> curios = new java.util.TreeMap<>();
 
         @Override
         public void add(Part part, int amount) {}
@@ -49,7 +50,9 @@ public final class InventoryGameTests {
         public void addCurios(String type, int amount) {}
 
         @Override
-        public void limitCurios(String type, int max) {}
+        public void limitCurios(String type, int max) {
+            curios.merge(type, max, Math::min);
+        }
     }
 
     static Recorder record(ServerPlayer p) {
@@ -81,6 +84,7 @@ public final class InventoryGameTests {
         m.part(BodyPart.RIGHT_ARM).missing = true;
         r = record(p);
         check(h, r.limits.getOrDefault(Part.HOTBAR, 9) == 1, "без обеих рук хотбар не 1");
+        check(h, r.curios.getOrDefault("ring", 1) == 0 && r.curios.getOrDefault("hands", 1) == 0, "без обеих рук Curios рук: " + r.curios);
 
         m.part(BodyPart.LEFT_LEG).missing = true;
         check(h, !record(p).limits.containsKey(Part.LEGS), "без одной ноги сняты поножи");
@@ -88,6 +92,7 @@ public final class InventoryGameTests {
         r = record(p);
         check(h, r.limits.getOrDefault(Part.LEGS, 1) == 0 && r.limits.getOrDefault(Part.FEET, 1) == 0,
                 "без обеих ног не сняты поножи и ботинки");
+        check(h, r.curios.getOrDefault("belt", 1) == 0 && r.curios.getOrDefault("boots", 1) == 0, "без обеих ног Curios ног: " + r.curios);
         m.part(BodyPart.RIGHT_LEG).prosthesis = BodyPartState.Prosthesis.PEG_LEG;
         check(h, !record(p).limits.containsKey(Part.LEGS), "с протезом ноги сняты поножи");
 

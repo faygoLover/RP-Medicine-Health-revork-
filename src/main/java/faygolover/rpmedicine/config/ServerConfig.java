@@ -60,6 +60,9 @@ public final class ServerConfig {
     // Аномалии
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GAS_MASKS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GAS_MASK_CURIOS_SLOTS;
+    // Инвентарь (RP Inventory)
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> INVENTORY_CURIOS_LEGS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> INVENTORY_CURIOS_ARMS;
 
     static {
         B.comment("RP Medicine — серверный конфиг. Все значения по умолчанию — из ТЗ первого этапа.").push("general");
@@ -95,6 +98,14 @@ public final class ServerConfig {
                         o -> o instanceof String);
         GAS_MASK_CURIOS_SLOTS = B.comment("Слоты Curios, где противогаз тоже считается надетым (лицо, маска).")
                 .defineListAllowEmpty(List.of("gas_mask_curios_slots"), () -> List.of("face", "mask", "head"), o -> o instanceof String);
+        B.pop();
+
+        B.comment("Тело → инвентарь (RP Inventory): какие слоты Curios закрываются вместе с ячейками брони и рук.").push("inventory");
+        INVENTORY_CURIOS_LEGS = B.comment("Нет обеих ног (без протезов): эти типы слотов Curios закрыты, как поножи и ботинки.")
+                .defineListAllowEmpty(List.of("curios_legs"), () -> List.of("uniform_pants", "belt", "legs", "feet", "boots"),
+                        o -> o instanceof String);
+        INVENTORY_CURIOS_ARMS = B.comment("Нет обеих рук (без крюков): эти типы слотов Curios закрыты.")
+                .defineListAllowEmpty(List.of("curios_arms"), () -> List.of("armband", "hands", "ring"), o -> o instanceof String);
         B.pop();
 
         B.comment("Раны (п. 3.1).").push("wounds");

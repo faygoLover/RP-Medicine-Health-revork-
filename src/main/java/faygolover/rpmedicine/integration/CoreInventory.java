@@ -3,6 +3,7 @@ package faygolover.rpmedicine.integration;
 import faygolover.rpcore.api.InventoryModifier;
 import faygolover.rpcore.api.InventoryProvider.Part;
 import faygolover.rpmedicine.capability.MedicalData;
+import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -15,8 +16,10 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory:
  * <ul>
- *   <li>нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1;</li>
- *   <li>нет обеих ног (без протезов) — сняты ячейки поножей и ботинок;</li>
+ *   <li>нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты
+ *   Curios рук ({@code inventory.curios_arms} в конфиге: повязка, руки, кольцо);</li>
+ *   <li>нет обеих ног (без протезов) — сняты ячейки поножей и ботинок и слоты Curios ног
+ *   ({@code inventory.curios_legs}: брюки, пояс, ноги, ступни);</li>
  *   <li>перелом руки второй руки без сильного обезболивания — вторая рука заморожена;</li>
  *   <li>руки не работают (переломы обеих, нокдаун, связан медициной или Cuffed) — хотбар и вторая рука заморожены.</li>
  * </ul>
@@ -34,10 +37,14 @@ public final class CoreInventory implements InventoryModifier {
 
         boolean offGone = armGone(off);
         if (offGone) ch.close(Part.OFFHAND);
-        if (offGone && armGone(main)) ch.limit(Part.HOTBAR, 1);
+        if (offGone && armGone(main)) {
+            ch.limit(Part.HOTBAR, 1);
+            for (String type : ServerConfig.INVENTORY_CURIOS_ARMS.get()) ch.limitCurios(type, 0);
+        }
         if (legGone(m.part(BodyPart.LEFT_LEG)) && legGone(m.part(BodyPart.RIGHT_LEG))) {
             ch.close(Part.LEGS);
             ch.close(Part.FEET);
+            for (String type : ServerConfig.INVENTORY_CURIOS_LEGS.get()) ch.limitCurios(type, 0);
         }
 
         boolean masked = Physiology.analgesia(m, s) >= s.fractureMaskAnalgesia || m.adrenalineInjectionSeconds > 0;
