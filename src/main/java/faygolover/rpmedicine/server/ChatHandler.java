@@ -37,6 +37,18 @@ public final class ChatHandler {
         }
     }
 
+    /**
+     * Фильтр речи Core: опьянение искажает речь рядом (RP PDA зовёт фильтры сам; без PDA работает подмена в
+     * {@link #onChat}). Сообщения КПК не трогаем — как и раньше, только речь.
+     */
+    public static String filterSpeech(net.minecraft.server.level.ServerPlayer sp, String text,
+                                      faygolover.rpcore.api.RpCoreAPI.SpeechChannel channel) {
+        if (channel != faygolover.rpcore.api.RpCoreAPI.SpeechChannel.VOICE_NEARBY) return text;
+        MedicalState m = Medical.state(sp);
+        if (m == null || Speech.of(m) == Speech.SILENCED) return text;
+        return faygolover.rpmedicine.core.Substances.slur(text, m.intoxication, RANDOM.split());
+    }
+
     public static void onCommand(CommandEvent event) {
         ParseResults<CommandSourceStack> parse = event.getParseResults();
         if (!(parse.getContext().getSource().getEntity() instanceof ServerPlayer sp)) return;
