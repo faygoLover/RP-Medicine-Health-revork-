@@ -39,6 +39,19 @@ public final class RpTimeService {
         if (e.food() && CoreNutrition.provider() == null) SurvivalService.advance(sp, e.hours());
     }
 
+    /**
+     * Кто спит для ускорения ночи (RP Time, Core {@code RpSleepCountEvent}): клиническая смерть не считается; без
+     * сознания (обморок, нокдаун, наркоз) держит ночь — иначе его время до подъёма пролетит почти мгновенно;
+     * на больничной койке — спит.
+     */
+    public static void onSleepCount(faygolover.rpcore.api.event.RpSleepCountEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        MedicalState m = Medical.state(sp);
+        if (m != null && m.down == MedicalState.Down.CLINICAL) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.IGNORED);
+        else if (m != null && m.isUnconscious()) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.BLOCKS);
+        else if (faygolover.rpmedicine.hospital.BedPose.onBed(sp)) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.SLEEPING);
+    }
+
     public static void onSkipOffline(RpTimeSkipOfflineEvent e) {
         MedicalSettings s = MedicalSettings.get();
         double seconds = e.seconds();
