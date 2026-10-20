@@ -107,6 +107,8 @@ public final class Dizziness {
     public static void onMousePressed(ScreenEvent.MouseButtonPressed.Pre e) {
         if (e.getButton() != 0 || !(e.getScreen() instanceof InventoryScreen s)) return;
         if (!s.getMenu().getCarried().isEmpty() || !overDoll(s, e.getMouseX(), e.getMouseY())) return;
+        // Над моделькой стоят кнопки других модов (Curios, Cosmetic Armor) — клик по кнопке им, не раскрутке.
+        if (s.getChildAt(e.getMouseX(), e.getMouseY()).isPresent()) return;
         dragging = true;
         dollSpeed = 0;
         lastDragX = e.getMouseX();
