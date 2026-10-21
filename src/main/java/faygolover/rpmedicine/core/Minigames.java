@@ -177,6 +177,11 @@ public final class Minigames {
         return Physiology.clamp(0.35 + 0.1 * (level - minLevel), 0.15, 1.0);
     }
 
+    /** Твёрдость руки 0–1 (1 — ни дрожи, ни запаздывания): как сложность, но на максимальном уровне всегда 1. */
+    public static double steadiness(int level, int minLevel) {
+        return level >= Skill.MAX_LEVEL ? 1.0 : ease(level, minLevel);
+    }
+
     /** «Бой»: медик или пациент получали урон недавно, пациент в нокдауне с таймером или клинической смерти. */
     public static boolean combat(MedicalState patient, boolean recentlyHurt, MedicalSettings s) {
         if (recentlyHurt) return true;

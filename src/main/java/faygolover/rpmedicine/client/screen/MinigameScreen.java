@@ -35,6 +35,8 @@ public class MinigameScreen extends Screen {
     private final Screen back;
     private final Random rnd;
     private final double ease;
+    /** Твёрдость руки: дрожь и запаздывание инструмента (на максимальном уровне — без них). */
+    private final double steady;
     private final ItemStack tool;
     private final double timeLimit;
     private double time;
@@ -94,6 +96,7 @@ public class MinigameScreen extends Screen {
         this.back = back;
         this.rnd = new Random(task.seed());
         this.ease = Mth.clamp(task.ease(), 0.1f, 1f);
+        this.steady = Mth.clamp(task.steady(), 0.1f, 1f);
         this.tool = itemFor(task.itemKey());
         this.timeLimit = baseTime(task.type()) * (0.8 + 0.5 * ease);
         setupGame();
@@ -392,11 +395,11 @@ public class MinigameScreen extends Screen {
         mouseX = mx - l;
         mouseY = my - t;
         // Инструмент догоняет курсор: резко дёрнуть — проскочит мимо.
-        double k = 1 - Math.exp(-dt * (10 + 8 * ease));
+        double k = 1 - Math.exp(-dt * (10 + 8 * steady));
         toolX += (mouseX - toolX) * k;
         toolY += (mouseY - toolY) * k;
         // Дрожь рук у неопытного.
-        double tremor = (1 - ease) * 1.6;
+        double tremor = (1 - steady) * 1.6;
         double tx = toolX + Math.sin(time * 17) * tremor;
         double ty = toolY + Math.cos(time * 13) * tremor;
 
@@ -703,7 +706,7 @@ public class MinigameScreen extends Screen {
         }
         if (tightening) {
             // Держать ЛКМ — тянуть нитки; перетянул — рвёт ткань (у новичка тянется рывками).
-            if (mouseDown && !sent) tension += frameDt * (0.35 + 0.25 * (1 - ease)) * (1 + Math.sin(time * 9) * 0.35 * (1 - ease));
+            if (mouseDown && !sent) tension += frameDt * (0.35 + 0.25 * (1 - ease)) * (1 + Math.sin(time * 9) * 0.35 * (1 - steady));
             if (tension > 1.0) {
                 error("rpmedicine.minigame.tissue_torn");
                 tension = 0.55;

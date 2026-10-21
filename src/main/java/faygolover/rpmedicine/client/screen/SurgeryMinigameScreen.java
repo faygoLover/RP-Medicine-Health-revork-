@@ -43,6 +43,16 @@ public class SurgeryMinigameScreen extends Screen {
     /** Овал головы (вид сверху): полуоси. */
     private static final double HEAD_RX = 104;
     private static final double HEAD_RY = 70;
+    /**
+     * Допуски операции (коридор, время, скорость, мишени) с уровнем не растут: у всех — как у медика минимального
+     * уровня инструмента, ниже уровня — строже. Опыт даёт твёрдую руку ({@link #steady}), а не поблажки.
+     */
+    private static final double EASE_CAP = 0.35;
+    /** Разрез строже остальных шагов: узкий коридор, ниже предел скорости, меньше времени, провал с 3 ошибок. */
+    private static final double INCISION_CHANNEL = 4;
+    private static final double INCISION_MAX_SPEED = 90;
+    private static final double INCISION_TIME = 9;
+    private static final double INCISION_ERROR_COST = 0.25;
 
     private final MinigameStartPacket task;
     private final Minigames.Type type;
@@ -51,6 +61,8 @@ public class SurgeryMinigameScreen extends Screen {
     private final Screen back;
     private final Random rnd;
     private final double ease;
+    /** Твёрдость руки: дрожь и запаздывание инструмента, ровность распила (на максимальном уровне — идеально). */
+    private final double steady;
     private final ItemStack tool;
     private final double timeLimit;
     private final BodyPart part;
@@ -120,9 +132,11 @@ public class SurgeryMinigameScreen extends Screen {
         this.scene = task.scene();
         this.back = back;
         this.rnd = new Random(task.seed());
-        this.ease = Mth.clamp(task.ease(), 0.1f, 1f);
+        this.ease = Mth.clamp(task.ease(), 0.1f, (float) EASE_CAP);
+        this.steady = Mth.clamp(task.steady(), 0.1f, 1f);
         this.tool = itemFor(task.itemKey());
-        this.timeLimit = baseTime(type) * (0.8 + 0.5 * ease);
+        double limit = baseTime(type) * (0.8 + 0.5 * ease);
+        this.timeLimit = type == Minigames.Type.INCISION ? Math.min(INCISION_TIME, limit) : limit;
         this.part = scene.part() >= 0 && scene.part() < BodyPart.VALUES.length ? BodyPart.VALUES[scene.part()] : BodyPart.ABDOMEN;
         this.torso = part.isTorso();
         this.head = part == BodyPart.HEAD;
@@ -212,6 +226,7 @@ public class SurgeryMinigameScreen extends Screen {
         channel = 4 + 4 * ease;
         switch (type) {
             case INCISION -> {
+                channel = INCISION_CHANNEL;
                 path = new double[24][2];
                 for (int i = 0; i < path.length; i++) {
                     double x = Mth.lerp(i / (double) (path.length - 1), X0, X1);
@@ -326,9 +341,9 @@ public class SurgeryMinigameScreen extends Screen {
         mouseY = my - t;
         prevToolX = toolX;
         prevToolY = toolY;
-        // Новичок: инструмент запаздывает за рукой, дрожит и «плывёт»; опытный — точен (замечание 75).
-        double clumsy = 1 - ease;
-        double k = 1 - Math.exp(-dt * (3 + 22 * ease * ease));
+        // Новичок: инструмент запаздывает за рукой, дрожит и «плывёт»; опытный — точен (замечание 75), мастер — без дрожи.
+        double clumsy = 1 - steady;
+        double k = 1 - Math.exp(-dt * (3 + 22 * steady * steady));
         toolX += (mouseX - toolX) * k;
         toolY += (mouseY - toolY) * k;
         double tremor = 9 * Math.pow(clumsy, 1.5);
@@ -714,7 +729,7 @@ public class SurgeryMinigameScreen extends Screen {
         follow(tx, ty, "rpmedicine.minigame.tissue_cut");
         if (cutTrail.isEmpty() || Math.hypot(cutTrail.get(cutTrail.size() - 1)[0] - tx, cutTrail.get(cutTrail.size() - 1)[1] - ty) > 1.2)
             cutTrail.add(new double[]{tx, ty, outside ? 1 : 0});
-        if (speed > 80 + 50 * ease) error("rpmedicine.minigame.too_rough");
+        if (speed > Math.min(INCISION_MAX_SPEED, 80 + 50 * ease)) error("rpmedicine.minigame.too_rough");
         if (rnd.nextFloat() < 0.15 && drops.size() < 60) drops.add(new double[]{tx, ty + 2, 0, 0.6});
         if (pathIndex == path.length - 1 && Math.hypot(tx - e[0], ty - e[1]) < channel * 1.4) finish(quality());
     }
@@ -1043,7 +1058,7 @@ public class SurgeryMinigameScreen extends Screen {
                 if (dir != sawDir) {
                     // Сменил направление: засчитать движение, если оно было достаточно длинным.
                     // Ход засчитан, если длинный; у новичка полный ход нужен длиннее, и пропил идёт медленнее.
-                    if (sawTravel >= 18 + 16 * (1 - ease) && (ease > 0.5 || rnd.nextDouble() < 0.45 + ease)) {
+                    if (sawTravel >= 18 + 16 * (1 - ease) && (steady > 0.5 || rnd.nextDouble() < 0.45 + steady)) {
                         strokes++;
                         sound(ModSounds.BONE_SAW.get(), 0.9f + rnd.nextFloat() * 0.2f);
                         if (rnd.nextFloat() < 0.6 && drops.size() < 60) drops.add(new double[]{cx, CY + 4, 0, 0.7});
@@ -1274,7 +1289,8 @@ public class SurgeryMinigameScreen extends Screen {
     }
 
     private double quality() {
-        return Mth.clamp(1 - errors * 0.2 - Math.max(0, time / timeLimit - 0.6) * 0.3, 0, 1);
+        double cost = type == Minigames.Type.INCISION ? INCISION_ERROR_COST : 0.2;
+        return Mth.clamp(1 - errors * cost - Math.max(0, time / timeLimit - 0.6) * 0.3, 0, 1);
     }
 
     /** Доля сделанного — если время вышло. */

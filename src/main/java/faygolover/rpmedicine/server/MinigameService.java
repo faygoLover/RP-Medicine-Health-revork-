@@ -63,9 +63,14 @@ public final class MinigameService {
                              Minigames.Scene scene, DoubleFunction<ActionManager.TimedAction> next, java.util.function.Supplier<String> checkContinue) {
         int session = ++nextSession;
         float ease = (float) Minigames.ease(level, minLevel);
-        if (TraitService.panicking(actor)) ease *= (float) MedicalSettings.get().hemophobiaMinigameEase;
+        // Медик максимального уровня не дрожит; паника гемофоба трясёт руки и ему.
+        float steady = (float) Minigames.steadiness(level, minLevel);
+        if (TraitService.panicking(actor)) {
+            ease *= (float) MedicalSettings.get().hemophobiaMinigameEase;
+            steady *= (float) MedicalSettings.get().hemophobiaMinigameEase;
+        }
         ActionManager.start(new MinigameAction(actor, target, type, session, next, checkContinue));
-        Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
+        Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, steady, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
     }
 
     /** Номер идущей мини-игры игрока или −1 (для тестов и отладки). */

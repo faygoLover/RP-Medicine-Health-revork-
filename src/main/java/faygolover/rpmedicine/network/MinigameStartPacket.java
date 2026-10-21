@@ -13,14 +13,17 @@ import java.util.function.Supplier;
  *
  * @param session номер задания (ответ без него не принимается)
  * @param ease    сложность 0–1 (1 — легче)
+ * @param steady  твёрдость руки 0–1 (1 — без дрожи и запаздывания инструмента)
  * @param refuse  можно ли отказаться и делать прогресс-баром
  */
-public record MinigameStartPacket(int session, Minigames.Type type, long seed, float ease, boolean refuse, String itemKey, Minigames.Scene scene) {
+public record MinigameStartPacket(int session, Minigames.Type type, long seed, float ease, float steady, boolean refuse, String itemKey,
+                                  Minigames.Scene scene) {
     public static void encode(MinigameStartPacket p, FriendlyByteBuf buf) {
         buf.writeVarInt(p.session);
         buf.writeByte(p.type.ordinal());
         buf.writeLong(p.seed);
         buf.writeFloat(p.ease);
+        buf.writeFloat(p.steady);
         buf.writeBoolean(p.refuse);
         buf.writeUtf(p.itemKey, 128);
         Minigames.Scene s = p.scene;
@@ -34,7 +37,7 @@ public record MinigameStartPacket(int session, Minigames.Type type, long seed, f
     }
 
     public static MinigameStartPacket decode(FriendlyByteBuf buf) {
-        return new MinigameStartPacket(buf.readVarInt(), Minigames.Type.byOrdinal(buf.readByte()), buf.readLong(), buf.readFloat(),
+        return new MinigameStartPacket(buf.readVarInt(), Minigames.Type.byOrdinal(buf.readByte()), buf.readLong(), buf.readFloat(), buf.readFloat(),
                 buf.readBoolean(), buf.readUtf(128),
                 new Minigames.Scene(buf.readByte(), buf.readByte(), buf.readLong(), buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte()));
     }
