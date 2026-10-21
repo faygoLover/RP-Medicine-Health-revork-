@@ -49,7 +49,7 @@ public class SurgeryMinigameScreen extends Screen {
      */
     private static final double EASE_CAP = 0.35;
     /** Разрез строже остальных шагов: узкий коридор, ниже предел скорости, меньше времени, провал с 3 ошибок. */
-    private static final double INCISION_CHANNEL = 4;
+    private static final double INCISION_CHANNEL = 6;
     private static final double INCISION_MAX_SPEED = 90;
     private static final double INCISION_TIME = 9;
     private static final double INCISION_ERROR_COST = 0.25;
