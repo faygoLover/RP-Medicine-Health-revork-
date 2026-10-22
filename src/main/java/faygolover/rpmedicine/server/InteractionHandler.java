@@ -88,17 +88,16 @@ public final class InteractionHandler {
         if (carryOnGesture && Integrations.carryOn() && ServerConfig.BLOCK_CARRY_ON.get()) cancel(event);
     }
 
+    /**
+     * Жест Carry On здесь не гасим: игра шлёт серверу обычный ПКМ ({@link #onEntityInteract}) только если этот
+     * «точечный» ПКМ не поглощён. Раньше он поглощался — и с Carry On в сборке Shift+ПКМ по лежачему не доходил до
+     * сервера, тело нельзя было взять. Carry On слушает только обычный ПКМ на сервере, там его и запрещаем.
+     */
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         Player p = event.getEntity();
         if (Medical.isDown(p)) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
-            return;
-        }
-        if (event.getTarget() instanceof LivingEntity t && Medical.isPatient(t) && p.isShiftKeyDown() && p.getMainHandItem().isEmpty()
-                && Integrations.carryOn() && ServerConfig.BLOCK_CARRY_ON.get()) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.CONSUME);
         }
     }
 
