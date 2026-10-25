@@ -294,31 +294,8 @@ write(f"{DATA}/rpmedicine/rpmedicine/mobs/default.json",
       {"entities": [], "bleeding": True, "fracture": True, "pain_shock": True})
 
 # ---------------------------------------------------------------- теги
-# Вещества от модов сборки (третий этап, п. 9): допитое, ПКМ, наложенный эффект.
-WINES = ["aegis_wine", "apple_wine", "bolvar_wine", "bottle_mojang_noir", "chenet_wine", "cherry_wine", "chorus_wine", "clark_wine",
-         "cristel_wine", "glowing_wine", "jellie_wine", "lilitu_wine", "magnetic_wine", "mellohi_wine", "noir_wine", "red_wine",
-         "solaris_wine", "stal_wine", "strad_wine", "villagers_fright"]
-WHISKEY = ["whiskey_ak", "whiskey_carrasconlabel", "whiskey_cristelwalker", "whiskey_highland_hearth", "whiskey_jamesons_malt",
-           "whiskey_jojannik", "whiskey_lilitusinglemalt", "whiskey_maggoallan", "whiskey_smokey_reverie"]
-DIRTY = ["black_light_cigarette", "black_slim_cigar", "blue_cigar", "blue_cigarette", "cigar", "cigarette", "light_blue_cigar",
-         "light_blue_cigarette", "light_gray_cigar", "light_gray_cigarette", "light_gray_light_cigarette", "light_gray_slim_cigar",
-         "light_gray_ultralight_cigarette", "light_gray_ultraslim_cigar", "magenta_cigar", "magenta_cigarette", "orange_cigar",
-         "orange_cigarette", "orange_ultralight_cigarette", "orange_ultraslim_cigar", "pink_ultralight_cigarette", "pink_ultraslim_cigar",
-         "red_cigar", "red_cigarette", "red_ultralight_cigarette", "red_ultraslim_cigar", "white_light_cigarette", "white_slim_cigar",
-         "yellow_cigar", "yellow_cigarette"]
-SUBSTANCES = {
-    "brewery_beer": {"substance": "alcohol", "amount": 1.0,
-                     "items": [f"brewery:beer_{b}" for b in ["barley", "haley", "hops", "nettle", "oat", "wheat"]]},
-    "brewery_strong": {"substance": "alcohol", "amount": 2.0, "items": [f"brewery:{w}" for w in WHISKEY] + ["brewery:dark_brew"]},
-    "vinery_wine": {"substance": "alcohol", "amount": 1.5, "items": [f"vinery:{w}" for w in WINES]},
-    "vinery_cider": {"substance": "alcohol", "amount": 1.0, "items": ["vinery:apple_cider", "vinery:kelp_cider", "vinery:mead"]},
-    "tobacconist_nicotine": {"substance": "nicotine", "amount": 0.4, "effects": ["tobacconistmod:nicotine"], "cooldown_seconds": 30},
-    "dirty_stuff_tobacco": {"substance": "nicotine", "amount": 1.0, "right_click": [f"the_dirty_stuff:{c}" for c in DIRTY], "cooldown_seconds": 60},
-    "coffee": {"substance": "caffeine", "amount": 1.0, "items": ["herbalbrews:coffee_block", "herbalbrews:milk_coffee_block"]},
-    "tea": {"substance": "caffeine", "amount": 0.5, "items": [f"herbalbrews:{t}_tea_block" for t in ["black", "green", "oolong", "yerba_mate"]]},
-}
-for name, obj in SUBSTANCES.items():
-    write(f"{DATA}/rpmedicine/rpmedicine/substances/{name}.json", obj)
+# Вещества от модов сборки (кофеин, алкоголь, никотин) с 0.9.0 — в общей базе RP Core (rpcore/consumables,
+# RP Core/scripts/gen_consumables.py). Свой датапак rpmedicine/substances остаётся для сторонних наборов, по умолчанию пуст.
 
 # Питание (состав продуктов, напитки) с 0.3.0 — в RP Culinary: RP Culinary/scripts/gen_nutrition.py.
 def mc(*ids): return [f"minecraft:{i}" for i in ids]

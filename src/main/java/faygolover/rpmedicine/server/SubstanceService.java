@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpcore.api.Consumables;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Substance;
@@ -34,21 +35,33 @@ public final class SubstanceService {
 
     public static void onUseFinish(LivingEntityUseItemEvent.Finish e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        dose(sp, SubstanceRules.forItem(ForgeRegistries.ITEMS.getKey(e.getItem().getItem())));
+        if (!core(sp, Consumables.forItem(e.getItem()), 1))
+            dose(sp, SubstanceRules.forItem(ForgeRegistries.ITEMS.getKey(e.getItem().getItem())));
     }
 
     public static void onRightClick(PlayerInteractEvent.RightClickItem e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        dose(sp, SubstanceRules.forClick(ForgeRegistries.ITEMS.getKey(e.getItemStack().getItem())));
+        if (!core(sp, Consumables.forClick(e.getItemStack().getItem()), 1))
+            dose(sp, SubstanceRules.forClick(ForgeRegistries.ITEMS.getKey(e.getItemStack().getItem())));
     }
 
     public static void onEffectAdded(MobEffectEvent.Added e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        SubstanceRules.Entry rule = SubstanceRules.forEffect(ForgeRegistries.MOB_EFFECTS.getKey(e.getEffectInstance().getEffect()));
         // Уровень эффекта (у Tobacconist — крепость и качество табака) — доза больше: +50 % за уровень.
         int amp = Math.max(0, e.getEffectInstance().getAmplifier());
+        if (core(sp, Consumables.forEffect(e.getEffectInstance().getEffect()), 1 + 0.5 * amp)) return;
+        SubstanceRules.Entry rule = SubstanceRules.forEffect(ForgeRegistries.MOB_EFFECTS.getKey(e.getEffectInstance().getEffect()));
         if (rule != null && amp > 0) rule = new SubstanceRules.Entry(rule.substance(), rule.amount() * (1 + 0.5 * amp), rule.cooldownSeconds());
         dose(sp, rule);
+    }
+
+    /** Общая база RP Core: одно и то же может дать несколько веществ (кофе с коньяком). false — в базе нет веществ. */
+    private static boolean core(ServerPlayer sp, Consumables.Entry c, double scale) {
+        if (c == null || !c.hasSubstance()) return false;
+        if (c.caffeine() > 0) dose(sp, new SubstanceRules.Entry(Substance.CAFFEINE, c.caffeine() * scale, c.cooldownSeconds()));
+        if (c.alcohol() > 0) dose(sp, new SubstanceRules.Entry(Substance.ALCOHOL, c.alcohol() * scale, c.cooldownSeconds()));
+        if (c.nicotine() > 0) dose(sp, new SubstanceRules.Entry(Substance.NICOTINE, c.nicotine() * scale, c.cooldownSeconds()));
+        return true;
     }
 
     private static void dose(ServerPlayer sp, SubstanceRules.Entry e) {
