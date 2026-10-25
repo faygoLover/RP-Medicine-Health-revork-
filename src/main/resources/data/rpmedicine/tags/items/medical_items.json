@@ -73,6 +73,7 @@
     "rpmedicine:lidocaine",
     "rpmedicine:ketamine",
     "rpmedicine:propofol",
+    "rpmedicine:haloperidol",
     "rpmedicine:blood_sample",
     "rpmedicine:filled_syringe",
     "rpmedicine:dirty_syringe",

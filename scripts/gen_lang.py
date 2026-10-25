@@ -251,6 +251,7 @@ items2 = {
 }
 items2.update({
  "paracetamol": ("Парацетамол", "Paracetamol", "Таблетки: слабое обезболивание, снимает жар. Не больше 4 в сутки.", "Pills: mild pain relief, lowers fever. No more than 4 a day."),
+ "haloperidol": ("Галоперидол", "Haloperidol", "Таблетки: на 4 часа приглушают галлюцинации и понемногу возвращают рассудок. Вялость. Не больше 2 в сутки. Медицина 4+.", "Pills: dampen hallucinations for 4 hours and slowly restore sanity. Drowsiness. No more than 2 a day. Medicine 4+."),
  "ibuprofen": ("Ибупрофен", "Ibuprofen", "Таблетки: обезболивание, снимает жар, контузия проходит быстрее. Не больше 3 в сутки.", "Pills: pain relief, lowers fever, concussion passes faster. No more than 3 a day."),
  "ketorolac": ("Кеторолак", "Ketorolac", "Укол: среднее обезболивание на 20 минут. Медицина 3+.", "Injection: moderate pain relief for 20 minutes. Medicine 3+."),
  "tramadol": ("Трамадол", "Tramadol", "Таблетки: среднее обезболивание на 40 минут, слегка угнетает дыхание. Опиат. Медицина 4+.", "Pills: moderate pain relief for 40 minutes, slightly depresses breathing. Opioid. Medicine 4+."),
@@ -685,7 +686,7 @@ for k, ru, en in [("analgesia", "Обезболивание", "Pain relief"), ("
     ("heart_rate", "Пульс", "Heart rate"), ("resp_depression", "Угнетение дыхания", "Respiratory depression"),
     ("coagulation", "Свёртывание", "Clotting"), ("concussion_relief", "Снятие контузии", "Concussion relief"),
     ("liver_toxicity", "Яд для печени", "Liver toxicity"), ("anesthesia", "Наркоз", "Anesthesia"),
-    ("local_anesthesia", "Местная анестезия", "Local anesthesia")]:
+    ("local_anesthesia", "Местная анестезия", "Local anesthesia"), ("antipsychotic", "Антипсихотик", "Antipsychotic")]:
     t("rpmedicine.effect." + k, ru, en)
 t("rpmedicine.settings.title", "RP Medicine — настройки", "RP Medicine — settings")
 for k, ru, en in [("hide_vanilla_health", "Скрыть сердца", "Hide hearts"), ("pain_vignette", "Виньетка от боли", "Pain vignette"),

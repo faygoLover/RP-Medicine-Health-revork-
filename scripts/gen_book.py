@@ -324,6 +324,7 @@ entry("drugs", "pills", "rpmedicine:painkillers", "Таблетки", "Pills", [
     S("rpmedicine:amoxicillin", "Антибиотик против инфекции, курс. Уровень 4.", "An antibiotic, a course. Medicine 4."),
     S("rpmedicine:glucose_tablets", "Сахар крови сразу выше — при гипогликемии.", "Raises blood sugar at once — for hypoglycemia."),
     S("rpmedicine:cyclosporine", "Против отторжения пересаженного органа, раз в 12 ч.", "Against transplant rejection, every 12 h."),
+    S("rpmedicine:haloperidol", "Приглушает галлюцинации, понемногу возвращает рассудок. Вялость. Уровень 4.", "Dampens hallucinations, slowly restores sanity. Drowsiness. Medicine 4."),
     T("Таблетки пьют только в сознании. Действуют через 1–2 минуты.", "Pills only while conscious. They act in 1–2 minutes."),
 ])
 DRUGLIST = [

@@ -245,13 +245,18 @@ DRUGS = {
                  "overdose": {"effects": [eff("anesthesia", 1, 0, 30 * 60), eff("resp_depression", 0.9, 0, 30 * 60),
                                           eff("pressure", -25, 0, 30 * 60)], "arrest_chance": 0.2}},
 }
+# Антипсихотик (RP Psyche, 26.10): на 4 часа приглушает галлюцинации и понемногу поднимает рассудок; побочка — вялость.
+DRUGS["haloperidol"] = {"form": "pill", "min_level": 4,
+                        "effects": [eff("antipsychotic", 1.0, 600, 4 * H), eff("sedation", 15, 600, 4 * H)],
+                        "dose": {"limit": 2, "window_hours": 24},
+                        "overdose": {"effects": [eff("sedation", 50, 0, 2 * H), eff("heart_rate", -15, 0, 2 * H)]}}
 # Препарат в крови (решения, п. 1.16): мг в стандартной дозе (1 мл = 1 доза) и единица; полувыведение — где своё.
 KINETICS = {
     "paracetamol": {"mg_per_dose": 500}, "ibuprofen": {"mg_per_dose": 400}, "ketorolac": {"mg_per_dose": 30},
     "tramadol": {"mg_per_dose": 50}, "naloxone": {"mg_per_dose": 0.4}, "insulin": {"mg_per_dose": 10, "unit": "iu"},
     "glucose_tablets": {"mg_per_dose": 4000}, "cyclosporine": {"mg_per_dose": 100}, "amoxicillin": {"mg_per_dose": 500},
     "ceftriaxone": {"mg_per_dose": 250}, "diazepam": {"mg_per_dose": 5}, "atropine": {"mg_per_dose": 1},
-    "lidocaine": {"mg_per_dose": 20}, "ketamine": {"mg_per_dose": 50},
+    "lidocaine": {"mg_per_dose": 20}, "ketamine": {"mg_per_dose": 50}, "haloperidol": {"mg_per_dose": 5},
     # Капельница: короткое полувыведение — действует, пока капает.
     "norepinephrine": {"mg_per_dose": 1, "half_life_minutes": 2.5},
     "propofol": {"mg_per_dose": 10, "half_life_minutes": 4},
@@ -526,7 +531,7 @@ ICONS = {
     "peg_leg": ("board", (150, 110, 70), (110, 80, 50)), "prosthetic_hook": ("syringe", (190, 195, 200), (120, 125, 130)),
     "severed_limb": ("roll", (210, 160, 130), (150, 30, 30)),
     "organ_container": ("box", (90, 140, 170), (230, 240, 245)), "organ": ("box", (90, 140, 170), (160, 30, 40)),
-    "cyclosporine": ("pills", (240, 240, 230), (120, 80, 160)),
+    "cyclosporine": ("pills", (240, 240, 230), (120, 80, 160)), "haloperidol": ("pills", (235, 235, 245), (80, 80, 170)),
     "insulin": ("syringe", (230, 240, 250), (60, 120, 200)), "glucose_tablets": ("pills", (250, 250, 240), (240, 160, 40)),
     "glucometer": ("device", (60, 60, 70), (120, 200, 240)), "suture_kit": ("box", (230, 230, 235), (60, 60, 200)),
     "scissors": ("strap", (190, 195, 205), (60, 60, 60)), "medcard": ("patch", (235, 225, 200), (60, 110, 160)),

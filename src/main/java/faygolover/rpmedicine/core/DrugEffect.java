@@ -36,7 +36,9 @@ public enum DrugEffect {
     /** Иммуносупрессия: останавливает отторжение пересаженного органа (третий этап, п. 7.1). */
     IMMUNOSUPPRESSION("immunosuppression"),
     /** Инсулин: снижает сахар крови, ммоль/л в час (третий этап, п. 8). */
-    INSULIN("insulin");
+    INSULIN("insulin"),
+    /** Антипсихотик (галоперидол): сила 0–1 — насколько приглушены галлюцинации RP Psyche; он же понемногу поднимает рассудок. */
+    ANTIPSYCHOTIC("antipsychotic");
 
     public static final DrugEffect[] VALUES = values();
 

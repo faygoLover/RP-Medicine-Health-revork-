@@ -40,6 +40,11 @@
       "text": "Against transplant rejection, every 12 h."
     },
     {
+      "type": "patchouli:spotlight",
+      "item": "rpmedicine:haloperidol",
+      "text": "Dampens hallucinations, slowly restores sanity. Drowsiness. Medicine 4."
+    },
+    {
       "type": "patchouli:text",
       "text": "Pills only while conscious. They act in 1–2 minutes."
     }

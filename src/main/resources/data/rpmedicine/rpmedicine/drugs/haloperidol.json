@@ -1,0 +1,44 @@
+{
+  "items": [
+    "rpmedicine:haloperidol"
+  ],
+  "form": "pill",
+  "min_level": 4,
+  "effects": [
+    {
+      "effect": "antipsychotic",
+      "strength": 1.0,
+      "delay": 600,
+      "duration": 14400
+    },
+    {
+      "effect": "sedation",
+      "strength": 15,
+      "delay": 600,
+      "duration": 14400
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 24
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "sedation",
+        "strength": 50,
+        "delay": 0,
+        "duration": 7200
+      },
+      {
+        "effect": "heart_rate",
+        "strength": -15,
+        "delay": 0,
+        "duration": 7200
+      }
+    ]
+  },
+  "kinetics": {
+    "mg_per_dose": 5
+  }
+}
