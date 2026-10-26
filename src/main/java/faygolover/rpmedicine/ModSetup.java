@@ -80,7 +80,7 @@ public final class ModSetup {
         bus.addListener(InteractionHandler::onUseStart);
         bus.addListener(InteractionHandler::onUseTick);
         // Вещества от чужих модов (третий этап, п. 9).
-        bus.addListener(faygolover.rpmedicine.server.SubstanceService::onUseFinish);
+        bus.addListener(faygolover.rpmedicine.server.SubstanceService::onConsume);
         bus.addListener(faygolover.rpmedicine.server.SubstanceService::onRightClick);
         bus.addListener(faygolover.rpmedicine.server.SubstanceService::onEffectAdded);
         bus.addListener(InteractionHandler::onJump);

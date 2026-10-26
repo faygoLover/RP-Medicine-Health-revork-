@@ -33,10 +33,13 @@ public final class SubstanceService {
     /** Последнее сообщение о тяге. */
     private static final Map<UUID, Long> CRAVING = new HashMap<>();
 
-    public static void onUseFinish(LivingEntityUseItemEvent.Finish e) {
-        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        if (!core(sp, Consumables.forItem(e.getItem()), 1))
-            dose(sp, SubstanceRules.forItem(ForgeRegistries.ITEMS.getKey(e.getItem().getItem())));
+    /** Съел или выпил долю (RP Core: укус, глоток или целиком) — доза веществ этой долей. */
+    public static void onConsume(faygolover.rpcore.api.event.RpConsumeEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp) || e.fraction() <= 0) return;
+        if (core(sp, Consumables.forItem(e.stack()), e.fraction())) return;
+        SubstanceRules.Entry rule = SubstanceRules.forItem(ForgeRegistries.ITEMS.getKey(e.stack().getItem()));
+        if (rule != null && e.fraction() < 1) rule = new SubstanceRules.Entry(rule.substance(), rule.amount() * e.fraction(), rule.cooldownSeconds());
+        dose(sp, rule);
     }
 
     public static void onRightClick(PlayerInteractEvent.RightClickItem e) {
