@@ -113,6 +113,18 @@ public final class VanillaEffects {
         sp.removeEffect(MobEffects.POISON);
         m.intoxication = Math.max(0, m.intoxication - s.spinVomitIntoxicationCut);
         Medical.changed(sp);
+        spinAchievement(sp);
+    }
+
+    /** Достижение «Kept you spinning, huh?» (мод S5 Achievements, если стоит; без зависимости — через отражение). */
+    private static void spinAchievement(ServerPlayer sp) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("s5adv")) return;
+        try {
+            Class.forName("faygolover.s5adv.S5Advancements").getMethod("grant", ServerPlayer.class, String.class)
+                    .invoke(null, sp, "s5:spinning");
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            faygolover.rpmedicine.RpMedicine.LOGGER.debug("RP Medicine: достижение за кружение не выдано: {}", ex.toString());
+        }
     }
 
     /** Рвота: минус вода, будит спящего, звук и брызги. */
