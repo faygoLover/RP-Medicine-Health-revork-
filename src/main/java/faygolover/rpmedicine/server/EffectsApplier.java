@@ -120,6 +120,9 @@ public final class EffectsApplier {
 
     private static void setModifier(AttributeInstance inst, UUID id, String name, double value) {
         if (inst == null) return;
+        // Шаг 1 %: плавно меняющиеся множители (боль, усталость) иначе обновляют атрибут каждый тик — пакет
+        // UpdateAttributes игроку и всем, кто его видит (замер трафика 26.10). 1 % скорости не заметно.
+        value = Math.round(value * 100) / 100.0;
         AttributeModifier old = inst.getModifier(id);
         if (Math.abs(value) < 1e-6) {
             if (old != null) inst.removeModifier(id);
