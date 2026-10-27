@@ -360,3 +360,10 @@ SOFTWARE.
 | `textures/item/m/ceftriaxone_0.png` | Survivor's Arsenal: Essentials 1.0.0: `textures/item/pineapple_juice_bottle.png` (однотонная этикетка, своя жидкость) | ogaba, titammods | All Rights Reserved |
 | `models/item/ceftriaxone.json` | Survivor's Arsenal: Essentials 1.0.0: `models/item/pineapple_juice_bottle.json` (однотонная этикетка, своя жидкость) | ogaba, titammods | All Rights Reserved |
 <!-- item_models:end -->
+
+### Кресло, каталка (27.10.2026, `scripts/cart_art.py`)
+| Файл | Откуда | Автор | Лицензия |
+|---|---|---|---|
+| `models/entity/wheelchair.json`, `textures/block/wheelchair.png` | Doomsday Decoration 1.1.3: `models/custom/wheelchair.json`, `textures/block/wheelchair.png` | Administrator (MCreator) | не указана |
+| `models/entity/stretcher.json`, `textures/block/stretcher.png` | Doomsday Decoration 1.1.3: `models/custom/stretcher.json`, `textures/block/stretcher.png` | Administrator (MCreator) | не указана |
+| `sounds/cart_roll.ogg` | Let's Do API 1.2.15: `sounds/cart_moving.ogg` | Cristelknight, BaumeisterJO | LGPL-3.0 |

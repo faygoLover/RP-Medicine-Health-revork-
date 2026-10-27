@@ -35,6 +35,10 @@ public final class ServerConfig {
     /** Осмотр (панель) и обыск — только вплотную (замечание 7). */
     public static final ForgeConfigSpec.DoubleValue CLOSE_DISTANCE;
     public static final ForgeConfigSpec.DoubleValue CARRY_STAMINA_PER_SECOND;
+    /** Кресло и каталка: замедление того, кто везёт, расход его выносливости, своя скорость сидящего. */
+    public static final ForgeConfigSpec.DoubleValue CART_PUSH_SLOWDOWN;
+    public static final ForgeConfigSpec.DoubleValue CART_PUSH_STAMINA_PER_SECOND;
+    public static final ForgeConfigSpec.DoubleValue CART_SELF_SPEED;
     public static final ForgeConfigSpec.DoubleValue VANILLA_HEAL_BOOST_SECONDS;
     public static final ForgeConfigSpec.DoubleValue PROTECTED_ARMOR_EFFECT;
     // TaCZ и Zero Contact
@@ -78,6 +82,9 @@ public final class ServerConfig {
         INTERACT_DISTANCE = B.comment("Дальность лечения, обыска, переноски и добивания, блоки.").defineInRange("interact_distance", 3.5, 1.0, 16.0);
         CLOSE_DISTANCE = B.comment("Дальность осмотра (панель по H) и обыска, блоки: только вплотную к пациенту.").defineInRange("close_distance", 2.0, 1.0, 16.0);
         CARRY_STAMINA_PER_SECOND = B.comment("Расход выносливости RP Stamina на переноску тела, в секунду.").defineInRange("carry_stamina_per_second", 4.0, 0.0, 10000.0);
+        CART_PUSH_SLOWDOWN = B.comment("Кресло-каталка и каталка: насколько медленнее идёт тот, кто везёт (0.2 — на 20 %).").defineInRange("cart_push_slowdown", 0.2, 0.0, 0.9);
+        CART_PUSH_STAMINA_PER_SECOND = B.comment("Расход выносливости на то, чтобы везти кресло или каталку с человеком, в секунду (пустые — четверть).").defineInRange("cart_push_stamina_per_second", 2.0, 0.0, 10000.0);
+        CART_SELF_SPEED = B.comment("Скорость, с которой сидящий в кресле катится сам, блоков в тик (шаг — около 0.22).").defineInRange("cart_self_speed", 0.07, 0.0, 0.5);
         VANILLA_HEAL_BOOST_SECONDS = B.comment("Лечение от зелий и чужих модов не лечит, а ускоряет заживление: секунд ускорения на единицу лечения.").defineInRange("vanilla_heal_boost_seconds", 30.0, 0.0, 3600.0);
         PROTECTED_ARMOR_EFFECT = B.comment("Доля ванильного снижения урона броней, если попали в закрытую часть (1 — как в ванилле).").defineInRange("armor_effect", 1.0, 0.0, 2.0);
         WARN_CONFLICTS = B.comment("Предупреждать в логе о конфликтующих модах (Tactical Medicine, Player Revive).").define("warn_conflicts", true);

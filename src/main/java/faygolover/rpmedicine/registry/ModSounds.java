@@ -22,6 +22,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PILLS = reg("pills");
     public static final RegistryObject<SoundEvent> MONITOR_ALARM = reg("monitor_alarm");
     public static final RegistryObject<SoundEvent> VOMIT = reg("vomit");
+    /** Колёса кресла и каталки (Let's Do API, cart_moving). */
+    public static final RegistryObject<SoundEvent> CART_ROLL = reg("cart_roll");
     public static final RegistryObject<SoundEvent> HEARTBEAT_FAST = reg("heartbeat_fast");
     public static final RegistryObject<SoundEvent> GASP = reg("gasp");
     public static final RegistryObject<SoundEvent> COUGH = reg("cough");

@@ -64,6 +64,8 @@ public final class DownedPose {
 
     /** Лежит ли игрок на этом клиенте: лежачий или на койке (на койке — вдоль неё). */
     public static boolean isDowned(Player p) {
+        // В кресле сидит (и лежачий), на каталке лежит (и в сознании).
+        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) return c.lying();
         return ClientState.DOWNED.contains(p.getId()) || BedPose.CLIENT_ON_BED.contains(p.getId());
     }
 
@@ -139,6 +141,8 @@ public final class DownedPose {
         // Тащат волоком — тело лежит головой к медику (замечание 24).
         Float dragged = CarryPose.draggedYaw(p, e.getPartialTick());
         if (dragged != null) s.yaw = dragged;
+        // На каталке — вдоль неё.
+        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) s.yaw = c.getViewYRot(e.getPartialTick());
 
         // Тело не крутится вслед за взглядом лежачего; голова лежит ровно.
         SAVED.put(p.getId(), new float[]{p.yBodyRot, p.yBodyRotO, p.yHeadRot, p.yHeadRotO, p.getXRot(), p.xRotO});

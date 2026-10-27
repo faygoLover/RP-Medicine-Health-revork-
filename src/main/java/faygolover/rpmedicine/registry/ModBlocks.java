@@ -41,6 +41,10 @@ public final class ModBlocks {
     public static final RegistryObject<Block> THERMOSTAT = BLOCKS.register("thermostat",
             () -> new faygolover.rpmedicine.hospital.HospitalGeoBlock.Thermostat(furniture()));
 
+    /** Хирургическая лампа на потолок: ПКМ — вкл/выкл, светит на 15. Ни бонусов, ни штрафов к операциям. */
+    public static final RegistryObject<Block> SURGICAL_LAMP = BLOCKS.register("surgical_lamp", () -> new faygolover.rpmedicine.hospital.SurgicalLampBlock(
+            furniture().lightLevel(s -> s.getValue(faygolover.rpmedicine.hospital.SurgicalLampBlock.LIT) ? 15 : 0)));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<faygolover.rpmedicine.hospital.HospitalStorageBlockEntity>> HOSPITAL_STORAGE_BE =
             BLOCK_ENTITIES.register("hospital_storage", () -> BlockEntityType.Builder.of(faygolover.rpmedicine.hospital.HospitalStorageBlockEntity::new,

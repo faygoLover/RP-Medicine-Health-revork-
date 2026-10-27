@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "rpmedicine:block/surgical_lamp"
+    },
+    "lit=true": {
+      "model": "rpmedicine:block/surgical_lamp_on"
+    }
+  }
+}

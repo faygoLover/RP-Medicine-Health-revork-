@@ -87,7 +87,8 @@ public final class DownedService {
         if (sp.containerMenu != sp.inventoryMenu) sp.closeContainer();
         ActionManager.cancel(sp, "rpmedicine.action.interrupted");
         CarryService.dropCarried(sp);
-        if (sp.isPassenger() && !CarryService.isCarried(sp)) sp.stopRiding();
+        // В кресле и на каталке остаётся (оттуда снимают, как тело).
+        if (sp.isPassenger() && !CarryService.isCarried(sp) && !(sp.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity)) sp.stopRiding();
         sp.setSprinting(false);
         broadcastDowned(sp, true);
         Medical.changed(sp);

@@ -55,7 +55,9 @@ public final class CarryService {
     }
 
     public static boolean pickUp(ServerPlayer carrier, LivingEntity target) {
-        if (carrier == target || isCarrying(carrier) || target.isPassenger() || !Medical.isDown(target)) return false;
+        if (carrier == target || isCarrying(carrier) || !Medical.isDown(target)) return false;
+        if (faygolover.rpmedicine.entity.MedCartEntity.pushedBy(carrier) != null) return false;
+        if (target.isPassenger() && !(target.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity)) return false;
         if (Medical.isDown(carrier)) return false;
         MedicalData d = Medical.data(carrier);
         if (d != null && d.lastMods.armsDisabled) {
@@ -64,6 +66,8 @@ public final class CarryService {
         }
         if (carrier.distanceTo(target) > ServerConfig.INTERACT_DISTANCE.get() + 0.5) return false;
         if (isCarried(target)) return false;
+        // С кресла или каталки — снять.
+        if (target.isPassenger()) faygolover.rpmedicine.entity.MedCartEntity.unseat(target);
         CARRIED.put(carrier.getUUID(), target);
         // Рывок при подъёме на плечо — малый шанс вывиха плеча (второй этап, п. 7).
         var s = faygolover.rpmedicine.core.MedicalSettings.get();

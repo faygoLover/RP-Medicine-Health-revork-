@@ -67,6 +67,7 @@ public final class ModSetup {
         bus.addListener(ModSetup::onRespawn);
         bus.addListener(ModSetup::onStartTracking);
         bus.addListener(CarryService::onMount);
+        bus.addListener(faygolover.rpmedicine.entity.MedCartEntity::onMount);
         // Взаимодействия
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteract);
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteractSpecific);
@@ -151,6 +152,8 @@ public final class ModSetup {
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        // До заглушки: встать с кресла (иначе ваниль унесёт его вместе с игроком) и отпустить ручки.
+        faygolover.rpmedicine.entity.MedCartEntity.onLogout(sp);
         StubService.onLogout(sp);
         ExamService.onLogout(sp);
         faygolover.rpmedicine.stats.History.saveAndForget(sp.server, sp.getUUID());
@@ -271,6 +274,7 @@ public final class ModSetup {
         faygolover.rpmedicine.server.RpClock.onServerStopped();
         ActionManager.clear();
         CarryService.clear();
+        faygolover.rpmedicine.entity.MedCartEntity.clear();
         ExamService.clear();
         Integrations.serverStopped();
         faygolover.rpmedicine.integration.voice.VoiceState.clear();

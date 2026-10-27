@@ -1,0 +1,129 @@
+"""Кресло, каталка, хирургическая лампа (27.10.2026).
+
+Кресло и каталка — модели и текстуры блоков Doomsday Decoration (doomsday_decoration:wheelchair, :stretcher),
+сущности рисуют их целиком (client/render/MedCartRenderer). Звук колёс — cart_moving из Let's Do API.
+Берутся из jar сборки, если он есть; иначе остаются файлы, уже лежащие в репозитории.
+Лампа — своя простая модель и текстуры.
+"""
+import json
+import os
+import zipfile
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "src", "main", "resources")
+ASSETS = os.path.join(ROOT, "assets", "rpmedicine")
+DATA = os.path.join(ROOT, "data", "rpmedicine")
+MODS = [os.path.join(os.environ.get("APPDATA", ""), "ElyPrismLauncher", "instances", i, "minecraft", "mods")
+        for i in ("S5_review", "DEPARTMENT_s5_client")]
+
+
+def write(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def jar(prefix):
+    for d in MODS:
+        if os.path.isdir(d):
+            for fn in sorted(os.listdir(d)):
+                if fn.startswith(prefix) and fn.endswith(".jar"):
+                    return os.path.join(d, fn)
+    return None
+
+
+def carts():
+    j = jar("doomsday_decoration-")
+    if not j:
+        print("cart_art: нет jar Doomsday Decoration — модели кресла и каталки не обновлены")
+        return
+    with zipfile.ZipFile(j) as z:
+        for name in ("wheelchair", "stretcher"):
+            m = json.loads(z.read(f"assets/doomsday_decoration/models/custom/{name}.json"))
+            m.pop("credit", None)
+            m["textures"] = {"0": f"rpmedicine:block/{name}", "particle": f"rpmedicine:block/{name}"}
+            write(os.path.join(ASSETS, "models", "entity", f"{name}.json"), m)
+            os.makedirs(os.path.join(ASSETS, "textures", "block"), exist_ok=True)
+            with open(os.path.join(ASSETS, "textures", "block", f"{name}.png"), "wb") as f:
+                f.write(z.read(f"assets/doomsday_decoration/textures/block/{name}.png"))
+            write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": f"rpmedicine:entity/{name}"})
+
+
+def sound():
+    j = jar("letsdo-API-")
+    if not j:
+        return
+    os.makedirs(os.path.join(ASSETS, "sounds"), exist_ok=True)
+    with zipfile.ZipFile(j) as z, open(os.path.join(ASSETS, "sounds", "cart_roll.ogg"), "wb") as f:
+        f.write(z.read("assets/doapi/sounds/cart_moving.ogg"))
+
+
+def lamp():
+    tex = os.path.join(ASSETS, "textures", "block")
+    os.makedirs(tex, exist_ok=True)
+    # Корпус: белая эмаль с тёмной кромкой.
+    body = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            c = (226, 230, 234) if (x * 7 + y * 3) % 11 else (212, 217, 222)
+            if y in (0, 15):
+                c = (150, 156, 164)
+            body.putpixel((x, y), c + (255,))
+    body.save(os.path.join(tex, "surgical_lamp.png"))
+    # Стекло снизу: пять отражателей с лампами (выключена — серое, включена — тёплый белый).
+    bulbs = [(4, 4), (11, 4), (4, 11), (11, 11), (7, 7)]
+    for suffix, glass, rim, bulb in (("", (132, 146, 158), (96, 104, 114), (176, 184, 190)),
+                                      ("_on", (255, 247, 220), (236, 226, 190), (255, 255, 255))):
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                c = glass
+                for bx, by in bulbs:
+                    d = (x - bx - 0.5) ** 2 + (y - by - 0.5) ** 2
+                    if d < 2.3:
+                        c = bulb
+                    elif d < 5.5:
+                        c = rim
+                if x in (0, 15) or y in (0, 15):
+                    c = (150, 156, 164)
+                im.putpixel((x, y), c + (255,))
+        im.save(os.path.join(tex, f"surgical_lamp_lens{suffix}.png"))
+
+    def el(a, b, down=None):
+        # UV не задаём — берутся из координат.
+        faces = {f: {"texture": "#body"} for f in ("north", "south", "east", "west", "up", "down")}
+        if down:
+            faces["down"] = {"texture": down}
+        return {"from": a, "to": b, "faces": faces}
+
+    for suffix in ("", "_on"):
+        write(os.path.join(ASSETS, "models", "block", f"surgical_lamp{suffix}.json"), {
+            "textures": {"body": "rpmedicine:block/surgical_lamp", "lens": f"rpmedicine:block/surgical_lamp_lens{suffix}",
+                         "particle": "rpmedicine:block/surgical_lamp"},
+            "elements": [
+                el([5, 15, 5], [11, 16, 11]),           # крепление к потолку
+                el([7.5, 9.5, 7.5], [8.5, 15, 8.5]),    # штанга
+                el([6.5, 8.5, 6.5], [9.5, 9.5, 9.5]),   # шарнир
+                el([4, 8, 4], [12, 8.5, 12]),           # крышка
+                el([2, 5, 2], [14, 8, 14], "#lens"),    # тарелка, снизу стекло
+                el([7, 3.5, 7], [9, 5, 9]),             # стерильная ручка
+            ]})
+    write(os.path.join(ASSETS, "blockstates", "surgical_lamp.json"), {"variants": {
+        "lit=false": {"model": "rpmedicine:block/surgical_lamp"}, "lit=true": {"model": "rpmedicine:block/surgical_lamp_on"}}})
+    write(os.path.join(ASSETS, "models", "item", "surgical_lamp.json"), {"parent": "rpmedicine:block/surgical_lamp"})
+    write(os.path.join(DATA, "loot_tables", "blocks", "surgical_lamp.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "rpmedicine:surgical_lamp"}],
+         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
+def main():
+    carts()
+    sound()
+    lamp()
+
+
+if __name__ == "__main__":
+    main()

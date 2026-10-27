@@ -58,6 +58,8 @@ public final class ClientSetup {
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.BODY_STUB.get(), BodyStubRenderer::new);
         e.registerEntityRenderer(ModEntities.VOMIT.get(), faygolover.rpmedicine.client.render.VomitRenderer::new);
+        e.registerEntityRenderer(ModEntities.WHEELCHAIR.get(), faygolover.rpmedicine.client.render.MedCartRenderer::new);
+        e.registerEntityRenderer(ModEntities.STRETCHER.get(), faygolover.rpmedicine.client.render.MedCartRenderer::new);
         e.registerBlockEntityRenderer(faygolover.rpmedicine.registry.ModBlocks.IV_STAND_BE.get(), faygolover.rpmedicine.client.render.IvStandRenderer::new);
         e.registerBlockEntityRenderer(faygolover.rpmedicine.registry.ModBlocks.HOSPITAL_STORAGE_BE.get(), faygolover.rpmedicine.client.render.HospitalGeoRenderer::new);
     }
@@ -77,10 +79,12 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) {
         faygolover.rpmedicine.client.render.IvStandRenderer.allModels().forEach(e::register);
+        faygolover.rpmedicine.client.render.MedCartRenderer.allModels().forEach(e::register);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent e) {
+        faygolover.rpmedicine.entity.MedCartEntity.clientTick = CartSound::tick;
         e.enqueueWork(() -> {
             MedicalHud.registerCore();
             MenuScreens.register(ModMenus.MEDICAL_CONTAINER.get(), MedicalContainerScreen::new);

@@ -73,6 +73,11 @@ public final class ModItems {
                 : new net.minecraft.world.item.BlockItem(b.get(), new Item.Properties()));
     }
 
+    /** Хирургическая лампа (потолок) и кресло с каталкой (сущности, 27.10.2026). */
+    public static final RegistryObject<Item> SURGICAL_LAMP = block("surgical_lamp", ModBlocks.SURGICAL_LAMP, false);
+    public static final RegistryObject<Item> WHEELCHAIR = tool("wheelchair", () -> new faygolover.rpmedicine.item.MedCartItem(new Item.Properties().stacksTo(1), ModEntities.WHEELCHAIR));
+    public static final RegistryObject<Item> STRETCHER = tool("stretcher", () -> new faygolover.rpmedicine.item.MedCartItem(new Item.Properties().stacksTo(1), ModEntities.STRETCHER));
+
     /** Стойка капельницы — свой блок. */
     public static final RegistryObject<Item> IV_STAND = tool("iv_stand", () -> new net.minecraft.world.item.BlockItem(ModBlocks.IV_STAND.get(), new Item.Properties()));
     public static final RegistryObject<Item> AMMONIA = medical("ammonia", 16);

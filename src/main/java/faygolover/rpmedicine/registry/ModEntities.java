@@ -27,6 +27,18 @@ public final class ModEntities {
                     .updateInterval(40)
                     .build("rpmedicine:vomit"));
 
+    /** Инвалидное кресло и каталка (27.10.2026): один класс, разные модели. */
+    public static final RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> WHEELCHAIR = cart("wheelchair", 0.8f, 1.4f);
+    public static final RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> STRETCHER = cart("stretcher", 1.2f, 0.9f);
+
+    private static RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> cart(String name, float w, float h) {
+        return ENTITIES.register(name, () -> EntityType.Builder.<faygolover.rpmedicine.entity.MedCartEntity>of(faygolover.rpmedicine.entity.MedCartEntity::new, MobCategory.MISC)
+                .sized(w, h)
+                .clientTrackingRange(10)
+                .updateInterval(2)
+                .build("rpmedicine:" + name));
+    }
+
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(BODY_STUB.get(), BodyStubEntity.createAttributes().build());
     }

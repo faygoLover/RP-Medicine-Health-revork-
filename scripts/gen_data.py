@@ -447,6 +447,8 @@ for name in sorted(LR_REFS):
         shutil.copyfile(src, f"{ASSETS}/sounds/lr/{name}.ogg")
     if os.path.exists(f"{ASSETS}/sounds/lr/{name}.ogg"):
         SOUND_JSON[f"lr.{name}"] = {"sounds": [{"name": f"rpmedicine:lr/{name}"}]}
+# Колёса кресла и каталки: файл кладёт scripts/cart_art.py (Let's Do API, cart_moving).
+SOUND_JSON["cart_roll"] = {"subtitle": "subtitles.rpmedicine.cart_roll", "sounds": [{"name": "rpmedicine:cart_roll", "volume": 0.7}]}
 write(f"{ASSETS}/sounds.json", SOUND_JSON)
 
 # ---------------------------------------------------------------- модели и текстуры-заглушки
@@ -589,6 +591,9 @@ hospital_art.main()
 # Модели и иконки по замечаниям 09.10 (И1–И44) — поверх того, что сделал item_art.
 import item_models  # noqa: E402
 item_models.main()
+# Кресло, каталка, хирургическая лампа (27.10.2026).
+import cart_art  # noqa: E402
+cart_art.main()
 
 write(os.path.join(ROOT, "pack.mcmeta"), {"pack": {"description": "RP Medicine resources", "pack_format": 15}})
 print("готово:", len(rules), "правил урона,", len(ITEMS), "предметов,", len(DRUGS), "препаратов,", len(ALIASES), "аналогов")

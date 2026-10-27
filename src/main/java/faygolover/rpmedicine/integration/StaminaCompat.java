@@ -16,11 +16,18 @@ public final class StaminaCompat {
 
     private static final ResourceLocation CARRY = new ResourceLocation(RpMedicine.MODID, "carry_body");
     private static final ResourceLocation STIMULANT = new ResourceLocation(RpMedicine.MODID, "stimulant");
+    private static final ResourceLocation CART = new ResourceLocation(RpMedicine.MODID, "push_cart");
     private static final ResourceLocation SPIN = new ResourceLocation(RpMedicine.MODID, "spin_vomit");
 
     public static void consume(ServerPlayer sp, float amount) {
         StaminaProvider s = RpCoreAPI.stamina();
         if (s != null) s.spend(sp, amount, CARRY);
+    }
+
+    /** Везёт кресло или каталку. */
+    public static void consumeCart(ServerPlayer sp, float amount) {
+        StaminaProvider s = RpCoreAPI.stamina();
+        if (s != null && amount > 0) s.spend(sp, amount, CART);
     }
 
     /** Минус доля от полной выносливости (рвота от кружения). */
