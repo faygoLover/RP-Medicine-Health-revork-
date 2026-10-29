@@ -52,6 +52,27 @@ public final class RpTimeService {
         else if (faygolover.rpmedicine.hospital.BedPose.onBed(sp)) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.SLEEPING);
     }
 
+    /**
+     * Проснулся после сна сидя или лёжа (RP Core {@code /sleep}): иногда «отлежал» — лёгкая боль в мышцах шеи и спины,
+     * руки или ноги (ступень «боль в мышцах»), проходит за {@code numbMinutes} или от обезболивающего. Уже болит — не трогаем.
+     */
+    public static void onPostureWake(faygolover.rpcore.api.event.RpPostureWakeEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        MedicalSettings s = MedicalSettings.get();
+        if (e.seconds() < s.numbMinSleepSeconds || sp.getRandom().nextDouble() >= s.numbChance) return;
+        MedicalState m = Medical.state(sp);
+        if (m == null) return;
+        faygolover.rpmedicine.core.BodyPart[] parts = {faygolover.rpmedicine.core.BodyPart.CHEST, faygolover.rpmedicine.core.BodyPart.CHEST,
+                faygolover.rpmedicine.core.BodyPart.RIGHT_ARM, faygolover.rpmedicine.core.BodyPart.LEFT_ARM,
+                faygolover.rpmedicine.core.BodyPart.RIGHT_LEG, faygolover.rpmedicine.core.BodyPart.LEFT_LEG};
+        faygolover.rpmedicine.core.BodyPartState ps = m.part(parts[sp.getRandom().nextInt(parts.length)]);
+        if (ps.missing || ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE || ps.muscle > 0) return;
+        ps.muscle = 1;
+        ps.muscleSeconds = s.numbMinutes * 60.0;
+        Medical.changed(sp);
+        sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.numb"), true);
+    }
+
     public static void onSkipOffline(RpTimeSkipOfflineEvent e) {
         MedicalSettings s = MedicalSettings.get();
         double seconds = e.seconds();

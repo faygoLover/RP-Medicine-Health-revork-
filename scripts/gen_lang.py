@@ -300,6 +300,7 @@ for k, ru, en in [
  ("rpmedicine.treat.blood_collected", "Кровь взята", "Blood collected"),
  ("rpmedicine.msg.bag_filled", "Пакет крови: группа %s", "Blood bag: type %s"),
  ("rpmedicine.msg.drip_stopped", "Капельница остановлена", "Drip stopped"),
+ ("rpmedicine.msg.numb", "Затекло — отлежал что-то во сне", "Something went numb while you slept"),
  ("rpmedicine.panel.stop_drip", "Снять капельницу", "Stop the drip"),
  ("rpmedicine.exam.wound_inflamed", "  рана воспалена: покраснение, отёк", "  the wound is inflamed: red and swollen"),
  ("rpmedicine.exam.wound_pus", "  рана гноится", "  the wound is festering"),

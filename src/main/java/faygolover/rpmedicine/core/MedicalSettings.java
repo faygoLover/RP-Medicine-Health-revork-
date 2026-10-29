@@ -790,6 +790,10 @@ public final class MedicalSettings {
     public double muscleSoreMinutes = 40.0;
     public double muscleStrainMinutes = 180.0;
     public double muscleTearMinutes = 600.0;
+    /** «Отлежал»: после сна сидя или лёжа (RP Core /sleep) — шанс лёгкой боли в части тела, на сколько минут, с какого сна (секунды). */
+    public double numbChance = 0.5;
+    public double numbMinutes = 15.0;
+    public double numbMinSleepSeconds = 60.0;
     public double muscleSplintFactor = 1.5;
     /** Растяжение или надрыв ноги — минус скорость (как вывих). */
     public double muscleSpeedPenalty = 0.08;

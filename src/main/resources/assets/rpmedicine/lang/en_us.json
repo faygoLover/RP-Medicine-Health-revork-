@@ -1484,5 +1484,6 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Vessel cut",
   "subtitles.rpmedicine.tourniquet": "Tourniquet",
   "subtitles.rpmedicine.vomit": "Vomiting",
-  "subtitles.rpmedicine.wake_up": "Coming to"
+  "subtitles.rpmedicine.wake_up": "Coming to",
+  "rpmedicine.msg.numb": "Something went numb while you slept"
 }

@@ -1484,5 +1484,6 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Сосуд пересечён",
   "subtitles.rpmedicine.tourniquet": "Жгут",
   "subtitles.rpmedicine.vomit": "Рвота",
-  "subtitles.rpmedicine.wake_up": "Приходит в себя"
+  "subtitles.rpmedicine.wake_up": "Приходит в себя",
+  "rpmedicine.msg.numb": "Затекло — отлежал что-то во сне"
 }

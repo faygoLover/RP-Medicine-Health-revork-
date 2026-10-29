@@ -97,6 +97,9 @@ public final class ModSetup {
         // Ускорение ночи RP Time: койка — спит, без сознания — держит ночь, клиническая смерть — не считается.
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpSleepCountEvent.class,
                 faygolover.rpmedicine.server.RpTimeService::onSleepCount);
+        // Сон сидя или лёжа (RP Core /sleep): иногда «отлежал».
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpPostureWakeEvent.class,
+                faygolover.rpmedicine.server.RpTimeService::onPostureWake);
         // Чат
         bus.addListener(EventPriority.HIGH, ChatHandler::onChat);
         bus.addListener(EventPriority.HIGH, ChatHandler::onCommand);
