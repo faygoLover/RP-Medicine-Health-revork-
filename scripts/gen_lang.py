@@ -251,6 +251,7 @@ items2 = {
 }
 items2.update({
  "paracetamol": ("Парацетамол", "Paracetamol", "Таблетки: слабое обезболивание, снимает жар. Не больше 4 в сутки.", "Pills: mild pain relief, lowers fever. No more than 4 a day."),
+ "nitrazepam": ("Нитразепам", "Nitrazepam", "Таблетки снотворного: действуют сразу, пока в крови. Уснуть можно в любой момент, сон крепкий. Не больше 2 за 8 часов. Дать другому — медицина 2+.", "Sleeping pills: work at once while in the blood. You can fall asleep any time, and sleep soundly. No more than 2 in 8 hours. Give to another — Medicine 2+."),
  "haloperidol": ("Галоперидол", "Haloperidol", "Таблетки: на 4 часа приглушают галлюцинации и понемногу возвращают рассудок. Вялость. Не больше 2 в сутки. Медицина 4+.", "Pills: dampen hallucinations for 4 hours and slowly restore sanity. Drowsiness. No more than 2 a day. Medicine 4+."),
  "ibuprofen": ("Ибупрофен", "Ibuprofen", "Таблетки: обезболивание, снимает жар, контузия проходит быстрее. Не больше 3 в сутки.", "Pills: pain relief, lowers fever, concussion passes faster. No more than 3 a day."),
  "ketorolac": ("Кеторолак", "Ketorolac", "Укол: среднее обезболивание на 20 минут. Медицина 3+.", "Injection: moderate pain relief for 20 minutes. Medicine 3+."),
@@ -300,7 +301,9 @@ for k, ru, en in [
  ("rpmedicine.treat.blood_collected", "Кровь взята", "Blood collected"),
  ("rpmedicine.msg.bag_filled", "Пакет крови: группа %s", "Blood bag: type %s"),
  ("rpmedicine.msg.drip_stopped", "Капельница остановлена", "Drip stopped"),
- ("rpmedicine.msg.numb", "Затекло — отлежал что-то во сне", "Something went numb while you slept"),
+ ("rpmedicine.sense.numb_back", "Затекла спина", "Your back went numb"),
+ ("rpmedicine.sense.numb_arm", "Затекла рука", "Your arm went numb"),
+ ("rpmedicine.sense.numb_leg", "Затекла нога", "Your leg went numb"),
  ("rpmedicine.panel.stop_drip", "Снять капельницу", "Stop the drip"),
  ("rpmedicine.exam.wound_inflamed", "  рана воспалена: покраснение, отёк", "  the wound is inflamed: red and swollen"),
  ("rpmedicine.exam.wound_pus", "  рана гноится", "  the wound is festering"),

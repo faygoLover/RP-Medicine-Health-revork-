@@ -11,8 +11,14 @@ public final class ExamText {
     private ExamText() {}
 
     public static MutableComponent format(Examination.Line l) {
-        String k = "rpmedicine.exam." + l.key();
         int[] a = l.args();
+        // Строка другого мода семейства: полный ключ перевода после «@».
+        if (l.key().startsWith("@")) {
+            Object[] args = new Object[a.length];
+            for (int i = 0; i < a.length; i++) args[i] = a[i];
+            return Component.translatable(l.key().substring(1), args);
+        }
+        String k = "rpmedicine.exam." + l.key();
         return switch (l.key()) {
             case "wound_type" -> Component.translatable(k, wound(a, 0));
             case "wound_typed_severity" -> Component.translatable(k, wound(a, 0),

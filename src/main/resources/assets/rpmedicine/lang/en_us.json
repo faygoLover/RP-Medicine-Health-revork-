@@ -213,6 +213,8 @@
   "item.rpmedicine.naloxone.desc": "Injection: instantly reverses opioids — both pain relief and breathing depression. Medicine 4+.",
   "item.rpmedicine.naloxone.label": "0.4 mg/ml",
   "item.rpmedicine.naloxone.what": "An injector pen with naloxone, 4 doses.",
+  "item.rpmedicine.nitrazepam": "Nitrazepam",
+  "item.rpmedicine.nitrazepam.desc": "Sleeping pills: work at once while in the blood. You can fall asleep any time, and sleep soundly. No more than 2 in 8 hours. Give to another — Medicine 2+.",
   "item.rpmedicine.norepinephrine": "Norepinephrine",
   "item.rpmedicine.norepinephrine.desc": "Drip: raises blood pressure for 20 minutes. The patient stays still. Medicine 6+.",
   "item.rpmedicine.norepinephrine.label": "1 mg/ml, for a drip",
@@ -1160,6 +1162,9 @@
   "rpmedicine.scanner.no_permission": "The scanner only works for GMs",
   "rpmedicine.search.curios": "Equipment",
   "rpmedicine.search.title": "Searching: %s",
+  "rpmedicine.sense.numb_arm": "Your arm went numb",
+  "rpmedicine.sense.numb_back": "Your back went numb",
+  "rpmedicine.sense.numb_leg": "Your leg went numb",
   "rpmedicine.settings.aim_sway": "Aim sway",
   "rpmedicine.settings.blood_loss_tunnel": "Tunnel vision",
   "rpmedicine.settings.breathing_volume": "Breathing volume: %s",
@@ -1484,6 +1489,5 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Vessel cut",
   "subtitles.rpmedicine.tourniquet": "Tourniquet",
   "subtitles.rpmedicine.vomit": "Vomiting",
-  "subtitles.rpmedicine.wake_up": "Coming to",
-  "rpmedicine.msg.numb": "Something went numb while you slept"
+  "subtitles.rpmedicine.wake_up": "Coming to"
 }

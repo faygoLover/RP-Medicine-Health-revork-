@@ -91,6 +91,16 @@ public final class ExamService {
         boolean self = viewer == target;
         int level = Medical.medicineLevel(viewer);
         Examination.View view = Examination.examine(m, level, self, s);
+        // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
+        if (target instanceof net.minecraft.world.entity.player.Player tp) {
+            var extra = faygolover.rpcore.api.StatusLines.collect(tp, self ? faygolover.rpcore.api.StatusLines.Viewer.SELF
+                    : faygolover.rpcore.api.StatusLines.Viewer.OTHER);
+            if (!extra.isEmpty()) {
+                java.util.List<Examination.Line> general = new java.util.ArrayList<>(view.general());
+                for (var l : extra) general.add(new Examination.Line("@" + l.key(), l.args()));
+                view = new Examination.View(view.parts(), general, view.level());
+            }
+        }
         byte[] removable = new byte[9];
         for (BodyPartState ps : m.parts) {
             int b = 0;

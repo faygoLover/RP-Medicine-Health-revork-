@@ -252,6 +252,14 @@ public final class MedicalReports {
             if (ps.localAnesthesiaSeconds > 0) c.append(Component.literal(f(" │ анестезия %.0f с", ps.localAnesthesiaSeconds)).withStyle(ChatFormatting.AQUA));
             out.add(c);
         }
+        // Другие моды семейства (RP Needs: сон) — для ГМа, с цифрами.
+        if (target instanceof net.minecraft.world.entity.player.Player tp) {
+            for (var l : faygolover.rpcore.api.StatusLines.collect(tp, faygolover.rpcore.api.StatusLines.Viewer.GM)) {
+                Object[] args = new Object[l.args().length];
+                for (int i = 0; i < args.length; i++) args[i] = l.args()[i];
+                out.add(Component.literal("☾ ").withStyle(ChatFormatting.DARK_AQUA).append(Component.translatable(l.key(), args).withStyle(ChatFormatting.GRAY)));
+            }
+        }
         if (!all) out.add(Component.literal("(всё — /rpmedicine inspect <цель> full)").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         return out;
     }

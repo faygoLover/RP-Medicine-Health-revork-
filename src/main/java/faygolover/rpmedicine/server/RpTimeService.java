@@ -59,6 +59,8 @@ public final class RpTimeService {
     public static void onPostureWake(faygolover.rpcore.api.event.RpPostureWakeEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         MedicalSettings s = MedicalSettings.get();
+        if (e.posture() == faygolover.rpcore.api.RpCoreAPI.Posture.HOSPITAL_BED) return;
+        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(sp, new net.minecraft.resources.ResourceLocation("rpneeds", "unfussy"))) return;
         if (e.seconds() < s.numbMinSleepSeconds || sp.getRandom().nextDouble() >= s.numbChance) return;
         MedicalState m = Medical.state(sp);
         if (m == null) return;
@@ -68,9 +70,14 @@ public final class RpTimeService {
         faygolover.rpmedicine.core.BodyPartState ps = m.part(parts[sp.getRandom().nextInt(parts.length)]);
         if (ps.missing || ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE || ps.muscle > 0) return;
         ps.muscle = 1;
-        ps.muscleSeconds = s.numbMinutes * 60.0;
+        // Треть полного сна в кровати: доля RP-суток (1/36 — при сутках 3 ч 5 минут).
+        ps.muscleSeconds = Math.max(30, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds() * s.numbDayShare);
         Medical.changed(sp);
-        sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.numb"), true);
+        String where = ps.part.kind == faygolover.rpmedicine.core.BodyPart.Kind.ARM ? "arm"
+                : ps.part.kind == faygolover.rpmedicine.core.BodyPart.Kind.LEG ? "leg" : "back";
+        var body = faygolover.rpcore.api.RpCoreAPI.body();
+        if (body == null || !body.sensation(sp, "rpmedicine.sense.numb_" + where))
+            sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.sense.numb_" + where), true);
     }
 
     public static void onSkipOffline(RpTimeSkipOfflineEvent e) {

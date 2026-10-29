@@ -38,7 +38,9 @@ public enum DrugEffect {
     /** Инсулин: снижает сахар крови, ммоль/л в час (третий этап, п. 8). */
     INSULIN("insulin"),
     /** Антипсихотик (галоперидол): сила 0–1 — насколько приглушены галлюцинации RP Psyche; он же понемногу поднимает рассудок. */
-    ANTIPSYCHOTIC("antipsychotic");
+    ANTIPSYCHOTIC("antipsychotic"),
+    /** Снотворное (нитразепам): действует сразу после приёма, пока в крови; сон — RP Needs через RP Core. */
+    HYPNOTIC("hypnotic");
 
     public static final DrugEffect[] VALUES = values();
 

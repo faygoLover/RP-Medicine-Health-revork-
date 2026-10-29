@@ -213,6 +213,8 @@
   "item.rpmedicine.naloxone.desc": "Укол: сразу снимает действие опиатов — и обезболивание, и угнетение дыхания. Медицина 4+.",
   "item.rpmedicine.naloxone.label": "0,4 мг/мл",
   "item.rpmedicine.naloxone.what": "Шприц-ручка с налоксоном, на 4 дозы.",
+  "item.rpmedicine.nitrazepam": "Нитразепам",
+  "item.rpmedicine.nitrazepam.desc": "Таблетки снотворного: действуют сразу, пока в крови. Уснуть можно в любой момент, сон крепкий. Не больше 2 за 8 часов. Дать другому — медицина 2+.",
   "item.rpmedicine.norepinephrine": "Норадреналин",
   "item.rpmedicine.norepinephrine.desc": "Капельница: поднимает давление на 20 минут. Пациент на месте. Медицина 6+.",
   "item.rpmedicine.norepinephrine.label": "1 мг/мл, в капельницу",
@@ -1160,6 +1162,9 @@
   "rpmedicine.scanner.no_permission": "Сканер работает только у ГМа",
   "rpmedicine.search.curios": "Снаряжение",
   "rpmedicine.search.title": "Обыск: %s",
+  "rpmedicine.sense.numb_arm": "Затекла рука",
+  "rpmedicine.sense.numb_back": "Затекла спина",
+  "rpmedicine.sense.numb_leg": "Затекла нога",
   "rpmedicine.settings.aim_sway": "Дрожь прицела",
   "rpmedicine.settings.blood_loss_tunnel": "Сужение обзора",
   "rpmedicine.settings.breathing_volume": "Громкость дыхания: %s",
@@ -1484,6 +1489,5 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Сосуд пересечён",
   "subtitles.rpmedicine.tourniquet": "Жгут",
   "subtitles.rpmedicine.vomit": "Рвота",
-  "subtitles.rpmedicine.wake_up": "Приходит в себя",
-  "rpmedicine.msg.numb": "Затекло — отлежал что-то во сне"
+  "subtitles.rpmedicine.wake_up": "Приходит в себя"
 }

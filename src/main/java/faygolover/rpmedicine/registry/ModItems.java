@@ -95,6 +95,7 @@ public final class ModItems {
     public static final RegistryObject<Item> PARACETAMOL = pills("paracetamol");
     public static final RegistryObject<Item> IBUPROFEN = pills("ibuprofen");
     public static final RegistryObject<Item> HALOPERIDOL = pills("haloperidol");
+    public static final RegistryObject<Item> NITRAZEPAM = pills("nitrazepam");
     public static final RegistryObject<Item> KETOROLAC = pen("ketorolac");
     public static final RegistryObject<Item> TRAMADOL = pills("tramadol");
     public static final RegistryObject<Item> NALOXONE = pen("naloxone");
@@ -242,7 +243,7 @@ public final class ModItems {
             "chlorhexidine_hands", "chlorhexidine_skin", "chlorhexidine_concentrate",
             "antibiotic_ointment", "lr_vaseline", "suture_kit", "scissors", "splint",
             "decompression_needle", "airway", "ambu_bag", "laryngoscope", "endotracheal_tube", "defibrillator", "ammonia", "inhaler",
-            "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine", "haloperidol",
+            "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine", "haloperidol", "nitrazepam",
             "glucose_tablets", "cyanide_capsule",
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
             "propofol", "insulin", "syringe", "filled_syringe", "dirty_syringe", "used_pen",

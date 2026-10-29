@@ -74,6 +74,7 @@
     "rpmedicine:ketamine",
     "rpmedicine:propofol",
     "rpmedicine:haloperidol",
+    "rpmedicine:nitrazepam",
     "rpmedicine:blood_sample",
     "rpmedicine:filled_syringe",
     "rpmedicine:dirty_syringe",

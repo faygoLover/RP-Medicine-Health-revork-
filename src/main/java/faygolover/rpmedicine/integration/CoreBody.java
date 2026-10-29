@@ -161,6 +161,39 @@ public final class CoreBody implements BodyProvider {
 
     /** Ощущение от другого мода — показать так же, как свои жалобы (в их ряду над панелью). */
     @Override
+    public double sleepAid(Player player) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return 0;
+        double sum = 0;
+        // Снотворное действует сразу после приёма: считаем и то, что ещё всасывается.
+        for (var l : m.drugLevels.values()) {
+            if (l.drug == null) continue;
+            boolean hypnotic = false;
+            for (var d : l.drug.effects()) if (d.effect() == faygolover.rpmedicine.core.DrugEffect.HYPNOTIC) hypnotic = true;
+            double level = l.plasma + l.depot;
+            if (hypnotic && level >= l.drug.kinetics().minLevel()) sum += level;
+        }
+        return sum;
+    }
+
+    @Override
+    public boolean inHospitalBed(Player player) {
+        return faygolover.rpmedicine.hospital.BedPose.onBed(player);
+    }
+
+    @Override
+    public double pain(Player player) {
+        MedicalState m = Medical.state(player);
+        return m == null ? 0 : m.pain;
+    }
+
+    @Override
+    public double sedation(Player player) {
+        MedicalState m = Medical.state(player);
+        return m == null ? 0 : m.effect(faygolover.rpmedicine.core.DrugEffect.SEDATION);
+    }
+
+    @Override
     public boolean sensation(Player player, String key) {
         if (key == null || key.isEmpty()) return false;
         long until = System.currentTimeMillis() + (long) (MedicalSettings.get().externalSensationSeconds * 1000);

@@ -1,0 +1,45 @@
+{
+  "items": [
+    "rpmedicine:nitrazepam"
+  ],
+  "form": "pill",
+  "min_level": 2,
+  "substance": {
+    "id": "benzo",
+    "amount": 0.5
+  },
+  "effects": [
+    {
+      "effect": "hypnotic",
+      "strength": 1.0,
+      "delay": 0,
+      "duration": 7200
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 8
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "sedation",
+        "strength": 70,
+        "delay": 0,
+        "duration": 2400
+      },
+      {
+        "effect": "resp_depression",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 2400
+      }
+    ],
+    "arrest_chance": 0.05
+  },
+  "kinetics": {
+    "mg_per_dose": 5,
+    "half_life_minutes": 30,
+    "min_level": 0.5
+  }
+}
