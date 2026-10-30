@@ -73,12 +73,22 @@ public class MedCartEntity extends Entity {
 
     public MedCartEntity(EntityType<? extends MedCartEntity> type, Level level) {
         super(type, level);
-        setMaxUpStep(1.0f);
+        setMaxUpStep(0.4f);
     }
 
     /** Каталка (лежат), иначе кресло (сидят). */
     public boolean lying() {
         return getType() == ModEntities.STRETCHER.get();
+    }
+
+    /** Каталка на ложе: игрок стоит у головного торца, тело — к ногам (камера у головы, {@code DownedPose}). */
+    public static final double HEAD_OFFSET = 0.9;
+
+    /** Уступ, на который заезжает: каталка и само кресло — низкий, кресло за ручками — повыше (конфиг). */
+    private float stepHeight(boolean pushed) {
+        if (!ServerConfig.SPEC.isLoaded()) return pushed && !lying() ? 0.6f : 0.4f;
+        double v = pushed && !lying() ? ServerConfig.CART_WHEELCHAIR_PUSHED_STEP.get() : ServerConfig.CART_STEP.get();
+        return (float) v;
     }
 
     /** Расстояние от везущего до середины: за ручки кресла — 1 блок, каталка длиной 2 — полтора. */
@@ -108,6 +118,7 @@ public class MedCartEntity extends Entity {
             release();
             pusher = null;
         }
+        setMaxUpStep(stepHeight(pusher != null));
         if (pusher != null) {
             lerpSteps = 0;
             followPusher(pusher);
@@ -193,9 +204,10 @@ public class MedCartEntity extends Entity {
     @Override
     protected void positionRider(Entity e, MoveFunction f) {
         if (!hasPassenger(e)) return;
-        // Сиденье кресла чуть впереди середины (0,16) на высоте 0,62; ложе каталки — на высоте 1.
+        // Сиденье кресла чуть впереди середины (0,16) на высоте 0,62; ложе каталки — на высоте 1, игрок — у изголовья
+        // (тело лежит к ногам, камера у головы).
         Vec3 fwd = Vec3.directionFromRotation(0, getYRot());
-        double off = lying() ? 0 : 0.16;
+        double off = lying() ? -HEAD_OFFSET : 0.16;
         f.accept(e, getX() + fwd.x * off, getY() + (lying() ? 0.97 : -0.07), getZ() + fwd.z * off);
         if (e instanceof LivingEntity le) le.setYBodyRot(getYRot());
     }

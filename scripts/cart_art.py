@@ -16,7 +16,7 @@ ROOT = os.path.join(HERE, "..", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", "rpmedicine")
 DATA = os.path.join(ROOT, "data", "rpmedicine")
 MODS = [os.path.join(os.environ.get("APPDATA", ""), "ElyPrismLauncher", "instances", i, "minecraft", "mods")
-        for i in ("S5_review", "DEPARTMENT_s5_client")]
+        for i in ("DEP_S5_rev", "S5_review", "DEPARTMENT_s5_client")]
 
 
 def write(path, obj):
@@ -44,12 +44,53 @@ def carts():
         for name in ("wheelchair", "stretcher"):
             m = json.loads(z.read(f"assets/doomsday_decoration/models/custom/{name}.json"))
             m.pop("credit", None)
+            if name == "stretcher":
+                mirror_stretcher_legs(m)
             m["textures"] = {"0": f"rpmedicine:block/{name}", "particle": f"rpmedicine:block/{name}"}
             write(os.path.join(ASSETS, "models", "entity", f"{name}.json"), m)
             os.makedirs(os.path.join(ASSETS, "textures", "block"), exist_ok=True)
             with open(os.path.join(ASSETS, "textures", "block", f"{name}.png"), "wb") as f:
                 f.write(z.read(f"assets/doomsday_decoration/textures/block/{name}.png"))
             write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": f"rpmedicine:entity/{name}"})
+
+
+def mirror_stretcher_legs(m):
+    """Опоры каталки зеркально (30.10): у Doomsday обе пары стоек с колёсами и раскосами смотрят в одну сторону.
+    Передняя пара (z < 16, ниже рамы) заменяется зеркалом задней относительно середины z = 16. Повторный запуск
+    ничего не меняет."""
+    def centre_z(e):
+        return (e["from"][2] + e["to"][2]) / 2
+
+    def leg(e):
+        return e["to"][1] <= 10.5
+
+    def mirror(e):
+        e = json.loads(json.dumps(e))
+        e["from"][2], e["to"][2] = 32 - e["to"][2], 32 - e["from"][2]
+        r = e.get("rotation")
+        if r:
+            r["origin"][2] = 32 - r["origin"][2]
+            if r["axis"] in ("x", "y"):
+                r["angle"] = -r["angle"]
+        f = e.get("faces", {})
+        if "north" in f or "south" in f:
+            f["north"], f["south"] = f.get("south"), f.get("north")
+            for k in ("north", "south"):
+                if f[k] is None:
+                    del f[k]
+        for k in ("east", "west"):
+            if k in f:
+                u = f[k]["uv"]
+                f[k]["uv"] = [u[2], u[1], u[0], u[3]]
+        for k in ("up", "down"):
+            if k in f:
+                u = f[k]["uv"]
+                f[k]["uv"] = [u[0], u[3], u[2], u[1]]
+        return e
+
+    keep = [e for e in m["elements"] if not (leg(e) and centre_z(e) < 16)]
+    back = [e for e in keep if leg(e) and centre_z(e) >= 16]
+    m["elements"] = keep + [mirror(e) for e in back]
 
 
 def sound():
@@ -121,6 +162,12 @@ def lamp():
 
 def main():
     carts()
+    # Без jar — поправить уже лежащую модель.
+    path = os.path.join(ASSETS, "models", "entity", "stretcher.json")
+    with open(path, encoding="utf-8") as f:
+        m = json.load(f)
+    mirror_stretcher_legs(m)
+    write(path, m)
     sound()
     lamp()
 

@@ -37,6 +37,11 @@ public final class DownedPose {
     private static final long RISE_MS = 500;
     /** Середина тела — в точке игрока, как у тела офлайн-игрока и у хитбокса сервера. */
     private static final double HALF_BODY = 0.9;
+    /** На каталке игрок стоит у изголовья (камера у головы): тело сдвигаем к ногам на всю длину. */
+    private static double bodyShift(Player p) {
+        return p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()
+                ? HALF_BODY + faygolover.rpmedicine.entity.MedCartEntity.HEAD_OFFSET : HALF_BODY;
+    }
     /** Подъём над землёй, чтобы спина не уходила в блок. */
     private static final double LIFT = 0.14;
 
@@ -61,6 +66,8 @@ public final class DownedPose {
     private static final Map<Integer, float[]> SAVED = new HashMap<>();
     /** Сдвиг и поворот, которые применили к модели (для ника — снять их обратно). */
     private static final Map<Integer, Object[]> APPLIED = new HashMap<>();
+    /** Каталка, спрятанная на время отрисовки (см. {@link #hideVehicle}). */
+    private static final Map<Integer, net.minecraft.world.entity.Entity> HIDDEN_VEHICLE = new HashMap<>();
 
     /** Лежит ли игрок на этом клиенте: лежачий или на койке (на койке — вдоль неё). */
     public static boolean isDowned(Player p) {
@@ -83,6 +90,11 @@ public final class DownedPose {
     /** Каждый тик клиента: начать падение или подъём, обновить размеры. */
     public static void tick(Minecraft mc) {
         if (mc.level == null) return;
+        // Отрисовку отменили после нашего Pre (Post не пришёл) — каталку вернуть.
+        if (!HIDDEN_VEHICLE.isEmpty())
+            for (Integer id : new java.util.ArrayList<>(HIDDEN_VEHICLE.keySet()))
+                if (mc.level.getEntity(id) instanceof Player hp) restoreVehicle(hp);
+                else HIDDEN_VEHICLE.remove(id);
         long now = System.currentTimeMillis();
         for (Player p : mc.level.players()) {
             boolean d = isDowned(p);
@@ -94,6 +106,13 @@ public final class DownedPose {
                 n.down = true;
                 n.startMs = now;
                 STATES.put(p.getId(), n);
+                // Лёг на каталку — смотрит в потолок, вдоль неё.
+                if (p == mc.player && p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()) {
+                    p.setYRot(c.getYRot());
+                    p.yRotO = p.getYRot();
+                    p.setXRot(-90f);
+                    p.xRotO = -90f;
+                }
                 p.refreshDimensions();
             } else if (!d && s != null && s.down) {
                 s.from = s.progress(now);
@@ -115,6 +134,7 @@ public final class DownedPose {
         STATES.clear();
         SAVED.clear();
         APPLIED.clear();
+        HIDDEN_VEHICLE.clear();
     }
 
     /** Лежачий на клиенте низкий, глаза у земли. */
@@ -142,7 +162,11 @@ public final class DownedPose {
         Float dragged = CarryPose.draggedYaw(p, e.getPartialTick());
         if (dragged != null) s.yaw = dragged;
         // На каталке — вдоль неё.
-        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) s.yaw = c.getViewYRot(e.getPartialTick());
+        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) {
+            s.yaw = c.getViewYRot(e.getPartialTick());
+            if (c.lying()) hideVehicle(p);
+        }
+        double shift = bodyShift(p);
 
         // Тело не крутится вслед за взглядом лежачего; голова лежит ровно.
         SAVED.put(p.getId(), new float[]{p.yBodyRot, p.yBodyRotO, p.yHeadRot, p.yHeadRotO, p.getXRot(), p.xRotO});
@@ -157,12 +181,12 @@ public final class DownedPose {
         double fx = -Math.sin(y), fz = Math.cos(y);
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
-        float tx = (float) (fx * HALF_BODY * pr), ty = (float) (LIFT * pr), tz = (float) (fz * HALF_BODY * pr);
+        float tx = (float) (fx * shift * pr), ty = (float) (LIFT * pr), tz = (float) (fz * shift * pr);
         ps.translate(tx, ty, tz);
         // Поворот вокруг оси «влево-вправо» тела на −90°: верх тела уходит назад.
         Quaternionf q = new Quaternionf().rotationAxis((float) Math.toRadians(-90.0 * pr), (float) Math.cos(y), 0f, (float) Math.sin(y));
         ps.mulPose(q);
-        APPLIED.put(p.getId(), new Object[]{new org.joml.Vector3f(tx, ty, tz), q, pr});
+        APPLIED.put(p.getId(), new Object[]{new org.joml.Vector3f(tx, ty, tz), q, pr, shift});
     }
 
     /**
@@ -187,7 +211,8 @@ public final class DownedPose {
         // Над серединой лежащего тела, чуть выше груди.
         float pr = (Float) ap[2];
         double y = Math.toRadians(STATES.containsKey(p.getId()) ? STATES.get(p.getId()).yaw : p.yBodyRot);
-        ps.translate(-Math.sin(y) * HALF_BODY * pr, 0.75 + (1 - pr) * 1.3, Math.cos(y) * HALF_BODY * pr);
+        double shift = (Double) ap[3];
+        ps.translate(-Math.sin(y) * shift * pr, 0.75 + (1 - pr) * 1.3, Math.cos(y) * shift * pr);
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         ps.scale(-0.025f, -0.025f, 0.025f);
         var font = mc.font;
@@ -204,6 +229,7 @@ public final class DownedPose {
     @SubscribeEvent
     public static void onRenderPost(RenderPlayerEvent.Post e) {
         APPLIED.remove(e.getEntity().getId());
+        restoreVehicle(e.getEntity());
         float[] r = SAVED.remove(e.getEntity().getId());
         if (r == null) return;
         Player p = e.getEntity();
@@ -214,6 +240,38 @@ public final class DownedPose {
         p.setXRot(r[4]);
         p.xRotO = r[5];
         e.getPoseStack().popPose();
+    }
+
+    private static java.lang.reflect.Field vehicleField;
+    private static boolean vehicleFailed;
+
+    /**
+     * Ресурспак FA+Player (EMF) сажает модель, пока {@code isPassenger()}, — на каталке ноги задирались вверх, руки
+     * вперёд. На время отрисовки (Pre → Post) клиентская ссылка на транспорт снимается, потом возвращается.
+     */
+    private static void hideVehicle(Player p) {
+        if (vehicleFailed) return;
+        try {
+            if (vehicleField == null)
+                vehicleField = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.Entity.class, "f_19824_");
+            net.minecraft.world.entity.Entity v = (net.minecraft.world.entity.Entity) vehicleField.get(p);
+            if (v == null) return;
+            HIDDEN_VEHICLE.put(p.getId(), v);
+            vehicleField.set(p, null);
+        } catch (Exception ex) {
+            vehicleFailed = true;
+            RpMedicine.LOGGER.warn("RP Medicine: не удалось снять каталку на время отрисовки: {}", ex.toString());
+        }
+    }
+
+    private static void restoreVehicle(Player p) {
+        net.minecraft.world.entity.Entity v = HIDDEN_VEHICLE.remove(p.getId());
+        if (v == null) return;
+        try {
+            if (vehicleField.get(p) == null) vehicleField.set(p, v);
+        } catch (Exception ex) {
+            RpMedicine.LOGGER.warn("RP Medicine: не удалось вернуть каталку после отрисовки: {}", ex.toString());
+        }
     }
 
     private static java.lang.reflect.Field swimAmount, swimAmountO;
