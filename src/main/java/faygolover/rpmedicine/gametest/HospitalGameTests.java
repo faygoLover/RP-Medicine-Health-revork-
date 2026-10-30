@@ -585,7 +585,7 @@ public final class HospitalGameTests {
         h.assertFalse(m.nutritionKnown, "без мода питания нутриенты неизвестны");
         // /rptime … food: ванильная сытость за 3 часа.
         p.getFoodData().setFoodLevel(20);
-        h.assertTrue(MedicalGameTests.command(h, "rptime skip 3h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
+        h.assertTrue(MedicalGameTests.command(h, "rptime player add " + p.getGameProfile().getName() + " " + rpFor(3)) == 1, "команда rptime");
         h.assertTrue(p.getFoodData().getFoodLevel() == 20 - (int) Math.round(s.foodLossPerHour * 3), "сытость снята, было " + p.getFoodData().getFoodLevel());
         StepInput in2 = new StepInput(0.5);
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), in2, 0);
@@ -598,6 +598,11 @@ public final class HospitalGameTests {
                 "офлайн-прокрутка снята при входе, сытость " + p.getFoodData().getFoodLevel());
         remove(h, p);
         h.succeed();
+    }
+
+    /** Длительность RP для {@code /rptime player add}, равная {@code realHours} реальных часов (по длине RP-суток). */
+    static String rpFor(double realHours) {
+        return Math.round(realHours * 3600 * 86400 / faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds() / 60) + "m";
     }
 
     /** С RP Culinary: вода, нутриенты, вес — от него; вес, выставленный в Medicine, уходит к нему; рвота пустит желудок. */
@@ -615,7 +620,7 @@ public final class HospitalGameTests {
         h.assertTrue(Math.abs(n.weightKg(p) - 92) < 1e-6 && Math.abs(m.weightKg - 92) < 1e-6, "вес 92 и там, и там: " + n.weightKg(p));
         // /rptime … food — прокрутка Кулинарии (её собственная).
         double sat = n.satiety(p);
-        h.assertTrue(MedicalGameTests.command(h, "rptime skip 2h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
+        h.assertTrue(MedicalGameTests.command(h, "rptime player add " + p.getGameProfile().getName() + " " + rpFor(2)) == 1, "команда rptime");
         h.assertTrue(n.satiety(p) < sat, "rptime — голоднее: " + n.satiety(p));
         // Рвота: вода уходит через Кулинарию.
         double w = n.hydration(p);
@@ -643,7 +648,7 @@ public final class HospitalGameTests {
         StepInput in = new StepInput(3600);
         faygolover.rpmedicine.server.SurvivalService.prepareStep(p, data(p), in, 0);
         h.assertTrue(m.thirst == 100 && in.hydration == 1.0, "своя жажда не убывает, вода из LSO");
-        h.assertTrue(MedicalGameTests.command(h, "rptime skip 2h " + p.getGameProfile().getName() + " food") == 1, "команда rptime");
+        h.assertTrue(MedicalGameTests.command(h, "rptime player add " + p.getGameProfile().getName() + " " + rpFor(2)) == 1, "команда rptime");
         int expected = 20 - (int) Math.round(s.lsoThirstLossPerHour * 2);
         double h20 = faygolover.rpmedicine.integration.lso.LsoCompat.hydration(p) * 20;
         h.assertTrue(Math.abs(h20 - expected) < 1e-6, "вода LSO снята, было " + h20);
