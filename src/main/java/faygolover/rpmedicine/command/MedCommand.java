@@ -54,6 +54,12 @@ public final class MedCommand {
             Arrays.stream(BodyPart.VALUES).map(p -> p.id), b);
     private static final SuggestionProvider<CommandSourceStack> PARTS_ALL = (c, b) -> SharedSuggestionProvider.suggest(
             java.util.stream.Stream.concat(Arrays.stream(BodyPart.VALUES).map(p -> p.id), java.util.stream.Stream.of("all")), b);
+    /** Что лечить в части по отдельности: номер раны или вид повреждения (Ж14). */
+    private static final java.util.List<String> HEAL_KINDS = java.util.List.of("fracture", "dislocation", "arterial", "internal",
+            "bullets", "fragments", "infection", "necrosis", "ischemia");
+    private static final SuggestionProvider<CommandSourceStack> HEAL_WHAT = (c, b) -> SharedSuggestionProvider.suggest(
+            java.util.stream.Stream.concat(java.util.stream.Stream.of("1", "2", "3"), HEAL_KINDS.stream()), b);
+    private static final SimpleCommandExceptionType BAD_WHAT = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.bad_heal_what"));
     private static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> SharedSuggestionProvider.suggest(
             Arrays.stream(WoundType.VALUES).map(t -> t.id), b);
 
@@ -117,7 +123,10 @@ public final class MedCommand {
         root.then(op("heal").then(Commands.argument("targets", EntityArgument.entities())
                 .executes(c -> heal(c, "all"))
                 .then(Commands.argument("part", StringArgumentType.word()).suggests(PARTS_ALL)
-                        .executes(c -> heal(c, StringArgumentType.getString(c, "part"))))));
+                        .executes(c -> heal(c, StringArgumentType.getString(c, "part")))
+                        // Одно повреждение части (Ж14): рана по номеру из inspect (#1, #2…) или перелом, пули и т. п.
+                        .then(Commands.argument("what", StringArgumentType.word()).suggests(HEAL_WHAT)
+                                .executes(c -> healOne(c, StringArgumentType.getString(c, "part"), StringArgumentType.getString(c, "what")))))));
         root.then(op("revive").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::revive)));
         root.then(op("kill").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::kill)));
         root.then(op("set").then(Commands.argument("targets", EntityArgument.entities())
@@ -349,6 +358,93 @@ public final class MedCommand {
             c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.healed", t.getDisplayName(), partId), true);
         }
         return n;
+    }
+
+    /** Вылечить одно повреждение части: рану по номеру (как в inspect) или перелом, вывих, артерию, пули… (Ж14). */
+    private static int healOne(CommandContext<CommandSourceStack> c, String partId, String what) throws CommandSyntaxException {
+        BodyPart part = BodyPart.byId(partId).orElseThrow(() -> BAD_PART.create());
+        Integer num = null;
+        try {
+            num = Integer.parseInt(what);
+        } catch (NumberFormatException ignored) {
+            if (!HEAL_KINDS.contains(what)) throw BAD_WHAT.create();
+        }
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            faygolover.rpmedicine.core.BodyPartState ps = m.part(part);
+            boolean done;
+            if (num != null) {
+                done = num >= 1 && num <= ps.wounds.size();
+                if (done) ps.wounds.remove(num - 1);
+            } else {
+                done = healKind(ps, what);
+            }
+            if (!done) {
+                c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.heal_nothing", t.getDisplayName(), partId, what));
+                continue;
+            }
+            Medical.changed(t);
+            n++;
+            c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.healed", t.getDisplayName(), partId + " " + what), true);
+        }
+        return n;
+    }
+
+    /** Убрать из части один вид повреждения; false — его не было. */
+    private static boolean healKind(faygolover.rpmedicine.core.BodyPartState ps, String what) {
+        switch (what) {
+            case "fracture" -> {
+                boolean had = ps.hasFracture();
+                ps.fracture = faygolover.rpmedicine.core.BodyPartState.Fracture.NONE;
+                ps.splint = false;
+                ps.fractureHeal = 0;
+                return had;
+            }
+            case "dislocation" -> {
+                boolean had = ps.dislocated;
+                ps.dislocated = false;
+                return had;
+            }
+            case "arterial" -> {
+                boolean had = ps.arterial;
+                ps.arterial = false;
+                return had;
+            }
+            case "internal" -> {
+                boolean had = ps.internalBleed > 0;
+                ps.internalBleed = 0;
+                return had;
+            }
+            case "bullets", "fragments" -> {
+                boolean bullets = what.equals("bullets");
+                boolean had = bullets ? ps.bullets > 0 : ps.fragments > 0;
+                if (bullets) ps.bullets = 0;
+                else ps.fragments = 0;
+                if (ps.bullets == 0 && ps.fragments == 0) ps.foreignBodySeconds = 0;
+                return had;
+            }
+            case "infection" -> {
+                boolean had = false;
+                for (faygolover.rpmedicine.core.Wound w : ps.wounds) {
+                    had |= w.isInfected() || w.infection > 0;
+                    w.infection = 0;
+                    w.infectionTimer = 0;
+                    w.infectionStage = faygolover.rpmedicine.core.Wound.Infection.CLEAN;
+                }
+                return had;
+            }
+            case "necrosis" -> {
+                boolean had = ps.necrosis > 0;
+                ps.necrosis = 0;
+                return had;
+            }
+            default -> {
+                boolean had = ps.ischemia > 0;
+                ps.ischemia = 0;
+                return had;
+            }
+        }
     }
 
     private static int revive(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

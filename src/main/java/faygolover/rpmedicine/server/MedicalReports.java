@@ -221,8 +221,11 @@ public final class MedicalReports {
             MutableComponent c = Component.literal(" ▪ ").withStyle(ChatFormatting.DARK_GRAY)
                     .append(Component.translatable(ps.part.translationKey()).withStyle(ChatFormatting.AQUA))
                     .append(Component.literal(f(" %.0f", integ)).withStyle(integ <= 0 ? ChatFormatting.DARK_GRAY : low(integ, 80, 50, 25)));
+            int num = 0;
             for (Wound w : ps.wounds) {
                 c.append(Component.literal(" │ ").withStyle(ChatFormatting.DARK_GRAY));
+                // Номер — для /rpmedicine heal <игрок> <часть> <номер> (Ж14).
+                c.append(Component.literal("#" + ++num + " ").withStyle(ChatFormatting.DARK_GRAY));
                 c.append(Component.literal(f("%s %.0f", w.type.id, w.severity)).withStyle(ChatFormatting.WHITE));
                 double b = w.bleed(s);
                 if (b > 0.5) c.append(Component.literal(f(" ●%.0f", b)).withStyle(high(b, 30, 150, 300)));
