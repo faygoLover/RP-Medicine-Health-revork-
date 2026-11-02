@@ -152,8 +152,15 @@ public final class ClientEvents {
     /** Смотрит на монитор показателей — запрашивать цифры, пока смотрит (п. 2.3 ТЗ второго этапа). */
     private static void updateMonitor(Minecraft mc, SelfView v) {
         ClientState.lookingAtMonitor = false;
-        if (v.isDown() || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr)
-                || bhr.getType() != HitResult.Type.BLOCK) return;
+        if (v.isDown()) return;
+        HitResult hr = mc.hitResult;
+        // На столе лежит человек и закрывает его собой (Ж16): ищем блок за ним, сквозь сущности.
+        if (hr instanceof EntityHitResult) {
+            var eye = mc.player.getEyePosition();
+            hr = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(mc.player.getLookAngle().scale(8)),
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+        }
+        if (!(hr instanceof net.minecraft.world.phys.BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) return;
         var pos = bhr.getBlockPos();
         var looked = mc.level.getBlockState(pos);
         // Операционный стол — сам себе монитор (третий этап).
@@ -179,7 +186,8 @@ public final class ClientEvents {
         Entity best = null;
         double bestDist = Double.MAX_VALUE;
         for (Entity e : mc.level.getEntities(p, p.getBoundingBox().inflate(maxDist), x -> x instanceof Player || x instanceof BodyStubEntity)) {
-            var hit = e.getBoundingBox().inflate(0.3).clip(eye, end);
+            net.minecraft.world.phys.AABB bed = bedBox(e);
+            var hit = (bed != null ? bed : e.getBoundingBox().inflate(0.3)).clip(eye, end);
             if (hit.isPresent()) {
                 double d = hit.get().distanceToSqr(eye);
                 if (d < bestDist) {
@@ -189,6 +197,55 @@ public final class ClientEvents {
             }
         }
         return best;
+    }
+
+    /**
+     * Лежащий на койке или столе — рамка вдоль тела, а не квадрат 0,6 у его середины (Ж7): тело нарисовано
+     * от головы до ног над всей койкой. Сам хитбокс игрока квадратный (так устроена ваниль), поэтому прицел по
+     * этой рамке ищем сами — для панели, подсказок и ПКМ/ЛКМ ({@link #onClickInput}).
+     */
+    @Nullable
+    static net.minecraft.world.phys.AABB bedBox(Entity e) {
+        if (!(e instanceof Player p) || !BedPose.CLIENT_ON_BED.contains(p.getId())) return null;
+        double a = Math.toRadians(faygolover.rpmedicine.client.render.DownedPose.lyingYaw(p));
+        double fx = Math.abs(Math.sin(a)), fz = Math.abs(Math.cos(a));
+        double half = 0.95, side = 0.35;
+        double ex = fx * half + fz * side, ez = fz * half + fx * side;
+        return new net.minecraft.world.phys.AABB(p.getX() - ex, p.getY(), p.getZ() - ez, p.getX() + ex, p.getY() + 0.7, p.getZ() + ez);
+    }
+
+    /**
+     * ПКМ и ЛКМ: прицел на койке, где лежит человек, — значит, по нему (Ж7). Подменяем результат прицела до того,
+     * как ваниль решит, по чему кликнули: дальше обычный клик по сущности, как если бы попали в хитбокс.
+     */
+    @SubscribeEvent
+    public static void onClickInput(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        if (!e.isUseItem() && !e.isAttack()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.gameMode == null || mc.hitResult instanceof EntityHitResult
+                || BedPose.CLIENT_ON_BED.isEmpty()) return;
+        var eye = mc.player.getEyePosition();
+        double reach = mc.gameMode.getPickRange();
+        double limit = mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS
+                ? mc.hitResult.getLocation().distanceTo(eye) + 0.05 : reach;
+        var end = eye.add(mc.player.getLookAngle().scale(reach));
+        Player best = null;
+        net.minecraft.world.phys.Vec3 at = null;
+        double bestDist = limit * limit;
+        for (Player p : mc.level.players()) {
+            if (p == mc.player) continue;
+            net.minecraft.world.phys.AABB box = bedBox(p);
+            if (box == null) continue;
+            var hit = box.clip(eye, end);
+            if (hit.isPresent() && hit.get().distanceToSqr(eye) <= bestDist) {
+                bestDist = hit.get().distanceToSqr(eye);
+                best = p;
+                at = hit.get();
+            }
+        }
+        if (best == null) return;
+        mc.hitResult = new EntityHitResult(best, at);
+        mc.crosshairPickEntity = best;
     }
 
     /** Каждый кадр: плавная сила постэффекта. */

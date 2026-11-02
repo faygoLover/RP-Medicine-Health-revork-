@@ -52,6 +52,7 @@ public final class ModSetup {
 
     public static void registerForgeListeners(IEventBus bus) {
         // Урон и смерть
+        bus.addListener(DamageHandler::onAttack);
         bus.addListener(EventPriority.LOWEST, DamageHandler::onHurt);
         bus.addListener(DamageHandler::onHeal);
         bus.addListener(EventPriority.HIGH, DamageHandler::onDeath);
@@ -117,6 +118,8 @@ public final class ModSetup {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) return;
         PatientTicker.tickPlayer(sp);
         CarryService.tickCarrier(sp);
+        // Тащат, везут, лежит на койке или столе — эмоции Emotecraft снимаются (Ж6).
+        if (sp.tickCount % 5 == 0 && Medical.placedByOthers(sp)) faygolover.rpmedicine.integration.EmoteCompat.stop(sp);
         MedicalData d = Medical.data(sp);
         if (d != null) HospitalService.tickPlayer(sp, d);
         faygolover.rpmedicine.server.GuideBook.tick(sp);

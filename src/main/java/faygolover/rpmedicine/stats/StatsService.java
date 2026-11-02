@@ -53,6 +53,8 @@ public final class StatsService {
 
     public static void injury(Entity patient, String profile, @Nullable BodyPart part, @Nullable Entity source, double severity) {
         if (patient.getServer() == null || uuid(patient) == null) return;
+        // Без раны (удушье, утопление — только кислород) в журнал не пишем: 01.11 таких было 886 за день (G3).
+        if (severity < 0.05) return;
         JsonObject o = new JsonObject();
         who("patient", patient, o);
         o.addProperty("profile", profile);

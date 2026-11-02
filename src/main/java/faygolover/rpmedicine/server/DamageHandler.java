@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -52,6 +53,16 @@ public final class DamageHandler {
 
     static boolean isAnomalyTrueDeath(DamageSource src) {
         return MedicalSettings.get().anomalyTrueDeath && src.is(TRUE_DEATH);
+    }
+
+    /**
+     * Удушье в стене у того, кого везут, тащат или уложили, — отменить до ванильного урона: иначе модель краснеет
+     * и звучит удар, хотя травм нет (G3, Ж5 — каталка и кресло в дверях, 621 запись за 5 минут в журнале).
+     */
+    public static void onAttack(LivingAttackEvent event) {
+        LivingEntity e = event.getEntity();
+        if (e.level().isClientSide || !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) return;
+        if (Medical.isPatient(e) && Medical.placedByOthers(e)) event.setCanceled(true);
     }
 
     public static void onHurt(LivingHurtEvent event) {

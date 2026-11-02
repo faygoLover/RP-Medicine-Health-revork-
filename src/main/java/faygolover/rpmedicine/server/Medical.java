@@ -49,6 +49,17 @@ public final class Medical {
         }
     }
 
+    /**
+     * Человека ставит на место не он сам, а мод: везут в кресле или на каталке, тащат волоком, лежит на койке.
+     * Его тело при этом может пройти сквозь край блока (дверная рама, перемычка) — это не удушье (G3, Ж5).
+     */
+    public static boolean placedByOthers(@Nullable Entity e) {
+        if (e == null) return false;
+        if (e.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity || CarryService.isCarried(e)) return true;
+        MedicalData d = e instanceof Player p ? data(p) : null;
+        return d != null && d.bedPos != null;
+    }
+
     /** Лежит ли человек. Заглушка — тело офлайн-игрока — всегда считается лежачей. */
     public static boolean isDown(@Nullable Entity e) {
         if (e instanceof BodyStubEntity) return true;

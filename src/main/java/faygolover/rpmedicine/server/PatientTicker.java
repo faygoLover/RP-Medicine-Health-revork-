@@ -76,7 +76,7 @@ public final class PatientTicker {
         in.sprintSeconds = d.sprintTicks / 20.0;
         in.jumps = d.jumps;
         in.distance = d.distance;
-        in.suffocating = sp.getAirSupply() <= 0 && (sp.isEyeInFluid(FluidTags.WATER) || sp.isInWall());
+        in.suffocating = sp.getAirSupply() <= 0 && (sp.isEyeInFluid(FluidTags.WATER) || sp.isInWall() && !Medical.placedByOthers(sp));
         in.still = d.distance < 0.05 * step || m.isDown();
         in.withering = sp.hasEffect(net.minecraft.world.effect.MobEffects.WITHER);
         HospitalService.applyConditions(d, in, s);
