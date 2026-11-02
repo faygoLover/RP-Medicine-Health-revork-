@@ -45,7 +45,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onOverlays(RegisterGuiOverlaysEvent e) {
         e.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "effects", ScreenEffects::render);
-        e.registerAboveAll("hud", MedicalHud::render);
     }
 
     @SubscribeEvent

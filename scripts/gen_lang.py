@@ -204,6 +204,7 @@ for k, ru, en in [
  ("rpmedicine.hud.element.silhouette", "Силуэт", "Silhouette"), ("rpmedicine.hud.element.status", "Значки", "Status"),
  ("rpmedicine.hud.element.progress", "Прогресс", "Progress"), ("rpmedicine.hud.element.knockdown_timer", "Нокдаун", "Knockdown"),
  ("rpmedicine.hud.element.hover", "Осмотр при наведении", "Hover info"),
+ ("rpmedicine.hud.element.sensations", "Ощущения тела", "Body sensations"),
  ("rpmedicine.panel.title", "Осмотр", "Examination"), ("rpmedicine.panel.self", "Осмотр себя", "Examining yourself"),
  ("rpmedicine.panel.other", "Осмотр: %s", "Examining: %s"), ("rpmedicine.panel.loading", "…", "…"),
  ("rpmedicine.panel.pick_part", "Нажмите на часть тела", "Click a body part"), ("rpmedicine.panel.general", "Общее", "General"),

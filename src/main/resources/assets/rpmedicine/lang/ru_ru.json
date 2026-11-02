@@ -686,6 +686,7 @@
   "rpmedicine.hud.element.knockdown_timer": "Нокдаун",
   "rpmedicine.hud.element.monitor": "Монитор",
   "rpmedicine.hud.element.progress": "Прогресс",
+  "rpmedicine.hud.element.sensations": "Ощущения тела",
   "rpmedicine.hud.element.silhouette": "Силуэт",
   "rpmedicine.hud.element.status": "Значки",
   "rpmedicine.hud.fracture": "Перелом",

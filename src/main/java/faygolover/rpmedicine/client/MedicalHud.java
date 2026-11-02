@@ -114,27 +114,72 @@ public final class MedicalHud {
         }
     }
 
+    /**
+     * Ощущения тела текстом («Ноги устали», «Пальцы мёрзнут» и ощущения других модов семейства) — элемент общего HUD
+     * (C1, 02.11): раньше рисовались слоем Medicine на жёстком месте и в {@code /rphud} не двигались. По умолчанию — там же,
+     * над хотбаром (низ экрана −62).
+     */
+    public static final class SensationsElement implements faygolover.rpcore.client.hud.HudElement {
+        private static final net.minecraft.resources.ResourceLocation ID =
+                new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "sensations");
+
+        @Override
+        public net.minecraft.resources.ResourceLocation id() {
+            return ID;
+        }
+
+        @Override
+        public Component title() {
+            return Component.translatable("rpmedicine.hud.element.sensations");
+        }
+
+        @Override
+        public int width() {
+            return 200;
+        }
+
+        @Override
+        public int height() {
+            return 10;
+        }
+
+        @Override
+        public faygolover.rpcore.client.hud.Anchor defaultAnchor() {
+            return faygolover.rpcore.client.hud.Anchor.BOTTOM_CENTER;
+        }
+
+        @Override
+        public int defaultX() {
+            return 0;
+        }
+
+        @Override
+        public int defaultY() {
+            return -53;
+        }
+
+        @Override
+        public void render(GuiGraphics g, float partialTick, boolean preview) {
+            Minecraft mc = Minecraft.getInstance();
+            SelfView v = ClientState.self;
+            Component t;
+            if (preview) {
+                t = Component.translatable("rpmedicine.exam.complaint_dizzy");
+            } else {
+                if (!ClientConfig.SENSATION_MESSAGES.get() || v.isDown() || v.sensations.isEmpty()) return;
+                int idx = (int) ((System.currentTimeMillis() / 4000) % v.sensations.size());
+                String key = v.sensations.get(idx);
+                // «!» — ощущение другого мода семейства: полный ключ перевода.
+                t = Component.translatable(key.startsWith("!") ? key.substring(1) : "rpmedicine.exam.complaint_" + key);
+            }
+            g.drawCenteredString(mc.font, t.copy().withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY), width() / 2, 1, 0xFFFFFF);
+        }
+    }
+
     /** Зарегистрировать элементы в общем HUD RP Core. */
     public static void registerCore() {
         for (HudElement e : HudElement.values()) faygolover.rpcore.client.hud.HudRegistry.register(new CoreElement(e));
-    }
-
-    /** Слой RP Medicine: ощущения текстом (элементы рисует общий HUD RP Core). Сигнатура IGuiOverlay. */
-    public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int sw, int sh) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || mc.player.isDeadOrDying()) return;
-        SelfView v = ClientState.self;
-        if (ClientConfig.SENSATION_MESSAGES.get() && !v.isDown() && !v.sensations.isEmpty()) {
-            int idx = (int) ((System.currentTimeMillis() / 4000) % v.sensations.size());
-            String key = v.sensations.get(idx);
-            // «!» — ощущение другого мода семейства: полный ключ перевода.
-            Component t = Component.translatable(key.startsWith("!") ? key.substring(1) : "rpmedicine.exam.complaint_" + key)
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY);
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 300);
-            g.drawCenteredString(mc.font, t, sw / 2, sh - 62, 0xFFFFFF);
-            g.pose().popPose();
-        }
+        faygolover.rpcore.client.hud.HudRegistry.register(new SensationsElement());
     }
 
     /** Рисует элемент в локальных координатах (0,0 — левый верхний угол). {@code preview} — для редактора. */

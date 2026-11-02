@@ -686,6 +686,7 @@
   "rpmedicine.hud.element.knockdown_timer": "Knockdown",
   "rpmedicine.hud.element.monitor": "Monitor",
   "rpmedicine.hud.element.progress": "Progress",
+  "rpmedicine.hud.element.sensations": "Body sensations",
   "rpmedicine.hud.element.silhouette": "Silhouette",
   "rpmedicine.hud.element.status": "Status",
   "rpmedicine.hud.fracture": "Fracture",
