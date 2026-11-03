@@ -77,6 +77,8 @@ public final class SelfSync {
         v.noJump = mods.noJump || d.carrying;
         v.crawl = mods.crawl;
         v.armsDisabled = mods.armsDisabled;
+        v.leftArmOut = faygolover.rpmedicine.core.GameplayEffects.armOut(m, faygolover.rpmedicine.core.BodyPart.LEFT_ARM, s);
+        v.rightArmOut = faygolover.rpmedicine.core.GameplayEffects.armOut(m, faygolover.rpmedicine.core.BodyPart.RIGHT_ARM, s);
         v.breakSpeedPct = (byte) Math.round(Math.max(0, Math.min(1, mods.breakSpeed)) * 100);
         v.useTimePct = (short) Math.round(Math.min(1000, mods.useTimeFactor * 100));
         v.medLevel = (byte) Medical.medicineLevel(sp);

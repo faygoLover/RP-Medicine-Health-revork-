@@ -207,6 +207,16 @@ public final class GameplayEffects {
         return r;
     }
 
+    /**
+     * Рука не толкает обод кресла (Ж11): сломана (без обезболивания или адреналина) или её нет без крюка — как у
+     * {@code armsDisabled}, только по одной руке.
+     */
+    public static boolean armOut(MedicalState m, BodyPart arm, MedicalSettings s) {
+        boolean masked = Physiology.analgesia(m, s) >= s.fractureMaskAnalgesia || m.adrenalineInjectionSeconds > 0;
+        BodyPartState ps = m.part(arm);
+        return ps.hasFracture() && !masked || armGone(ps);
+    }
+
     /** Руки нет и крюка нет. */
     private static boolean armGone(BodyPartState arm) {
         return arm.missing && arm.prosthesis != BodyPartState.Prosthesis.HOOK;

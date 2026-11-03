@@ -60,6 +60,8 @@ public final class SelfView {
     public boolean noJump;
     public boolean crawl;
     public boolean armsDisabled;
+    /** Левая и правая рука не толкают обод кресла (Ж11). */
+    public boolean leftArmOut, rightArmOut;
     public boolean carrying;
     public boolean carried;
     /** Скорость ломания блоков, % (100 — обычная). */
@@ -117,6 +119,8 @@ public final class SelfView {
         if (drip) flags |= 1 << 15;
         if (splint) flags |= 1 << 16;
         if (sedated) flags |= 1 << 17;
+        if (leftArmOut) flags |= 1 << 18;
+        if (rightArmOut) flags |= 1 << 19;
         buf.writeVarInt(flags);
         buf.writeByte(breakSpeedPct);
         buf.writeShort(useTimePct);
@@ -167,6 +171,8 @@ public final class SelfView {
         v.drip = (flags & (1 << 15)) != 0;
         v.splint = (flags & (1 << 16)) != 0;
         v.sedated = (flags & (1 << 17)) != 0;
+        v.leftArmOut = (flags & (1 << 18)) != 0;
+        v.rightArmOut = (flags & (1 << 19)) != 0;
         v.breakSpeedPct = buf.readByte();
         v.useTimePct = buf.readShort();
         v.medLevel = buf.readByte();
@@ -192,7 +198,8 @@ public final class SelfView {
                 && dyspnea == v.dyspnea && vignette == v.vignette && blur == v.blur && darken == v.darken
                 && tunnel == v.tunnel && gray == v.gray && ringing == v.ringing && overall == v.overall && deaf == v.deaf && heartbeat == v.heartbeat
                 && heavyBreathing == v.heavyBreathing && sway == v.sway && high == v.high && noSprint == v.noSprint && noJump == v.noJump
-                && crawl == v.crawl && armsDisabled == v.armsDisabled && carrying == v.carrying && carried == v.carried
+                && crawl == v.crawl && armsDisabled == v.armsDisabled && leftArmOut == v.leftArmOut && rightArmOut == v.rightArmOut
+                && carrying == v.carrying && carried == v.carried
                 && breakSpeedPct == v.breakSpeedPct && useTimePct == v.useTimePct && medLevel == v.medLevel
                 && spinDizzy == v.spinDizzy && spinVomit == v.spinVomit && spinDecay == v.spinDecay
                 && fever == v.fever && cold == v.cold && nausea == v.nausea && concussion == v.concussion
@@ -203,7 +210,7 @@ public final class SelfView {
     @Override
     public int hashCode() {
         int h = Objects.hash(down, knockdownSeconds, bleed, pain, fracture, analgesia, dyspnea, vignette, blur, darken,
-                tunnel, gray, ringing, deaf, heartbeat, heavyBreathing, sway, noSprint, noJump, crawl, armsDisabled, carrying,
+                tunnel, gray, ringing, deaf, heartbeat, heavyBreathing, sway, noSprint, noJump, crawl, armsDisabled, leftArmOut, rightArmOut, carrying,
                 carried, breakSpeedPct, useTimePct, fever, cold, nausea, concussion, stabilized, drip, splint, sedated, sensations,
                 spinDizzy, spinVomit, spinDecay);
         h = h * 31 + Arrays.hashCode(partColors);

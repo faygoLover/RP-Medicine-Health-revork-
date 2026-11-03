@@ -131,6 +131,34 @@ public final class CartGameTests {
         h.succeed();
     }
 
+    /**
+     * На каталке лежит и на сервере — низкий хитбокс, глаза у ложа (Ж2); удара «в стене» нет (Ж5, G3);
+     * за ручками каталка поднимается на 0,6, как кресло (03.11).
+     */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void stretcherRiderLiesNoWallDamage(GameTestHelper h) {
+        noDeath(false);
+        MedCartEntity c = cart(h, ModEntities.STRETCHER.get(), 2.5, 3.5);
+        ServerPlayer p = player(h, 2.5, 5.0);
+        ServerPlayer pusher = player(h, 2.5, 1.5);
+        c.interact(p, MAIN);
+        h.assertTrue(p.getVehicle() == c, "лёг");
+        h.assertTrue(p.getBbHeight() < 1f && p.getEyeHeight() < 0.5f, "хитбокс лежачего, а не в рост: " + p.getBbHeight());
+        // Через само событие: у свежего игрока теста и так неуязвимость после появления.
+        var attack = new net.minecraftforge.event.entity.living.LivingAttackEvent(p, p.damageSources().inWall(), 1f);
+        faygolover.rpmedicine.server.DamageHandler.onAttack(attack);
+        h.assertTrue(attack.isCanceled(), "удара «в стене» нет");
+        h.assertTrue(c.grab(pusher, false), "взялся за ручки");
+        h.runAfterDelay(2, () -> {
+            h.assertTrue(Math.abs(c.maxUpStep() - 0.6f) < 1e-3, "за ручками — уступ 0,6: " + c.maxUpStep());
+            c.release();
+            MedCartEntity.unseat(p);
+            h.assertTrue(p.getBbHeight() > 1.5f, "встал — снова в рост");
+            remove(h, p, pusher);
+            h.succeed();
+        });
+    }
+
     /** Лампа — только под потолком; ПКМ включает (свет 15) и выключает. */
     @GameTest(template = T, timeoutTicks = 40)
     public static void surgicalLampToggle(GameTestHelper h) {

@@ -63,6 +63,27 @@ public class MedCartEntity extends Entity {
     private static boolean releasing;
     /** Клиент: звук колёс (ставит ClientSetup). */
     public static java.util.function.Consumer<MedCartEntity> clientTick = c -> {};
+    /** Клиент: какими руками сидящий толкает ободы — бит 1 левая, бит 2 правая (ставит ClientSetup; Ж11). */
+    public static java.util.function.ToIntFunction<Player> armsFree = p -> 3;
+
+    // Сам седок катит кресло толчками рук по ободам, как кресло Superb Warfare без мотора (Ж9, docs/13_wheelchair_vs_sbw.md).
+    /** Тиков между толчками (держит W — толкает сам в этом ритме). */
+    private static final int PUSH_TICKS = 12;
+    /** За тик на земле: скорость вдоль кресла (накат) и вбок (колёса не скользят боком). */
+    private static final double ROLL = 0.93, SIDE = 0.5;
+    /** Средняя скорость при толчках в ритме = толчок × 1,19 (накат 0,93 за 12 тиков). */
+    private static final double PUSH_TO_AVERAGE = 1.19;
+    /** Поворот за тик (градусы): двумя руками, одной; одной рукой каждый толчок уводит в сторону. */
+    private static final float TURN = 4f, TURN_ONE_ARM = 2f, ONE_ARM_DRIFT = 5f;
+    /** Каталку за ручками поворачивать тяжелее (Ж10): градусы за тик, пустую и с лежачим. */
+    private static final float STRETCHER_TURN = 7f, STRETCHER_TURN_LOADED = 5f;
+
+    private int pushCooldown;
+    /** Клиент: углы колёс (радианы) — большие левое и правое, малые передние; прошлый тик — для плавности. */
+    public float wheelL, wheelR, caster, wheelLO, wheelRO, casterO;
+    @Nullable
+    private Vec3 wheelPos;
+    private float wheelYaw;
 
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
@@ -129,13 +150,17 @@ public class MedCartEntity extends Entity {
         } else {
             tickLerp();
         }
-        if (level().isClientSide) clientTick.accept(this);
+        if (level().isClientSide) {
+            clientTick.accept(this);
+            spinWheels();
+        }
         else if (tickCount % 20 == 0) spendStamina(pusher);
     }
 
     /** Кресло перед везущим: по его взгляду, на длине рук; поворачивается за ним не рывком. */
     private void followPusher(Player p) {
-        setYRot(approachDeg(getYRot(), p.getYRot() + (entityData.get(FROM_FRONT) ? 180f : 0f), 12f));
+        float turn = !lying() ? 12f : getPassengers().isEmpty() ? STRETCHER_TURN : STRETCHER_TURN_LOADED;
+        setYRot(approachDeg(getYRot(), p.getYRot() + (entityData.get(FROM_FRONT) ? 180f : 0f), turn));
         Vec3 fwd = Vec3.directionFromRotation(0, p.getYRot());
         Vec3 want = p.position().add(fwd.scale(reach()));
         Vec3 d = new Vec3(want.x - getX(), 0, want.z - getZ());
@@ -146,24 +171,69 @@ public class MedCartEntity extends Entity {
         if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
     }
 
-    /** Сам сидящий (на его клиенте) или никто (сервер): катится, тормозит, падает. */
+    /**
+     * Сам сидящий (на его клиенте) или никто (сервер): катится, тормозит, падает. Седок толкает ободы: W — толчок
+     * вперёд (держит — толчки в ритме), S — назад, слабее; поворот — взглядом, на месте тоже. Накат и боковое трение —
+     * как у кресла Superb Warfare. Руки (Ж11): одна — толчки слабее, поворот медленнее и кресло уводит в сторону
+     * больной руки; обе — сам не едет и не поворачивает (только везут за ручки).
+     */
     private void drive(@Nullable Player rider) {
-        double speed = 0;
-        if (rider != null) {
-            setYRot(approachDeg(getYRot(), rider.getYRot(), 6f));
-            double self = ServerConfig.CART_SELF_SPEED.get();
-            speed = rider.zza > 0.01f ? self : rider.zza < -0.01f ? -self * 0.6 : 0;
-        }
         Vec3 v = getDeltaMovement();
         if (rider == null && onGround() && v.horizontalDistanceSqr() < 1e-6) {
             setDeltaMovement(Vec3.ZERO);
             return;
         }
         Vec3 fwd = Vec3.directionFromRotation(0, getYRot());
+        double along = v.x * fwd.x + v.z * fwd.z;
+        double sx = v.x - fwd.x * along, sz = v.z - fwd.z * along;
+        double roll = onGround() ? ROLL : 0.99, side = onGround() ? SIDE : 0.99;
+        along *= roll;
+        sx *= side;
+        sz *= side;
+        if (pushCooldown > 0) pushCooldown--;
+        if (rider != null) {
+            int arms = armsFree.applyAsInt(rider);
+            boolean both = arms == 3;
+            if (arms != 0) setYRot(approachDeg(getYRot(), rider.getYRot(), both ? TURN : TURN_ONE_ARM));
+            double self = ServerConfig.CART_SELF_SPEED.get();
+            int dir = rider.zza > 0.01f ? 1 : rider.zza < -0.01f ? -1 : 0;
+            if (dir != 0 && arms != 0 && pushCooldown == 0 && onGround()) {
+                along += dir * self / PUSH_TO_AVERAGE * (both ? 1.0 : 0.6) * (dir < 0 ? 0.6 : 1.0);
+                pushCooldown = PUSH_TICKS;
+                // Толкает одно колесо: левой рукой — левое, кресло поворачивает вправо (поворот растёт), правой — влево.
+                if (!both) setYRot(getYRot() + (arms == 1 ? ONE_ARM_DRIFT : -ONE_ARM_DRIFT) * dir);
+            }
+            along = Mth.clamp(along, -self * 1.2, self * 2.5);
+            fwd = Vec3.directionFromRotation(0, getYRot());
+        }
         double vy = onGround() ? -0.04 : Math.max(v.y - 0.08, -1.0);
-        setDeltaMovement(Mth.lerp(0.3, v.x, fwd.x * speed), vy, Mth.lerp(0.3, v.z, fwd.z * speed));
+        setDeltaMovement(fwd.x * along + sx, vy, fwd.z * along + sz);
         move(MoverType.SELF, getDeltaMovement());
         if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+    }
+
+    /**
+     * Клиент: колёса крутятся по пройденному (Ж8). Большие — радиус 0,355, колея ±0,48: при повороте левое и правое
+     * катятся по-разному (на месте — навстречу); малые передние — радиус 0,086, только по ходу.
+     */
+    private void spinWheels() {
+        wheelLO = wheelL;
+        wheelRO = wheelR;
+        casterO = caster;
+        Vec3 now = position();
+        if (wheelPos != null) {
+            Vec3 fwd = Vec3.directionFromRotation(0, getYRot());
+            double d = (now.x - wheelPos.x) * fwd.x + (now.z - wheelPos.z) * fwd.z;
+            double turn = Math.toRadians(Mth.wrapDegrees(getYRot() - wheelYaw)) * 0.48;
+            if (Math.abs(d) < 2 && Math.abs(turn) < 1) {
+                // Поворот вправо (поворот растёт): левое колесо идёт вперёд, правое назад.
+                wheelL -= (float) ((d + turn) / 0.355);
+                wheelR -= (float) ((d - turn) / 0.355);
+                caster -= (float) (d / 0.086);
+            }
+        }
+        wheelPos = now;
+        wheelYaw = getYRot();
     }
 
     private void tickLerp() {

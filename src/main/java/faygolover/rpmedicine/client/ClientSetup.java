@@ -84,6 +84,9 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent e) {
         faygolover.rpmedicine.entity.MedCartEntity.clientTick = CartSound::tick;
+        // Какими руками свой игрок толкает ободы кресла (Ж11); чужие сидящие у нас не ведут кресло.
+        faygolover.rpmedicine.entity.MedCartEntity.armsFree = p -> p != net.minecraft.client.Minecraft.getInstance().player ? 3
+                : (ClientState.self.leftArmOut ? 0 : 1) | (ClientState.self.rightArmOut ? 0 : 2);
         e.enqueueWork(() -> {
             MedicalHud.registerCore();
             MenuScreens.register(ModMenus.MEDICAL_CONTAINER.get(), MedicalContainerScreen::new);

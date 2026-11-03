@@ -48,10 +48,13 @@ def carts():
                 mirror_stretcher_legs(m)
             m["textures"] = {"0": f"rpmedicine:block/{name}", "particle": f"rpmedicine:block/{name}"}
             write(os.path.join(ASSETS, "models", "entity", f"{name}.json"), m)
+            if name == "wheelchair":
+                split_wheelchair()
             os.makedirs(os.path.join(ASSETS, "textures", "block"), exist_ok=True)
             with open(os.path.join(ASSETS, "textures", "block", f"{name}.png"), "wb") as f:
                 f.write(z.read(f"assets/doomsday_decoration/textures/block/{name}.png"))
-            write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": f"rpmedicine:entity/{name}"})
+            if name != "wheelchair":
+                write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": f"rpmedicine:entity/{name}"})
 
 
 def mirror_stretcher_legs(m):
@@ -91,6 +94,39 @@ def mirror_stretcher_legs(m):
     keep = [e for e in m["elements"] if not (leg(e) and centre_z(e) < 16)]
     back = [e for e in keep if leg(e) and centre_z(e) >= 16]
     m["elements"] = keep + [mirror(e) for e in back]
+
+
+def split_wheelchair():
+    """Колёса кресла — отдельными моделями (Ж8, 03.11): рендер крутит их вокруг осей (MedCartRenderer.wheel).
+    Большие: всё у оси y 5,5 / z 10,47 снаружи рамы (x ≤ 1 — левое, x ≥ 15 — правое: шина, спицы, обод, ступица);
+    малые передние: от земли (y 0) у переднего края (z < 5). В раме колёс не остаётся. Повторный запуск без jar
+    ничего не меняет: колёс в раме уже нет, их файлы остаются как есть."""
+    path = os.path.join(ASSETS, "models", "entity", "wheelchair.json")
+    with open(path, encoding="utf-8") as f:
+        m = json.load(f)
+
+    def centre(e, i):
+        return (e["from"][i] + e["to"][i]) / 2
+
+    def big(e):
+        return abs(centre(e, 1) - 5.5) < 6 and abs(centre(e, 2) - 10.47) < 6
+
+    left = [e for e in m["elements"] if big(e) and e["to"][0] <= 1.0]
+    right = [e for e in m["elements"] if big(e) and e["from"][0] >= 15.0]
+    casters = [e for e in m["elements"] if e["from"][1] == 0 and centre(e, 2) < 5 and e["to"][1] <= 3]
+    if not left or not right:
+        return
+    parts = {"wheelchair_wheel_left": left, "wheelchair_wheel_right": right, "wheelchair_casters": casters}
+    # Иконке предмета — целиком, с колёсами.
+    write(os.path.join(ASSETS, "models", "entity", "wheelchair_item.json"), m)
+    write(os.path.join(ASSETS, "models", "item", "wheelchair.json"), {"parent": "rpmedicine:entity/wheelchair_item"})
+    moved = {id(e) for es in parts.values() for e in es}
+    for name, es in parts.items():
+        write(os.path.join(ASSETS, "models", "entity", f"{name}.json"),
+              {"textures": m["textures"], "elements": es})
+    m["elements"] = [e for e in m["elements"] if id(e) not in moved]
+    m.pop("groups", None)
+    write(path, m)
 
 
 def sound():
@@ -168,6 +204,7 @@ def main():
         m = json.load(f)
     mirror_stretcher_legs(m)
     write(path, m)
+    split_wheelchair()
     sound()
     lamp()
 
