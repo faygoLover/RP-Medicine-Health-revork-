@@ -139,7 +139,7 @@ public final class CartGameTests {
     public static void stretcherRiderLiesNoWallDamage(GameTestHelper h) {
         noDeath(false);
         MedCartEntity c = cart(h, ModEntities.STRETCHER.get(), 2.5, 3.5);
-        ServerPlayer p = player(h, 2.5, 5.0);
+        ServerPlayer p = player(h, 3.8, 3.5); // сбоку: у торца он взялся бы за ручки
         ServerPlayer pusher = player(h, 2.5, 1.5);
         c.interact(p, MAIN);
         h.assertTrue(p.getVehicle() == c, "лёг");
