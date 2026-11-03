@@ -206,12 +206,16 @@ public final class ClientEvents {
      */
     @Nullable
     static net.minecraft.world.phys.AABB bedBox(Entity e) {
-        if (!(e instanceof Player p) || !BedPose.CLIENT_ON_BED.contains(p.getId())) return null;
-        double a = Math.toRadians(faygolover.rpmedicine.client.render.DownedPose.lyingYaw(p));
+        if (!(e instanceof Player p)) return null;
+        // На каталке игрок стоит у изголовья, тело лежит до ног — середина тела над серединой каталки.
+        boolean cart = p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying();
+        if (!cart && !BedPose.CLIENT_ON_BED.contains(p.getId())) return null;
+        Entity mid = cart ? p.getVehicle() : p;
+        double a = Math.toRadians(cart ? mid.getYRot() : faygolover.rpmedicine.client.render.DownedPose.lyingYaw(p));
         double fx = Math.abs(Math.sin(a)), fz = Math.abs(Math.cos(a));
         double half = 0.95, side = 0.35;
         double ex = fx * half + fz * side, ez = fz * half + fx * side;
-        return new net.minecraft.world.phys.AABB(p.getX() - ex, p.getY(), p.getZ() - ez, p.getX() + ex, p.getY() + 0.7, p.getZ() + ez);
+        return new net.minecraft.world.phys.AABB(mid.getX() - ex, p.getY(), mid.getZ() - ez, mid.getX() + ex, p.getY() + 0.7, mid.getZ() + ez);
     }
 
     /**
@@ -222,11 +226,18 @@ public final class ClientEvents {
     public static void onClickInput(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
         if (!e.isUseItem() && !e.isAttack()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.gameMode == null || mc.hitResult instanceof EntityHitResult
-                || BedPose.CLIENT_ON_BED.isEmpty()) return;
+        if (mc.player == null || mc.level == null || mc.gameMode == null) return;
+        // По каталке с лежачим: с предметом в руке или с Shift — это по пациенту (лечить, снять волоком);
+        // пустой рукой — по самой каталке (взяться за ручки).
+        if (mc.hitResult instanceof EntityHitResult ehr) {
+            if (!(ehr.getEntity() instanceof faygolover.rpmedicine.entity.MedCartEntity c) || !c.lying()
+                    || !(c.getFirstPassenger() instanceof Player)
+                    || mc.player.getMainHandItem().isEmpty() && !mc.player.isShiftKeyDown() && e.isUseItem()) return;
+        }
         var eye = mc.player.getEyePosition();
         double reach = mc.gameMode.getPickRange();
-        double limit = mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS
+        // Блок перед койкой загораживает; каталка под лежачим — нет.
+        double limit = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK
                 ? mc.hitResult.getLocation().distanceTo(eye) + 0.05 : reach;
         var end = eye.add(mc.player.getLookAngle().scale(reach));
         Player best = null;

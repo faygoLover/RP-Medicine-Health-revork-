@@ -33,6 +33,12 @@ public final class BedPose {
     }
 
     public static void onSize(EntityEvent.Size e) {
+        // На каталке — лежит, в любой позе (в сознании — поза стоя, без сознания — плавания) (Ж2).
+        if (e.getEntity() instanceof Player p && p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()) {
+            e.setNewSize(SIZE);
+            e.setNewEyeHeight(EYE_HEIGHT);
+            return;
+        }
         if (e.getPose() == Pose.SLEEPING && e.getEntity() instanceof Player p && !p.isSleeping() && onBed(p)) {
             e.setNewSize(SIZE);
             e.setNewEyeHeight(EYE_HEIGHT);

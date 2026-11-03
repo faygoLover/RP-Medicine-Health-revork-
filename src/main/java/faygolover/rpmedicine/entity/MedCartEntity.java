@@ -84,10 +84,10 @@ public class MedCartEntity extends Entity {
     /** Каталка на ложе: игрок стоит у головного торца, тело — к ногам (камера у головы, {@code DownedPose}). */
     public static final double HEAD_OFFSET = 0.9;
 
-    /** Уступ, на который заезжает: каталка и само кресло — низкий, кресло за ручками — повыше (конфиг). */
+    /** Уступ, на который заезжает: само кресло — низкий, кресло и каталка за ручками — повыше (конфиг; каталка — с 03.11). */
     private float stepHeight(boolean pushed) {
-        if (!ServerConfig.SPEC.isLoaded()) return pushed && !lying() ? 0.6f : 0.4f;
-        double v = pushed && !lying() ? ServerConfig.CART_WHEELCHAIR_PUSHED_STEP.get() : ServerConfig.CART_STEP.get();
+        if (!ServerConfig.SPEC.isLoaded()) return pushed ? 0.6f : 0.4f;
+        double v = pushed ? ServerConfig.CART_WHEELCHAIR_PUSHED_STEP.get() : ServerConfig.CART_STEP.get();
         return (float) v;
     }
 
@@ -210,6 +210,22 @@ public class MedCartEntity extends Entity {
         double off = lying() ? -HEAD_OFFSET : 0.16;
         f.accept(e, getX() + fwd.x * off, getY() + (lying() ? 0.97 : -0.07), getZ() + fwd.z * off);
         if (e instanceof LivingEntity le) le.setYBodyRot(getYRot());
+    }
+
+    /**
+     * Лежащий на каталке и на сервере лежит (Ж2, Ж5): иначе его хитбокс стоит у изголовья в рост (верх ~2,8 над полом,
+     * глаза ~2,6) — задевает перемычки дверей (удушье) и не совпадает с моделью. Размер — {@code BedPose.onSize}.
+     */
+    @Override
+    protected void addPassenger(Entity e) {
+        super.addPassenger(e);
+        if (lying()) e.refreshDimensions();
+    }
+
+    @Override
+    protected void removePassenger(Entity e) {
+        super.removePassenger(e);
+        if (lying()) e.refreshDimensions();
     }
 
     @Override

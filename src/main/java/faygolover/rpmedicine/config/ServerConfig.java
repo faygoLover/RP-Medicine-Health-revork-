@@ -87,8 +87,8 @@ public final class ServerConfig {
         CART_PUSH_SLOWDOWN = B.comment("Кресло-каталка и каталка: насколько медленнее идёт тот, кто везёт (0.2 — на 20 %).").defineInRange("cart_push_slowdown", 0.2, 0.0, 0.9);
         CART_PUSH_STAMINA_PER_SECOND = B.comment("Расход выносливости на то, чтобы везти кресло или каталку с человеком, в секунду (пустые — четверть).").defineInRange("cart_push_stamina_per_second", 2.0, 0.0, 10000.0);
         CART_SELF_SPEED = B.comment("Скорость, с которой сидящий в кресле катится сам, блоков в тик (шаг — около 0.22).").defineInRange("cart_self_speed", 0.07, 0.0, 0.5);
-        CART_STEP = B.comment("На какой уступ заезжает каталка (её везут) и кресло, которое катится само, блоков (плита — 0.5).").defineInRange("cart_step", 0.4, 0.0, 1.0);
-        CART_WHEELCHAIR_PUSHED_STEP = B.comment("На какой уступ заезжает кресло, когда его везут за ручки, блоков.").defineInRange("cart_wheelchair_pushed_step", 0.6, 0.0, 1.0);
+        CART_STEP = B.comment("На какой уступ заезжает кресло, которое катится само, блоков (плита — 0.5).").defineInRange("cart_step", 0.4, 0.0, 1.0);
+        CART_WHEELCHAIR_PUSHED_STEP = B.comment("На какой уступ заезжают кресло и каталка, когда их везут за ручки, блоков (имя ключа — со времён, когда так было только у кресла).").defineInRange("cart_wheelchair_pushed_step", 0.6, 0.0, 1.0);
         VANILLA_HEAL_BOOST_SECONDS = B.comment("Лечение от зелий и чужих модов не лечит, а ускоряет заживление: секунд ускорения на единицу лечения.").defineInRange("vanilla_heal_boost_seconds", 30.0, 0.0, 3600.0);
         PROTECTED_ARMOR_EFFECT = B.comment("Доля ванильного снижения урона броней, если попали в закрытую часть (1 — как в ванилле).").defineInRange("armor_effect", 1.0, 0.0, 2.0);
         WARN_CONFLICTS = B.comment("Предупреждать в логе о конфликтующих модах (Tactical Medicine, Player Revive).").define("warn_conflicts", true);
