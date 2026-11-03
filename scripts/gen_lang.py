@@ -1259,6 +1259,15 @@ T["rpmedicine.msg.gloves_dirty"] = ("Перчатки грязные — сме�
 T["rpmedicine.msg.mask_dirty"] = ("Маска отсырела — замените её", "Your mask is damp — replace it")
 
 # Блок 4 (13.10.2026): цианид, жгут на шею, пол, перетаскивание, операция на голове.
+t("item.rpmedicine.blood_type_test", "Экспресс-тест группы крови", "Blood type express test")
+t("item.rpmedicine.blood_type_test.used", "%s (использован)", "%s (used)")
+t("item.rpmedicine.blood_type_test.what", "Пробирку крови — во вторую руку, ПКМ: около 20 секунд. Результат — в описании теста.",
+  "Blood sample in the other hand, right-click: about 20 seconds. The result is in the test's description.")
+t("rpmedicine.blood_test.need_sample", "Нужна пробирка крови во второй руке", "Hold a blood sample in the other hand")
+t("rpmedicine.blood_test.result", "Группа крови: %s", "Blood type: %s")
+t("rpmedicine.blood_test.unknown", "не определилась", "not determined")
+t("rpmedicine.blood_test.done", "Экспресс-тест: %s", "Express test: %s")
+t("rpmedicine.action.blood_test", "Экспресс-тест…", "Express test…")
 t("item.rpmedicine.cyanide_capsule", "Капсула с цианидом", "Cyanide capsule")
 t("item.rpmedicine.cyanide_capsule.what", "Зажмите ПКМ — раскусить. Через минуту — смерть, спасти нельзя.",
   "Hold right-click to bite. Death in a minute; there is no saving you.")

@@ -312,7 +312,7 @@ write(f"{DATA}/rpmedicine/rpmedicine/mobs/default.json",
 def mc(*ids): return [f"minecraft:{i}" for i in ids]
 def ns(n, *ids): return [f"{n}:{i}" for i in ids]
 
-medical = [f"rpmedicine:{i[0]}" for i in ITEMS] + [f"rpmedicine:{d}" for d in DRUGS] + ["rpmedicine:blood_sample", "rpmedicine:filled_syringe", "rpmedicine:dirty_syringe", "rpmedicine:used_pen", "rpmedicine:dirty_test_tube", "rpmedicine:test_tube", "rpmedicine:syringe", "rpmedicine:osteosynthesis_kit", "rpmedicine:surgical_mask", "rpmedicine:surgical_gloves", "rpmedicine:laryngoscope", "rpmedicine:severed_limb", "rpmedicine:organ_container", "rpmedicine:organ", "rpmedicine:chlorhexidine_hands", "rpmedicine:chlorhexidine_skin", "rpmedicine:chlorhexidine_concentrate"]
+medical = [f"rpmedicine:{i[0]}" for i in ITEMS] + [f"rpmedicine:{d}" for d in DRUGS] + ["rpmedicine:blood_sample", "rpmedicine:blood_type_test", "rpmedicine:filled_syringe", "rpmedicine:dirty_syringe", "rpmedicine:used_pen", "rpmedicine:dirty_test_tube", "rpmedicine:test_tube", "rpmedicine:syringe", "rpmedicine:osteosynthesis_kit", "rpmedicine:surgical_mask", "rpmedicine:surgical_gloves", "rpmedicine:laryngoscope", "rpmedicine:severed_limb", "rpmedicine:organ_container", "rpmedicine:organ", "rpmedicine:chlorhexidine_hands", "rpmedicine:chlorhexidine_skin", "rpmedicine:chlorhexidine_concentrate"]
 write(f"{DATA}/rpmedicine/tags/items/medical_items.json",
       {"replace": False, "values": medical + [{"id": k, "required": False} for k in sorted(ALIASES)]})
 write(f"{DATA}/rpmedicine/tags/items/finishing_weapons.json",

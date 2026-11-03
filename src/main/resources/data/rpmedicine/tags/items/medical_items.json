@@ -76,6 +76,7 @@
     "rpmedicine:haloperidol",
     "rpmedicine:nitrazepam",
     "rpmedicine:blood_sample",
+    "rpmedicine:blood_type_test",
     "rpmedicine:filled_syringe",
     "rpmedicine:dirty_syringe",
     "rpmedicine:used_pen",

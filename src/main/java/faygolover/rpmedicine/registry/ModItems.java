@@ -152,6 +152,8 @@ public final class ModItems {
         return id != null && id.getNamespace().equals(faygolover.rpmedicine.RpMedicine.MODID) && VIAL_IDS.contains(id.getPath());
     }
     public static final RegistryObject<Item> BLOOD_SAMPLE = tool("blood_sample", () -> new faygolover.rpmedicine.item.BloodSampleItem(new Item.Properties().stacksTo(1)));
+    // Экспресс-тест группы крови (Ж15, 03.11).
+    public static final RegistryObject<Item> BLOOD_TYPE_TEST = tool("blood_type_test", () -> new faygolover.rpmedicine.item.BloodTypeTestItem(new Item.Properties().stacksTo(16)));
     // Пули, швы (второй этап, п. 8)
     public static final RegistryObject<Item> SURGICAL_TWEEZERS = tool("surgical_tweezers", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SUTURE_KIT = tool("suture_kit", () -> new MedicalItem(new Item.Properties().durability(5)));
@@ -248,7 +250,7 @@ public final class ModItems {
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
             "propofol", "insulin", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
             "iv_catheter", "saline", "used_iv_bag", "norepinephrine", "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins",
-            "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "dirty_test_tube", "lancet", "lab_report",
+            "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "blood_type_test", "dirty_test_tube", "lancet", "lab_report",
             "pulse_oximeter", "tonometer", "stethoscope", "thermometer", "glucometer", "hemoanalyzer", "portable_scanner",
             "surgical_mask", "surgical_gloves", "scalpel", "hemostat", "retractor", "surgical_tweezers", "vascular_suture",
             "surgical_drill", "osteosynthesis_kit", "chest_drain", "bone_saw",
