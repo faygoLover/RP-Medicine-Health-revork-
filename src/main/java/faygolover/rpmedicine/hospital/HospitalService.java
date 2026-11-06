@@ -51,6 +51,13 @@ public final class HospitalService {
         Direction other = otherHalf(level, pos);
         double ox = other != null ? other.getStepX() * 0.5 : 0, oz = other != null ? other.getStepZ() * 0.5 : 0;
         double x = pos.getX() + 0.5 + ox, z = pos.getZ() + 0.5 + oz;
+        // Своя койка: на 1/16 к ногам, иначе лежит слишком далеко (тест 03.11). FACING — к изголовью.
+        BlockState st0 = level.getBlockState(pos);
+        if (st0.is(faygolover.rpmedicine.registry.ModBlocks.HOSPITAL_BED.get())) {
+            Direction feet = st0.getValue(TwoPartBlock.FACING).getOpposite();
+            x += feet.getStepX() / 16.0;
+            z += feet.getStepZ() / 16.0;
+        }
         // Высота — верх того, что под телом (обеих половин): иначе подушка или спинка выталкивает тело,
         // его трясёт, а при вставании прилетает урон (замечание 06.10).
         double top = topUnder(level, pos, x, z);
