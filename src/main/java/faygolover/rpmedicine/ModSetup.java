@@ -192,6 +192,12 @@ public final class ModSetup {
                 n.heightCm = o.heightCm;
                 n.bloodType = o.bloodType;
                 n.reset(s);
+                // Зависимость, толерантность, след и отметка перка переживают смерть, как вес (слои 06.11): смерть не лечит.
+                System.arraycopy(o.tolerance, 0, n.tolerance, 0, n.tolerance.length);
+                System.arraycopy(o.sinceDose, 0, n.sinceDose, 0, n.sinceDose.length);
+                n.dependence = o.dependence;
+                n.substancePerk = o.substancePerk;
+                n.substanceTrace = o.substanceTrace;
                 if (ServerConfig.keepAfterDeath("brain")) n.brain = Math.max(1, o.brain);
                 if (ServerConfig.keepAfterDeath("blood")) n.bloodVolume = Math.max(n.normalBlood(s) * 0.6, o.bloodVolume);
                 if (ServerConfig.keepAfterDeath("post_clinical")) n.postClinicalSeconds = o.postClinicalSeconds;

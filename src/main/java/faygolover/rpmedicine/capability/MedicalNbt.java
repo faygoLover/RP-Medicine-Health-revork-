@@ -97,15 +97,17 @@ public final class MedicalNbt {
         }
         if (m.organsMissing != 0) t.putByte("orgMiss", (byte) m.organsMissing);
         if (m.organRejection != 0) t.putByte("orgRej", (byte) m.organRejection);
-        boolean anySub = m.dependence != 0 || m.intoxication > 0;
+        boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
         for (double v : m.tolerance) if (v > 0) anySub = true;
         if (anySub) {
             net.minecraft.nbt.CompoundTag sub = new net.minecraft.nbt.CompoundTag();
             for (var x : faygolover.rpmedicine.core.Substance.VALUES) {
                 putIf(sub, "tol_" + x.id, m.tolerance[x.ordinal()]);
-                putIf(sub, "since_" + x.id, m.sinceDose[x.ordinal()]);
+                putIf(sub, "rp_since_" + x.id, m.sinceDose[x.ordinal()]);
             }
             if (m.dependence != 0) sub.putInt("dep", m.dependence);
+            if (m.substancePerk != 0) sub.putInt("perk", m.substancePerk);
+            if (m.substanceTrace != 0) sub.putInt("trace", m.substanceTrace);
             putIf(sub, "intox", m.intoxication);
             putIf(sub, "seiz", m.seizureSeconds);
             t.put("subst", sub);
@@ -295,9 +297,12 @@ public final class MedicalNbt {
             var sub = t.getCompound("subst");
             for (var x : faygolover.rpmedicine.core.Substance.VALUES) {
                 m.tolerance[x.ordinal()] = sub.getFloat("tol_" + x.id);
-                m.sinceDose[x.ordinal()] = sub.getFloat("since_" + x.id);
+                // До 0.10.0 — реальные секунды в сети: в RP при 3-часовых сутках (×8).
+                m.sinceDose[x.ordinal()] = sub.contains("rp_since_" + x.id) ? sub.getFloat("rp_since_" + x.id) : sub.getFloat("since_" + x.id) * 8.0;
             }
             m.dependence = sub.getInt("dep");
+            m.substancePerk = sub.getInt("perk");
+            m.substanceTrace = sub.getInt("trace");
             m.intoxication = sub.getFloat("intox");
             m.seizureSeconds = sub.getFloat("seiz");
         }

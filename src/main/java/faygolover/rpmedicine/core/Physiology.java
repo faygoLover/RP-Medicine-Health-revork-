@@ -25,7 +25,7 @@ public final class Physiology {
         tickLimbs(m, in, s, r);
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
-        if (in.slow()) Healing.advance(m, dt * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
+        if (in.slow()) Healing.advance(m, in.bodyDt() * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
                 * NutritionConditions.healFactor(m, s), s);
         Infections.tick(m, in, s, r);
         Surgery.tick(m, in, s);
@@ -65,7 +65,7 @@ public final class Physiology {
         m.concussionKoSeconds = dec(m.concussionKoSeconds, dt);
         m.faintSeconds = dec(m.faintSeconds, dt);
         m.concussion = Math.max(0, m.concussion - s.concussionDecayPerSecond * (1 + m.effect(DrugEffect.CONCUSSION_RELIEF)) * dt);
-        tickDrugTimers(m, dt, in.online, s, in.random);
+        tickDrugTimers(m, dt, in.slow() ? dt * in.rpScale : 0, s, in.random);
         m.acutePainSeconds = dec(m.acutePainSeconds, dt);
         if (m.acutePainSeconds <= 0) m.acutePain = 0;
         m.nauseaSeconds = dec(m.nauseaSeconds, dt);
@@ -87,11 +87,15 @@ public final class Physiology {
         if (m.organ(Organ.LUNGS) >= 100) m.respiratoryArrest = true;
     }
 
-    /** Таймеры лекарств второго этапа: эффекты (сначала задержка, потом действие), опиаты, окна доз (в сети). */
-    static void tickDrugTimers(MedicalState m, double dt, boolean online, MedicalSettings s, RandomGenerator rnd) {
+    /**
+     * Таймеры лекарств второго этапа: эффекты (сначала задержка, потом действие), опиаты, окна доз. {@code windowDt} —
+     * RP-секунды для окон доз (0 — вне сети или на паузе).
+     */
+    static void tickDrugTimers(MedicalState m, double dt, double windowDt, MedicalSettings s, RandomGenerator rnd) {
         m.opioidSeconds = dec(m.opioidSeconds, dt);
         DrugLevels.tick(m, dt, s, rnd);
-        if (online) Drugs.tickDoses(m, dt);
+        // Окна доз — в RP-времени (датапак: «24 ч» = RP-сутки, слои 06.11), вне сети и на паузе стоят.
+        if (windowDt > 0) Drugs.tickDoses(m, windowDt);
         var it = m.effects.values().iterator();
         while (it.hasNext()) {
             DrugEffect.Active a = it.next();
@@ -305,7 +309,7 @@ public final class Physiology {
             m.bloodVolume -= out;
         }
         // Восстановление крови: только в сети и без кровотечения.
-        if (in.slow() && perMin < 0.01) regenerateBlood(m, s.bloodRegenPerHour * in.bloodRegenFactor * dt / 3600.0, s);
+        if (in.slow() && perMin < 0.01) regenerateBlood(m, s.bloodRegenPerHour * in.bloodRegenFactor * in.bodyDt() / 3600.0, s);
         m.bloodVolume = clamp(m.bloodVolume, 0, normal);
         return perMin;
     }
@@ -835,7 +839,7 @@ public final class Physiology {
             }
         }
         if (m.down == Down.NONE && delivery >= 0.9 && in.slow() && m.brain < 100 && !Organs.toxicBrain(m))
-            m.brain = Math.min(100, m.brain + 100.0 / (s.brainRecoveryHours * 3600.0) * in.brainRecoveryFactor * dt);
+            m.brain = Math.min(100, m.brain + 100.0 / (s.brainRecoveryHours * 3600.0) * in.brainRecoveryFactor * in.bodyDt());
 
         // Мозг изъят — смерть сразу, даже в клинической смерти (решения, п. 1.16).
         // Режим «без смерти» тут не спасает: клиническая смерть без мозга — бесконечные стоны (замечание живого теста 15).

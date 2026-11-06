@@ -23,7 +23,7 @@ public final class Infections {
     // ------------------------------------------------------------------ раны
 
     private static double tickWounds(MedicalState m, StepInput in, MedicalSettings s, StepResult r) {
-        double dt = in.dt;
+        double dt = in.bodyDt();
         RandomGenerator rnd = in.random;
         double immunity = immunityFactor(m, in, s);
         double antibiotic = m.effect(DrugEffect.ANTIBIOTIC);
@@ -128,7 +128,7 @@ public final class Infections {
     // ------------------------------------------------------------------ сепсис
 
     private static void tickSepsis(MedicalState m, StepInput in, MedicalSettings s) {
-        double dt = in.dt;
+        double dt = in.bodyDt();
         double rate = sepsisSources(m) * s.sepsisPerHourPerSource + Limbs.necroticParts(m, s) * s.necrosisSepsisPerHour;
         if (m.spoiledBloodSeconds > 0) {
             rate += s.spoiledBloodSepsisPerHour;

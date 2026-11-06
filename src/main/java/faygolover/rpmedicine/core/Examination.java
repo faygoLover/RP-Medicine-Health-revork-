@@ -222,7 +222,8 @@ public final class Examination {
         if (m.intoxication > 10) out.add(new Line(m.intoxication > 40 ? "drunk" : "smells_alcohol"));
         for (Substance x : Substance.VALUES) {
             if (!Substances.withdrawal(m, x, s)) continue;
-            out.add(lvl >= 3 ? new Line("withdrawal", new int[]{x.ordinal()}) : new Line("withdrawal_signs"));
+            out.add(lvl >= 3 ? new Line("withdrawal", new int[]{x.ordinal()})
+                    : new Line(s.withdrawalTremor[x.ordinal()] > 0 ? "withdrawal_signs" : "withdrawal_signs_mild"));
             break;
         }
         if (m.seizureSeconds > 0) out.add(new Line("seizure"));

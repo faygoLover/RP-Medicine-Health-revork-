@@ -75,8 +75,14 @@ public final class Healing {
      * Идёт шагами по минуте, чтобы раны успевали закрываться.
      */
     public static void fastForward(MedicalState m, double seconds, MedicalSettings s) {
-        Substances.advance(m, seconds, s);
-        double left = seconds;
+        fastForward(m, seconds, 8.0, s);
+    }
+
+    /** То же; {@code rpPerReal} — RP-секунд в реальной секунде прокрутки (сутки ÷ длина суток) для веществ. */
+    public static void fastForward(MedicalState m, double seconds, double rpPerReal, MedicalSettings s) {
+        Substances.advance(m, seconds, rpPerReal, s);
+        // Остальное — время тела по нынешним числам (1:1 при 3-часовых сутках).
+        double left = seconds * rpPerReal / StepInput.REFERENCE_RP_SCALE;
         while (left > 0) {
             double dt = Math.min(60, left);
             left -= dt;
@@ -97,7 +103,7 @@ public final class Healing {
             if (m.down == MedicalState.Down.NONE && m.brain < 100)
                 m.brain = Math.min(100, m.brain + 100.0 / (s.brainRecoveryHours * 3600.0) * dt);
             m.postClinicalSeconds = Math.max(0, m.postClinicalSeconds - dt);
-            Physiology.tickDrugTimers(m, dt, true, s, new java.util.Random());
+            Physiology.tickDrugTimers(m, dt, dt * StepInput.REFERENCE_RP_SCALE, s, new java.util.Random());
             StepInput in = new StepInput(dt);
             Infections.tick(m, in, s, new StepResult());
             Limbs.tickNecrosis(m, in, s);

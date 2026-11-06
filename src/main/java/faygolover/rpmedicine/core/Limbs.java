@@ -36,7 +36,7 @@ public final class Limbs {
 
     public static void tickNecrosis(MedicalState m, StepInput in, MedicalSettings s) {
         if (!in.slow()) return;
-        double dt = in.dt;
+        double dt = in.bodyDt();
         RandomGenerator rnd = in.random;
         boolean antibiotic = m.effect(DrugEffect.ANTIBIOTIC) > 0;
         // Иссушение: начинается на случайной конечности, если некроза ещё нет.

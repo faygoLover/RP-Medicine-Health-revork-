@@ -136,7 +136,7 @@ public final class GameplayEffects {
         if (m.intoxication > 40) speed -= 0.1;
         // Раскрутился — голова кружится, прицел гуляет.
         if (m.dizzySeconds > 0) r.aimSway = Math.max(r.aimSway, 0.6);
-        if (Substances.anyWithdrawal(m, s)) {
+        if (Substances.tremor(m, s)) {
             r.useTimeFactor *= s.withdrawalUseSlow;
             r.aimSway = Math.max(r.aimSway, 0.3);
         }

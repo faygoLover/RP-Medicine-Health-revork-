@@ -150,10 +150,14 @@ public final class MedicalState {
     public int organRejection;
     /** Сахар крови, ммоль/л (имеет значение у диабетика; третий этап, п. 8). */
     public double bloodSugar = Metabolism.NORMAL_SUGAR;
-    /** Вещества (третий этап, п. 9): толерантность 0–100, зависимость (биты), секунд в сети с последней дозы. */
+    /** Вещества (третий этап, п. 9): толерантность 0–100, зависимость (биты), RP-секунд в сети с последней дозы. */
     public final double[] tolerance = new double[Substance.VALUES.length];
     public int dependence;
     public final double[] sinceDose = new double[Substance.VALUES.length];
+    /** Биты веществ: перк уже поставил стартовую зависимость (один раз); след прошедшей зависимости. Переживают смерть. */
+    public int substancePerk, substanceTrace;
+    /** Не сохраняются, ставятся каждый шаг: «Стойкий организм», RP-время на паузе (ломка стоит). */
+    public boolean resistant, timePaused;
     /** Опьянение 0–100; судороги (ломка алкоголя), секунд. */
     public double intoxication;
     public double seizureSeconds;
@@ -326,6 +330,8 @@ public final class MedicalState {
         java.util.Arrays.fill(tolerance, 0);
         java.util.Arrays.fill(sinceDose, 0);
         dependence = 0;
+        substancePerk = 0;
+        substanceTrace = 0;
         intoxication = 0;
         seizureSeconds = 0;
         cyanideSeconds = -1;
@@ -383,6 +389,9 @@ public final class MedicalState {
         if (opioidSeconds > 0 || !doses.isEmpty() || acutePainSeconds > 0) return false;
         if (nauseaSeconds > 0 || deafSeconds > 0 || dizzySeconds > 0 || spinVomitCooldown > 0) return false;
         if (organsMissing != 0 || intubated) return false;
+        // Вещества идут шагом (А7): трезвеет, толерантность спадает, ломка.
+        if (dependence != 0 || intoxication > 0 || seizureSeconds > 0) return false;
+        for (double v : tolerance) if (v > 0) return false;
         for (double d : organs) if (d > 0) return false;
         if (thirst < s.dehydrationThreshold * 100) return false;
         if (sepsis > 0 || spoiledBloodSeconds > 0 || !effects.isEmpty() || Math.abs(bodyTemp - s.normalBodyTemp) > 0.05) return false;
@@ -497,6 +506,10 @@ public final class MedicalState {
         System.arraycopy(o.tolerance, 0, tolerance, 0, tolerance.length);
         System.arraycopy(o.sinceDose, 0, sinceDose, 0, sinceDose.length);
         dependence = o.dependence;
+        substancePerk = o.substancePerk;
+        substanceTrace = o.substanceTrace;
+        resistant = o.resistant;
+        timePaused = o.timePaused;
         intoxication = o.intoxication;
         seizureSeconds = o.seizureSeconds;
         cyanideSeconds = o.cyanideSeconds;

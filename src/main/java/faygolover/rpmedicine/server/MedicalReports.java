@@ -193,9 +193,12 @@ public final class MedicalReports {
         for (faygolover.rpmedicine.core.Substance sub : faygolover.rpmedicine.core.Substance.VALUES) {
             double tol = m.tolerance[sub.ordinal()];
             boolean dep = faygolover.rpmedicine.core.Substances.dependent(m, sub);
-            if (tol <= 0 && !dep) continue;
+            boolean perk = (m.substancePerk & sub.bit()) != 0, trace = (m.substanceTrace & sub.bit()) != 0;
+            if (tol <= 0 && !dep && !trace) continue;
             boolean wd = faygolover.rpmedicine.core.Substances.withdrawal(m, sub, s);
-            x.add(sub.id, f("толер. %.0f%%%s%s, %.1f ч без", tol, dep ? ", зависим." : "", wd ? ", ЛОМКА" : "", m.sinceDose[sub.ordinal()] / 3600),
+            boolean crave = faygolover.rpmedicine.core.Substances.craving(m, sub, s);
+            x.add(sub.id, f("толер. %.0f%%%s%s, %.1f RP-ч без%s", tol, dep ? ", зависим." : "", wd ? ", ЛОМКА" : crave ? ", тяга" : "",
+                            m.sinceDose[sub.ordinal()] / 3600, perk ? ", перк" : trace ? ", след" : ""),
                     wd ? BAD : dep ? MOD : MILD);
         }
         if (faygolover.rpmedicine.core.Organs.worst(m) > 0) {

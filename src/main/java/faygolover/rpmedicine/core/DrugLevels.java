@@ -118,9 +118,11 @@ public final class DrugLevels {
                 continue;
             }
             if (l.plasma >= min) {
+                // «Стойкий организм» — лекарства слабее (передозировка — нет).
+                double res = Substances.resistance(m, s);
                 for (Drug.Dose dose : d.effects()) {
                     if (dose.effect() == DrugEffect.LOCAL_ANESTHESIA) continue;
-                    m.pkEffects.merge(dose.effect(), dose.strength() * response(l.plasma), Double::sum);
+                    m.pkEffects.merge(dose.effect(), dose.strength() * response(l.plasma) * res, Double::sum);
                 }
                 if (d.opioid()) opioidLeft = Math.max(opioidLeft, half * Math.log(l.plasma / min) / Math.log(2));
             }

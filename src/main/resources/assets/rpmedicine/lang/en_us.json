@@ -360,6 +360,7 @@
   "rpmedicine.action.stabilize": "Stabilization",
   "rpmedicine.action.target_lost": "Interrupted: patient out of reach",
   "rpmedicine.action.target_moved": "Interrupted: the patient moved",
+  "rpmedicine.amputee.auto": "Amputee: no limb chosen in half an hour - born without the left arm. A medic can fit a prosthesis.",
   "rpmedicine.amputee.cannot": "Can't choose: no Amputee trait or already chosen",
   "rpmedicine.amputee.choose": "Amputee: which limb have you lived without?",
   "rpmedicine.amputee.done": "This limb is missing: %s. A medic can fit a prosthesis.",
@@ -409,6 +410,12 @@
   "rpmedicine.craving.nicotine": "You crave a smoke.",
   "rpmedicine.craving.opioid": "Your whole body aches. You need a dose...",
   "rpmedicine.craving.stimulant": "No energy for anything.",
+  "rpmedicine.craving_late.alcohol": "Your thoughts keep drifting back to the bottle.",
+  "rpmedicine.craving_late.benzo": "Feels uneasy without a pill.",
+  "rpmedicine.craving_late.caffeine": "A cup of coffee wouldn't hurt right now.",
+  "rpmedicine.craving_late.nicotine": "Your hands reach for a cigarette on their own.",
+  "rpmedicine.craving_late.opioid": "Your body remembers the dose.",
+  "rpmedicine.craving_late.stimulant": "You want that rush again.",
   "rpmedicine.dose.hint": "Needed: ~%s ml (weight %s kg)",
   "rpmedicine.dose.howto": "Wheel — turn the plunger, LMB or Enter — inject, Esc — cancel",
   "rpmedicine.dose.left": "In the pen: %s ml",
@@ -626,6 +633,7 @@
   "rpmedicine.exam.wheezing": "Wheezing, short of breath",
   "rpmedicine.exam.withdrawal": "Withdrawal: %s",
   "rpmedicine.exam.withdrawal_signs": "Sweating, tremor, restlessness",
+  "rpmedicine.exam.withdrawal_signs_mild": "Irritable, restless",
   "rpmedicine.exam.wound": "Wound",
   "rpmedicine.exam.wound_inflamed": "  the wound is inflamed: red and swollen",
   "rpmedicine.exam.wound_pus": "  the wound is festering",
@@ -1500,6 +1508,5 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Vessel cut",
   "subtitles.rpmedicine.tourniquet": "Tourniquet",
   "subtitles.rpmedicine.vomit": "Vomiting",
-  "subtitles.rpmedicine.wake_up": "Coming to",
-  "rpmedicine.amputee.auto": "Amputee: no limb chosen in half an hour - born without the left arm. A medic can fit a prosthesis."
+  "subtitles.rpmedicine.wake_up": "Coming to"
 }

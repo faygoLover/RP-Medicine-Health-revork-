@@ -80,16 +80,19 @@ public final class SubstanceService {
         Medical.changed(sp);
     }
 
-    /** Раз в несколько минут ломка напоминает о себе. */
+    /** Раз в несколько минут ломка напоминает о себе; после острой фазы — тяга, реже. */
     public static void tick(ServerPlayer sp, MedicalState m) {
         MedicalSettings s = MedicalSettings.get();
         long now = sp.serverLevel().getGameTime();
         Long last = CRAVING.get(sp.getUUID());
         if (last != null && now - last < 20 * 240) return;
         for (Substance x : Substance.VALUES) {
-            if (!Substances.withdrawal(m, x, s)) continue;
+            String key;
+            if (Substances.withdrawal(m, x, s)) key = "rpmedicine.craving.";
+            else if (Substances.craving(m, x, s) && (last == null || now - last >= 20 * 900)) key = "rpmedicine.craving_late.";
+            else continue;
             CRAVING.put(sp.getUUID(), now);
-            sp.displayClientMessage(Component.translatable("rpmedicine.craving." + x.id).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+            sp.displayClientMessage(Component.translatable(key + x.id).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             return;
         }
     }

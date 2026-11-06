@@ -32,7 +32,7 @@ public final class RpTimeService {
         if (e.wounds()) {
             MedicalState m = Medical.state(sp);
             if (m != null) {
-                Healing.fastForward(m, e.seconds(), s);
+                Healing.fastForward(m, e.seconds(), skipRpPerReal(), s);
                 Medical.changed(sp);
             }
         }
@@ -80,13 +80,18 @@ public final class RpTimeService {
             sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.sense.numb_" + where), true);
     }
 
+    /** RP-секунд в реальной секунде прокрутки: события несут реальные секунды, пересчитанные по длине суток (без скорости). */
+    private static double skipRpPerReal() {
+        return 86400.0 / faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds();
+    }
+
     public static void onSkipOffline(RpTimeSkipOfflineEvent e) {
         MedicalSettings s = MedicalSettings.get();
         double seconds = e.seconds();
         double hours = e.hours();
         // Голод вышедшего живёт в игроке (ванильная сытость, LSO, RP Culinary), а не в теле: снимется при входе.
         e.count(forOffline(e.server(), s, m -> {
-            if (e.wounds()) Healing.fastForward(m, seconds, s);
+            if (e.wounds()) Healing.fastForward(m, seconds, skipRpPerReal(), s);
             if (e.food()) SurvivalService.advanceOffline(m, hours);
         }));
     }

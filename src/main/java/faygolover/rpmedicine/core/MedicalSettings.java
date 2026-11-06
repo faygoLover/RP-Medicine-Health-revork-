@@ -587,20 +587,39 @@ public final class MedicalSettings {
     public double sugarHigh = 15;
     public double sugarComa = 25;
     public double hyperglycemiaThirstPerHour = 15;
-    /** Курильщик и алкоголик: с какого повреждения лёгких и печени не восстанавливаются; кашель курильщика, раз в час. */
-    public double smokerLungsFloor = 15;
-    public double alcoholicLiverFloor = 20;
+    /** Кашель курильщика, раз в час. */
     public double smokerCoughsPerHour = 1;
-    /** Вещества (п. 9): включены; множители прироста толерантности и шанса зависимости; спад толерантности, %/ч;
-     *  ниже какой толерантности зависимость проходит; множитель задержки ломки; боль и замедление при ломке. */
+    /** Вещества (п. 9): включены; множители прироста толерантности и шанса зависимости; спад толерантности за
+     *  RP-сутки (6 = прежние 2 в реальный час при 3-часовых сутках); ниже какой толерантности зависимость проходит. */
     public boolean substancesEnabled = true;
     public double toleranceGainFactor = 1.0;
     public double dependenceFactor = 1.0;
-    public double toleranceDecayPerHour = 2.0;
+    public double toleranceDecayPerRpDay = 6.0;
     public double dependenceLossTolerance = 10.0;
-    public double withdrawalDelayFactor = 1.0;
-    public double withdrawalPain = 20.0;
+    /** Ломка по веществам (порядок {@link Substance}: опиаты, бензо, алкоголь, никотин, кофеин, стимулятор): начало,
+     *  RP-часы без дозы; боль; дрожь рук (1 — есть); тошнота и судороги, шанс в RP-час. Острая фаза, RP-часы, потом тяга. */
+    public double[] withdrawalOnsetRpHours = {12, 48, 24, 12, 24, 24};
+    public double withdrawalAcuteRpHours = 72;
+    public double[] withdrawalPain = {30, 15, 20, 5, 10, 5};
+    public double[] withdrawalTremor = {0, 1, 1, 0, 0, 0};
+    public double[] withdrawalNauseaPerRpHour = {0.3, 0.05, 0.15, 0, 0, 0};
+    public double[] withdrawalSeizurePerRpHour = {0, 0.025, 0.025, 0, 0, 0};
+    /** Седация (диазепам и др.) — во столько раз реже судороги ломки. */
+    public double sedationSeizureFactor = 0.25;
+    /** Дрожь рук при ломке: во сколько раз медленнее действия руками. */
     public double withdrawalUseSlow = 1.3;
+    /** Перк после излечения: шанс зависимости ×, срыв сразу до толерантности. След приобретённой зависимости: шанс ×. */
+    public double perkRelapseFactor = 5.0;
+    public double relapseTolerance = 40.0;
+    public double traceDependenceFactor = 2.0;
+    /** «Стойкий организм»: опьянение, никотин/кофеин/стимулятор, лекарства — множители силы; вред печени от запоев. */
+    public double resistantAlcoholFactor = 0.65;
+    public double resistantSubstanceFactor = 0.7;
+    public double resistantDrugFactor = 0.75;
+    public double resistantLiverFactor = 0.5;
+    /** Запой: с какого опьянения и сколько повреждения печени в час (проходит само, как у всех органов). */
+    public double alcoholLiverIntoxication = 50.0;
+    public double alcoholLiverDamagePerHour = 2.0;
     /** Кофеиновая ломка (перк «Зависимость от кофеина» с RP Perks): вялость — медленнее ходьба, слабее удар, хуже восстановление. */
     public double caffeineWithdrawalSpeedPenalty = 0.10;
     /** Стрельба (Tacz Attribute Add, поверх навыка RP Perks): ведущая рука ранена или сломана. */
@@ -632,7 +651,6 @@ public final class MedicalSettings {
     public double intoxicationHeavy = 70.0;
     public double intoxicationPassOut = 90.0;
     public double intoxicationVomit = 60.0;
-    public double alcoholSeizureChancePerHour = 0.2;
     public double seizureSeconds = 20.0;
     /** Никотин: лёгкое обезболивание за дозу. */
     public double nicotineAnalgesia = 5.0;

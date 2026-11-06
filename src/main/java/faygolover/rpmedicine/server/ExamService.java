@@ -93,8 +93,9 @@ public final class ExamService {
         Examination.View view = Examination.examine(m, level, self, s);
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
         if (target instanceof net.minecraft.world.entity.player.Player tp) {
+            // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
             var extra = faygolover.rpcore.api.StatusLines.collect(tp, self ? faygolover.rpcore.api.StatusLines.Viewer.SELF
-                    : faygolover.rpcore.api.StatusLines.Viewer.OTHER);
+                    : faygolover.rpcore.api.StatusLines.Viewer.OTHER, self ? Math.min(level, s.selfViewMaxLevel) : level);
             if (!extra.isEmpty()) {
                 java.util.List<Examination.Line> general = new java.util.ArrayList<>(view.general());
                 for (var l : extra) general.add(new Examination.Line("@" + l.key(), l.args()));

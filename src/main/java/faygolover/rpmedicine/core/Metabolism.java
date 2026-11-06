@@ -1,8 +1,8 @@
 package faygolover.rpmedicine.core;
 
 /**
- * Хронические состояния от перков (ТЗ третьего этапа, п. 8): сахар крови у диабетика, повреждённые с
- * начала лёгкие курильщика и печень алкоголика. Вещества и зависимости — аддоном (решения, п. 1.14).
+ * Хронические состояния от перков (ТЗ третьего этапа, п. 8): сахар крови у диабетика. Вещества, зависимости и вред
+ * органам от них — {@link Substances}.
  */
 public final class Metabolism {
     private Metabolism() {}
@@ -11,9 +11,7 @@ public final class Metabolism {
 
     public static void tick(MedicalState m, StepInput in, MedicalSettings s) {
         double hours = in.dt / 3600.0;
-        // Курильщик и алкоголик: орган не восстанавливается ниже своего уровня.
-        if (in.traits.smoker && m.hasOrgan(Organ.LUNGS)) m.organs[Organ.LUNGS.ordinal()] = Math.max(m.organs[Organ.LUNGS.ordinal()], s.smokerLungsFloor);
-        if (in.traits.alcoholic && m.hasOrgan(Organ.LIVER)) m.organs[Organ.LIVER.ordinal()] = Math.max(m.organs[Organ.LIVER.ordinal()], s.alcoholicLiverFloor);
+        // Постоянных порогов органов от перков больше нет (слои 06.11): лёгкие портит курение, печень — запои.
 
         if (!in.traits.diabetic) {
             // Без диабета сахар держится в норме.
@@ -21,6 +19,7 @@ public final class Metabolism {
             return;
         }
         if (!in.slow()) return;
+        hours = in.bodyDt() / 3600.0;
         double insulin = m.effect(DrugEffect.INSULIN);
         m.bloodSugar = Physiology.clamp(m.bloodSugar - (s.sugarDeclinePerHour + insulin) * hours, 1.0, 35.0);
         // Гипогликемия глубже 2,5 — мозг страдает.

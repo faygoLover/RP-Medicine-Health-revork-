@@ -73,6 +73,7 @@ public final class PatientTicker {
         in.traits = Medical.traits(sp);
         in.online = true;
         in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
+        in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
         in.sprintSeconds = d.sprintTicks / 20.0;
         in.jumps = d.jumps;
         in.distance = d.distance;
@@ -83,6 +84,7 @@ public final class PatientTicker {
         // Голод, жажда, среда (второй этап, п. 12): своя жажда убывает и у здорового.
         SurvivalService.prepareStep(sp, d, in, in.sprintSeconds);
         VanillaEffects.prepareStep(sp, m, in.dt);
+        faygolover.rpmedicine.core.Substances.applyPerks(m, in.traits, in.rpTime, s);
         SubstanceService.tick(sp, m);
         TraitService.step(sp, d, m, in.traits, in.dt, s);
         // Стимуляторы и адреналин — силы появляются (через розетку выносливости Core).
@@ -138,6 +140,7 @@ public final class PatientTicker {
         in.traits = stub.traits();
         in.online = false;
         in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
+        in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
         in.still = true;
         in.random = RANDOM.split();
         // Заглушка на койке: заживление у неё не идёт и так (online = false), множители не нужны.

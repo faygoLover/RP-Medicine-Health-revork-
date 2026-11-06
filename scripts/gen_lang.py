@@ -425,6 +425,7 @@ for k, ru, en in [
  ("rpmedicine.amputee.choose", "Ампутант: какой конечности нет с рождения?", "Amputee: which limb have you lived without?"),
  ("rpmedicine.amputee.hover", "Выбрать один раз — потом не поменять", "Choose once — can't be changed"),
  ("rpmedicine.amputee.done", "Этой конечности нет: %s. Протез можно поставить у медика.", "This limb is missing: %s. A medic can fit a prosthesis."),
+ ("rpmedicine.amputee.auto", "Ампутант: конечность не выбрана за полчаса — с рождения нет левой руки. Протез можно поставить у медика.", "Amputee: no limb chosen in half an hour - born without the left arm. A medic can fit a prosthesis."),
  ("rpmedicine.amputee.cannot", "Выбрать нельзя: нет особенности «Ампутант» или уже выбрано", "Can't choose: no Amputee trait or already chosen"),
  ("rpmedicine.exam.asthma_attack", "Приступ астмы — нужен ингалятор", "Asthma attack — needs an inhaler"),
  ("rpmedicine.exam.muscle_sore", "Мышцы забиты — перетрудил", "Sore muscles — overworked"),
@@ -986,8 +987,16 @@ for k, ru, en in [("opioid", "Ломит всё тело. Нужна доза...
     ("caffeine", "Голова раскалывается, нужен кофе.", "Splitting headache — you need coffee."),
     ("stimulant", "Сил нет ни на что.", "No energy for anything.")]:
     t("rpmedicine.craving." + k, ru, en)
+# После острой фазы — тяга (слои персонажа 06.11, 0.10.0).
+for k, ru, en in [("opioid", "Тело помнит дозу.", "Your body remembers the dose."),
+    ("benzo", "Без таблетки как-то неспокойно.", "Feels uneasy without a pill."),
+    ("alcohol", "Мысли то и дело возвращаются к бутылке.", "Your thoughts keep drifting back to the bottle."),
+    ("nicotine", "Руки сами ищут сигарету.", "Your hands reach for a cigarette on their own."),
+    ("caffeine", "Чашка кофе сейчас бы не помешала.", "A cup of coffee wouldn't hurt right now."),
+    ("stimulant", "Хочется снова того подъёма.", "You want that rush again.")]:
+    t("rpmedicine.craving_late." + k, ru, en)
 for k, ru, en in [("smells_alcohol", "Запах алкоголя", "Smells of alcohol"), ("drunk", "Пьян: шатается, речь невнятная", "Drunk: staggering, slurred speech"),
-    ("withdrawal_signs", "Пот, дрожь, беспокойство", "Sweating, tremor, restlessness"), ("withdrawal", "Абстиненция: %s", "Withdrawal: %s"),
+    ("withdrawal_signs", "Пот, дрожь, беспокойство", "Sweating, tremor, restlessness"), ("withdrawal_signs_mild", "Раздражителен, беспокоен", "Irritable, restless"), ("withdrawal", "Абстиненция: %s", "Withdrawal: %s"),
     ("seizure", "Судороги!", "Seizure!")]:
     t("rpmedicine.exam." + k, ru, en)
 # Питание (окно, «приелось», состав) — в RP Culinary; здесь только осмотр и анализ.

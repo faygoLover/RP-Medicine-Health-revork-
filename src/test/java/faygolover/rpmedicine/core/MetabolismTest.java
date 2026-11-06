@@ -53,14 +53,15 @@ class MetabolismTest {
     }
 
     @Test
-    void smokerAndAlcoholicOrganFloors() {
+    void noPerkOrganFloors() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         StepInput in = input(1);
         in.traits = new PatientTraits(false, false, false, false, false, false, true, true);
         run(m, in, s, 3600);
-        assertEquals(s.smokerLungsFloor, m.organ(Organ.LUNGS), 1e-9, "лёгкие курильщика");
-        assertEquals(s.alcoholicLiverFloor, m.organ(Organ.LIVER), 1e-9, "печень алкоголика");
+        // С 0.10.0 перки не портят органы сами: лёгкие — от курения, печень — от запоев (слои 06.11).
+        assertEquals(0, m.organ(Organ.LUNGS), 1e-9, "лёгкие курильщика без курения");
+        assertEquals(0, m.organ(Organ.LIVER), 1e-9, "печень без запоев");
         assertEquals("glucometer", Treatments.apply(m, BodyPart.CHEST, TreatmentAction.GLUCOMETER, false, new SplittableRandom(1), s).key);
     }
 }

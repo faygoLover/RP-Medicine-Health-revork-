@@ -360,6 +360,7 @@
   "rpmedicine.action.stabilize": "Стабилизация",
   "rpmedicine.action.target_lost": "Прервано: пациент далеко",
   "rpmedicine.action.target_moved": "Прервано: пациент двинулся",
+  "rpmedicine.amputee.auto": "Ампутант: конечность не выбрана за полчаса — с рождения нет левой руки. Протез можно поставить у медика.",
   "rpmedicine.amputee.cannot": "Выбрать нельзя: нет особенности «Ампутант» или уже выбрано",
   "rpmedicine.amputee.choose": "Ампутант: какой конечности нет с рождения?",
   "rpmedicine.amputee.done": "Этой конечности нет: %s. Протез можно поставить у медика.",
@@ -409,6 +410,12 @@
   "rpmedicine.craving.nicotine": "Тянет закурить.",
   "rpmedicine.craving.opioid": "Ломит всё тело. Нужна доза...",
   "rpmedicine.craving.stimulant": "Сил нет ни на что.",
+  "rpmedicine.craving_late.alcohol": "Мысли то и дело возвращаются к бутылке.",
+  "rpmedicine.craving_late.benzo": "Без таблетки как-то неспокойно.",
+  "rpmedicine.craving_late.caffeine": "Чашка кофе сейчас бы не помешала.",
+  "rpmedicine.craving_late.nicotine": "Руки сами ищут сигарету.",
+  "rpmedicine.craving_late.opioid": "Тело помнит дозу.",
+  "rpmedicine.craving_late.stimulant": "Хочется снова того подъёма.",
   "rpmedicine.dose.hint": "Нужно: ~%s мл (вес %s кг)",
   "rpmedicine.dose.howto": "Колёсико — вращать поршень, ЛКМ или Enter — ввести, Esc — отмена",
   "rpmedicine.dose.left": "В ручке: %s мл",
@@ -626,6 +633,7 @@
   "rpmedicine.exam.wheezing": "Хрипит, задыхается",
   "rpmedicine.exam.withdrawal": "Абстиненция: %s",
   "rpmedicine.exam.withdrawal_signs": "Пот, дрожь, беспокойство",
+  "rpmedicine.exam.withdrawal_signs_mild": "Раздражителен, беспокоен",
   "rpmedicine.exam.wound": "Рана",
   "rpmedicine.exam.wound_inflamed": "  рана воспалена: покраснение, отёк",
   "rpmedicine.exam.wound_pus": "  рана гноится",
@@ -1500,6 +1508,5 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Сосуд пересечён",
   "subtitles.rpmedicine.tourniquet": "Жгут",
   "subtitles.rpmedicine.vomit": "Рвота",
-  "subtitles.rpmedicine.wake_up": "Приходит в себя",
-  "rpmedicine.amputee.auto": "Ампутант: конечность не выбрана за полчаса — с рождения нет левой руки. Протез можно поставить у медика."
+  "subtitles.rpmedicine.wake_up": "Приходит в себя"
 }
