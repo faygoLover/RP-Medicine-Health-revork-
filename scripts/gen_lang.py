@@ -995,6 +995,27 @@ for k, ru, en in [("opioid", "Тело помнит дозу.", "Your body remem
     ("caffeine", "Чашка кофе сейчас бы не помешала.", "A cup of coffee wouldn't hurt right now."),
     ("stimulant", "Хочется снова того подъёма.", "You want that rush again.")]:
     t("rpmedicine.craving_late." + k, ru, en)
+# Ещё по два варианта на вещество и фазу (SubstanceService выбирает один из трёх).
+for k, vs in [
+    ('opioid', [('Знобит, кости выкручивает.', 'Chills, your bones ache.'), ('Из носа течёт, тело ноет — без дозы никак.', 'Runny nose, aching body — you need a dose.')]),
+    ('benzo', [('Сердце колотится, места себе не найти.', "Heart pounding, you can't sit still."), ('Всё раздражает, внутри будто натянута струна.', 'Everything grates, you feel strung tight.')]),
+    ('alcohol', [('Руки ходуном, холодный пот.', 'Hands shaking, cold sweat.'), ('Мутит. Один глоток — и полегчало бы.', 'Nauseous. One sip would make it better.')]),
+    ('nicotine', [('Всё бесит. Где бы взять сигарету?', "Everything's annoying. Where to get a cigarette?"), ('Пальцы сами ищут пачку.', 'Your fingers search for a pack on their own.')]),
+    ('caffeine', [('Вялость, тупая боль в висках.', 'Sluggish, a dull ache in the temples.'), ('Без чашки кофе мысли еле ворочаются.', 'Without coffee your thoughts barely move.')]),
+    ('stimulant', [('Пусто и тяжело, хочется лечь.', 'Empty and heavy, you want to lie down.'), ('Мир серый, всё через силу.', 'The world is grey, everything takes effort.')]),
+]:
+    for i, (ru, en) in enumerate(vs, 1):
+        t("rpmedicine.craving." + k + "." + str(i), ru, en)
+for k, vs in [
+    ('opioid', [('Нет-нет да вспомнится то облегчение.', 'Now and then you remember that relief.'), ('Ломит слабее, но тянет по-прежнему.', 'The aches are weaker, the pull is not.')]),
+    ('benzo', [('Хочется того ровного спокойствия.', 'You miss that even calm.'), ('Рука тянется к аптечке.', 'Your hand drifts toward the medkit.')]),
+    ('alcohol', [('Вспоминается вкус спиртного.', 'You remember the taste of liquor.'), ('Рюмка сейчас бы не помешала.', "A shot wouldn't hurt right now.")]),
+    ('nicotine', [('Запах табака сейчас был бы кстати.', 'The smell of tobacco would be welcome now.'), ('Иногда ловишь себя на мысли о сигарете.', 'Now and then you catch yourself thinking of a cigarette.')]),
+    ('caffeine', [('Не хватает привычного кофе.', 'You miss your usual coffee.'), ('Мысли о кофе не отпускают.', "Thoughts of coffee won't let go.")]),
+    ('stimulant', [('Без подстёгивания всё тянется медленно.', 'Without a push everything drags.'), ('Вспоминается та лёгкость.', 'You remember that lightness.')]),
+]:
+    for i, (ru, en) in enumerate(vs, 1):
+        t("rpmedicine.craving_late." + k + "." + str(i), ru, en)
 for k, ru, en in [("smells_alcohol", "Запах алкоголя", "Smells of alcohol"), ("drunk", "Пьян: шатается, речь невнятная", "Drunk: staggering, slurred speech"),
     ("withdrawal_signs", "Пот, дрожь, беспокойство", "Sweating, tremor, restlessness"), ("withdrawal_signs_mild", "Раздражителен, беспокоен", "Irritable, restless"), ("withdrawal", "Абстиненция: %s", "Withdrawal: %s"),
     ("seizure", "Судороги!", "Seizure!")]:

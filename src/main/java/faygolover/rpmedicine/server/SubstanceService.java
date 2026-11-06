@@ -92,7 +92,10 @@ public final class SubstanceService {
             else if (Substances.craving(m, x, s) && (last == null || now - last >= 20 * 900)) key = "rpmedicine.craving_late.";
             else continue;
             CRAVING.put(sp.getUUID(), now);
-            sp.displayClientMessage(Component.translatable(key + x.id).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+            // Три варианта на вещество и фазу: 0 — основной ключ, 1 и 2 — «.1», «.2».
+            int v = RANDOM.nextInt(3);
+            sp.displayClientMessage(Component.translatable(key + x.id + (v == 0 ? "" : "." + v))
+                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             return;
         }
     }
