@@ -113,6 +113,11 @@ public final class Injuries {
         double sev = damage * s.severityPerDamage * prof.severityMultiplier * traits.damageFactor(s)
                 * (prof.wound == WoundType.BRUISE ? NutritionConditions.bruiseFactor(m, s) : 1.0);
         if (sev <= 0) return rep;
+        // Удачливый: раз в luckyCooldownMinutes тяжёлая рана оказывается средней (молча, решение 06.11).
+        if (traits.lucky && m.luckCooldown <= 0 && sev >= s.luckyHeavySeverity) {
+            sev = Math.min(sev, s.luckySoftSeverity);
+            m.luckCooldown = s.luckyCooldownMinutes * 60;
+        }
         BodyPartState ps = m.part(part);
         rep.parts.add(part);
         rep.totalSeverity += sev;

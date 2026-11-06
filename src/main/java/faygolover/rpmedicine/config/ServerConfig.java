@@ -288,15 +288,15 @@ public final class ServerConfig {
         B.pop();
 
         B.comment("Перки RP Perks (п. 6.3).").push("perks");
-        bind("toughShockBonus", "«Живучий», «Крепкий»: выше порог болевого шока на.");
-        bind("toughBleedFactor", "«Живучий», «Крепкий»: множитель кровопотери.");
-        bind("toughKnockdownFactor", "«Живучий», «Крепкий»: нокдаун длиннее во столько раз.");
-        bind("fragileFractureFactor", "«Хрупкий», «Задохлик», «Слабак»: множитель шанса перелома.");
-        bind("fragilePainThresholdPenalty", "«Хрупкий», «Задохлик», «Слабак»: ниже болевой порог на.");
-        bind("braveShockBonus", "«Храбрый», «Волевой»: выше порог болевого шока на.");
+        bind("toughShockBonus", "«Крепкий»: выше порог болевого шока на.");
+        bind("toughBleedFactor", "«Крепкий»: множитель кровопотери.");
+        bind("toughKnockdownFactor", "«Крепкий»: нокдаун длиннее во столько раз.");
+        bind("fragileFractureFactor", "«Хрупкий»: множитель шанса перелома.");
+        bind("fragilePainThresholdPenalty", "«Хрупкий»: ниже болевой порог на.");
+        bind("braveShockBonus", "«Храбрый»: выше порог болевого шока на.");
         bind("cowardShockPenalty", "«Трусливый»: ниже порог болевого шока на.");
         bind("fastHealingFactor", "«Живучий»: заживление ран и переломов быстрее во столько раз.");
-        bind("slowHealingFactor", "«Хрупкий»: множитель заживления ран и переломов.");
+        bind("slowHealingFactor", "«Нежный»: множитель заживления ран и переломов.");
         bind("strongImmunityFactor", "«Турист»: множитель иммунитета.");
         bind("weakImmunityFactor", "«Домашний»: множитель иммунитета.");
         B.pop();
@@ -695,6 +695,16 @@ public final class ServerConfig {
         bind("hemophobiaBleedSeen", "Гемофоб: кровь «видно» с такого кровотечения, мл/мин.");
         bind("hemophobiaTreatmentFactor", "Гемофоб в панике: лечит во столько раз дольше.");
         bind("hemophobiaMinigameEase", "Гемофоб в панике: мини-игры легче во столько раз (меньше 1 — труднее).");
+        bind("quickWorkerFactor", "Расторопный: медицинские действия дольше во столько раз (меньше 1 — быстрее).");
+        bind("slowWorkerFactor", "Медлительный: медицинские действия дольше во столько раз.");
+        bind("agileMinigameEase", "Ловкий: мини-игры легче во столько раз.");
+        bind("clumsyMinigameEase", "Плохая координация: мини-игры легче во столько раз (меньше 1 — труднее).");
+        bind("sunHeadachePain", "Чувствительность к солнцу: днём под открытым небом без головного убора — головная боль такой силы.");
+        bind("luckyCooldownMinutes", "Удачливый: не чаще раза в столько минут тяжёлая рана оказывается легче.");
+        bind("luckyHeavySeverity", "Удачливый: «тяжёлая» рана — с такой тяжести (0–100).");
+        bind("luckySoftSeverity", "Удачливый: …и становится такой.");
+        bind("amputeeAutoMinutes", "Ампутант: не выбрал конечность за столько минут в сети — выбирается левая рука.");
+        bind("asthmaWheezePerMinute", "Приступ астмы: хрип слышно рядом примерно столько раз в минуту.");
         B.pop();
 
         B.comment("Последствия питания (RP Culinary, 0.7.0).").push("nutrition_conditions");

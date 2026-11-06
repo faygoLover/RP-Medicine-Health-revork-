@@ -58,7 +58,8 @@ public final class MedcardService {
         else if (m.bloodType != null) c.bloodType = m.bloodType.id;
         // Хронические состояния от перков — предложение записи один раз (третий этап, п. 11).
         var traits = faygolover.rpmedicine.server.Medical.traits(sp);
-        String[][] chronic = {{"diabetic", String.valueOf(traits.diabetic)}, {"smoker", String.valueOf(traits.smoker)}, {"alcoholic", String.valueOf(traits.alcoholic)}};
+        // «Алкоголизм» — у Алкоголика (зависимость), не у «Закалённого» (аудит С5).
+        String[][] chronic = {{"diabetic", String.valueOf(traits.diabetic)}, {"smoker", String.valueOf(traits.smoker)}, {"alcoholic", String.valueOf(traits.alcoholAddict)}};
         for (String[] ch : chronic) {
             if (!Boolean.parseBoolean(ch[1])) continue;
             String key = "chronic_" + ch[0];

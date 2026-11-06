@@ -104,6 +104,10 @@ public final class PatientTicker {
             if (in.traits.smoker && in.random.nextDouble() < s.smokerCoughsPerHour * in.dt / 3600.0)
                 sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
                         faygolover.rpmedicine.registry.ModSounds.COUGH, faygolover.rpmedicine.registry.ModSounds.COUGH_F), net.minecraft.sounds.SoundSource.VOICE, 0.8f, 1f);
+            // Приступ астмы слышно рядом (признаки для других, 06.11).
+            if (m.asthmaAttackSeconds > 0 && in.random.nextDouble() < s.asthmaWheezePerMinute * in.dt / 60.0)
+                sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
+                        faygolover.rpmedicine.registry.ModSounds.GASP, faygolover.rpmedicine.registry.ModSounds.GASP_F), net.minecraft.sounds.SoundSource.VOICE, 0.7f, 0.9f);
             DownedService.onStep(sp, m, r);
             d.markDirty();
             Profiler.record(System.nanoTime() - t0);

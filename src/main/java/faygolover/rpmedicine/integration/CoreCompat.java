@@ -55,7 +55,27 @@ public final class CoreCompat {
         t.asthmatic = has(player, RpIds.ASTHMATIC);
         t.hemophobic = has(player, RpIds.HEMOPHOBIC);
         t.amputee = has(player, RpIds.AMPUTEE);
+        t.sunSensitive = has(player, RpIds.SUN_SENSITIVE);
+        t.lucky = has(player, LUCKY);
         return t;
+    }
+
+    /** Удачливый: черта без константы в Core 0.12 (RP Perks 2.8.1). */
+    private static final net.minecraft.resources.ResourceLocation LUCKY = new net.minecraft.resources.ResourceLocation("rpcore", "lucky");
+
+    /** Время медицинских действий: Расторопный быстрее, Медлительный медленнее. */
+    public static double workFactor(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+        if (has(player, RpIds.QUICK_WORKER)) return s.quickWorkerFactor;
+        if (has(player, RpIds.SLOW_WORKER)) return s.slowWorkerFactor;
+        return 1.0;
+    }
+
+    /** Мини-игры: Ловкий легче, Плохая координация труднее (как в RP Sports). */
+    public static double minigameEase(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+        double k = 1.0;
+        if (has(player, RpIds.AGILE)) k *= s.agileMinigameEase;
+        if (has(player, RpIds.CLUMSY)) k *= s.clumsyMinigameEase;
+        return k;
     }
 
     /** Множитель заживления от черт: быстрое и медленное заживление. */

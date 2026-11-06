@@ -1500,5 +1500,6 @@
   "subtitles.rpmedicine.surgery_vessel_cut": "Vessel cut",
   "subtitles.rpmedicine.tourniquet": "Tourniquet",
   "subtitles.rpmedicine.vomit": "Vomiting",
-  "subtitles.rpmedicine.wake_up": "Coming to"
+  "subtitles.rpmedicine.wake_up": "Coming to",
+  "rpmedicine.amputee.auto": "Amputee: no limb chosen in half an hour - born without the left arm. A medic can fit a prosthesis."
 }

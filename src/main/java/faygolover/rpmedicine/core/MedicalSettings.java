@@ -235,7 +235,7 @@ public final class MedicalSettings {
     public double fragilePainThresholdPenalty = 10.0;
     public double braveShockBonus = 10.0;
     public double cowardShockPenalty = 10.0;
-    /** «Живучий»: раны и переломы заживают быстрее; «Хрупкий» — медленнее. */
+    /** «Живучий»: раны и переломы заживают быстрее; «Нежный» — медленнее. */
     public double fastHealingFactor = 1.2;
     public double slowHealingFactor = 0.8;
     /** «Турист»: иммунитет сильнее; «Домашний» — слабее. */
@@ -745,6 +745,24 @@ public final class MedicalSettings {
     /** Гемофоб в панике: лечит во столько раз дольше, мини-игры во столько раз легче (меньше 1 — труднее). */
     public double hemophobiaTreatmentFactor = 1.4;
     public double hemophobiaMinigameEase = 0.75;
+
+    // ---- Особенности, добавленные по предложениям 06.11 (RP Perks 2.8.1)
+    /** Расторопный / Медлительный: время медицинских действий. */
+    public double quickWorkerFactor = 0.8;
+    public double slowWorkerFactor = 1.2;
+    /** Ловкий / Плохая координация: мини-игры легче во столько раз (как в RP Sports). */
+    public double agileMinigameEase = 1.1;
+    public double clumsyMinigameEase = 0.9;
+    /** Чувствительность к солнцу: днём под открытым небом без головного убора — головная боль такой силы. */
+    public double sunHeadachePain = 10.0;
+    /** Удачливый: раз в N минут тяжёлая рана (тяжесть от heavy) становится такой (soft). */
+    public double luckyCooldownMinutes = 45.0;
+    public double luckyHeavySeverity = 50.0;
+    public double luckySoftSeverity = 30.0;
+    /** Ампутант: не выбрал конечность за столько минут в сети — выбирается левая рука. */
+    public double amputeeAutoMinutes = 30.0;
+    /** Приступ астмы слышно рядом: хрип примерно столько раз в минуту. */
+    public double asthmaWheezePerMinute = 6.0;
 
     // ---- Последствия питания (RP Culinary, 0.7.0)
     /** Травма желудка: повреждение ЖКТ (кишечник) и острая боль. */

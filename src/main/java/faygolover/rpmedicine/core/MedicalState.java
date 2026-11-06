@@ -179,6 +179,8 @@ public final class MedicalState {
     public double hematuriaSeconds;
     /** Гемофоб видит кровь — паника, секунды. */
     public double panicSeconds;
+    /** Удачливый: сколько секунд ещё ждать следующего везения с раной (не сохраняется). */
+    public double luckCooldown;
     /** Ампутант уже выбрал, какой конечности нет (сохраняется). */
     public boolean amputeeDone;
     /** Тошнота от отравления и до следующей рвоты, секунд (не сохраняется: короткое). */

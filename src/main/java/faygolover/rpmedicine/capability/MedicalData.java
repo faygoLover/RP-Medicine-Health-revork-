@@ -25,6 +25,8 @@ public final class MedicalData {
     public double sprintTicks;
     /** Когда последний раз напомнили «Ампутанту» выбрать конечность (тик сервера). */
     public long amputeePromptTick;
+    /** Сколько раз за эту сессию напомнили (не сохраняется): после amputeeAutoMinutes выбор делается сам. */
+    public int amputeeReminders;
     public int jumps;
     public double distance;
     public double lastX = Double.NaN;

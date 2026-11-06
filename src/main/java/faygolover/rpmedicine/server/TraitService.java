@@ -30,10 +30,22 @@ public final class TraitService {
     /** Шаг пациента ({@code dt} секунд). */
     public static void step(ServerPlayer sp, MedicalData d, MedicalState m, PatientTraits traits, double dt, MedicalSettings s) {
         if (m.panicSeconds > 0) m.panicSeconds = Math.max(0, m.panicSeconds - dt);
+        if (m.luckCooldown > 0) m.luckCooldown = Math.max(0, m.luckCooldown - dt);
+        // Чувствительность к солнцу: днём под открытым небом без головного убора болит голова (Слабость даёт RP Perks).
+        if (traits.sunSensitive && s.sunHeadachePain > 0 && inSun(sp)) {
+            m.acutePain = Math.max(m.acutePain, s.sunHeadachePain);
+            m.acutePainSeconds = Math.max(m.acutePainSeconds, dt + 1);
+        }
         if (traits.hemophobic && !m.isDown() && seesBlood(sp, m, s)) {
             if (m.panicSeconds <= 0) d.markDirty();
             m.panicSeconds = s.hemophobiaPanicSeconds;
         }
+    }
+
+    private static boolean inSun(ServerPlayer sp) {
+        var level = sp.level();
+        return level.isDay() && !level.isRaining() && sp.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()
+                && level.canSeeSky(net.minecraft.core.BlockPos.containing(sp.getEyePosition()));
     }
 
     /** Паникует ли сейчас (для скорости лечения и мини-игр). */
@@ -67,6 +79,11 @@ public final class TraitService {
         long now = sp.server.getTickCount();
         if (d.amputeePromptTick != 0 && now - d.amputeePromptTick < 6000) return;
         d.amputeePromptTick = now;
+        // Не выбрал за полчаса в сети (напоминание раз в 5 минут) — выбирается левая рука (аудит С6).
+        if (++d.amputeeReminders > MedicalSettings.get().amputeeAutoMinutes / 5 && chooseAmputation(sp, BodyPart.LEFT_ARM)) {
+            sp.sendSystemMessage(Component.translatable("rpmedicine.amputee.auto").withStyle(ChatFormatting.GOLD));
+            return;
+        }
         MutableComponent msg = Component.translatable("rpmedicine.amputee.choose").withStyle(ChatFormatting.GOLD);
         for (BodyPart p : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
             msg.append(" ").append(Component.literal("[").append(Component.translatable("rpmedicine.part." + p.id)).append("]")

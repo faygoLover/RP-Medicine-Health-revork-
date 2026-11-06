@@ -228,9 +228,10 @@ public final class TreatmentService {
         boolean self = actor == target;
         GameplayEffects.Mods mods = Medical.data(actor) != null ? Medical.data(actor).lastMods : new GameplayEffects.Mods();
         // Не быстрее, чем отыгрывает анимация предмета в руке.
-        // Гемофоб в панике лечит медленнее.
+        // Гемофоб в панике лечит медленнее; Расторопный быстрее, Медлительный медленнее.
         double seconds = Math.max(Skill.applySeconds(spec.seconds(), level, self, mods.useTimeFactor, s),
-                faygolover.rpmedicine.data.UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0);
+                faygolover.rpmedicine.data.UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0)
+                * faygolover.rpmedicine.integration.CoreCompat.workFactor(actor, s);
         boolean fromHand = part == null;
         // Вне боя — мини-игра (второй этап, п. 9); в бою и без мини-игры — прогресс-бар.
         // Операция — всегда мини-игрой на сцене тела (решения, п. 1.14), даже в бою.

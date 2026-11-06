@@ -7,11 +7,11 @@ package faygolover.rpmedicine.core;
 public final class PatientTraits {
     public static final PatientTraits NONE = new PatientTraits(false, false, false, false, false);
 
-    /** «Живучий», «Крепкий». */
+    /** «Крепкий». */
     public final boolean tough;
-    /** «Хрупкий», «Задохлик», «Слабак». */
+    /** «Хрупкий». */
     public final boolean fragile;
-    /** «Храбрый», «Волевой». */
+    /** «Храбрый» (Волевой с RP Perks 2.8.1 храбрости не даёт). */
     public final boolean brave;
     /** «Трусливый». */
     public final boolean coward;
@@ -26,6 +26,8 @@ public final class PatientTraits {
     public final boolean caffeineAddict;
     /** Особенности RP Perks 2.0 (0.7.0): Живучий, Нежный, Алкоголик (зависимость; {@link #alcoholic} — «Закалённый»: только переносит), Астматик, Гемофоб. */
     public boolean hardy, delicate, alcoholAddict, asthmatic, hemophobic, amputee;
+    /** RP Perks 2.8.1: Чувствительность к солнцу, Удачливый. */
+    public boolean sunSensitive, lucky;
 
     public PatientTraits(boolean tough, boolean fragile, boolean brave, boolean coward, boolean leftHanded) {
         this(tough, fragile, brave, coward, leftHanded, false, false, false);
