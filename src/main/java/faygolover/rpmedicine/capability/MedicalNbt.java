@@ -53,6 +53,7 @@ public final class MedicalNbt {
         putIf(t, "shockLimit", m.shockLimit);
         if (m.painShock) t.putBoolean("painShock", true);
         if (m.amputeeDone) t.putBoolean("amputeeDone", true);
+        if (!m.amputeePart.isEmpty()) t.putString("amputeePart", m.amputeePart);
         net.minecraft.nbt.CompoundTag cond = new net.minecraft.nbt.CompoundTag();
         for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
             if (m.cond[i] > 0) cond.putDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i], m.cond[i]);
@@ -257,6 +258,7 @@ public final class MedicalNbt {
         m.shockLimit = t.getFloat("shockLimit");
         m.painShock = t.getBoolean("painShock");
         m.amputeeDone = t.getBoolean("amputeeDone");
+        m.amputeePart = t.getString("amputeePart");
         net.minecraft.nbt.CompoundTag cond = t.getCompound("cond");
         for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
             m.cond[i] = cond.getDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i]);
