@@ -183,6 +183,8 @@ public final class MedicalState {
     public double luckCooldown;
     /** Ампутант уже выбрал, какой конечности нет (сохраняется). */
     public boolean amputeeDone;
+    /** Какой конечности нет у Ампутанта (id части); пусто — не выбрал или сохранение до 0.9.5.1. */
+    public String amputeePart = "";
     /** Тошнота от отравления и до следующей рвоты, секунд (не сохраняется: короткое). */
     public double nauseaSeconds;
     public double vomitTimer;
@@ -459,6 +461,7 @@ public final class MedicalState {
         inhalerSeconds = o.inhalerSeconds;
         panicSeconds = o.panicSeconds;
         amputeeDone = o.amputeeDone;
+        amputeePart = o.amputeePart;
         System.arraycopy(o.cond, 0, cond, 0, cond.length);
         hematuriaSeconds = o.hematuriaSeconds;
         profileBloodMl = o.profileBloodMl;

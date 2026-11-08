@@ -96,6 +96,31 @@ public final class Limbs {
         return p;
     }
 
+    /**
+     * Смерть: конечности Ампутанта нет с рождения, она не отрастает, выбор и протез остаются.
+     * В сохранениях до 0.9.5.1 конечность не записана — берём первую отсутствующую.
+     */
+    public static void keepAmputee(MedicalState from, MedicalState to) {
+        if (!from.amputeeDone) return;
+        to.amputeeDone = true;
+        BodyPart part = BodyPart.byId(from.amputeePart).orElseGet(() -> firstMissingLimb(from));
+        if (part == null) return;
+        to.amputeePart = part.id;
+        removePart(to, part);
+        to.part(part).prosthesis = from.part(part).prosthesis;
+        if (part.kind == BodyPart.Kind.LEG) {
+            BodyPart foot = part.pairedLowerLimb();
+            to.part(foot).prosthesis = from.part(foot).prosthesis;
+        }
+    }
+
+    private static BodyPart firstMissingLimb(MedicalState m) {
+        for (BodyPart p : BodyPart.VALUES) {
+            if ((p.kind == BodyPart.Kind.ARM || p.kind == BodyPart.Kind.LEG) && m.part(p).missing) return p;
+        }
+        return null;
+    }
+
     /** Отнять часть: нога — вместе со стопой. Культя — рана на самой части. */
     public static void removePart(MedicalState m, BodyPart p) {
         BodyPartState ps = m.part(p);

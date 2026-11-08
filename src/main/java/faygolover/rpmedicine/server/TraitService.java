@@ -101,6 +101,7 @@ public final class TraitService {
         if (part.kind != BodyPart.Kind.ARM && part.kind != BodyPart.Kind.LEG) return false;
         Limbs.removePart(m, part);
         m.amputeeDone = true;
+        m.amputeePart = part.id;
         Medical.changed(sp);
         return true;
     }
