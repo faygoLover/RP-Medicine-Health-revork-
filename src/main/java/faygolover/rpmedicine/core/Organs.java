@@ -42,6 +42,12 @@ public final class Organs {
         if (brainLoss > 0 && m.down != MedicalState.Down.CLINICAL) m.brain = Math.max(0, m.brain - brainLoss * hours);
     }
 
+    /** Орган, который снова откроет кровотечение в живот, пока его не восстановят (см. {@link #tick}); null — такого нет. */
+    static Organ abdomenBleedSource(MedicalState m) {
+        if (m.hasOrgan(Organ.SPLEEN) && m.organ(Organ.SPLEEN) >= 50) return Organ.SPLEEN;
+        return m.hasOrgan(Organ.LIVER) && m.organ(Organ.LIVER) >= 100 ? Organ.LIVER : null;
+    }
+
     /** Почки (≥ 80) или нет печени и почек: токсины не дают мозгу восстанавливаться. */
     static boolean toxicBrain(MedicalState m) {
         return !m.hasOrgan(Organ.LIVER) || !m.hasOrgan(Organ.KIDNEYS) || m.organ(Organ.KIDNEYS) >= 80;

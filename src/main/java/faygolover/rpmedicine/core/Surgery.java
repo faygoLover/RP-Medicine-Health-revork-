@@ -263,6 +263,9 @@ public final class Surgery {
             if (error) return slip(m, ps, rnd, s);
             if (ps.internalBleed > 0) {
                 ps.internalBleed = 0;
+                // Кровит сам орган — тем же стежком восстановить его, иначе кровотечение откроется снова и до закрытия не дойти.
+                Organ source = ps.part == BodyPart.ABDOMEN ? Organs.abdomenBleedSource(m) : null;
+                if (source != null) m.organs[source.ordinal()] = Math.max(0, m.organs[source.ordinal()] - s.organRepairAmount);
                 return Result.ok("internal_stopped");
             }
             Organ worst = null;
