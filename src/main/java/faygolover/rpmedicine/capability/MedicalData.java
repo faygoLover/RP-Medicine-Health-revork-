@@ -53,6 +53,9 @@ public final class MedicalData {
     public boolean carryPushing;
     /** Идёт лечение с прогресс-баром (замедление). */
     public boolean treating;
+    /** Окно счётчика правок медкарты (не сохраняется). */
+    public int medcardWindowTick = Integer.MIN_VALUE / 2;
+    public int medcardWindowCount;
 
     // --- госпиталь ---
     /** Койка, на которой лежит игрок (null — не на койке). Сохраняется. */

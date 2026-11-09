@@ -53,6 +53,8 @@ public final class StubService {
                 if (bed != null) leaveStub(sp, m);
             }
             case KNOCKDOWN -> {
+                // Остановка сервера — не выход из боя: нокдаун сохраняется с игроком, при входе он лежит как лежал.
+                if (!sp.server.isRunning()) return;
                 if (s.noDeathMode) {
                     Physiology.enterClinical(m);
                     leaveStub(sp, m);
@@ -193,11 +195,16 @@ public final class StubService {
             DownedService.kill(sp, DownedService.BRAIN_DEATH, null);
             return;
         }
-        // Тело лежало на койке — игрок снова на ней.
-        if (bed != null && level.isLoaded(bed) && HospitalBlocks.isBed(level.getBlockState(bed)) && !HospitalService.occupied(level, bed, sp)) {
+        // Тело лежало на койке — игрок снова на ней (чанк койки при необходимости подгрузится).
+        if (bed != null && HospitalBlocks.isBed(level.getBlockState(bed)) && !HospitalService.occupied(level, bed, sp)) {
             HospitalService.placeOnBed(sp, bed);
         } else if (m.isDown()) {
             DownedService.broadcastDowned(sp, true);
+        }
+        // Стола с фиксацией под ним нет — снять её некому и незачем.
+        if (m.restrained && !HospitalService.onRestraintTable(sp)) {
+            m.restrained = false;
+            Medical.changed(sp);
         }
     }
 }

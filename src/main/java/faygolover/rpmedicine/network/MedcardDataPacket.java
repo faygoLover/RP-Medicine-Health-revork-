@@ -23,6 +23,10 @@ public record MedcardDataPacket(Medcard card) {
         if (copy.entries.size() > MAX_ENTRIES) copy.entries = new ArrayList<>(copy.entries.subList(copy.entries.size() - MAX_ENTRIES, copy.entries.size()));
         // Старым картам без даты заведения — дата первой записи.
         if (copy.created <= 0 && !copy.entries.isEmpty()) copy.created = copy.entries.get(0).time;
+        // Не влезает в пакет — старые записи не едут, иначе карта не откроется вовсе.
+        while (!copy.entries.isEmpty() && GSON.toJson(copy).length() > MAX_JSON) {
+            copy.entries = new ArrayList<>(copy.entries.subList(Math.min(10, copy.entries.size()), copy.entries.size()));
+        }
         return new MedcardDataPacket(copy);
     }
 

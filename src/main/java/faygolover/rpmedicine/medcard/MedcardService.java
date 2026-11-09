@@ -30,6 +30,10 @@ public final class MedcardService {
     /** Одинаковые предложения не чаще (очередь выстрелов не должна заваливать карту). */
     private static final long DEDUPE_MS = 10 * 60 * 1000L;
     public static final int MAX_TEXT = 300;
+    private static final int MAX_ENTRIES = 500;
+    /** Правок карты от игрока за секунду: экран шлёт поля титула разом, больше — только подделанный клиент. */
+    private static final int MAX_ACTIONS_PER_SECOND = 20;
+    private static final long ADD_COOLDOWN_MS = 1000L;
 
     /** UUID персонажа: у заглушки — её владельца. */
     @Nullable
@@ -87,7 +91,7 @@ public final class MedcardService {
             if (e.proposed && e.key.equals(key) && e.args.equals(args) && now - e.time < DEDUPE_MS) return;
         }
         c.add(key, args, "", author, true).circumstances = circumstances == null ? "" : circumstances;
-        if (c.entries.size() > 500) c.entries.remove(0);
+        if (c.entries.size() > MAX_ENTRIES) c.entries.remove(0);
         MedcardStore.save(server, c);
     }
 
@@ -130,13 +134,13 @@ public final class MedcardService {
 
     /** Правка с экрана карты. Открыть и дописать может любой с картой (известная проблема 1.10). */
     public static void onAction(ServerPlayer sp, MedcardActionPacket p) {
-        if (!canAccess(sp, p.uuid())) return;
+        if (!canAccess(sp, p.uuid()) || overLimit(sp)) return;
         Medcard c = MedcardStore.get(sp.server, p.uuid());
         String me = sp.getGameProfile().getName();
         switch (p.op()) {
             case ADD -> {
                 String text = clip(p.value(0));
-                if (!text.isBlank()) {
+                if (!text.isBlank() && !addedJustNow(c, me)) {
                     Medcard.Entry e = c.add("", List.of(), text, me, false);
                     e.circumstances = clip(p.value(1));
                     e.consequences = clip(p.value(2));
@@ -184,8 +188,27 @@ public final class MedcardService {
                 }
             }
         }
+        while (c.entries.size() > MAX_ENTRIES) c.entries.remove(0);
         MedcardStore.save(sp.server, c);
         Network.send(sp, MedcardDataPacket.of(c));
+    }
+
+    private static boolean overLimit(ServerPlayer sp) {
+        var d = Medical.data(sp);
+        if (d == null) return false;
+        int now = sp.server.getTickCount();
+        if (now - d.medcardWindowTick >= 20 || now < d.medcardWindowTick) {
+            d.medcardWindowTick = now;
+            d.medcardWindowCount = 0;
+        }
+        return ++d.medcardWindowCount > MAX_ACTIONS_PER_SECOND;
+    }
+
+    /** Последняя запись — только что от этого же автора. */
+    private static boolean addedJustNow(Medcard c, String author) {
+        if (c.entries.isEmpty()) return false;
+        Medcard.Entry last = c.entries.get(c.entries.size() - 1);
+        return !last.proposed && author.equals(last.author) && System.currentTimeMillis() - last.time < ADD_COOLDOWN_MS;
     }
 
     private static String clip(String s) {
