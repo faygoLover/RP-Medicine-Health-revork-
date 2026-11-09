@@ -57,6 +57,8 @@ public final class PanelActions {
 
     /** Достать одну штуку из ячейки контейнера в инвентарь; слот, куда легла, или −1. */
     private static int takeFromContainer(ServerPlayer sp, int code) {
+        // Открытое меню держит свою копию содержимого и при клике записало бы старое обратно (дюп).
+        if (sp.containerMenu instanceof faygolover.rpmedicine.menu.MedicalContainerMenu) return -1;
         int invSlot = code / 100;
         int inner = code % 100;
         var inv = sp.getInventory();
