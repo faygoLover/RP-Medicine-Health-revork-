@@ -347,7 +347,7 @@ public final class MedCommand {
             MedicalState m = Medical.state(t);
             if (partId.equalsIgnoreCase("all")) {
                 boolean wasDown = m.isDown();
-                m.reset(MedicalSettings.get());
+                m.resetKeepingHistory(MedicalSettings.get());
                 if (wasDown && t instanceof ServerPlayer sp) DownedService.onWokeUp(sp);
             } else {
                 BodyPart part = BodyPart.byId(partId).orElseThrow(() -> BAD_PART.create());
@@ -472,7 +472,7 @@ public final class MedCommand {
         MedicalState m = Medical.state(t);
         if (m == null) return;
         boolean wasDown = m.isDown();
-        m.reset(MedicalSettings.get());
+        m.resetKeepingHistory(MedicalSettings.get());
         Medical.changed(t);
         if (wasDown && t instanceof ServerPlayer sp) DownedService.onWokeUp(sp);
     }

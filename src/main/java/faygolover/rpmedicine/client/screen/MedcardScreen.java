@@ -560,7 +560,17 @@ public class MedcardScreen extends Screen {
     }
 
     /** Запасные скины для фото по карте (старый снимок или профиль), если у службы фото Core фото нет (замечание 50). */
-    private static final Map<UUID, net.minecraft.resources.ResourceLocation> PHOTO_SKINS = new HashMap<>();
+    private static final Map<UUID, net.minecraft.resources.ResourceLocation> PHOTO_SKINS = new java.util.LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, net.minecraft.resources.ResourceLocation> eldest) {
+            if (size() <= PHOTO_SKINS_KEPT) return false;
+            // Свои текстуры из снимков освобождаем; скины профиля и скин по умолчанию принадлежат игре.
+            if (eldest.getValue().getPath().startsWith("dynamic/rpmedicine_photo"))
+                net.minecraft.client.Minecraft.getInstance().getTextureManager().release(eldest.getValue());
+            return true;
+        }
+    };
+    private static final int PHOTO_SKINS_KEPT = 32;
 
     private net.minecraft.resources.ResourceLocation photoSkin() {
         // Главное — фото из службы фото RP Core; пока оно не пришло или его нет — запасное.

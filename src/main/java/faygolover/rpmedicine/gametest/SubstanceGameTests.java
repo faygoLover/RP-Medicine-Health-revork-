@@ -87,6 +87,35 @@ public final class SubstanceGameTests {
         h.succeed();
     }
 
+    /** Одна доза ниже порога излечения не даёт ни зависимости, ни следа. */
+    @GameTest(template = T, timeoutTicks = 20)
+    public static void firstDoseLeavesNoFalseDependence(GameTestHelper h) {
+        MedicalSettings s = MedicalSettings.get();
+        for (int seed = 0; seed < 2000; seed++) {
+            MedicalState m = new MedicalState();
+            m.reset(s);
+            Substances.dose(m, Substance.ALCOHOL, 1, PatientTraits.NONE, new SplittableRandom(seed), s);
+            h.assertFalse(Substances.dependent(m, Substance.ALCOHOL), "первая доза без зависимости");
+        }
+        h.succeed();
+    }
+
+    /** Лечение ГМа не возвращает зависимость перка; новый перк не начинается с ломки. */
+    @GameTest(template = T, timeoutTicks = 20)
+    public static void gmHealAndNewPerk(GameTestHelper h) {
+        MedicalSettings s = MedicalSettings.get();
+        MedicalState m = new MedicalState();
+        m.reset(s);
+        PatientTraits t = alcoholAddict();
+        m.sinceDose[Substance.ALCOHOL.ordinal()] = 100 * 3600;
+        Substances.applyPerks(m, t, true, s);
+        h.assertFalse(Substances.withdrawal(m, Substance.ALCOHOL, s), "новый перк без ломки");
+        m.resetKeepingHistory(s);
+        Substances.applyPerks(m, t, true, s);
+        h.assertFalse(Substances.dependent(m, Substance.ALCOHOL), "зависимость не вернулась");
+        h.succeed();
+    }
+
     /** «Стойкий организм»: пьянеет слабее, лекарства слабее. */
     @GameTest(template = T, timeoutTicks = 20)
     public static void resistantOrganism(GameTestHelper h) {

@@ -300,7 +300,7 @@ public final class MedicalNbt {
             for (var x : faygolover.rpmedicine.core.Substance.VALUES) {
                 m.tolerance[x.ordinal()] = sub.getFloat("tol_" + x.id);
                 // До 0.10.0 — реальные секунды в сети: в RP при 3-часовых сутках (×8).
-                m.sinceDose[x.ordinal()] = sub.contains("rp_since_" + x.id) ? sub.getFloat("rp_since_" + x.id) : sub.getFloat("since_" + x.id) * 8.0;
+                m.sinceDose[x.ordinal()] = sub.contains("rp_since_" + x.id) ? sub.getFloat("rp_since_" + x.id) : sub.getFloat("since_" + x.id) * faygolover.rpcore.api.RpCoreAPI.rpPerReal();
             }
             m.dependence = sub.getInt("dep");
             m.substancePerk = sub.getInt("perk");

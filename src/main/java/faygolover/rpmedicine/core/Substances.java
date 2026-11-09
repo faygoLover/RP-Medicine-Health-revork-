@@ -82,6 +82,8 @@ public final class Substances {
     public static void applyPerks(MedicalState m, PatientTraits traits, boolean rpTime, MedicalSettings s) {
         m.resistant = traits.alcoholic;
         m.timePaused = !rpTime;
+        m.substanceTraits = (traits.alcoholAddict ? Substance.ALCOHOL.bit() : 0) | (traits.smoker ? Substance.NICOTINE.bit() : 0)
+                | (traits.caffeineAddict ? Substance.CAFFEINE.bit() : 0);
         if (!s.substancesEnabled) return;
         if (traits.alcoholAddict) applyOnce(m, Substance.ALCOHOL, s.alcoholicTolerance);
         if (traits.smoker) applyOnce(m, Substance.NICOTINE, s.smokerNicotineTolerance);
@@ -93,6 +95,8 @@ public final class Substances {
         int i = x.ordinal();
         // Старые сохранения (до 0.10.0 перк держал их сам) — ничего не меняется, только отметка.
         if (m.tolerance[i] < tol) m.tolerance[i] = tol;
+        // Новый перк: ломка отсчитывается от выдачи, а не от начала жизни персонажа.
+        if (!dependent(m, x)) m.sinceDose[i] = 0;
         m.dependence |= x.bit();
         m.substancePerk |= x.bit();
     }
@@ -104,16 +108,18 @@ public final class Substances {
         if (amount <= 0 || !s.substancesEnabled) return;
         int i = x.ordinal();
         double tol = m.tolerance[i] / 100.0;
+        double gain = x.toleranceGain * s.toleranceGainFactor * amount;
         // Зависимость — до прироста толерантности. Перк после излечения — ×5 и срыв сразу; след без перка — ×2.
-        if (!dependent(m, x)) {
-            boolean perk = (m.substancePerk & x.bit()) != 0;
+        // Перк считается, пока черта есть; ниже порога излечения зависимость не появляется — она сошла бы за шаг, оставив след.
+        boolean perk = (m.substancePerk & m.substanceTraits & x.bit()) != 0;
+        if (!dependent(m, x) && (perk || m.tolerance[i] + gain >= s.dependenceLossTolerance)) {
             double trace = perk ? s.perkRelapseFactor : (m.substanceTrace & x.bit()) != 0 ? s.traceDependenceFactor : 1.0;
             if (rnd.nextDouble() < x.dependenceBase * s.dependenceFactor * (1 + 4 * tol) * trace * amount) {
                 m.dependence |= x.bit();
                 if (perk) m.tolerance[i] = Math.max(m.tolerance[i], s.relapseTolerance);
             }
         }
-        m.tolerance[i] = Math.min(100, m.tolerance[i] + x.toleranceGain * s.toleranceGainFactor * amount);
+        m.tolerance[i] = Math.min(100, m.tolerance[i] + gain);
         m.sinceDose[i] = 0;
         double res = m.resistant ? s.resistantSubstanceFactor : 1.0;
         switch (x) {
@@ -152,11 +158,11 @@ public final class Substances {
         double dt = in.dt;
         double hours = dt / 3600.0;
         applyPerks(m, in.traits, in.rpTime, s);
-        // Опьянение уходит и в сети, и вне её (организм работает). Запой понемногу бьёт по печени.
+        // Опьянение уходит и в сети, и вне её (организм работает). Запой понемногу бьёт по печени — по времени тела.
         if (m.intoxication > 0) {
-            if (m.intoxication >= s.alcoholLiverIntoxication && m.hasOrgan(Organ.LIVER))
+            if (in.slow() && m.intoxication >= s.alcoholLiverIntoxication && m.hasOrgan(Organ.LIVER))
                 m.organs[Organ.LIVER.ordinal()] = Math.min(100, m.organs[Organ.LIVER.ordinal()]
-                        + s.alcoholLiverDamagePerHour * hours * (m.resistant ? s.resistantLiverFactor : 1.0));
+                        + s.alcoholLiverDamagePerHour * in.bodyDt() / 3600.0 * (m.resistant ? s.resistantLiverFactor : 1.0));
             m.intoxication = Math.max(0, m.intoxication - s.alcoholDecayPerHour * hours);
         }
         if (m.seizureSeconds > 0) m.seizureSeconds = Math.max(0, m.seizureSeconds - dt);

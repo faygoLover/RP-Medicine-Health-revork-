@@ -35,12 +35,12 @@ public final class Organs {
             BodyPartState abdomen = m.part(BodyPart.ABDOMEN);
             abdomen.internalBleed = Math.max(abdomen.internalBleed, s.liverFailureInternalBleed);
         }
-        // Почки: токсины бьют по мозгу. Без печени или почек — смерть мозга за полчаса.
+        // Почки: токсины бьют по мозгу, по времени тела. Без печени или почек — смерть мозга за полчаса.
         double brainLoss = 0;
         if (!m.hasOrgan(Organ.LIVER) || !m.hasOrgan(Organ.KIDNEYS)) brainLoss = s.missingOrganBrainPerHour;
         else if (m.organ(Organ.KIDNEYS) >= 100) brainLoss = s.kidneyBrainPerHour100;
         else if (m.organ(Organ.KIDNEYS) >= 80) brainLoss = s.kidneyBrainPerHour80;
-        if (brainLoss > 0 && m.down != MedicalState.Down.CLINICAL) m.brain = Math.max(0, m.brain - brainLoss * hours);
+        if (brainLoss > 0 && in.slow() && m.down != MedicalState.Down.CLINICAL) m.brain = Math.max(0, m.brain - brainLoss * hours);
     }
 
     /** Орган, который снова откроет кровотечение в живот, пока его не восстановят (см. {@link #tick}); null — такого нет. */

@@ -158,6 +158,8 @@ public final class MedicalState {
     public int substancePerk, substanceTrace;
     /** Не сохраняются, ставятся каждый шаг: «Стойкий организм», RP-время на паузе (ломка стоит). */
     public boolean resistant, timePaused;
+    /** Какие вещества сейчас поддержаны чертой (Алкоголик, Курильщик, Кофеин). Обновляется каждый шаг, в NBT не пишется. */
+    public int substanceTraits;
     /** Опьянение 0–100; судороги (ломка алкоголя), секунд. */
     public double intoxication;
     public double seizureSeconds;
@@ -250,6 +252,14 @@ public final class MedicalState {
     }
 
     /** Полный сброс к здоровому состоянию (после смерти и по команде ГМа). Рост и вес сохраняются. */
+    /** Лечение ГМа: всё как при {@link #reset}, но отметки применённого перка и след остаются — иначе зависимость вернётся. */
+    public void resetKeepingHistory(MedicalSettings s) {
+        int perk = substancePerk, trace = substanceTrace;
+        reset(s);
+        substancePerk = perk;
+        substanceTrace = trace;
+    }
+
     public void reset(MedicalSettings s) {
         if (weightKg <= 0) weightKg = s.defaultWeightKg;
         if (heightCm <= 0) heightCm = s.defaultHeightCm;
@@ -512,6 +522,7 @@ public final class MedicalState {
         substancePerk = o.substancePerk;
         substanceTrace = o.substanceTrace;
         resistant = o.resistant;
+        substanceTraits = o.substanceTraits;
         timePaused = o.timePaused;
         intoxication = o.intoxication;
         seizureSeconds = o.seizureSeconds;
