@@ -87,11 +87,25 @@ public final class MedcardStore {
         if (!Files.exists(f)) return null;
         try (Reader r = Files.newBufferedReader(f, StandardCharsets.UTF_8)) {
             Medcard c = GSON.fromJson(r, Medcard.class);
-            if (c != null) c.uuid = uuid;
-            return c;
+            if (c != null) {
+                c.uuid = uuid;
+                return c;
+            }
         } catch (Exception e) {
             RpMedicine.LOGGER.error("RP Medicine: не прочитать медкарту {}: {}", f, e.getMessage());
-            return null;
+        }
+        keepBroken(f);
+        return null;
+    }
+
+    /** Битую карту отложить рядом: следующая запись новой карты иначе затёрла бы её. */
+    private static void keepBroken(Path f) {
+        Path kept = f.resolveSibling(f.getFileName() + ".corrupt-" + System.currentTimeMillis());
+        try {
+            Files.move(f, kept);
+            RpMedicine.LOGGER.error("RP Medicine: битая медкарта отложена: {}", kept);
+        } catch (IOException e) {
+            RpMedicine.LOGGER.error("RP Medicine: не отложить битую медкарту {}: {}", f, e.getMessage());
         }
     }
 

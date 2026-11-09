@@ -182,6 +182,9 @@ public final class ModSetup {
         MedicalData oldD = MedicalCapability.get(oldP);
         MedicalData newD = MedicalCapability.get(e.getEntity());
         if (oldD != null && newD != null) {
+            // Настройки клиента приходят только при их смене, сам клиент их заново не пришлёт.
+            newD.leaveBody = oldD.leaveBody;
+            newD.noMinigames = oldD.noMinigames;
             if (!e.isWasDeath()) {
                 newD.state.copyFrom(oldD.state);
             } else {
