@@ -204,7 +204,7 @@ public final class ModSetup {
                         for (var w : o.parts[i].wounds) n.parts[i].wounds.add(w.copy());
                     }
                 }
-                faygolover.rpmedicine.core.Limbs.keepAmputee(o, n);
+                faygolover.rpmedicine.core.Limbs.keepAmputee(o, n, faygolover.rpmedicine.server.Medical.traits(oldP).amputee);
             }
             newD.markDirty();
         }

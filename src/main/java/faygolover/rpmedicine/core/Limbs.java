@@ -99,13 +99,15 @@ public final class Limbs {
     /**
      * Смерть: конечности Ампутанта нет с рождения, она не отрастает, выбор и протез остаются.
      * В сохранениях до 0.9.5.1 конечность не записана — берём первую отсутствующую.
+     * Черту сняли — тело обычное, конечность возвращается. ГМ вылечил или пришили — смерть её не отнимает.
      */
-    public static void keepAmputee(MedicalState from, MedicalState to) {
-        if (!from.amputeeDone) return;
+    public static void keepAmputee(MedicalState from, MedicalState to, boolean amputee) {
+        if (!amputee || !from.amputeeDone) return;
         to.amputeeDone = true;
         BodyPart part = BodyPart.byId(from.amputeePart).orElseGet(() -> firstMissingLimb(from));
         if (part == null) return;
         to.amputeePart = part.id;
+        if (!from.part(part).missing) return;
         removePart(to, part);
         to.part(part).prosthesis = from.part(part).prosthesis;
         if (part.kind == BodyPart.Kind.LEG) {
