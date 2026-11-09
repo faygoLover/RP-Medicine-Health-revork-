@@ -119,6 +119,9 @@ public final class DownedPose {
                 s.down = false;
                 s.startMs = now;
                 p.refreshDimensions();
+            } else if (d && BedPose.CLIENT_BED_YAW.containsKey(p.getId())) {
+                // Уже лежачего положили на койку: вдоль неё, а не как упал или как тащили.
+                s.yaw = BedPose.CLIENT_BED_YAW.get(p.getId());
             }
         }
         Iterator<Map.Entry<Integer, State>> it = STATES.entrySet().iterator();

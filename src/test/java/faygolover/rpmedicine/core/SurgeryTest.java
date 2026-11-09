@@ -132,4 +132,22 @@ class SurgeryTest {
         run(m, input(3), s, 61);
         assertTrue(m.part(BodyPart.ABDOMEN).wounds.stream().anyMatch(w -> w.surgical && w.isInfected()), "открытая грязная рана заразилась");
     }
+
+    @Test
+    void damagedSpleenDoesNotLoopSuture() {
+        MedicalSettings s = settings();
+        MedicalState m = unconscious(s);
+        BodyPartState ps = m.part(BodyPart.ABDOMEN);
+        ps.surgery = SurgeryStage.RETRACTED;
+        ps.internalBleed = 20;
+        m.organs[Organ.SPLEEN.ordinal()] = 90;
+        int stitches = 0;
+        while (ps.surgery != SurgeryStage.NONE) {
+            assertTrue(++stitches <= 6, "живот зашивается за конечное число стежков");
+            step(m, BodyPart.ABDOMEN, TreatmentAction.SUTURE, s);
+            run(m, input(4), s, 1);
+        }
+        assertEquals(0, ps.internalBleed, "кровотечение не вернулось");
+        assertTrue(m.organs[Organ.SPLEEN.ordinal()] < 50, "селезёнка восстановлена");
+    }
 }
