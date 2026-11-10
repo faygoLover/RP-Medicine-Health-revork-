@@ -374,6 +374,55 @@ public final class MedicalSettings {
     public double bloodSpoilWarmHours = 2.0;
     public double bloodSpoilFridgeDays = 7.0;
 
+    // ---------------- Бытовые падения: свеситься с уступа, ловля (docs/16_falls.md) ----------------
+    /** Свеситься: стоял на Shift у края, отпустил и сразу сошёл — падение короче. */
+    public boolean fallHangEnabled = true;
+    /** Насколько короче падение, блоков. */
+    public double fallHangReduction = 2.0;
+    /** Shift надо держать на земле не меньше, тиков. */
+    public int fallHangHoldTicks = 6;
+    /** Отпустил Shift не раньше чем за столько тиков до отрыва от земли. */
+    public int fallHangWindowTicks = 10;
+    /** Спрыгнуть после отпущенного Shift тоже считается (иначе только сойти шагом). */
+    public boolean fallHangAllowJump = true;
+    /** Горизонтальная скорость в момент отрыва не выше, блоков за тик (шаг ≈ 0,22, бег ≈ 0,28). */
+    public double fallHangMaxSpeed = 0.25;
+    /** Нужна хотя бы одна рука без перелома, вывиха и ослабления. */
+    public boolean fallHangNeedsArm = true;
+    /** Плата выносливостью за то, что свесился (при 1000 максимума). */
+    public double fallHangStamina = 15.0;
+
+    /** Ловля падающего другим игроком. */
+    public boolean fallCatchEnabled = true;
+    /** Ловец не дальше от точки приземления, блоков по горизонтали. */
+    public double fallCatchRadius = 1.25;
+    /** Ловец смотрит на падающего: угол между взглядом и падающим не больше, градусов. */
+    public double fallCatchViewAngle = 35.0;
+    /** Вместо взгляда на падающего — просто смотрит вверх не меньше чем на столько градусов (0 — выключено). */
+    public double fallCatchLookUpPitch = 0.0;
+    /** Смотрел хотя бы столько тиков из последних fallCatchWindowTicks. */
+    public int fallCatchSeenTicks = 4;
+    public int fallCatchWindowTicks = 10;
+    /** Падение отслеживается с такой высоты, блоков. */
+    public double fallCatchMinFall = 2.0;
+    /** Ловец стоит, не бежит: горизонтальная скорость не выше, блоков за тик. */
+    public double fallCatchMaxSpeed = 0.15;
+    /** Ловцов не больше. */
+    public int fallCatchMaxCatchers = 2;
+    /** Насколько короче падение от первого и второго ловца, блоков. */
+    public double fallCatchReductionFirst = 3.0;
+    public double fallCatchReductionSecond = 1.5;
+    /** Полная ловля до этого урона падения; дальше слабее и при двойном уроне не помогает совсем. */
+    public double fallCatchMaxDamage = 10.0;
+    /** Выносливость ловцов на единицу урона падения (делится между ловцами). Не хватает — ловля слабее. */
+    public double fallCatchStaminaPerDamage = 20.0;
+    /** Ловцу больно с такого урона падения: ушиб рук и груди. */
+    public double fallCatchHurtFrom = 6.0;
+    /** Урон ловцу на единицу урона падения сверх порога (делится между ловцами). */
+    public double fallCatchHurtPerDamage = 0.5;
+    /** Ловец после ловли замедлен, тиков. */
+    public int fallCatchSlowTicks = 30;
+
     // ---------------- Вывихи, пинцет, швы (второй этап, п. 7–8) ----------------
     public boolean dislocationsEnabled = true;
     /** Шанс вывиха от тупого удара по конечности на единицу тяжести (тяжесть 20 — 6 %). */

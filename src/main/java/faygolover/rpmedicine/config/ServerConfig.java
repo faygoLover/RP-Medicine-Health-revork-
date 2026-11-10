@@ -417,6 +417,33 @@ public final class ServerConfig {
         bind("sepsisFibrillationPerHour", "Сепсис от 60 %: шанс фибрилляции в час.");
         B.pop();
 
+        B.comment("Бытовые падения: свеситься с уступа и ловля (docs/16_falls.md).").push("falls");
+        bind("fallHangEnabled", "Свеситься: стоял на Shift у края, отпустил и сразу сошёл — падение короче.");
+        bind("fallHangReduction", "Насколько короче падение, блоков.");
+        bindInt("fallHangHoldTicks", "Shift надо держать на земле не меньше, тиков.", 0, 200);
+        bindInt("fallHangWindowTicks", "Отпустил Shift не раньше чем за столько тиков до отрыва от земли.", 1, 200);
+        bind("fallHangAllowJump", "Спрыгнуть после отпущенного Shift тоже считается (иначе только сойти шагом).");
+        bind("fallHangMaxSpeed", "Горизонтальная скорость в момент отрыва не выше, блоков за тик (шаг ~0,22, бег ~0,28).");
+        bind("fallHangNeedsArm", "Нужна хотя бы одна рука без перелома, вывиха и ослабления.");
+        bind("fallHangStamina", "Плата выносливостью за то, что свесился (при 1000 максимума).");
+        bind("fallCatchEnabled", "Ловля падающего другим игроком: в сознании, пустые руки, стоит рядом и смотрит на падающего.");
+        bind("fallCatchRadius", "Ловец не дальше от точки приземления, блоков по горизонтали.");
+        bind("fallCatchViewAngle", "Угол между взглядом ловца и падающим не больше, градусов.");
+        bind("fallCatchLookUpPitch", "Вместо взгляда на падающего — смотрит вверх не меньше чем на столько градусов (0 — выключено).");
+        bindInt("fallCatchSeenTicks", "Смотрел хотя бы столько тиков…", 1, 200);
+        bindInt("fallCatchWindowTicks", "… из последних стольких.", 1, 200);
+        bind("fallCatchMinFall", "Падение отслеживается с такой высоты, блоков.");
+        bind("fallCatchMaxSpeed", "Ловец стоит: горизонтальная скорость не выше, блоков за тик.");
+        bindInt("fallCatchMaxCatchers", "Ловцов не больше.", 1, 8);
+        bind("fallCatchReductionFirst", "Насколько короче падение от первого ловца, блоков.");
+        bind("fallCatchReductionSecond", "… от второго (третий и дальше не считаются).");
+        bind("fallCatchMaxDamage", "Полная ловля до этого урона падения; дальше слабее, при двойном уроне не помогает.");
+        bind("fallCatchStaminaPerDamage", "Выносливость ловцов на единицу урона падения (делится). Не хватает — ловля слабее.");
+        bind("fallCatchHurtFrom", "Ловцу больно с такого урона падения: ушиб рук и груди.");
+        bind("fallCatchHurtPerDamage", "Урон ловцу на единицу урона падения сверх порога (делится между ловцами).");
+        bindInt("fallCatchSlowTicks", "Ловец после ловли замедлен, тиков.", 0, 400);
+        B.pop();
+
         B.comment("Вывихи, извлечение пуль, швы (второй этап, п. 7–8).").push("procedures");
         bind("dislocationsEnabled", "Вывихи включены.");
         bind("dislocationChancePerSeverity", "Шанс вывиха от тупого удара по конечности на единицу тяжести.");

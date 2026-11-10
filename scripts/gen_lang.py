@@ -1323,6 +1323,10 @@ t("rpmedicine.minigame.hint_trepan", "Четыре отверстия по ли�
 t("rpmedicine.minigame.skull_back", "Кость на место", "Bone flap back")
 t("rpmedicine.minigame.hint_skull_back", "Кость на месте — закрепите пластины: четыре винта, усилие в зелёной зоне.",
   "The bone flap is back — fix the plates: four screws, force in the green zone.")
+# Бытовые падения: ловля (docs/16_falls.md)
+t("rpmedicine.msg.fall_caught", "Тебя поймали: %s", "Caught by %s")
+t("rpmedicine.msg.fall_catchers_two", "%s и %s", "%s and %s")
+t("rpmedicine.msg.fall_caught_other", "Ты подхватываешь %s", "You catch %s")
 
 base = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/rpmedicine/lang")
 for idx, name in ((0, "ru_ru"), (1, "en_us")):

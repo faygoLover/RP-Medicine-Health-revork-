@@ -86,6 +86,9 @@ public final class ModSetup {
         bus.addListener(faygolover.rpmedicine.server.SubstanceService::onRightClick);
         bus.addListener(faygolover.rpmedicine.server.SubstanceService::onEffectAdded);
         bus.addListener(InteractionHandler::onJump);
+        // Бытовые падения: свеситься с уступа, ловля (docs/16_falls.md). До RP Perks — те видят укороченную высоту.
+        bus.addListener(faygolover.rpmedicine.server.FallService::onJump);
+        bus.addListener(EventPriority.HIGH, faygolover.rpmedicine.server.FallService::onFall);
         bus.addListener(faygolover.rpmedicine.server.BloodService::onContainerClose);
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.FoodEatenEvent.class,
                 faygolover.rpmedicine.integration.CoreNutrition::onEaten);
@@ -120,6 +123,7 @@ public final class ModSetup {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) return;
         PatientTicker.tickPlayer(sp);
         CarryService.tickCarrier(sp);
+        faygolover.rpmedicine.server.FallService.tick(sp);
         // Тащат, везут, лежит на койке или столе — эмоции Emotecraft снимаются (Ж6).
         if (sp.tickCount % 5 == 0 && Medical.placedByOthers(sp)) faygolover.rpmedicine.integration.EmoteCompat.stop(sp);
         MedicalData d = Medical.data(sp);
@@ -169,6 +173,7 @@ public final class ModSetup {
         faygolover.rpmedicine.medcard.MedcardStore.forgetOffline(sp.server, sp.getUUID());
         // Таблицы по игрокам, которые иначе росли бы до перезапуска сервера (ревью 11.10, п. 7).
         faygolover.rpmedicine.server.MedicineXp.forget(sp);
+        faygolover.rpmedicine.server.FallService.forget(sp);
         faygolover.rpmedicine.server.SubstanceService.forget(sp);
         faygolover.rpmedicine.hospital.IvStandService.forget(sp);
         faygolover.rpmedicine.server.TreatmentService.forget(sp);
@@ -292,6 +297,7 @@ public final class ModSetup {
         faygolover.rpmedicine.server.RpClock.onServerStopped();
         ActionManager.clear();
         CarryService.clear();
+        faygolover.rpmedicine.server.FallService.clear();
         faygolover.rpmedicine.entity.MedCartEntity.clear();
         ExamService.clear();
         Integrations.serverStopped();

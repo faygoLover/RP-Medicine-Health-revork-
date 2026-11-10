@@ -36,6 +36,23 @@ public final class StaminaCompat {
         if (s != null && fraction > 0) s.spend(sp, s.maxStamina(sp) * fraction, SPIN);
     }
 
+    /** Сколько выносливости есть; без мода выносливости — −1. */
+    public static float available(ServerPlayer sp) {
+        StaminaProvider s = RpCoreAPI.stamina();
+        return s == null ? -1f : s.stamina(sp);
+    }
+
+    public static boolean exhausted(ServerPlayer sp) {
+        StaminaProvider s = RpCoreAPI.stamina();
+        return s != null && s.exhausted(sp);
+    }
+
+    /** Трата с указанной причиной (свесился с уступа, поймал падающего). */
+    public static void spend(ServerPlayer sp, float amount, ResourceLocation source) {
+        StaminaProvider s = RpCoreAPI.stamina();
+        if (s != null && amount > 0) s.spend(sp, amount, source);
+    }
+
     public static void add(ServerPlayer sp, float amount) {
         StaminaProvider s = RpCoreAPI.stamina();
         if (s != null) s.restore(sp, amount, STIMULANT);
