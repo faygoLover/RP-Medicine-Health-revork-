@@ -22,6 +22,8 @@ public final class StepInput {
 
     /** Время тела по нынешним числам: при 3-часовых сутках = dt, при длинных сутках или ×0,5 — медленнее (слои 06.11). */
     public static final double REFERENCE_RP_SCALE = 8.0;
+    /** RP-секунд в реальной секунде по длине суток без {@code /time speed}: так на паузе идут окна доз. */
+    public double pauseRpScale = REFERENCE_RP_SCALE;
 
     /** Шаг долгих процессов (заживление, инфекции, органы, сахар, кровь, мозг, некроз), секунды «по нынешним числам». */
     public double bodyDt() {

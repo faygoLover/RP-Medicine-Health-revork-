@@ -15,6 +15,16 @@ import java.util.OptionalInt;
  * уровне (решение автора, итоговый дизайн §3.1), черт нет.
  */
 public final class CoreCompat {
+    /** Твёрдость руки в мини-играх от стресса и недосыпа, доля. */
+    public static double steadiness(net.minecraft.world.entity.player.Player p, faygolover.rpmedicine.core.MedicalSettings s) {
+        double t = (faygolover.rpcore.api.RpCoreAPI.stress(p) - s.stressSteadyFrom) / Math.max(1, 100 - s.stressSteadyFrom);
+        double k = 1 - s.stressSteadyLoss * Math.max(0, Math.min(1, t));
+        int stage = faygolover.rpcore.api.RpCoreAPI.sleepStage(p);
+        if (stage == 2) k *= 1 - s.sleepSteadyStage2;
+        else if (stage >= 3) k *= 1 - s.sleepSteadyStage3;
+        return k;
+    }
+
     private CoreCompat() {}
 
     /** Ведёт ли кто-то навык «Медицина» (установлен RP Perks). */

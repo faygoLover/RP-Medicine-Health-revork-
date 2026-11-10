@@ -80,13 +80,18 @@ public final class Healing {
 
     /** То же; {@code rpPerReal} — RP-секунд в реальной секунде прокрутки (сутки ÷ длина суток) для веществ. */
     public static void fastForward(MedicalState m, double seconds, double rpPerReal, MedicalSettings s) {
+        fastForward(m, seconds, rpPerReal, 1.0, s);
+    }
+
+    /** То же; {@code healFactor} — заживление × (кровать, сон, перки, возраст — на момент прокрутки). */
+    public static void fastForward(MedicalState m, double seconds, double rpPerReal, double healFactor, MedicalSettings s) {
         Substances.advance(m, seconds, rpPerReal, s);
         // Остальное — время тела по нынешним числам (1:1 при 3-часовых сутках).
         double left = seconds * rpPerReal / StepInput.REFERENCE_RP_SCALE;
         while (left > 0) {
             double dt = Math.min(60, left);
             left -= dt;
-            advance(m, dt, s);
+            advance(m, dt * healFactor, s);
             for (BodyPartState ps : m.parts) {
                 for (Wound w : ps.wounds) if (w.isDressed()) w.dressingAge += dt;
                 if (ps.hasTourniquet()) {

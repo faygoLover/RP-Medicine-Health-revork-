@@ -394,7 +394,16 @@ public final class ServerConfig {
         bind("immunityHungerFactor", "Иммунитет при голоде и жажде: множитель.");
         bind("immunitySepsisFactor", "Иммунитет при сепсисе от 30 %: множитель.");
         bind("immunityBedFactor", "Иммунитет на больничной койке: множитель.");
-        bind("immunitySleepFactor", "Иммунитет во сне (ванильная кровать): множитель.");
+        bind("immunitySleepFactor", "Иммунитет во сне (кровать, спальник, /sleep, койка): множитель.");
+        bind("bedRestHealFactor", "Лежит в обычной кровати или спальнике, даже без сна: заживление ×. Медкровать — вместо этого bed_heal_factor.");
+        bind("sleepHealFactor", "Спит по-настоящему: заживление × (сверху кровати).");
+        bind("stressPulseFrom", "Стресс (RP Psyche), с которого растёт пульс.");
+        bind("stressPulseFull", "Стресс, при котором прибавка к пульсу наибольшая.");
+        bind("stressPulseMax", "Наибольшая прибавка к пульсу от стресса, уд/мин.");
+        bind("stressSteadyFrom", "Стресс, с которого дрожат руки в мини-играх.");
+        bind("stressSteadyLoss", "Твёрдость руки при стрессе 100: минус столько (доля).");
+        bind("sleepSteadyStage2", "Сонливость (RP Needs): твёрдость руки минус столько (доля).");
+        bind("sleepSteadyStage3", "Валится с ног и дальше: твёрдость руки минус столько (доля).");
         bind("sepsisPerHourPerSource", "Сепсис растёт от каждой раны с инфекцией 100 %, % в час.");
         bind("spoiledBloodSepsis", "Испорченная кровь: сепсис сразу, %.");
         bind("spoiledBloodSepsisPerHour", "Испорченная кровь: рост сепсиса, % в час…");

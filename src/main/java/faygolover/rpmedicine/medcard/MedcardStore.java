@@ -109,6 +109,25 @@ public final class MedcardStore {
         }
     }
 
+    /** Вайп персонажа: старая карта — в папку {@code archive} (после уже начатой записи), следующая будет пустой. */
+    public static synchronized void archive(MinecraftServer server, UUID uuid) {
+        CACHE.remove(uuid);
+        Path d = dir(server);
+        Runnable move = () -> {
+            Path f = d.resolve(uuid + ".json");
+            if (!Files.exists(f)) return;
+            try {
+                Path to = d.resolve("archive").resolve(uuid + "_" + System.currentTimeMillis() + ".json");
+                Files.createDirectories(to.getParent());
+                Files.move(f, to);
+            } catch (IOException e) {
+                RpMedicine.LOGGER.error("RP Medicine: не отправить медкарту {} в архив: {}", uuid, e.getMessage());
+            }
+        };
+        if (writer != null) writer.submit(move);
+        else move.run();
+    }
+
     /** Сохранить карту в отдельном потоке. */
     public static synchronized void save(MinecraftServer server, Medcard c) {
         String json = GSON.toJson(c);

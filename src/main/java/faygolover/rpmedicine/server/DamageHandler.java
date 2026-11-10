@@ -86,6 +86,13 @@ public final class DamageHandler {
         float amount = event.getAmount();
         event.setCanceled(true);
         if (amount <= 0) return;
+        if (target instanceof net.minecraft.server.level.ServerPlayer tp && src.getEntity() instanceof net.minecraft.server.level.ServerPlayer by && by != tp) {
+            var hit = Medical.data(tp);
+            if (hit != null) {
+                hit.lastHitBy = by.getUUID();
+                hit.lastHitTick = by.server.getTickCount();
+            }
+        }
         // Отравление и мгновенный урон — без травм (второй этап, п. 13).
         if (VanillaEffects.onMagic(target, m, src, amount)) {
             Profiler.recordOther(System.nanoTime() - t0);

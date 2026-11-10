@@ -124,4 +124,22 @@ public final class InventoryGameTests {
         MedicalGameTests.remove(h, p);
         h.succeed();
     }
+
+
+    /** Вайп персонажа: тело как у нового, вес и зависимости не остаются. */
+    @GameTest(template = MedicalGameTests.T)
+    public static void characterWipeResetsBody(GameTestHelper h) {
+        var p = MedicalGameTests.player(h, 2.5, 2.5);
+        var m = faygolover.rpmedicine.server.Medical.state(p);
+        m.weightKg = 123;
+        m.dependence = 1;
+        m.intoxication = 50;
+        m.stimulantSeconds = 100;
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.RpCharacterWipeEvent(p));
+        var s = faygolover.rpmedicine.core.MedicalSettings.get();
+        h.assertTrue(m.weightKg == s.defaultWeightKg, "вес обычный: " + m.weightKg);
+        h.assertTrue(m.dependence == 0 && m.intoxication == 0 && m.stimulantSeconds == 0, "зависимости и вещества сброшены");
+        MedicalGameTests.remove(h, p);
+        h.succeed();
+    }
 }

@@ -90,6 +90,8 @@ public final class ModSetup {
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.FoodEatenEvent.class,
                 faygolover.rpmedicine.integration.CoreNutrition::onEaten);
         bus.addListener(faygolover.rpmedicine.server.VanillaEffects::onUseFinish);
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpCharacterWipeEvent.class,
+                faygolover.rpmedicine.server.CharacterWipeService::onWipe);
         // Время RP (/rptime RP Core): прокрутка ран и голода, у вышедших — их тел.
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpTimeSkipEvent.class,
                 faygolover.rpmedicine.server.RpTimeService::onSkip);

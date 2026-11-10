@@ -32,8 +32,11 @@ public final class SurvivalService {
             in.hydration = h < 0 ? 1 : h;
             m.thirst = in.hydration * 100;
         }
-        // Сон в кровати поддерживает иммунитет (второй этап, п. 5.2).
-        if (sp.isSleeping()) in.immunityFactor *= s.immunitySleepFactor;
+        double stressShare = (faygolover.rpcore.api.RpCoreAPI.stress(sp) - s.stressPulseFrom) / Math.max(1, s.stressPulseFull - s.stressPulseFrom);
+        m.stressHeartRate = s.stressPulseMax * Math.max(0, Math.min(1, stressShare));
+        // Покой и сон (решение 10.11): кровать или спальник — бонус и без сна (медкровать даёт свой, больше), сон — сверху.
+        in.healFactor *= restFactor(sp, d, s, faygolover.rpcore.api.RpCoreAPI.asleep(sp));
+        if (faygolover.rpcore.api.RpCoreAPI.asleep(sp)) in.immunityFactor *= s.immunitySleepFactor;
         // Перки RP Perks через черты Core: «Живучий»/«Хрупкий» — заживление, «Турист»/«Домашний» — иммунитет.
         in.healFactor *= faygolover.rpmedicine.integration.CoreCompat.healingFactor(sp, s);
         // Анкета тела RP Core: возраст — заживление, пол, рост и вес — объём крови по Надлеру.
@@ -58,6 +61,12 @@ public final class SurvivalService {
         } else {
             in.ambientTempShift = survival ? ambient(sp, s) : 0;
         }
+    }
+
+    /** Кровать и сон для заживления: обычная кровать — {@code bedRestHealFactor} (медкровать считает {@code HospitalService}), сон — сверху. */
+    public static double restFactor(ServerPlayer sp, MedicalData d, MedicalSettings s, boolean asleep) {
+        double k = d.bedPos == null && sp.isSleeping() ? s.bedRestHealFactor : 1.0;
+        return asleep ? k * s.sleepHealFactor : k;
     }
 
     /** Простые правила среды без LSO: холодный и жаркий биом, рыхлый снег. */

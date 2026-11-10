@@ -98,7 +98,7 @@ public final class MedicalNbt {
         }
         if (m.organsMissing != 0) t.putByte("orgMiss", (byte) m.organsMissing);
         if (m.organRejection != 0) t.putByte("orgRej", (byte) m.organRejection);
-        boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
+        boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.stimulantSeconds > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
         for (double v : m.tolerance) if (v > 0) anySub = true;
         if (anySub) {
             net.minecraft.nbt.CompoundTag sub = new net.minecraft.nbt.CompoundTag();
@@ -110,6 +110,7 @@ public final class MedicalNbt {
             if (m.substancePerk != 0) sub.putInt("perk", m.substancePerk);
             if (m.substanceTrace != 0) sub.putInt("trace", m.substanceTrace);
             putIf(sub, "intox", m.intoxication);
+            putIf(sub, "stim", m.stimulantSeconds);
             putIf(sub, "seiz", m.seizureSeconds);
             t.put("subst", sub);
         }
@@ -306,6 +307,7 @@ public final class MedicalNbt {
             m.substancePerk = sub.getInt("perk");
             m.substanceTrace = sub.getInt("trace");
             m.intoxication = sub.getFloat("intox");
+            m.stimulantSeconds = sub.getFloat("stim");
             m.seizureSeconds = sub.getFloat("seiz");
         }
         if (t.contains("sugar")) m.bloodSugar = t.getFloat("sugar");

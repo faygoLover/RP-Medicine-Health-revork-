@@ -61,7 +61,10 @@ public final class DownedService {
         if ((r.has(StepResult.Event.CLINICAL_DEATH) || (r.has(StepResult.Event.WENT_DOWN) && m.down == MedicalState.Down.KNOCKDOWN))
                 && VanillaEffects.tryTotem(sp, m)) return;
         if (r.has(StepResult.Event.WENT_DOWN)) onWentDown(sp, m);
+        if ((r.has(StepResult.Event.WENT_DOWN) && m.down == MedicalState.Down.KNOCKDOWN) || r.has(StepResult.Event.FAINT_TO_KNOCKDOWN))
+            harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.KNOCKDOWN);
         if (r.has(StepResult.Event.CLINICAL_DEATH)) {
+            harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
             onWentDown(sp, m);
             MedcardHooks.clinicalDeath(sp);
             faygolover.rpmedicine.stats.StatsService.event(sp, "clinical", "");
@@ -76,6 +79,18 @@ public final class DownedService {
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.dressing_reopened").withStyle(ChatFormatting.RED), true);
         if (r.has(StepResult.Event.FRACTURE_WORSENED))
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.fracture_worsened").withStyle(ChatFormatting.RED), true);
+    }
+
+    /** Сколько тиков после удара считается, что упал от него. */
+    private static final int HARM_WINDOW_TICKS = 1200;
+
+    /** Человека довёл другой игрок: сказать психике ударившего. Смерть считается один раз. */
+    private static void harmed(ServerPlayer victim, faygolover.rpcore.api.event.RpHarmEvent.Stage stage) {
+        var d = Medical.data(victim);
+        if (d == null || d.lastHitBy == null || victim.server.getTickCount() - d.lastHitTick > HARM_WINDOW_TICKS) return;
+        ServerPlayer by = victim.server.getPlayerList().getPlayer(d.lastHitBy);
+        if (stage == faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL) d.lastHitBy = null;
+        if (by != null) net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.RpHarmEvent(by, victim, stage));
     }
 
     /** Упал: прервать всё, что делал, сообщить окружающим (для позы). */
@@ -145,6 +160,7 @@ public final class DownedService {
      */
     public static void kill(ServerPlayer sp, ResourceKey<DamageType> type, @Nullable Entity killer) {
         if (sp.isDeadOrDying() || sp.isRemoved()) return;
+        harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
         ActionManager.cancel(sp, null);
         CarryService.dropCarried(sp);
         CarryService.dropIfCarried(sp);
@@ -177,6 +193,7 @@ public final class DownedService {
             Physiology.enterClinical(m);
             Medical.changed(target);
             if (target instanceof ServerPlayer sp) {
+                harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
                 onWentDown(sp, m);
                 sp.displayClientMessage(Component.translatable("rpmedicine.msg.clinical_death").withStyle(ChatFormatting.DARK_RED), true);
             }

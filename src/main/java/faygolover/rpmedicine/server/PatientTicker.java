@@ -74,6 +74,7 @@ public final class PatientTicker {
         in.online = true;
         in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
         in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
+        in.pauseRpScale = 86400.0 / Math.max(60, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds());
         in.sprintSeconds = d.sprintTicks / 20.0;
         in.jumps = d.jumps;
         in.distance = d.distance;
@@ -141,6 +142,7 @@ public final class PatientTicker {
         in.online = false;
         in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
         in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
+        in.pauseRpScale = 86400.0 / Math.max(60, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds());
         in.still = true;
         in.random = RANDOM.split();
         // Заглушка на койке: заживление у неё не идёт и так (online = false), множители не нужны.

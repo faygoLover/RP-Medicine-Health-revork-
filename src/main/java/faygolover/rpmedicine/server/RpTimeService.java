@@ -32,7 +32,7 @@ public final class RpTimeService {
         if (e.wounds()) {
             MedicalState m = Medical.state(sp);
             if (m != null) {
-                Healing.fastForward(m, e.seconds(), skipRpPerReal(), s);
+                Healing.fastForward(m, e.seconds(), skipRpPerReal(), skipHealFactor(sp, s, e.sleeping()), s);
                 Medical.changed(sp);
             }
         }
@@ -78,6 +78,17 @@ public final class RpTimeService {
         var body = faygolover.rpcore.api.RpCoreAPI.body();
         if (body == null || !body.sensation(sp, "rpmedicine.sense.numb_" + where))
             sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.sense.numb_" + where), true);
+    }
+
+    /** Заживление за прокрутку: где лежит и спит ли (как в шаге), перки и возраст. Тела вышедших — без бонусов. */
+    private static double skipHealFactor(ServerPlayer sp, MedicalSettings s, boolean sleeping) {
+        var d = Medical.data(sp);
+        double k = faygolover.rpmedicine.integration.CoreCompat.healingFactor(sp, s);
+        var prof = faygolover.rpcore.api.RpCoreAPI.profile(sp);
+        if (prof.filled()) k *= faygolover.rpcore.api.BodyNorms.ageHealing(prof.age());
+        if (d == null) return k;
+        if (d.bedPos != null) k *= s.bedHealFactor;
+        return k * SurvivalService.restFactor(sp, d, s, sleeping);
     }
 
     /** RP-секунд в реальной секунде прокрутки: события несут реальные секунды, пересчитанные по длине суток (без скорости). */

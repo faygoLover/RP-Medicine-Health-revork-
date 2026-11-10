@@ -65,7 +65,8 @@ public final class Physiology {
         m.concussionKoSeconds = dec(m.concussionKoSeconds, dt);
         m.faintSeconds = dec(m.faintSeconds, dt);
         m.concussion = Math.max(0, m.concussion - s.concussionDecayPerSecond * (1 + m.effect(DrugEffect.CONCUSSION_RELIEF)) * dt);
-        tickDrugTimers(m, dt, in.slow() ? dt * in.rpScale : 0, s, in.random);
+        // Окна доз — часть действия лекарства: идут и на паузе RP, как сами эффекты (решение 10.11).
+        tickDrugTimers(m, dt, in.online ? dt * (in.rpTime ? in.rpScale : in.pauseRpScale) : 0, s, in.random);
         m.acutePainSeconds = dec(m.acutePainSeconds, dt);
         if (m.acutePainSeconds <= 0) m.acutePain = 0;
         m.nauseaSeconds = dec(m.nauseaSeconds, dt);
@@ -96,6 +97,7 @@ public final class Physiology {
         DrugLevels.tick(m, dt, s, rnd);
         // Окна доз — в RP-времени (датапак: «24 ч» = RP-сутки, слои 06.11), вне сети и на паузе стоят.
         if (windowDt > 0) Drugs.tickDoses(m, windowDt);
+        m.stimulantSeconds = dec(m.stimulantSeconds, dt);
         var it = m.effects.values().iterator();
         while (it.hasNext()) {
             DrugEffect.Active a = it.next();
@@ -573,6 +575,7 @@ public final class Physiology {
             double hr = s.normalHeartRate;
             if (m.pressure < s.normalPressure) hr += Math.min(100, (s.normalPressure - m.pressure) * 1.2);
             hr += m.pain * 0.3;
+            hr += m.stressHeartRate;
             if (m.adrenalineSeconds > 0) hr += 20;
             if (m.adrenalineInjectionSeconds > 0) hr += 40;
             if (m.morphineSeconds > 0 && m.morphineDelay <= 0) hr -= 8;

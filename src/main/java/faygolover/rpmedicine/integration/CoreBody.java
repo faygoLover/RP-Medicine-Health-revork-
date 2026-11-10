@@ -176,6 +176,37 @@ public final class CoreBody implements BodyProvider {
         return sum;
     }
 
+    /** Руки: не лежит, не зафиксирован, не связан, хотя бы одна работает. */
+    @Override
+    public boolean handsFree(Player player) {
+        var d = Medical.data(player);
+        if (d != null && d.lastMods != null && d.lastMods.armsDisabled) return false;
+        return !Integrations.cuffed(player);
+    }
+
+    @Override
+    public double intoxication(Player player) {
+        MedicalState m = Medical.state(player);
+        return m == null ? 0 : m.intoxication;
+    }
+
+    @Override
+    public boolean stimulated(Player player) {
+        MedicalState m = Medical.state(player);
+        return m != null && m.stimulantSeconds > 0;
+    }
+
+    @Override
+    public double temperatureOffset(Player player) {
+        return Integrations.lso() && player instanceof net.minecraft.server.level.ServerPlayer sp
+                ? faygolover.rpmedicine.integration.lso.LsoCompat.temperatureOffset(sp) : 0;
+    }
+
+    @Override
+    public java.util.UUID bodyOwner(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof faygolover.rpmedicine.entity.BodyStubEntity stub ? stub.ownerId() : null;
+    }
+
     @Override
     public boolean inHospitalBed(Player player) {
         return faygolover.rpmedicine.hospital.BedPose.onBed(player);

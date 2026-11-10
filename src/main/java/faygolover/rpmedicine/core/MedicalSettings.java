@@ -328,7 +328,16 @@ public final class MedicalSettings {
     public double immunityHungerFactor = 0.8;
     public double immunitySepsisFactor = 0.8;
     public double immunityBedFactor = 1.1;
-    public double immunitySleepFactor = 1.1;
+    public double immunitySleepFactor = 1.3;
+    public double bedRestHealFactor = 1.2;
+    public double sleepHealFactor = 1.3;
+    public double stressPulseFrom = 55;
+    public double stressPulseFull = 80;
+    public double stressPulseMax = 30;
+    public double stressSteadyFrom = 65;
+    public double stressSteadyLoss = 0.3;
+    public double sleepSteadyStage2 = 0.10;
+    public double sleepSteadyStage3 = 0.25;
     /** Сепсис растёт от каждой раны с инфекцией 100 %, % в час. */
     public double sepsisPerHourPerSource = 25.0;
     /** Испорченная кровь: сепсис сразу и рост, % в час, столько часов. */

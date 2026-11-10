@@ -70,6 +70,7 @@ public final class MinigameService {
             steady *= (float) MedicalSettings.get().hemophobiaMinigameEase;
         }
         ease *= (float) faygolover.rpmedicine.integration.CoreCompat.minigameEase(actor, MedicalSettings.get());
+        steady *= (float) faygolover.rpmedicine.integration.CoreCompat.steadiness(actor, MedicalSettings.get());
         ActionManager.start(new MinigameAction(actor, target, type, session, next, checkContinue));
         Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, steady, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
     }

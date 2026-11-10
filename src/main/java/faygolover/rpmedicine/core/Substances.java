@@ -137,6 +137,7 @@ public final class Substances {
             }
             case CAFFEINE -> m.addEffect(DrugEffect.HEART_RATE, 6 * amount * res, 60, 1800 * (1 - 0.5 * tol));
             case STIMULANT -> {
+                m.stimulantSeconds = Math.max(m.stimulantSeconds, 1200 * (1 - 0.5 * tol));
                 m.addEffect(DrugEffect.HEART_RATE, 15 * amount * res, 30, 1200 * (1 - 0.5 * tol));
                 m.addEffect(DrugEffect.ANALGESIA, 10 * amount * res, 30, 1200 * (1 - 0.5 * tol));
                 // Стимулятор — силы появляются (RP Stamina через розетку Core; привычный — слабее).

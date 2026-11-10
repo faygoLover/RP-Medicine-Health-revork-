@@ -47,6 +47,10 @@ public final class MedicalData {
     public GameplayEffects.Mods lastMods = new GameplayEffects.Mods();
     /** Несёт тело (замедление, без бега и стрельбы). */
     public boolean carrying;
+    /** Кто из игроков ударил последним и в каком тике сервера: для психики ударившего. Не сохраняется. */
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID lastHitBy;
+    public int lastHitTick;
     /** Сила того, кто тащит (множитель от RP Perks; 1 — средняя): меньше замедление при переноске. */
     public double carryStrength = 1.0;
     /** Тащит «пациентом вперёд» — идёт на тело и толкает его перед собой (ещё медленнее, замечание 24). */

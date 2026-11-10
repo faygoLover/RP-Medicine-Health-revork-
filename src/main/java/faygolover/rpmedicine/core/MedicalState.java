@@ -162,6 +162,10 @@ public final class MedicalState {
     public int substanceTraits;
     /** Опьянение 0–100; судороги (ломка алкоголя), секунд. */
     public double intoxication;
+    /** Сколько ещё секунд действует стимулятор (уснуть нельзя). */
+    public double stimulantSeconds;
+    /** Прибавка к пульсу от стресса (RP Psyche); ставит сервер на каждом шаге, не сохраняется. */
+    public double stressHeartRate;
     public double seizureSeconds;
     /** Капсула с цианидом (замечание 9): секунд с момента, как раскусил; меньше 0 — не было. */
     public double cyanideSeconds = -1;
@@ -345,6 +349,7 @@ public final class MedicalState {
         substancePerk = 0;
         substanceTrace = 0;
         intoxication = 0;
+        stimulantSeconds = 0;
         seizureSeconds = 0;
         cyanideSeconds = -1;
         neckTourniquet = BodyPartState.Tourniquet.NONE;
@@ -525,6 +530,7 @@ public final class MedicalState {
         substanceTraits = o.substanceTraits;
         timePaused = o.timePaused;
         intoxication = o.intoxication;
+        stimulantSeconds = o.stimulantSeconds;
         seizureSeconds = o.seizureSeconds;
         cyanideSeconds = o.cyanideSeconds;
         neckTourniquet = o.neckTourniquet;
