@@ -127,10 +127,13 @@ public final class Limbs {
     public static void removePart(MedicalState m, BodyPart p) {
         BodyPartState ps = m.part(p);
         ps.clear();
+        // Нет конечности — нет и её следов травм (П11).
+        ps.clearHistory();
         ps.missing = true;
         if (p.kind == BodyPart.Kind.LEG) {
             BodyPartState foot = m.part(p.pairedLowerLimb());
             foot.clear();
+            foot.clearHistory();
             foot.missing = true;
         }
     }

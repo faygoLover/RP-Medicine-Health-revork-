@@ -46,6 +46,10 @@ public final class SelfView {
     public byte ringing;
     /** Общее состояние 0–100, как полоска «общее» в панели тела (замечание 61). */
     public byte overall = 100;
+    /** Максимум общего состояния: меньше 100 — следы травм (серая штриховка, П11). */
+    public byte overallMax = 100;
+    /** Шрамы по частям: 0 — нет, 1 — есть, 2 — от первого порога, 3 — от второго (П11). */
+    public final byte[] partScars = new byte[9];
     /** Глухота после взрыва, секунд осталось. */
     public byte deaf;
     /** Стук сердца: 0 — не слышно, 1–3 — учащённый … очень частый. */
@@ -96,6 +100,8 @@ public final class SelfView {
         buf.writeByte(gray);
         buf.writeByte(ringing);
         buf.writeByte(overall);
+        buf.writeByte(overallMax);
+        buf.writeBytes(partScars);
         buf.writeByte(deaf);
         buf.writeShort(heartbeat);
         buf.writeByte(sway);
@@ -148,6 +154,8 @@ public final class SelfView {
         v.gray = buf.readByte();
         v.ringing = buf.readByte();
         v.overall = buf.readByte();
+        v.overallMax = buf.readByte();
+        buf.readBytes(v.partScars);
         v.deaf = buf.readByte();
         v.heartbeat = buf.readShort();
         v.sway = buf.readByte();
@@ -196,7 +204,7 @@ public final class SelfView {
         return down == v.down && knockdownSeconds == v.knockdownSeconds && Arrays.equals(partColors, v.partColors)
                 && bleed == v.bleed && pain == v.pain && fracture == v.fracture && analgesia == v.analgesia
                 && dyspnea == v.dyspnea && vignette == v.vignette && blur == v.blur && darken == v.darken
-                && tunnel == v.tunnel && gray == v.gray && ringing == v.ringing && overall == v.overall && deaf == v.deaf && heartbeat == v.heartbeat
+                && tunnel == v.tunnel && gray == v.gray && ringing == v.ringing && overall == v.overall && overallMax == v.overallMax && Arrays.equals(partScars, v.partScars) && deaf == v.deaf && heartbeat == v.heartbeat
                 && heavyBreathing == v.heavyBreathing && sway == v.sway && high == v.high && noSprint == v.noSprint && noJump == v.noJump
                 && crawl == v.crawl && armsDisabled == v.armsDisabled && leftArmOut == v.leftArmOut && rightArmOut == v.rightArmOut
                 && carrying == v.carrying && carried == v.carried
@@ -214,6 +222,7 @@ public final class SelfView {
                 carried, breakSpeedPct, useTimePct, fever, cold, nausea, concussion, stabilized, drip, splint, sedated, sensations,
                 spinDizzy, spinVomit, spinDecay);
         h = h * 31 + Arrays.hashCode(partColors);
+        h = h * 31 + Arrays.hashCode(partScars) + overall * 7 + overallMax;
         for (int[] t : tourniquets) h = h * 31 + Arrays.hashCode(t);
         return h;
     }

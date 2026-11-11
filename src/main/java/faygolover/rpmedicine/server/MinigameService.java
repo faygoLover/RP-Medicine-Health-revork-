@@ -71,6 +71,9 @@ public final class MinigameService {
         }
         ease *= (float) faygolover.rpmedicine.integration.CoreCompat.minigameEase(actor, MedicalSettings.get());
         steady *= (float) faygolover.rpmedicine.integration.CoreCompat.steadiness(actor, MedicalSettings.get());
+        // Рабочая рука со следами травм дрожит (П11).
+        var ms = Medical.state(actor);
+        if (ms != null) steady *= (float) faygolover.rpmedicine.core.Scars.steadiness(ms, Medical.traits(actor).workingArm(), MedicalSettings.get());
         ActionManager.start(new MinigameAction(actor, target, type, session, next, checkContinue));
         Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, steady, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
     }

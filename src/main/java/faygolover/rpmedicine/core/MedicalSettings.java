@@ -13,7 +13,10 @@ public final class MedicalSettings {
 
     public static MedicalSettings get() { return current; }
 
-    public static void set(MedicalSettings s) { current = s; }
+    public static void set(MedicalSettings s) {
+        current = s;
+        BodyPartState.traumaMaxLoss = s.traumaMaxLoss;
+    }
 
     // ---------------- Общие ----------------
     /** Режим «без смерти»: вместо смерти — клиническая смерть. */
@@ -422,6 +425,84 @@ public final class MedicalSettings {
     public double fallCatchHurtPerDamage = 0.5;
     /** Ловец после ловли замедлен, тиков. */
     public int fallCatchSlowTicks = 30;
+
+    // ---------------- Шрамы и следы травм (П11, docs/15_scars_and_wear.md) ----------------
+    /** Шрамы и следы травм включены. */
+    public boolean scarsEnabled = true;
+    /** Шрам остаётся от раны с пиком тяжести не меньше (ссадины и мелочь — без шрама). */
+    public double scarMinPeak = 20.0;
+    /** Следов от зажившей раны с пиком тяжести 100 — по типам ран (ушиб — 0). */
+    public final EnumMap<WoundType, Double> scarPointsPer100 = new EnumMap<>(WoundType.class);
+    /** То же для операционного разреза. */
+    public double scarSurgicalPer100 = 15.0;
+    /** Множитель шрама зашитой раны: шов идеальный (качество 1) и худший (0,4 — ошибка медика). */
+    public double scarSutureBest = 0.5;
+    public double scarSutureWorst = 1.1;
+    /** Рана, которую надо было зашить, зажила открытой (пик тяжести от {@code scarOpenFromPeak}). */
+    public double scarOpenFactor = 1.5;
+    public double scarOpenFromPeak = 30.0;
+    /** Рана была заражена. */
+    public double scarInfectedFactor = 1.3;
+    /** Ожог или обморожение заживали под повязкой. */
+    public double scarDressedThermalFactor = 0.8;
+    /** Следов от сросшегося перелома: закрытого, открытого, рёбер. */
+    public double traumaFractureClosed = 10.0;
+    public double traumaFractureOpen = 18.0;
+    public double traumaFractureRibs = 5.0;
+    /** Неправильное срастание: шанс = (1 − качество шины) × это; остеосинтез — без риска. Следов сверху. */
+    public double malunionChance = 0.6;
+    public double traumaMalunion = 15.0;
+    /** Следов от вправленного вывиха. */
+    public double traumaDislocation = 3.0;
+    /** Сколько максимума части отнимает единица следов (следы 100 → максимум 80). */
+    public double traumaMaxLoss = 0.2;
+    /** Пороги следов: с первого мешает немного, со второго — сильнее. */
+    public double traumaMild = 40.0;
+    public double traumaSevere = 70.0;
+    /** Повторный перелом: заживление × это за каждое прежнее срастание, не ниже минимума. */
+    public double repeatFractureHealFactor = 0.8;
+    public double repeatFractureHealMin = 0.5;
+    /** Повторный вывих: шанс выше на столько за каждый прежний, не больше чем в столько раз. */
+    public double repeatDislocationStep = 0.25;
+    public double repeatDislocationMax = 2.0;
+    /** Повторное сотрясение в течение стольких RP-часов — тяжелее во столько раз. */
+    public double concussionRepeatHours = 72.0;
+    public double concussionRepeatFactor = 1.5;
+    /** Регенератин: доля следов, которую снимает укол с части. */
+    public double regenerineShare = 0.3;
+    /** Перк «Лицо со шрамом»: следов на каждой части с начала. */
+    public double scarredStartTrauma = 30.0;
+
+    /** Рука со следами: твёрдость руки в мини-играх (с первого и второго порога), время использования (со второго). */
+    public double traumaArmSteadyMild = 0.9;
+    public double traumaArmSteadySevere = 0.8;
+    public double traumaArmUseSevere = 1.1;
+    /** Нога или стопа со следами: восстановление выносливости (быстрее устаёт), со второго порога — хромота. */
+    public double traumaLegStaminaRegenMild = 0.92;
+    public double traumaLegStaminaRegenSevere = 0.85;
+    public double traumaLegSpeedSevere = 0.03;
+    /** Грудь со следами: потолок выносливости; со второго порога ещё и восстановление (одышка раньше). */
+    public double traumaChestCapMild = 0.95;
+    public double traumaChestCapSevere = 0.9;
+    public double traumaChestRegenSevere = 0.9;
+    /** Живот со следами: при голоде (сытость ниже доли) восстановление выносливости хуже; со второго порога внутреннее кровотечение сильнее. */
+    public double traumaAbdomenHungry = 0.35;
+    public double traumaAbdomenHungerRegen = 0.85;
+    public double traumaAbdomenInternalSevere = 1.25;
+    /** Голова со следами: головная боль — шанс в RP-час с первого и второго порога, сила и длительность, секунд. */
+    public double headachePerHourMild = 0.5;
+    public double headachePerHourSevere = 1.5;
+    public double headachePain = 18.0;
+    public double headacheSeconds = 180.0;
+    /** Старые раны ноют (части со следами от первого порога): на холоде и после нагрузки. Боль части. */
+    public double achePainMild = 6.0;
+    public double achePainSevere = 12.0;
+    /** Холодно: температура среды сдвинута вниз хотя бы на столько, °C. */
+    public double acheColdShift = 1.0;
+    /** Нагрузка: столько секунд бега без долгого отдыха. */
+    public double acheSprintSeconds = 60.0;
+    /** Ноет столько секунд после холода или нагрузки. */
+    public double acheSeconds = 600.0;
 
     // ---------------- Вывихи, пинцет, швы (второй этап, п. 7–8) ----------------
     public boolean dislocationsEnabled = true;
@@ -908,6 +989,7 @@ public final class MedicalSettings {
         put(healMinutesMin, 15, 30, 45, 120, 90, 60, 30, 60);
         put(healMinutesMax, 30, 60, 90, 180, 150, 180, 60, 200);
         put(undressedHealFactor, 1.0, 2.0, 2.0, 2.0, 2.0, 1.5, 2.0, 1.5);
+        put(scarPointsPer100, 0, 20, 25, 30, 30, 35, 25, 25);
     }
 
     private static void put(EnumMap<WoundType, Double> map, double... values) {

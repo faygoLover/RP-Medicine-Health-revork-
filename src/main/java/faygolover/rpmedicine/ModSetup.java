@@ -208,6 +208,14 @@ public final class ModSetup {
                 n.dependence = o.dependence;
                 n.substancePerk = o.substancePerk;
                 n.substanceTrace = o.substanceTrace;
+                // Шрамы и следы травм смерть не снимает (П11).
+                n.scarredApplied = o.scarredApplied;
+                for (int i = 0; i < n.parts.length; i++) {
+                    n.parts[i].trauma = o.parts[i].trauma;
+                    n.parts[i].scars = o.parts[i].scars;
+                    n.parts[i].fracturesHealed = o.parts[i].fracturesHealed;
+                    n.parts[i].dislocations = o.parts[i].dislocations;
+                }
                 if (ServerConfig.keepAfterDeath("brain")) n.brain = Math.max(1, o.brain);
                 if (ServerConfig.keepAfterDeath("blood")) n.bloodVolume = Math.max(n.normalBlood(s) * 0.6, o.bloodVolume);
                 if (ServerConfig.keepAfterDeath("post_clinical")) n.postClinicalSeconds = o.postClinicalSeconds;

@@ -32,11 +32,17 @@ public final class Healing {
         if (ps.part == BodyPart.CHEST) return s.ribHealMinutes * 60.0;
         double q = ps.fixated ? s.osteosynthesisHealFactor : ps.splintQuality;
         double minutes = Physiology.lerp(s.fractureHealMinutesMin, s.fractureHealMinutesMax, ps.fracture == Fracture.OPEN ? 1 : 0.5);
-        return minutes * 60.0 / Math.max(0.25, q);
+        // Повторный перелом в том же месте срастается дольше (П11).
+        return minutes * 60.0 / Math.max(0.25, q) / Scars.fractureHealFactor(ps, s);
     }
 
     /** Продвигает заживление на {@code seconds} секунд в сети. */
     public static void advance(MedicalState m, double seconds, MedicalSettings s) {
+        advance(m, seconds, new java.util.SplittableRandom(), s);
+    }
+
+    /** То же со своим генератором (неправильное срастание перелома — бросок). */
+    public static void advance(MedicalState m, double seconds, java.util.random.RandomGenerator rnd, MedicalSettings s) {
         double speed = s.healSpeedMultiplier * (m.healBoostSeconds > 0 ? 1.5 : 1.0);
         double dt = seconds * speed;
         for (BodyPartState ps : m.parts) {
@@ -47,7 +53,11 @@ public final class Healing {
                 if (!canHeal(w, ps)) continue;
                 double rate = w.peakSeverity / woundHealSeconds(w, ps, s);
                 w.severity -= rate * dt;
-                if (w.severity <= 0.01) it.remove();
+                if (w.severity <= 0.01) {
+                    it.remove();
+                    // Зажившая средняя или тяжёлая рана оставляет шрам (П11).
+                    Scars.onWoundHealed(ps, w, s);
+                }
             }
             Body.healMuscle(ps, dt, s);
             // Артерия: тампонада гемостатиком убирает флаг сразу; иначе — когда зажила последняя рана части.
@@ -58,6 +68,7 @@ public final class Healing {
                 if (heals) {
                     ps.fractureHeal += dt / fractureHealSeconds(ps, s);
                     if (ps.fractureHeal >= 1) {
+                        Scars.onFractureHealed(ps, ps.fracture, ps.fixated, rnd, s);
                         ps.fracture = Fracture.NONE;
                         ps.fractureHeal = 0;
                         ps.fixated = false;

@@ -17,6 +17,11 @@ public final class Drugs {
     public static String check(MedicalState m, BodyPart part, Drug d, MedicalSettings s) {
         if (d.form() == Drug.Form.PILL && m.down != Down.NONE) return "must_be_conscious";
         if (d.special() == Drug.Special.OPIOID_ANTIDOTE && !opioidsActive(m)) return "no_opioids";
+        if (d.special() == Drug.Special.REGENERINE) {
+            BodyPartState ps = m.part(part);
+            if (ps.missing) return "part_missing";
+            return ps.trauma >= 0.5 ? null : "no_scars";
+        }
         if (d.form() != Drug.Form.TOPICAL && d.special() == Drug.Special.NONE) {
             String why = indication(m, d, s);
             if (why != null) return why;
@@ -90,6 +95,19 @@ public final class Drugs {
     }
 
     /** Препарат местной анестезии (укол в часть тела). */
+    /** Регенератин без указанной части: часть с самыми большими следами травм. */
+    public static BodyPart scarredPart(MedicalState m) {
+        BodyPart best = BodyPart.CHEST;
+        double most = 0;
+        for (BodyPartState ps : m.parts) {
+            if (!ps.missing && ps.trauma > most) {
+                most = ps.trauma;
+                best = ps.part;
+            }
+        }
+        return best;
+    }
+
     public static boolean isLocal(Drug d) {
         for (Drug.Dose dose : d.effects()) if (dose.effect() == DrugEffect.LOCAL_ANESTHESIA) return true;
         return false;
@@ -151,6 +169,14 @@ public final class Drugs {
         if (d.substance() != null) Substances.dose(m, d.substance(), d.substanceAmount() * amount, PatientTraits.NONE, rnd, s);
         switch (d.special()) {
             case GLUCOSE -> m.bloodSugar = Math.min(35, m.bloodSugar + MedicalSettings.get().glucoseTabletSugar * k);
+            case REGENERINE -> {
+                // Промах — половина действия; уровня в крови у него нет.
+                BodyPartState ps = m.part(part);
+                double before = ps.trauma;
+                if (error) Scars.reduce(ps, before * Physiology.clamp(s.regenerineShare, 0, 1) * 0.5);
+                else Scars.regenerine(ps, s);
+                return error ? Treatments.Result.failed("regenerine_partial") : Treatments.Result.ok("regenerine_applied");
+            }
             case OPIOID_ANTIDOTE -> {
                 Substances.precipitateOpioidWithdrawal(m, s);
                 m.morphineSeconds = 0;

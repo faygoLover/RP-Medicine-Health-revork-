@@ -65,6 +65,10 @@ public final class MedicalNbt {
         t.putFloat("brain", (float) m.brain);
         putIf(t, "concussion", m.concussion);
         putIf(t, "concussionKo", m.concussionKoSeconds);
+        putIf(t, "concRecent", m.concussionRecent);
+        putIf(t, "ache", m.acheSeconds);
+        putIf(t, "sprintLoad", m.sprintLoad);
+        if (m.scarredApplied) t.putBoolean("scarredStart", true);
         putIf(t, "postClinical", m.postClinicalSeconds);
         if (m.pneumo != MedicalState.Pneumo.NONE) t.putByte("pneumo", (byte) m.pneumo.ordinal());
         putIf(t, "pneumoTimer", m.pneumoTimer);
@@ -158,7 +162,7 @@ public final class MedicalNbt {
 
         ListTag parts = new ListTag();
         for (BodyPartState ps : m.parts) {
-            if (ps.isHealthy()) continue;
+            if (ps.isHealthy() && !ps.hasHistory()) continue;
             CompoundTag p = new CompoundTag();
             p.putByte("p", (byte) ps.part.ordinal());
             ListTag ws = new ListTag();
@@ -181,6 +185,7 @@ public final class MedicalNbt {
                 if (w.infectionRisk != 1.0) wt.putFloat("risk", (float) w.infectionRisk);
                 if (w.sutured) wt.putFloat("sut", (float) w.sutureQuality);
                 if (w.surgical) wt.putBoolean("surg", true);
+                if (w.wasInfected) wt.putBoolean("wasInf", true);
                 ws.add(wt);
             }
             if (!ws.isEmpty()) p.put("w", ws);
@@ -217,6 +222,11 @@ public final class MedicalNbt {
             putIf(p, "necro", ps.necrosis);
             if (ps.missing) p.putBoolean("miss", true);
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE) p.putByte("prost", (byte) ps.prosthesis.ordinal());
+            // Следы травм (П11).
+            putIf(p, "trauma", ps.trauma);
+            if (ps.scars > 0) p.putInt("scars", ps.scars);
+            if (ps.fracturesHealed > 0) p.putInt("frHealed", ps.fracturesHealed);
+            if (ps.dislocations > 0) p.putInt("dislN", ps.dislocations);
             parts.add(p);
         }
         if (!parts.isEmpty()) t.put("parts", parts);
@@ -225,6 +235,9 @@ public final class MedicalNbt {
 
     public static void read(MedicalState m, CompoundTag t, MedicalSettings s) {
         m.reset(s);
+        // Следы травм лечение не снимает, поэтому reset их не трогает: при чтении — с чистого листа (П11).
+        for (BodyPartState ps : m.parts) ps.clearHistory();
+        m.scarredApplied = false;
         if (t.isEmpty()) return;
         if (t.contains("weight")) m.weightKg = t.getFloat("weight");
         if (t.contains("fat")) m.bodyFat = t.getFloat("fat");
@@ -270,6 +283,10 @@ public final class MedicalNbt {
         if (t.contains("brain")) m.brain = t.getFloat("brain");
         m.concussion = t.getFloat("concussion");
         m.concussionKoSeconds = t.getFloat("concussionKo");
+        m.concussionRecent = t.getFloat("concRecent");
+        m.acheSeconds = t.getFloat("ache");
+        m.sprintLoad = t.getFloat("sprintLoad");
+        m.scarredApplied = t.getBoolean("scarredStart");
         m.postClinicalSeconds = t.getFloat("postClinical");
         m.pneumo = MedicalState.Pneumo.byOrdinal(t.getByte("pneumo"));
         m.pneumoTimer = t.getFloat("pneumoTimer");
@@ -359,6 +376,7 @@ public final class MedicalNbt {
                 w.sutured = wt.contains("sut");
                 w.sutureQuality = w.sutured ? wt.getFloat("sut") : 1.0;
                 w.surgical = wt.getBoolean("surg");
+                w.wasInfected = wt.getBoolean("wasInf");
                 if (w.severity > 0 && ps.wounds.size() < 16) ps.wounds.add(w);
             }
             ps.fracture = BodyPartState.Fracture.byOrdinal(p.getByte("fr"));
@@ -386,6 +404,10 @@ public final class MedicalNbt {
             ps.necrosis = p.getFloat("necro");
             ps.missing = p.getBoolean("miss");
             ps.prosthesis = BodyPartState.Prosthesis.byOrdinal(p.getByte("prost"));
+            ps.trauma = p.getFloat("trauma");
+            ps.scars = p.getInt("scars");
+            ps.fracturesHealed = p.getInt("frHealed");
+            ps.dislocations = p.getInt("dislN");
         }
     }
 

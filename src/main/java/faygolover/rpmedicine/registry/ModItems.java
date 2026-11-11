@@ -128,6 +128,8 @@ public final class ModItems {
     public static final RegistryObject<Item> DIRTY_TEST_TUBE = medical("dirty_test_tube", 16);
     /** Пустая шприц-ручка — на выброс. */
     public static final RegistryObject<Item> USED_PEN = medical("used_pen", 16);
+    /** Регенератин (П11): редкая одноразовая шприц-ручка без делений — следы травм части −30 %. */
+    public static final RegistryObject<Item> REGENERINE = medical("regenerine", 1);
     /** Шприц, набранный из флакона: препарат и мл в NBT (решения, п. 1.16). */
     public static final RegistryObject<Item> FILLED_SYRINGE = tool("filled_syringe",
             () -> new faygolover.rpmedicine.item.FilledSyringeItem(new Item.Properties().stacksTo(1)));
@@ -248,7 +250,7 @@ public final class ModItems {
             "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine", "haloperidol", "nitrazepam",
             "glucose_tablets", "cyanide_capsule",
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
-            "propofol", "insulin", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
+            "propofol", "insulin", "regenerine", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
             "iv_catheter", "saline", "used_iv_bag", "norepinephrine", "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins",
             "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "blood_type_test", "dirty_test_tube", "lancet", "lab_report",
             "pulse_oximeter", "tonometer", "stethoscope", "thermometer", "glucometer", "hemoanalyzer", "portable_scanner",

@@ -62,7 +62,8 @@ public final class Examination {
         // 5 — часть разрушена или её нет (серая).
         if (ps.isDestroyed(s) || ps.missing && Limbs.stumpHealed(ps)) return 5;
         int c = 0;
-        double integ = ps.integrity();
+        // От максимума части: зажившая часть со шрамами — зелёная (П11).
+        double integ = ps.relativeIntegrity();
         if (integ < 95) c = 1;
         if (integ < 70) c = 2;
         if (integ < 45) c = 3;
@@ -202,6 +203,13 @@ public final class Examination {
             if (ps.bullets > 0) out.add(new Line("bullet_inside"));
             if (ps.fragments > 0) out.add(new Line("fragments_inside"));
         }
+        // Шрамы и следы травм (П11): видно всем; опытный медик понимает, что было.
+        int mark = Scars.mark(ps, s);
+        if (mark > 0) {
+            out.add(new Line(lvl >= 2 ? (mark == 3 ? "scars_heavy" : mark == 2 ? "scars_many" : "scars_few") : "scars"));
+            if (lvl >= 4 && ps.fracturesHealed > 0) out.add(new Line("old_fracture", new int[]{ps.fracturesHealed}));
+            if (lvl >= 4 && ps.dislocations > 0) out.add(new Line("old_dislocation", new int[]{ps.dislocations}));
+        }
         return out;
     }
 
@@ -327,7 +335,13 @@ public final class Examination {
         if (m.panicSeconds > 0) c.add("panic");
         if (m.cond[NutritionConditions.OVERFILL] >= 0.6) c.add("belly_pain");
         else if (m.cond[NutritionConditions.OVERFILL] > 0) c.add("belly_heavy");
-        if (m.cond[NutritionConditions.OVERHYDRATION] > 0) c.add("headache");
+        if (m.cond[NutritionConditions.OVERHYDRATION] > 0 || m.headacheSeconds > 0) c.add("headache");
+        // Старые раны ноют (П11): перелом — отдельной строкой.
+        if (m.acheSeconds > 0 && Scars.anyMarked(m, s)) {
+            boolean fracture = false;
+            for (BodyPartState ps : m.parts) if (Scars.level(ps, s) > 0 && ps.fracturesHealed > 0) fracture = true;
+            c.add(fracture ? "old_fracture_aches" : "old_wounds_ache");
+        }
         if (m.cond[NutritionConditions.SCURVY] > 0) c.add("gums");
         if (m.cond[NutritionConditions.KIDNEY] > 0 && !c.contains("side_pain")) c.add("side_pain");
         if (m.postClinicalSeconds > 0 || loss >= 0.3 || m.sepsis >= 30) c.add("weak");

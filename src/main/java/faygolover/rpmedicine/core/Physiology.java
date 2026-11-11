@@ -26,7 +26,9 @@ public final class Physiology {
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
         if (in.slow()) Healing.advance(m, in.bodyDt() * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
-                * NutritionConditions.healFactor(m, s), s);
+                * NutritionConditions.healFactor(m, s), rnd, s);
+        m.satiety = in.satiety;
+        Scars.tick(m, in, in.traits.scarred, s);
         Infections.tick(m, in, s, r);
         Surgery.tick(m, in, s);
         Limbs.tickNecrosis(m, in, s);
@@ -398,6 +400,10 @@ public final class Physiology {
         double op = Organs.pain(m, ps.part, s);
         sum += op;
         max = Math.max(max, op);
+        // Старые раны ноют (П11).
+        double ap = Scars.achePain(m, ps, s);
+        sum += ap;
+        max = Math.max(max, ap);
         double total = Math.min(100, max + (sum - max) * s.otherPainFactor);
         // Местная анестезия (третий этап): боль части почти не чувствуется.
         return ps.localAnesthesiaSeconds > 0 ? total * s.localAnesthesiaPainFactor : total;
@@ -729,7 +735,7 @@ public final class Physiology {
         }
         double rr = s.normalRespRate + m.pain * 0.08 + (m.asthmaAttackSeconds > 0 ? s.asthmaAttackRespRate : 0);
         BodyPartState chest = m.part(BodyPart.CHEST);
-        rr += (100 - chest.integrity()) * 0.05;
+        rr += (chest.maxIntegrity() - chest.integrity()) * 0.05;
         if (m.pneumo == Pneumo.OPEN) rr += chest.occlusive ? 3 : 6;
         if (m.pneumo == Pneumo.TENSION) rr += 12;
         if (chest.hasFracture()) rr += 3;

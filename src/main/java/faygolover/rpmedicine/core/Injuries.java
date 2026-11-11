@@ -179,7 +179,7 @@ public final class Injuries {
 
         // Вывих: тупой удар по конечности без перелома (второй этап, п. 7).
         if (s.dislocationsEnabled && prof.wound == WoundType.BRUISE && part.isLimb() && !ps.hasFracture() && !ps.dislocated
-                && !rep.outcomes.contains(Outcome.FRACTURE) && rnd.nextDouble() < Math.min(0.5, sev * s.dislocationChancePerSeverity)) {
+                && !rep.outcomes.contains(Outcome.FRACTURE) && rnd.nextDouble() < Math.min(0.5, sev * s.dislocationChancePerSeverity) * Scars.dislocationChanceFactor(ps, s)) {
             ps.dislocated = true;
             rep.outcomes.add(Outcome.DISLOCATION);
         }
@@ -193,7 +193,7 @@ public final class Injuries {
 
         // Внутреннее кровотечение: грудь и живот.
         if (part.isTorso() && rnd.nextDouble() < prof.internal.at(sev)) {
-            ps.internalBleed = Math.min(s.internalBleedMax, ps.internalBleed + sev * s.internalBleedPerSeverity);
+            ps.internalBleed = Math.min(s.internalBleedMax, ps.internalBleed + sev * s.internalBleedPerSeverity * Scars.internalBleedFactor(ps, s));
             rep.outcomes.add(Outcome.INTERNAL);
         }
 
@@ -221,7 +221,7 @@ public final class Injuries {
                 // Огнестрел в печень, почки, кишечник — заражённая брюшная полость.
                 if (s.abdominalGunshotInfects && prof.wound == WoundType.GUNSHOT && part == BodyPart.ABDOMEN && hit != null
                         && hit.infectionStage != Wound.Infection.INFECTED) {
-                    hit.infectionStage = Wound.Infection.INFECTED;
+                    hit.wasInfected = true; hit.infectionStage = Wound.Infection.INFECTED;
                     hit.infection = Math.max(hit.infection, 10);
                 }
             }
@@ -308,6 +308,8 @@ public final class Injuries {
     /** Контузия: копится, при сильной — короткая потеря сознания. Возвращает true при потере сознания. */
     public static boolean addConcussion(MedicalState m, double amount, RandomGenerator rnd, MedicalSettings s) {
         if (!s.concussionEnabled || amount <= 0) return false;
+        // Повторное сотрясение, пока прошлое «свежее», — тяжелее (П11).
+        amount *= Scars.concussionFactor(m, s);
         m.concussion = Math.min(100, m.concussion + amount);
         if (m.concussion >= s.concussionKnockoutLevel && m.concussionKoSeconds <= 0) {
             m.concussionKoSeconds = Physiology.lerp(s.concussionKnockoutMinSeconds, s.concussionKnockoutMaxSeconds, rnd.nextDouble());

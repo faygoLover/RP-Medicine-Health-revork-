@@ -348,7 +348,7 @@ public final class Surgery {
             if (in.random.nextDouble() >= chance) continue;
             for (Wound w : ps.wounds) {
                 if (!w.surgical || w.isInfected()) continue;
-                w.infectionStage = Wound.Infection.INFECTED;
+                w.wasInfected = true; w.infectionStage = Wound.Infection.INFECTED;
                 w.infection = 5;
                 w.immuneProgress = 0;
                 break;

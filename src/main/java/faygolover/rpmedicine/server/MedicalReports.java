@@ -219,7 +219,7 @@ public final class MedicalReports {
 
         // Части тела: только повреждённые.
         for (BodyPartState ps : m.parts) {
-            if (ps.isHealthy()) continue;
+            if (ps.isHealthy() && !ps.hasHistory()) continue;
             double integ = ps.integrity();
             MutableComponent c = Component.literal(" ▪ ").withStyle(ChatFormatting.DARK_GRAY)
                     .append(Component.translatable(ps.part.translationKey()).withStyle(ChatFormatting.AQUA))
@@ -256,6 +256,13 @@ public final class MedicalReports {
             if (ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE)
                 c.append(Component.literal(" │ протез " + ps.prosthesis).withStyle(ChatFormatting.AQUA));
             if (ps.localAnesthesiaSeconds > 0) c.append(Component.literal(f(" │ анестезия %.0f с", ps.localAnesthesiaSeconds)).withStyle(ChatFormatting.AQUA));
+            // Следы травм (П11): цифры, максимум части, счётчики.
+            if (ps.hasHistory()) {
+                int lv = faygolover.rpmedicine.core.Scars.level(ps, s);
+                c.append(Component.literal(f(" │ следы %.0f (макс %.0f)", ps.trauma, ps.maxIntegrity())
+                        + (ps.scars > 0 ? " шрамов " + ps.scars : "") + (ps.fracturesHealed > 0 ? " переломов " + ps.fracturesHealed : "")
+                        + (ps.dislocations > 0 ? " вывихов " + ps.dislocations : "")).withStyle(lv == 2 ? BAD : lv == 1 ? MOD : ChatFormatting.GRAY));
+            }
             out.add(c);
         }
         // Другие моды семейства (RP Needs: сон) — для ГМа, с цифрами.

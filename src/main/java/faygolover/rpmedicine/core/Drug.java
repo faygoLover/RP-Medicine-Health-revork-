@@ -45,7 +45,9 @@ public record Drug(String id, Form form, List<Dose> effects, int doseLimit, doub
     public enum Special {
         NONE, OPIOID_ANTIDOTE, ANTISEPTIC, ANTIBIOTIC_OINTMENT,
         /** Глюкоза: сахар крови сразу выше (третий этап, п. 8). */
-        GLUCOSE;
+        GLUCOSE,
+        /** Регенератин (П11): снимает долю следов травм с той части, куда укол. */
+        REGENERINE;
 
         public static Optional<Special> byId(String id) {
             String s = id.toLowerCase(Locale.ROOT);

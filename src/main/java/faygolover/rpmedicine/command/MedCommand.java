@@ -72,6 +72,7 @@ public final class MedCommand {
         RpCoreAPI.registerCommand(m, "/rpmedicine injure <цели> <тип> <часть> [тяжесть]", "rpmedicine.help.injure", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine amputate|restore <цели> <часть>", "rpmedicine.help.amputate", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine heal <цели> [часть|all]", "rpmedicine.help.heal", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine scars <цели> [часть|all clear|reduce <пункты>|set <следы>]", "rpmedicine.help.scars", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine revive|kill <цели>", "rpmedicine.help.revive", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine set <цели> <параметр> <значение>", "rpmedicine.help.set", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine stats [history] <игрок> [часы]", "rpmedicine.help.stats", 2, false);
@@ -127,6 +128,15 @@ public final class MedCommand {
                         // Одно повреждение части (Ж14): рана по номеру из inspect (#1, #2…) или перелом, пули и т. п.
                         .then(Commands.argument("what", StringArgumentType.word()).suggests(HEAL_WHAT)
                                 .executes(c -> healOne(c, StringArgumentType.getString(c, "part"), StringArgumentType.getString(c, "what")))))));
+        // ГМ: шрамы и следы травм (П11). heal их не трогает; без действия — показать.
+        root.then(op("scars").then(Commands.argument("targets", EntityArgument.entities())
+                .executes(MedCommand::scarsShow)
+                .then(Commands.argument("part", StringArgumentType.word()).suggests(PARTS_ALL)
+                        .then(Commands.literal("clear").executes(c -> scars(c, "clear", 0)))
+                        .then(Commands.literal("reduce").then(Commands.argument("points", DoubleArgumentType.doubleArg(0, 100))
+                                .executes(c -> scars(c, "reduce", DoubleArgumentType.getDouble(c, "points")))))
+                        .then(Commands.literal("set").then(Commands.argument("trauma", DoubleArgumentType.doubleArg(0, 100))
+                                .executes(c -> scars(c, "set", DoubleArgumentType.getDouble(c, "trauma"))))))));
         root.then(op("revive").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::revive)));
         root.then(op("kill").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::kill)));
         root.then(op("set").then(Commands.argument("targets", EntityArgument.entities())
@@ -257,6 +267,51 @@ public final class MedCommand {
     /** Данные питания: с модом питания (RP Culinary) их ведёт он — тогда ветки нет, чтобы не было двух команд. */
     private static LiteralArgumentBuilder<CommandSourceStack> nutrition(LiteralArgumentBuilder<CommandSourceStack> branch) {
         return branch.requires(src -> faygolover.rpmedicine.integration.CoreNutrition.provider() == null);
+    }
+
+    /** {@code scars <цели>}: следы травм по частям. */
+    private static int scarsShow(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            StringBuilder sb = new StringBuilder();
+            for (faygolover.rpmedicine.core.BodyPartState ps : m.parts) {
+                if (!ps.hasHistory()) continue;
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(ps.part.id).append(' ').append(Math.round(ps.trauma));
+                if (ps.scars > 0) sb.append(" (шрамов ").append(ps.scars).append(')');
+                if (ps.fracturesHealed > 0) sb.append(" переломов ").append(ps.fracturesHealed);
+                if (ps.dislocations > 0) sb.append(" вывихов ").append(ps.dislocations);
+            }
+            String text = sb.length() == 0 ? "—" : sb.toString();
+            c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.scars_show", t.getDisplayName(), text), false);
+            n++;
+        }
+        return n;
+    }
+
+    /** {@code scars <цели> <часть|all> clear|reduce <пункты>|set <следы>}. */
+    private static int scars(CommandContext<CommandSourceStack> c, String mode, double value) throws CommandSyntaxException {
+        String partId = StringArgumentType.getString(c, "part");
+        List<BodyPart> parts = new ArrayList<>();
+        if (partId.equalsIgnoreCase("all")) parts.addAll(Arrays.asList(BodyPart.VALUES));
+        else parts.add(BodyPart.byId(partId).orElseThrow(() -> BAD_PART.create()));
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            for (BodyPart p : parts) {
+                var ps = m.part(p);
+                switch (mode) {
+                    case "clear" -> ps.clearHistory();
+                    case "reduce" -> faygolover.rpmedicine.core.Scars.reduce(ps, value);
+                    default -> faygolover.rpmedicine.core.Scars.set(ps, value);
+                }
+            }
+            Medical.changed(t);
+            n++;
+            c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.scars_changed", t.getDisplayName(), partId), true);
+        }
+        return n;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
@@ -548,8 +603,13 @@ public final class MedCommand {
             if (amputate) {
                 faygolover.rpmedicine.core.Limbs.removePart(m, part);
             } else {
+                // Новая часть — своя история: следов травм нет (П11).
                 m.part(part).clear();
-                if (part.kind == BodyPart.Kind.LEG) m.part(part.pairedLowerLimb()).clear();
+                m.part(part).clearHistory();
+                if (part.kind == BodyPart.Kind.LEG) {
+                    m.part(part.pairedLowerLimb()).clear();
+                    m.part(part.pairedLowerLimb()).clearHistory();
+                }
                 if (part.kind == BodyPart.Kind.FOOT) m.part(part.pairedLowerLimb()).missing = false;
             }
             Medical.changed(t);

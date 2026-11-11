@@ -60,6 +60,17 @@ public final class ExamService {
         return sum / weight * Math.min(1.0, m.bloodFraction(s) / 0.9);
     }
 
+    /** Максимум общего состояния: среднее максимумов частей (меньше 100 — следы травм, П11). */
+    public static double overallMax(MedicalState m, MedicalSettings s) {
+        double sum = 0, weight = 0;
+        for (BodyPartState ps : m.parts) {
+            double w = ps.part == faygolover.rpmedicine.core.BodyPart.HEAD || ps.part == faygolover.rpmedicine.core.BodyPart.CHEST ? 2 : 1;
+            sum += (ps.missing ? 100 : ps.maxIntegrity()) * w;
+            weight += w;
+        }
+        return sum / weight;
+    }
+
     public static void request(ServerPlayer viewer, int targetId, boolean open) {
         if (!open) {
             PANELS.remove(viewer.getUUID());
@@ -118,10 +129,14 @@ public final class ExamService {
         byte down = (byte) (Medical.isDown(target) ? Math.max(1, m.down.ordinal()) : 0);
         // Полоски частей: целостность ступенями по 5; общая — среднее, голова и грудь вдвое весомее.
         byte[] bars = new byte[9];
+        byte[] maxBars = new byte[9];
+        byte[] scarMarks = new byte[9];
         double sum = 0, weight = 0;
         for (BodyPartState ps : m.parts) {
             double integ = ps.integrity();
             bars[ps.part.ordinal()] = (byte) (Math.round(integ / 5.0) * 5);
+            maxBars[ps.part.ordinal()] = (byte) Math.min(100, Math.max(bars[ps.part.ordinal()], Math.round(ps.maxIntegrity())));
+            scarMarks[ps.part.ordinal()] = (byte) faygolover.rpmedicine.core.Scars.mark(ps, s);
             double w = ps.part == faygolover.rpmedicine.core.BodyPart.HEAD || ps.part == faygolover.rpmedicine.core.BodyPart.CHEST ? 2 : 1;
             sum += integ * w;
             weight += w;
@@ -141,7 +156,8 @@ public final class ExamService {
         if (!self && faygolover.rpmedicine.hospital.HospitalService.onRestraintTable(target)) gen |= 4;
         if (m.restrained) gen |= 8;
         return new ExamResultPacket(self ? -1 : target.getId(), self, target.getDisplayName(), view, removable, down,
-                bars, (byte) Math.round(overall), numbers, kd, gen);
+                bars, (byte) Math.round(overall), numbers, kd, gen,
+                maxBars, scarMarks, (byte) Math.round(overallMax(m, s)));
     }
 
     // ------------------------------------------------------------------ наведение

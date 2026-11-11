@@ -67,11 +67,14 @@ public final class CoreCompat {
         t.amputee = has(player, RpIds.AMPUTEE);
         t.sunSensitive = has(player, RpIds.SUN_SENSITIVE);
         t.lucky = has(player, LUCKY);
+        t.scarred = has(player, SCARRED);
         return t;
     }
 
     /** Удачливый: черта без константы в Core 0.12 (RP Perks 2.8.1). */
     private static final net.minecraft.resources.ResourceLocation LUCKY = new net.minecraft.resources.ResourceLocation("rpcore", "lucky");
+    /** «Лицо со шрамом» (RP Perks 2.11.0, П11): своя константа — Core для неё пересобирать не нужно. */
+    public static final net.minecraft.resources.ResourceLocation SCARRED = new net.minecraft.resources.ResourceLocation("rpcore", "scarred");
 
     /** Время медицинских действий: Расторопный быстрее, Медлительный медленнее. */
     public static double workFactor(Player player, faygolover.rpmedicine.core.MedicalSettings s) {

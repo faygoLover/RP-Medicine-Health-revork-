@@ -94,6 +94,11 @@ public final class PatientTicker {
             m.pendingStamina = 0;
         }
         if (t % 600 < step) TraitService.amputeeReminder(sp, d, m, in.traits);
+        // «Лицо со шрамом»: стартовые следы — сразу, и здоровому (П11).
+        if (in.traits.scarred && !m.scarredApplied) {
+            faygolover.rpmedicine.core.Scars.applyScarredStart(m, s);
+            Medical.changed(sp);
+        }
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
         if (!quiet) {
             long t0 = System.nanoTime();

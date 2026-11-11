@@ -184,7 +184,7 @@ public class MedicalPanelScreen extends Screen {
         byte[] colors = new byte[9];
         if (exam != null) for (Examination.PartView pv : exam.view().parts()) colors[pv.part().ordinal()] = (byte) pv.color();
         BodyPart hover = partAt(mx, my);
-        Silhouette.draw(g, silX(), silY(), UNIT, colors, selected, hover);
+        Silhouette.draw(g, silX(), silY(), UNIT, colors, exam != null ? exam.scarMarks() : null, selected, hover);
         drawBars(g, colors, hover);
 
         // Часть тела: что видно.
@@ -286,7 +286,8 @@ public class MedicalPanelScreen extends Screen {
             int by = ry + 7;
             int bw = numbers ? 58 : 82;
             g.fill(bx, by, bx + bw, by + 4, 0xFF202428);
-            g.fill(bx, by, bx + Math.max(0, Math.min(bw, bw * value / 100)), by + 4, Silhouette.color(c, false));
+            int max = exam != null ? exam.maxBars()[p.ordinal()] : 100;
+            Silhouette.bar(g, bx, by, bw, 4, value, c == 5 ? 100 : max, Silhouette.color(c, false));
             if (numbers) {
                 String n = String.valueOf(value);
                 g.pose().pushPose();
@@ -299,10 +300,13 @@ public class MedicalPanelScreen extends Screen {
         int ox = silX();
         int oy = silY() + Silhouette.GRID_H * UNIT + 6;
         int overall = exam != null ? exam.overall() : 100;
-        int oc = overall >= 80 ? 0 : overall >= 60 ? 1 : overall >= 40 ? 2 : overall >= 20 ? 3 : 4;
+        int overallMax = exam != null ? Math.max(1, exam.overallMax()) : 100;
+        // Цвет — от максимума: зажившее тело со шрамами зелёное (П11).
+        int rel = overall * 100 / overallMax;
+        int oc = rel >= 80 ? 0 : rel >= 60 ? 1 : rel >= 40 ? 2 : rel >= 20 ? 3 : 4;
         g.drawString(font, Component.translatable("rpmedicine.panel.overall").withStyle(ChatFormatting.GRAY), ox, oy, 0xFFFFFF);
         g.fill(ox, oy + 10, ox + 80, oy + 15, 0xFF202428);
-        g.fill(ox, oy + 10, ox + 80 * overall / 100, oy + 15, Silhouette.color(oc, false));
+        Silhouette.bar(g, ox, oy + 10, 80, 5, overall, overallMax, Silhouette.color(oc, false));
         if (numbers) g.drawString(font, overall + "%", ox + 82, oy + 9, 0xFFFFFF, false);
     }
 

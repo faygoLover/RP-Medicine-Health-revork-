@@ -204,6 +204,7 @@ public final class GameplayEffects {
         r.staminaCap = Math.max(0.1, Math.min(1.0, cap));
         if (m.postClinicalSeconds > 0) r.staminaRegen *= 0.6;
         Nutrition.gameplay(m, r, s);
+        Scars.gameplay(m, r, m.satiety, s);
         return r;
     }
 

@@ -61,6 +61,7 @@ public final class Infections {
                         if (w.infectionTimer <= 0) {
                             if (rnd.nextDouble() < infectionChance(w, in, s)) {
                                 w.infectionStage = Infection.INFECTED;
+                                w.wasInfected = true;
                                 w.infection = 5;
                                 w.immuneProgress = 0;
                                 r.add(Event.WOUND_INFECTED);

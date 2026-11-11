@@ -1,0 +1,9 @@
+{
+  "items": [
+    "rpmedicine:regenerine"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "special": "regenerine",
+  "effects": []
+}

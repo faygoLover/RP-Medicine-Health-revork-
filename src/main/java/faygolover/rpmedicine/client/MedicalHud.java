@@ -186,9 +186,9 @@ public final class MedicalHud {
     public static void drawElement(GuiGraphics g, Font font, HudElement e, SelfView v, boolean preview) {
         switch (e) {
             case SILHOUETTE -> {
-                if (!preview && !anyColor(v) && !v.isDown()) return;
+                if (!preview && !anyColor(v) && !anyScar(v) && !v.isDown()) return;
                 g.fill(-2, -2, 34, 62, 0x60000000);
-                Silhouette.draw(g, 0, 0, 2, v.partColors, null, null);
+                Silhouette.draw(g, 0, 0, 2, v.partColors, v.partScars, null, null);
             }
             case STATUS -> drawStatus(g, font, v, preview);
             case PROGRESS -> drawProgress(g, font, preview);
@@ -197,6 +197,11 @@ public final class MedicalHud {
             case MONITOR -> drawMonitor(g, font, preview);
             case HEALTH -> drawHealth(g, v, preview);
         }
+    }
+
+    private static boolean anyScar(SelfView v) {
+        for (byte b : v.partScars) if (b > 0) return true;
+        return false;
     }
 
     private static boolean anyColor(SelfView v) {
@@ -239,9 +244,12 @@ public final class MedicalHud {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null || (!preview && (mc.player.isCreative() || mc.player.isSpectator()))) return;
         int overall = preview ? 80 : Math.max(0, Math.min(100, v.overall));
-        int oc = overall >= 80 ? 0 : overall >= 60 ? 1 : overall >= 40 ? 2 : overall >= 20 ? 3 : 4;
+        int overallMax = preview ? 90 : Math.max(1, Math.min(100, v.overallMax));
+        // Цвет — от максимума: зажившее тело со шрамами зелёное, отнятое следами — серая штриховка (П11).
+        int rel = overall * 100 / overallMax;
+        int oc = rel >= 80 ? 0 : rel >= 60 ? 1 : rel >= 40 ? 2 : rel >= 20 ? 3 : 4;
         g.fill(0, 0, 81, 9, 0xA0000000);
-        g.fill(1, 1, 1 + 79 * overall / 100, 8, Silhouette.color(oc, false));
+        Silhouette.bar(g, 1, 1, 79, 7, overall, overallMax, Silhouette.color(oc, false));
         float abs = preview ? 4f : mc.player.getAbsorptionAmount();
         if (abs > 0) {
             int w = (int) Math.min(79, Math.round(abs * 5 * 79 / 100.0));

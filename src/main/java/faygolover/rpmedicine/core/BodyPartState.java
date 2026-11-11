@@ -93,6 +93,20 @@ public final class BodyPartState {
     public boolean missing;
     public Prosthesis prosthesis = Prosthesis.NONE;
 
+    // ---------------- Следы травм (П11, docs/15_scars_and_wear.md) ----------------
+    // История части: не снимается ни лечением ГМа ({@link #clear}), ни смертью. Стирают вайп персонажа,
+    // ампутация, {@code restore} и команда {@code scars}.
+    /** Следы травм 0–100: шрамы, сросшиеся переломы, вывихи. Снижают максимум части и с порогов мешают. */
+    public double trauma;
+    /** Сколько шрамов (для осмотра). */
+    public int scars;
+    /** Сколько раз здесь срастался перелом и вправлялся вывих. */
+    public int fracturesHealed;
+    public int dislocations;
+
+    /** Сколько максимума части отнимает единица следов (конфиг {@code trauma_max_loss}; ставит {@code MedicalSettings}). */
+    public static volatile double traumaMaxLoss = 0.2;
+
     public BodyPartState(BodyPart part) {
         this.part = part;
     }
@@ -103,9 +117,35 @@ public final class BodyPartState {
         return sum;
     }
 
-    /** Целостность 0–100: 100 минус сумма тяжести ран и ишемия. */
+    /**
+     * Целостность 0–100: максимум части минус сумма тяжести ран, ишемия и некроз. Пороги (ослабление, разрушение)
+     * абсолютные — у части со следами травм запас до них меньше.
+     */
     public double integrity() {
-        return Math.max(0.0, 100.0 - totalSeverity() - ischemia - necrosis);
+        return Math.max(0.0, maxIntegrity() - totalSeverity() - ischemia - necrosis);
+    }
+
+    /** Максимум части: 100 минус то, что отняли следы травм. */
+    public double maxIntegrity() {
+        return Math.max(1.0, 100.0 - Math.max(0, trauma) * traumaMaxLoss);
+    }
+
+    /** Целостность от максимума, 0–100: зажившая часть со шрамами — 100 («вылечено», зелёная). */
+    public double relativeIntegrity() {
+        return integrity() / maxIntegrity() * 100.0;
+    }
+
+    /** Есть ли следы травм (часть надо сохранять, даже если она «здорова»). */
+    public boolean hasHistory() {
+        return trauma > 0 || scars > 0 || fracturesHealed > 0 || dislocations > 0;
+    }
+
+    /** Стереть следы травм: вайп, ампутация, новая часть. */
+    public void clearHistory() {
+        trauma = 0;
+        scars = 0;
+        fracturesHealed = 0;
+        dislocations = 0;
     }
 
     /** Часть разрушена: целостность почти ноль (заживление на доли процента её не «чинит»). */
@@ -194,5 +234,9 @@ public final class BodyPartState {
         necrosis = o.necrosis;
         missing = o.missing;
         prosthesis = o.prosthesis;
+        trauma = o.trauma;
+        scars = o.scars;
+        fracturesHealed = o.fracturesHealed;
+        dislocations = o.dislocations;
     }
 }

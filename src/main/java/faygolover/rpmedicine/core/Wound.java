@@ -45,6 +45,8 @@ public final class Wound {
     public double sutureQuality = 1.0;
     /** Операционный разрез (третий этап, п. 4.1): заживает как порез под швами. */
     public boolean surgical;
+    /** Рана была заражена (шрам больше, П11). */
+    public boolean wasInfected;
 
     /** Раны, которые зашивают. */
     public boolean canBeSutured() {
@@ -132,6 +134,7 @@ public final class Wound {
         w.infectionRisk = infectionRisk;
         w.sutured = sutured;
         w.sutureQuality = sutureQuality;
+        w.wasInfected = wasInfected;
         w.surgical = surgical;
         return w;
     }

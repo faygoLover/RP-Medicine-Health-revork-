@@ -30,6 +30,7 @@ public final class SelfSync {
         boolean fracture = false;
         for (BodyPartState ps : m.parts) {
             v.partColors[ps.part.ordinal()] = (byte) Examination.partColor(m, ps, s);
+            v.partScars[ps.part.ordinal()] = (byte) faygolover.rpmedicine.core.Scars.mark(ps, s);
             bleed = Math.max(bleed, Examination.bleedClass(Physiology.partExternalBleed(m, ps, s), s));
             if (ps.hasFracture()) fracture = true;
             if (ps.hasTourniquet()) v.tourniquets.add(new int[]{ps.part.ordinal(), (int) (ps.tourniquetSeconds / 60)});
@@ -83,6 +84,7 @@ public final class SelfSync {
         v.useTimePct = (short) Math.round(Math.min(1000, mods.useTimeFactor * 100));
         v.medLevel = (byte) Medical.medicineLevel(sp);
         v.overall = (byte) Math.round(ExamService.overall(m, s));
+        v.overallMax = (byte) Math.round(ExamService.overallMax(m, s));
         v.carrying = d.carrying;
         v.carried = CarryService.isCarried(sp);
         if (!m.isDown()) {

@@ -204,6 +204,16 @@ public final class MedicalState {
     public double spinVomitCooldown;
     /** Глухота после взрыва (баротравма), секунд. */
     public double deafSeconds;
+    // Следы травм (П11): сколько RP-секунд ещё «свежее» прошлое сотрясение; сколько ещё ноют старые раны;
+    // накопленная нагрузка бегом; применён ли стартовый набор перка «Лицо со шрамом».
+    public double concussionRecent;
+    public double acheSeconds;
+    public double sprintLoad;
+    public boolean scarredApplied;
+    /** Головная боль от следов на голове, секунд осталось (для жалобы). Не сохраняется. */
+    public double headacheSeconds;
+    /** Сытость 0–1 с прошлого шага (для эффектов следов на животе). Не сохраняется. */
+    public double satiety = 1.0;
     /** Острая боль от манипуляций (вправление, пинцет) и сколько ещё секунд. */
     public double acutePain;
     public double acutePainSeconds;
@@ -356,6 +366,9 @@ public final class MedicalState {
         neckTourniquetSeconds = 0;
         java.util.Arrays.fill(nutrients, 60);
         faintSeconds = 0;
+        concussionRecent = 0;
+        acheSeconds = 0;
+        sprintLoad = 0;
         doses.clear();
         effects.clear();
         drugLevels.clear();
@@ -399,6 +412,8 @@ public final class MedicalState {
         for (BodyPartState ps : parts) if (!ps.isHealthy()) return false;
         if (bloodVolume < normalBlood(s) - 0.5 || saline > 0 || salineDripRemaining > 0) return false;
         if (brain < 100 || concussion > 0 || concussionKoSeconds > 0 || postClinicalSeconds > 0) return false;
+        // Следы травм: ноют, болит голова, «свежее» сотрясение — шаг нужен (П11).
+        if (acheSeconds > 0 || concussionRecent > 0 || Scars.anyMarked(this, s)) return false;
         if (adrenalineSeconds > 0 || adrenalineInjectionSeconds > 0 || painkillerSeconds > 0 || morphineSeconds > 0
                 || morphineOverdoseSeconds > 0 || txaSeconds > 0 || stabilizedSeconds > 0 || ambuSeconds > 0 || cprSeconds > 0) return false;
         if (pain > 0 || shockAccum > 0 || painShock || healBoostSeconds > 0) return false;
@@ -539,6 +554,10 @@ public final class MedicalState {
         nutritionKnown = o.nutritionKnown;
         poorAppetite = o.poorAppetite;
         faintSeconds = o.faintSeconds;
+        concussionRecent = o.concussionRecent;
+        acheSeconds = o.acheSeconds;
+        sprintLoad = o.sprintLoad;
+        scarredApplied = o.scarredApplied;
         thirst = o.thirst;
         pendingFoodHours = o.pendingFoodHours;
         doses.clear();

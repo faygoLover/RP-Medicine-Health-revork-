@@ -1328,6 +1328,27 @@ t("rpmedicine.msg.fall_caught", "Тебя поймали: %s", "Caught by %s")
 t("rpmedicine.msg.fall_catchers_two", "%s и %s", "%s and %s")
 t("rpmedicine.msg.fall_caught_other", "Ты подхватываешь %s", "You catch %s")
 
+# Шрамы и следы травм (П11, docs/15_scars_and_wear.md)
+t("item.rpmedicine.regenerine", "Регенератин", "Regenerine")
+t("item.rpmedicine.regenerine.desc", "Редкая одноразовая шприц-ручка. Укол в часть тела сглаживает её старые травмы: следов на треть меньше.",
+  "A rare single-use injector pen. A shot into a body part smooths out its old injuries: a third fewer traces.")
+t("rpmedicine.help.scars", "шрамы и следы травм: показать, снять, уменьшить, поставить (heal их не лечит)",
+  "scars and old injury traces: show, clear, reduce, set (heal does not touch them)")
+t("rpmedicine.cmd.scars_show", "%s — следы травм: %s", "%s — injury traces: %s")
+t("rpmedicine.cmd.scars_changed", "%s: следы травм изменены (%s)", "%s: injury traces changed (%s)")
+t("rpmedicine.refuse.no_scars", "Здесь нет старых травм", "There are no old injuries here")
+t("rpmedicine.refuse.part_missing", "Этой части тела нет", "That body part is missing")
+t("rpmedicine.treat.regenerine_applied", "%s: Регенератин введён — старые травмы сглаживаются", "%s: Regenerine injected — old injuries smooth out")
+t("rpmedicine.treat.regenerine_partial", "%s: часть Регенератина ушла мимо", "%s: part of the Regenerine missed")
+t("rpmedicine.exam.scars", "Шрамы", "Scars")
+t("rpmedicine.exam.scars_few", "Старые шрамы", "Old scars")
+t("rpmedicine.exam.scars_many", "Много старых шрамов и рубцов", "Many old scars")
+t("rpmedicine.exam.scars_heavy", "Изрубцовано, живого места нет", "Heavily scarred, hardly an untouched spot")
+t("rpmedicine.exam.old_fracture", "  Старый перелом (%s)", "  Old fracture (%s)")
+t("rpmedicine.exam.old_dislocation", "  Сустав вывихивали (%s)", "  The joint has been dislocated before (%s)")
+t("rpmedicine.exam.complaint_old_wounds_ache", "Ноют старые раны", "Old wounds ache")
+t("rpmedicine.exam.complaint_old_fracture_aches", "Старый перелом ноет", "An old fracture aches")
+
 base = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/rpmedicine/lang")
 for idx, name in ((0, "ru_ru"), (1, "en_us")):
     with open(os.path.join(base, name + ".json"), "w", encoding="utf-8") as f:

@@ -23,13 +23,18 @@ import java.util.function.Supplier;
  * @param numbers   показывать цифры (медицина 4+ или ГМ)
  * @param knockdownSeconds секунд до конца нокдауна, −1 — не показывать
  * @param general   общие кнопки: 1 — извлечь трубку, 2 — убрать воздуховод
+ * @param maxBars   максимум частей 0–100: меньше 100 — следы травм (серая штриховка, П11)
+ * @param scarMarks шрамы по частям: 0 — нет, 1 — есть, 2 — от первого порога, 3 — от второго
+ * @param overallMax максимум общего запаса
  */
 public record ExamResultPacket(int targetId, boolean self, Component name, Examination.View view, byte[] removable, byte downState,
-                               byte[] bars, byte overall, boolean numbers, short knockdownSeconds, byte general) {
+                               byte[] bars, byte overall, boolean numbers, short knockdownSeconds, byte general,
+                               byte[] maxBars, byte[] scarMarks, byte overallMax) {
     public boolean sameAs(ExamResultPacket o) {
         return o != null && view.equals(o.view) && java.util.Arrays.equals(removable, o.removable) && downState == o.downState
                 && java.util.Arrays.equals(bars, o.bars) && overall == o.overall && numbers == o.numbers
-                && knockdownSeconds == o.knockdownSeconds && general == o.general;
+                && knockdownSeconds == o.knockdownSeconds && general == o.general
+                && java.util.Arrays.equals(maxBars, o.maxBars) && java.util.Arrays.equals(scarMarks, o.scarMarks) && overallMax == o.overallMax;
     }
 
     public static void encode(ExamResultPacket p, FriendlyByteBuf buf) {
@@ -51,6 +56,9 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         buf.writeBoolean(p.numbers);
         buf.writeShort(p.knockdownSeconds);
         buf.writeByte(p.general);
+        buf.writeByteArray(p.maxBars);
+        buf.writeByteArray(p.scarMarks);
+        buf.writeByte(p.overallMax);
     }
 
     public static ExamResultPacket decode(FriendlyByteBuf buf) {
@@ -73,7 +81,11 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         boolean numbers = buf.readBoolean();
         short kd = buf.readShort();
         byte gen = buf.readByte();
-        return new ExamResultPacket(id, self, name, new Examination.View(parts, general, level), removable, down, bars, overall, numbers, kd, gen);
+        byte[] maxBars = buf.readByteArray(9);
+        byte[] scarMarks = buf.readByteArray(9);
+        byte overallMax = buf.readByte();
+        return new ExamResultPacket(id, self, name, new Examination.View(parts, general, level), removable, down, bars, overall, numbers, kd, gen,
+                maxBars, scarMarks, overallMax);
     }
 
     static void writeLines(FriendlyByteBuf buf, List<Examination.Line> lines) {

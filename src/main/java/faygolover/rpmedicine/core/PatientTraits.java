@@ -28,6 +28,8 @@ public final class PatientTraits {
     public boolean hardy, delicate, alcoholAddict, asthmatic, hemophobic, amputee;
     /** RP Perks 2.8.1: Чувствительность к солнцу, Удачливый. */
     public boolean sunSensitive, lucky;
+    /** RP Perks 2.11.0: «Лицо со шрамом» — следы травм на каждой части с начала (П11). */
+    public boolean scarred;
 
     public PatientTraits(boolean tough, boolean fragile, boolean brave, boolean coward, boolean leftHanded) {
         this(tough, fragile, brave, coward, leftHanded, false, false, false);

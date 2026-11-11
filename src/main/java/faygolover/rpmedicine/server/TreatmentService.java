@@ -749,7 +749,10 @@ public final class TreatmentService {
                     if (pen) giveWaste(actor, faygolover.rpmedicine.registry.ModItems.USED_PEN.get());
                 });
             } else {
+                // Регенератин — одноразовая ручка: после укола остаётся пустая (П11).
+                boolean regen = stack.is(faygolover.rpmedicine.registry.ModItems.REGENERINE.get());
                 stack.shrink(1);
+                if (regen) giveWaste(actor, faygolover.rpmedicine.registry.ModItems.USED_PEN.get());
             }
         }
 

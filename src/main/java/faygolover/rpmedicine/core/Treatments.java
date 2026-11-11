@@ -299,6 +299,7 @@ public final class Treatments {
     public static BodyPart bestPart(MedicalState m, TreatmentAction a, MedicalSettings s, Extra extra) {
         // Местная анестезия — в самую больную часть (третий этап).
         if (a == TreatmentAction.DRUG && drugOf(extra) != null && Drugs.isLocal(drugOf(extra))) return Drugs.localPart(m, s);
+        if (a == TreatmentAction.DRUG && drugOf(extra) != null && drugOf(extra).special() == Drug.Special.REGENERINE) return Drugs.scarredPart(m);
         if (a.target != TreatmentAction.Target.PART) return BodyPart.CHEST;
         if (a == TreatmentAction.DRUG_TOPICAL) return drugOf(extra) != null ? Drugs.bestPart(m, drugOf(extra), s) : null;
         BodyPart best = null;
@@ -663,6 +664,7 @@ public final class Treatments {
                     return Result.failed("reduction_failed");
                 }
                 ps.dislocated = false;
+                Scars.onDislocationReduced(ps, s);
                 return Result.ok("reduced");
             }
             case TWEEZERS -> {

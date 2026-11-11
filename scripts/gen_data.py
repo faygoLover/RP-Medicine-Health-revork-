@@ -204,6 +204,8 @@ DRUGS = {
                 "dose": {"limit": 3, "window_hours": 12},
                 "overdose": {"effects": [eff("insulin", 4, 0, 2 * H)]}},
     "glucose_tablets": {"form": "pill", "min_level": 0, "special": "glucose", "effects": []},
+    # П11: Регенератин — редкая одноразовая ручка, снимает долю следов травм с части, куда уколот.
+    "regenerine": {"form": "injection", "min_level": 0, "special": "regenerine", "effects": []},
     # Третий этап: иммуносупрессор против отторжения (п. 7.1) — курс раз в 12 часов.
     "cyclosporine": {"form": "injection", "min_level": 4, "effects": [eff("immunosuppression", 1, 300, 12 * H)],
                      "dose": {"limit": 1, "window_hours": 12},
@@ -520,7 +522,7 @@ ICONS = {
     "empty_blood_bag": ("bag", (225, 225, 230), (150, 150, 160)), "blood_bag": ("bag", (170, 20, 30), (230, 230, 230)),
     "paracetamol": ("pills", (240, 240, 240), (60, 120, 220)), "ibuprofen": ("pills", (230, 120, 60), (240, 240, 240)),
     "ketorolac": ("syringe", (220, 220, 230), (120, 60, 160)), "tramadol": ("pills", (240, 240, 200), (160, 40, 40)),
-    "naloxone": ("syringe", (220, 230, 220), (40, 160, 80)), "amoxicillin": ("pills", (250, 220, 120), (200, 60, 60)),
+    "naloxone": ("syringe", (220, 230, 220), (40, 160, 80)), "regenerine": ("syringe", (236, 236, 242), (60, 200, 190)), "amoxicillin": ("pills", (250, 220, 120), (200, 60, 60)),
     "ceftriaxone": ("syringe", (240, 240, 220), (220, 180, 40)), "diazepam": ("syringe", (220, 220, 240), (60, 90, 200)),
     "norepinephrine": ("bag", (240, 230, 200), (200, 90, 30)), "atropine": ("syringe", (230, 220, 230), (150, 30, 120)),
     "antiseptic": ("patch", (200, 170, 120), (140, 60, 30)), "antibiotic_ointment": ("pills", (240, 240, 240), (230, 200, 40)),
