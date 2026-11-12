@@ -301,6 +301,21 @@ public final class Examination {
         return out;
     }
 
+    /** Диетолог при осмотре: по каждому нутриенту — мало, маловато, многовато, много; всё в норме — одной строкой. */
+    public static List<Line> dietitian(MedicalState m, MedicalSettings s) {
+        List<Line> out = new ArrayList<>();
+        if (!s.nutritionEnabled || !m.nutritionKnown) return out;
+        String[] ids = {"protein", "fat", "carbs", "vitamins"};
+        String[] zones = {"low", "edge_low", "ok", "edge_high", "high"};
+        for (int i = 0; i < Nutrition.COUNT; i++) {
+            double v = m.nutrients[i];
+            int z = v < s.nutrientLow ? 0 : v < s.balancedMin ? 1 : v <= s.balancedMax ? 2 : v <= s.nutrientHigh ? 3 : 4;
+            if (z != 2) out.add(new Line("diet_" + ids[i] + "_" + zones[z]));
+        }
+        if (out.isEmpty()) out.add(new Line("diet_ok"));
+        return out;
+    }
+
     /** 0 — редкий, 1 — норма, 2 — частый. */
     static int rateWord(double v, double low, double high) {
         return v < low ? 0 : v > high ? 2 : 1;

@@ -112,6 +112,15 @@ public final class ExamService {
                 for (var l : extra) general.add(new Examination.Line("@" + l.key(), l.args()));
                 view = new Examination.View(view.parts(), general, view.level());
             }
+            // Диетолог (RP Perks) по тем же жалобам понимает, чего у пациента мало или много.
+            if (!self && faygolover.rpcore.api.RpCoreAPI.hasTrait(viewer, faygolover.rpcore.api.RpIds.DIETITIAN)) {
+                java.util.List<Examination.Line> diet = Examination.dietitian(m, s);
+                if (!diet.isEmpty()) {
+                    java.util.List<Examination.Line> general = new java.util.ArrayList<>(view.general());
+                    general.addAll(diet);
+                    view = new Examination.View(view.parts(), general, view.level());
+                }
+            }
         }
         byte[] removable = new byte[9];
         for (BodyPartState ps : m.parts) {

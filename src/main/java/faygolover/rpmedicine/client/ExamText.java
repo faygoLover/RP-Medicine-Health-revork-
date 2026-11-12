@@ -54,6 +54,7 @@ public final class ExamText {
         if (k.startsWith("dressing") || k.equals("splint") || k.equals("occlusive") || k.equals("tourniquet") || k.equals("esmarch"))
             return ChatFormatting.AQUA;
         if (k.startsWith("complaint")) return ChatFormatting.GRAY;
+        if (k.startsWith("diet_")) return ChatFormatting.LIGHT_PURPLE;
         return ChatFormatting.WHITE;
     }
 
