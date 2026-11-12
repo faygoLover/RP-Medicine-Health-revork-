@@ -164,12 +164,13 @@ public final class DownedPose {
         // Тащат волоком — тело лежит головой к медику (замечание 24).
         Float dragged = CarryPose.draggedYaw(p, e.getPartialTick());
         if (dragged != null) s.yaw = dragged;
+        // Сдвиг — до того, как каталку спрячем: без неё тело сдвигалось на полтела, и голова свешивалась с края.
+        double shift = bodyShift(p);
         // На каталке — вдоль неё.
         if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) {
             s.yaw = c.getViewYRot(e.getPartialTick());
             if (c.lying()) hideVehicle(p);
         }
-        double shift = bodyShift(p);
 
         // Тело не крутится вслед за взглядом лежачего; голова лежит ровно.
         SAVED.put(p.getId(), new float[]{p.yBodyRot, p.yBodyRotO, p.yHeadRot, p.yHeadRotO, p.getXRot(), p.xRotO});
