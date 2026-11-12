@@ -39,7 +39,7 @@ public final class DownedPose {
     private static final double HALF_BODY = 0.9;
     /** На каталке игрок стоит у изголовья (камера у головы): тело сдвигаем к ногам на всю длину. */
     private static double bodyShift(Player p) {
-        return p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()
+        return vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()
                 ? HALF_BODY + faygolover.rpmedicine.entity.MedCartEntity.HEAD_OFFSET : HALF_BODY;
     }
     /** Подъём над землёй, чтобы спина не уходила в блок. */
@@ -68,12 +68,36 @@ public final class DownedPose {
     private static final Map<Integer, Object[]> APPLIED = new HashMap<>();
     /** Каталка, спрятанная на время отрисовки (см. {@link #hideVehicle}). */
     private static final Map<Integer, net.minecraft.world.entity.Entity> HIDDEN_VEHICLE = new HashMap<>();
+    /** Был ли игрок «на земле» до отрисовки на каталке (на время отрисовки — на земле, без шага). */
+    private static final Map<Integer, float[]> HIDDEN_GROUND = new HashMap<>();
 
     /** Лежит ли игрок на этом клиенте: лежачий или на койке (на койке — вдоль неё). */
     public static boolean isDowned(Player p) {
         // В кресле сидит (и лежачий), на каталке лежит (и в сознании).
-        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) return c.lying();
+        if (vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity c) return c.lying();
         return ClientState.DOWNED.contains(p.getId()) || BedPose.CLIENT_ON_BED.contains(p.getId());
+    }
+
+    /** Транспорт игрока, даже если на время отрисовки его спрятали ({@link #hideVehicle}). */
+    private static net.minecraft.world.entity.Entity vehicle(Player p) {
+        net.minecraft.world.entity.Entity v = p.getVehicle();
+        return v != null ? v : HIDDEN_VEHICLE.get(p.getId());
+    }
+
+    /**
+     * Вернуть спрятанные каталки до тика игроков: если отрисовку прервали после нашего Pre, игрок иначе тикал бы
+     * без транспорта (падал, размер и глаза — как у стоящего).
+     */
+    public static void restoreHidden(Minecraft mc) {
+        if (HIDDEN_VEHICLE.isEmpty() || mc.level == null) {
+            HIDDEN_VEHICLE.clear();
+            HIDDEN_GROUND.clear();
+            return;
+        }
+        for (Integer id : new java.util.ArrayList<>(HIDDEN_VEHICLE.keySet()))
+            if (mc.level.getEntity(id) instanceof Player hp) restoreVehicle(hp);
+            else HIDDEN_VEHICLE.remove(id);
+        HIDDEN_GROUND.clear();
     }
 
     /** Куда смотрит лежачее тело (для шланга капельницы и т. п.). */
@@ -98,6 +122,8 @@ public final class DownedPose {
         long now = System.currentTimeMillis();
         for (Player p : mc.level.players()) {
             boolean d = isDowned(p);
+            // Лежит, а размер остался «стоя» (глаза наверху): пересчитать.
+            if (d && vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity && p.getBbHeight() > 0.7f) p.refreshDimensions();
             State s = STATES.get(p.getId());
             if (d && (s == null || !s.down)) {
                 State n = new State();
@@ -138,6 +164,7 @@ public final class DownedPose {
         SAVED.clear();
         APPLIED.clear();
         HIDDEN_VEHICLE.clear();
+        HIDDEN_GROUND.clear();
     }
 
     /** Лежачий на клиенте низкий, глаза у земли. */
@@ -262,6 +289,10 @@ public final class DownedPose {
             if (v == null) return;
             HIDDEN_VEHICLE.put(p.getId(), v);
             vehicleField.set(p, null);
+            // Без транспорта и без земли под ногами модель (FA+Player) играет падение — «полёт». Лежит: на земле, без шага.
+            HIDDEN_GROUND.put(p.getId(), new float[]{p.onGround() ? 1f : 0f, p.walkAnimation.speed()});
+            p.setOnGround(true);
+            p.walkAnimation.setSpeed(0f);
         } catch (Exception ex) {
             vehicleFailed = true;
             RpMedicine.LOGGER.warn("RP Medicine: не удалось снять каталку на время отрисовки: {}", ex.toString());
@@ -271,6 +302,11 @@ public final class DownedPose {
     private static void restoreVehicle(Player p) {
         net.minecraft.world.entity.Entity v = HIDDEN_VEHICLE.remove(p.getId());
         if (v == null) return;
+        float[] g = HIDDEN_GROUND.remove(p.getId());
+        if (g != null) {
+            p.setOnGround(g[0] > 0);
+            p.walkAnimation.setSpeed(g[1]);
+        }
         try {
             if (vehicleField.get(p) == null) vehicleField.set(p, v);
         } catch (Exception ex) {

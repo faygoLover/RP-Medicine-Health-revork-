@@ -55,6 +55,10 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent e) {
+        if (e.phase == TickEvent.Phase.START) {
+            faygolover.rpmedicine.client.render.DownedPose.restoreHidden(Minecraft.getInstance());
+            return;
+        }
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
