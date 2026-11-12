@@ -43,7 +43,7 @@ public final class MedicalHud {
             case PROGRESS -> 24;
             case KNOCKDOWN_TIMER -> 26;
             case HOVER -> 50;
-            case MONITOR -> 62;
+            case MONITOR -> 86;
             case HEALTH -> 9;
         };
     }
@@ -346,21 +346,66 @@ public final class MedicalHud {
         MonitorPacket p = preview ? new MonitorPacket(net.minecraft.core.BlockPos.ZERO, (byte) 0, (short) 88, (short) 118, (short) 77,
                 (short) 97, (short) 16, (byte) 0) : ClientState.monitor;
         if (p == null || (!preview && !ClientState.monitorActive())) return;
-        g.fill(-3, -3, 108, p.state() == 0 ? 60 : 22, 0xB0000000);
+        g.fill(-3, -3, 108, p.state() == 0 ? 84 : 22, 0xB0000000);
         g.drawString(font, Component.translatable("rpmedicine.monitor.title").withStyle(ChatFormatting.DARK_GREEN), 0, 0, 0xFFFFFF, false);
         if (p.state() != 0) {
             String key = p.state() == 1 ? "rpmedicine.monitor.empty" : "rpmedicine.monitor.locked";
             g.drawString(font, Component.translatable(key).withStyle(ChatFormatting.GRAY), 0, 10, 0xFFFFFF, false);
             return;
         }
-        boolean alarm = p.rhythm() != 0;
+        boolean alarm = MonitorPacket.lethal(p.rhythm());
+        boolean warn = p.rhythm() == 4 || p.rhythm() == 5;
         g.drawString(font, Component.translatable("rpmedicine.monitor.hr", dash(p.hr(), alarm)), 0, 10, alarm ? 0xFF5555 : 0x55FF55, false);
         g.drawString(font, Component.translatable("rpmedicine.monitor.bp", dash(p.sys(), false), dash(p.dia(), false)), 0, 20, 0xFF7777, false);
         boolean low = p.spo2() >= 0 && p.spo2() < 90;
         g.drawString(font, Component.translatable("rpmedicine.monitor.spo2", p.spo2() < 0 ? "--" : String.valueOf(p.spo2())), 0, 30,
                 p.spo2() < 0 || low ? 0xFF5555 : 0x55FFFF, false);
         g.drawString(font, Component.translatable("rpmedicine.monitor.rr", dash(p.rr(), false)), 0, 40, 0xFFFF55, false);
-        g.drawString(font, Component.translatable("rpmedicine.monitor.rhythm_" + p.rhythm()), 0, 50, alarm ? 0xFF5555 : 0xAAAAAA, false);
+        g.drawString(font, Component.translatable("rpmedicine.monitor.rhythm_" + p.rhythm()), 0, 50,
+                alarm ? 0xFF5555 : warn ? 0xFFDD55 : 0xAAAAAA, false);
+        drawEcg(g, p.rhythm(), p.hr(), 0, 70, alarm ? 0xFFFF5555 : 0xFF55FF55);
+    }
+
+    /** Бегущая кривая ЭКГ 100×20 с центром на y0: вид зависит от ритма. */
+    private static void drawEcg(GuiGraphics g, byte rhythm, int hr, int x0, int y0, int color) {
+        double now = net.minecraft.Util.getMillis() / 1000.0;
+        int prev = Integer.MIN_VALUE;
+        for (int i = 0; i < 100; i++) {
+            double t = now - (100 - i) * 0.025; // 2,5 с на ширину
+            double v = ecgValue(rhythm, hr, t);
+            int y = y0 - (int) Math.round(v);
+            if (prev == Integer.MIN_VALUE) prev = y;
+            g.fill(x0 + i, Math.min(prev, y), x0 + i + 1, Math.max(prev, y) + 1, color);
+            prev = y;
+        }
+    }
+
+    /** Отклонение линии в пикселях (вверх — плюс). */
+    private static double ecgValue(byte rhythm, int hr, double t) {
+        switch (rhythm) {
+            case 1, 3 -> {
+                double a = rhythm == 1 ? 1.0 : 0.3;
+                double v = Math.sin(t * 2 * Math.PI * 4.7) * 4 + Math.sin(t * 2 * Math.PI * 6.9 + 1.3) * 3
+                        + Math.sin(t * 2 * Math.PI * 2.3 + 0.4) * 2;
+                return v * a;
+            }
+            case 2 -> {
+                return Math.sin(t * 2 * Math.PI * 0.3) * 0.4;
+            }
+            default -> {
+                double phase = (t * Math.max(20, hr) / 60.0) % 1.0;
+                return bump(phase, 0.10, 0.03, 1.5)   // P
+                        + bump(phase, 0.20, 0.008, -1.5) // Q
+                        + bump(phase, 0.22, 0.010, 9)    // R
+                        + bump(phase, 0.245, 0.010, -3)  // S
+                        + bump(phase, 0.42, 0.05, 2.5);  // T
+            }
+        }
+    }
+
+    private static double bump(double x, double c, double w, double h) {
+        double d = (x - c) / w;
+        return h * Math.exp(-d * d);
     }
 
     /** Стойка капельницы под прицелом: что висит, сколько осталось, что капает (решения, п. 1.16). */

@@ -143,7 +143,7 @@
 - Одну карту могут редактировать несколько человек одновременно с разных копий.
 
 ### 1.11 Сборка
-Клиент сборки: `%APPDATA%\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Папку `Локализации` не использовать, она старая. Собранные нами моды в сборке не обновлены (там rpperks 1.0.3 и rpstamina 1.0.2).
+Клиент сборки: `D:\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Папку `Локализации` не использовать, она старая. Собранные нами моды в сборке не обновлены (там rpperks 1.0.3 и rpstamina 1.0.2).
 
 Что в сборке важно для медицины:
 - оружие: TaCZ 1.1.8 с аддонами, Superb Warfare, Point Blank, Better Combat, LR Tactical; броня: Zero Contact (сборка 72), LR Armor;

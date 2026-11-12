@@ -118,4 +118,4 @@ RP Medicine 0.2.0 требует только **RP Core** (`rpcore`, сосед�
 
 **Прочее**
 - CurseForge закрыт проверкой на ботов; описания модов — через `api.cfwidget.com`, файлы — Modrinth или `edge.forgecdn.net/files/<первые 4 цифры id>/<остаток>/<имя>`.
-- Сборка автора (клиент): `%APPDATA%\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Список важных модов — `docs/01_decisions.md`, п. 1.11.
+- Сборка автора (клиент): `D:\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Список важных модов — `docs/01_decisions.md`, п. 1.11.

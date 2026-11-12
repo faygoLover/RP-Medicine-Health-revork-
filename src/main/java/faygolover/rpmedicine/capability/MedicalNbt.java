@@ -217,6 +217,7 @@ public final class MedicalNbt {
                 p.putFloat("surgSec", (float) ps.surgeryOpenSeconds);
                 p.putFloat("surgChk", (float) ps.surgeryCheckSeconds);
                 p.putFloat("surgDirt", (float) ps.surgeryContamination);
+                if (ps.skullClosed) p.putBoolean("skullShut", true);
             }
             if (ps.fixated) p.putBoolean("fix", true);
             putIf(p, "necro", ps.necrosis);
@@ -400,6 +401,7 @@ public final class MedicalNbt {
             ps.surgeryOpenSeconds = p.getFloat("surgSec");
             ps.surgeryCheckSeconds = p.getFloat("surgChk");
             ps.surgeryContamination = p.contains("surgDirt") ? p.getFloat("surgDirt") : 1.0;
+            ps.skullClosed = p.getBoolean("skullShut");
             ps.fixated = p.getBoolean("fix");
             ps.necrosis = p.getFloat("necro");
             ps.missing = p.getBoolean("miss");

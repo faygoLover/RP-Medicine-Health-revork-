@@ -97,7 +97,7 @@ public final class Examination {
         boolean head = ps.part == BodyPart.HEAD;
         return switch (ps.surgery) {
             case OPEN -> "clamp";
-            case CLAMPED -> head ? "trepan" : "retract";
+            case CLAMPED -> head ? (ps.skullClosed ? "close" : "trepan") : "retract";
             default -> {
                 if (ps.arterial) yield "vessel";
                 if (ps.hasForeignBodies()) yield "tweezers";

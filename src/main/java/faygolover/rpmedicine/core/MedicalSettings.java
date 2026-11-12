@@ -181,6 +181,13 @@ public final class MedicalSettings {
     /** Потеря этой доли крови — остановка сердца. */
     public double arrestBloodLossFraction = 0.5;
     public double defibSuccessChance = 0.7;
+    /** С этой доли времени до остановки фибрилляция мелковолновая. */
+    public double fineFibrillationFraction = 0.5;
+    /** Шанс разряда на мелковолновой фибрилляции. */
+    public double defibFineSuccessChance = 0.4;
+    /** Пульс выше — тахикардия, ниже — брадикардия (подпись монитора). */
+    public double tachycardiaRate = 100.0;
+    public double bradycardiaRate = 60.0;
     /** Шанс запуска сердца за каждые 5 секунд СЛР при введённом адреналине. */
     public double cprRestartChance = 0.15;
     /** СЛР даёт мозгу эту долю нормального кровотока. */

@@ -169,7 +169,7 @@ def oxygen():
     loot("oxygen_tank", False)
 
 
-PACK = os.path.join(os.environ.get("APPDATA", ""), "ElyPrismLauncher", "instances", "DEPARTMENT_s5_client", "minecraft", "mods")
+PACK = os.path.join("D:\\", "ElyPrismLauncher", "instances", "DEPARTMENT_s5_client", "minecraft", "mods")
 
 
 def tools():

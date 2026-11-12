@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", "rpmedicine")
 DATA = os.path.join(ROOT, "data", "rpmedicine")
-MODS = [os.path.join(os.environ.get("APPDATA", ""), "ElyPrismLauncher", "instances", i, "minecraft", "mods")
+MODS = [os.path.join("D:\\", "ElyPrismLauncher", "instances", i, "minecraft", "mods")
         for i in ("DEP_S5_rev", "S5_review", "DEPARTMENT_s5_client")]
 
 

@@ -31,7 +31,7 @@
 ### Что НЕ лежит в git и откуда взять
 | Что | Зачем | Откуда |
 |---|---|---|
-| `libs/pack/*.jar` (мебель IH, MOA, H&D, Refurbished Furniture, multibeds, butchery…) | тестовая площадка `-Pwith_pack=true` | `python scripts/test_site.py --pack` копирует из сборки автора `%APPDATA%\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft\mods`; на другой машине — скачать те же версии (список — `docs/01_decisions.md` п. 1.11, `docs/dependencies.md`) |
+| `libs/pack/*.jar` (мебель IH, MOA, H&D, Refurbished Furniture, multibeds, butchery…) | тестовая площадка `-Pwith_pack=true` | `python scripts/test_site.py --pack` копирует из сборки автора `D:\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft\mods`; на другой машине — скачать те же версии (список — `docs/01_decisions.md` п. 1.11, `docs/dependencies.md`) |
 | `external/` | исходники и jar чужих модов для чтения | `bash scripts/fetch_deps.sh` |
 | `docs/reference/родственные моды/` | ассеты и примеры моделей | папка автора; при передаче — скопировать вручную |
 | `run/`, `run_live/` | сервер/клиенты разработки и живого теста | создаются сами; `run_live` — `python scripts/live_world.py` |
@@ -76,7 +76,7 @@ gradlew.bat runServer -Plive=true          # сервер живого тест�
 ## Соседние моды и сборка
 - Соседние папки на машине автора: `RP Perks` (rpperks), `RP Stamina` (rpstamina), `RP PDA and communications` (пусто). На GitHub их нет; jar — в `libs/`, ключевые исходники — `docs/reference/`. **RP Core ещё не существует** — план в `10_design_final.md` §3.
 - Перки сейчас: `faygolover.rpperks.perk.Perk`; capability `PlayerPerksProvider.PLAYER_PERKS`. Атрибута «Медицина» в RP Perks нет — RP Medicine хранит свой уровень (`/rpmedicine skill`), иначе `FIRST_AID` → 3, `MEDIC` → 8. По решению 07.10 всё это переезжает в RP Perks.
-- Сборка сервера автора (клиент): `%APPDATA%\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Тестовая сборка с Ely.by: `%APPDATA%\ElyPrismLauncher\instances\1.20.1(1)`.
+- Сборка сервера автора (клиент): `D:\ElyPrismLauncher\instances\DEPARTMENT_s5_client\minecraft`. Тестовая сборка с Ely.by: `D:\ElyPrismLauncher\instances\1.20.1(1)`.
 
 ## Сервер автора «Департамент S5» (не этот мод, но спрашивают)
 - Proxmox `192.168.0.183` (`faygopower`), LXC-контейнер CT100 (`192.168.0.184`), панель Crafty `https://192.168.0.184:8443`. Доступ по SSH-ключу был настроен **только с ПК автора**.

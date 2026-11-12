@@ -92,6 +92,7 @@ public final class Surgery {
                 if (part == BodyPart.HEAD) {
                     // Трепанация (на зажатой) или кость на место (на вскрытом черепе).
                     if (st == SurgeryStage.NONE) return "not_open";
+                    if (st == SurgeryStage.CLAMPED && ps.skullClosed) return "skull_already_closed";
                     return st == SurgeryStage.OPEN ? "clamp_first" : null;
                 }
                 if (st != SurgeryStage.RETRACTED) return "not_retracted";
@@ -183,6 +184,7 @@ public final class Surgery {
                         return Result.okKeep("skull_opened");
                     }
                     ps.surgery = SurgeryStage.CLAMPED;
+                    ps.skullClosed = true;
                     if (ps.hasFracture()) ps.fixated = true;
                     return Result.okKeep("skull_closed");
                 }
@@ -280,6 +282,7 @@ public final class Surgery {
         }
         // Закрыть: все хирургические статусы сняты, разрез и остальные раны части зашиты.
         ps.surgery = SurgeryStage.NONE;
+        ps.skullClosed = false;
         ps.surgeryOpenSeconds = 0;
         ps.surgeryCheckSeconds = 0;
         for (Wound w : ps.wounds) {

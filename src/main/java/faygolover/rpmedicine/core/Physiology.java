@@ -599,6 +599,11 @@ public final class Physiology {
         }
     }
 
+    /** Фибрилляция перешла в мелковолновую: разряд помогает хуже. */
+    public static boolean fineFibrillation(MedicalState m, MedicalSettings s) {
+        return m.heart == Heart.FIBRILLATION && m.fibrillationSeconds >= s.fibrillationToArrestSeconds * s.fineFibrillationFraction;
+    }
+
     /** Можно ли запустить сердце: объём крови, напряжённый пневмоторакс, массивное кровотечение. */
     /**
      * Что мешает запустить сердце (ключ для подсказки медику) или null. Причины, как в {@link #canRestartHeart}.

@@ -242,9 +242,12 @@ for k, ru, en in [
  ("rpmedicine.monitor.bp", "АД %s/%s", "BP %s/%s"),
  ("rpmedicine.monitor.spo2", "SpO₂ %s%%", "SpO₂ %s%%"),
  ("rpmedicine.monitor.rr", "ЧДД %s", "RR %s"),
- ("rpmedicine.monitor.rhythm_0", "Ритм: синусовый", "Rhythm: sinus"),
- ("rpmedicine.monitor.rhythm_1", "Ритм: ФИБРИЛЛЯЦИЯ", "Rhythm: FIBRILLATION"),
- ("rpmedicine.monitor.rhythm_2", "Ритм: АСИСТОЛИЯ", "Rhythm: ASYSTOLE"),
+ ("rpmedicine.monitor.rhythm_0", "Синусовый ритм", "Sinus rhythm"),
+ ("rpmedicine.monitor.rhythm_1", "ФЖ КРУПНОВОЛНОВАЯ", "COARSE VF"),
+ ("rpmedicine.monitor.rhythm_2", "АСИСТОЛИЯ", "ASYSTOLE"),
+ ("rpmedicine.monitor.rhythm_3", "ФЖ МЕЛКОВОЛНОВАЯ", "FINE VF"),
+ ("rpmedicine.monitor.rhythm_4", "Синус. тахикардия", "Sinus tachycardia"),
+ ("rpmedicine.monitor.rhythm_5", "Синус. брадикардия", "Sinus bradycardia"),
  ("subtitles.rpmedicine.monitor_alarm", "Тревога монитора", "Monitor alarm"),
 ]: t(k, ru, en)
 
@@ -809,7 +812,7 @@ for k, ru, en in [
     t("rpmedicine.treat." + k, ru, en)
 for k, ru, en in [
     ("already_open", "Уже вскрыто", "Already opened"), ("incise_other", "Уже вскрыто: %s. Резать другую часть — через панель осмотра (H)", "Already opened: %s. To cut another part, use the exam panel (H)"), ("patient_moves", "Пациент в сознании дёргается — нужен наркоз, местная анестезия или фиксация", "The conscious patient flinches — needs anesthesia, local anesthesia or restraint"),
-    ("not_open", "Сначала вскрыть", "Open it first"), ("already_clamped", "Уже зажато", "Already clamped"), ("clamp_first", "Сначала зажать", "Clamp first"),
+    ("not_open", "Сначала вскрыть", "Open it first"), ("already_clamped", "Уже зажато", "Already clamped"), ("skull_already_closed", "Кость уже на месте — зашейте", "Bone is back — suture it"), ("clamp_first", "Сначала зажать", "Clamp first"),
     ("already_retracted", "Уже раскрыто", "Already retracted"), ("not_retracted", "Сначала раскрыть ретрактором", "Retract it first"),
     ("no_arterial", "Артерия цела", "The artery is intact"), ("already_fixated", "Уже зафиксировано", "Already fixed"),
     ("chest_only", "Только на грудь", "Chest only"), ("no_pneumothorax", "Пневмоторакса нет", "No pneumothorax"),

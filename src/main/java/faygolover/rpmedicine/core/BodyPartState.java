@@ -85,6 +85,8 @@ public final class BodyPartState {
     public double surgeryCheckSeconds;
     /** Загрязнение операции: множитель шанса заражения открытой части (место, инструменты, экипировка). */
     public double surgeryContamination = 1.0;
+    /** Голова: кость черепа уже вернули на место — осталось зашить, повторная трепанация не предлагается. */
+    public boolean skullClosed;
     /** Перелом зафиксирован остеосинтезом: заживает быстрее, шина не нужна. */
     public boolean fixated;
     /** Некроз 0–100 (третий этап, п. 5). */
@@ -200,6 +202,7 @@ public final class BodyPartState {
         surgeryOpenSeconds = 0;
         surgeryCheckSeconds = 0;
         surgeryContamination = 1.0;
+        skullClosed = false;
         fixated = false;
         necrosis = 0;
         missing = false;
@@ -230,6 +233,7 @@ public final class BodyPartState {
         surgeryOpenSeconds = o.surgeryOpenSeconds;
         surgeryCheckSeconds = o.surgeryCheckSeconds;
         surgeryContamination = o.surgeryContamination;
+        skullClosed = o.skullClosed;
         fixated = o.fixated;
         necrosis = o.necrosis;
         missing = o.missing;

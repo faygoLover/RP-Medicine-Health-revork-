@@ -15,7 +15,7 @@ ROOT = os.path.join(HERE, "..", "run", "world", "datapacks", "rpm_test")
 D = os.path.join(ROOT, "data", "rpm_test")
 
 # Моды сборки с мебелью госпиталя (имя в libs/pack → начало имени файла в сборке).
-PACK = os.path.join(os.environ.get("APPDATA", ""), "ElyPrismLauncher", "instances", "DEPARTMENT_s5_client", "minecraft", "mods")
+PACK = os.path.join("D:\\", "ElyPrismLauncher", "instances", "DEPARTMENT_s5_client", "minecraft", "mods")
 PACK_MODS = {
     "industrialhellscape": "industrialhellscape-", "moa_decor_science": "MOAdecor+SCIENCE", "multibeds": "multibeds-forge",
     "shetiphiancore": "shetiphiancore-forge", "refurbished_furniture": "refurbished_furniture-forge", "framework": "framework-forge",

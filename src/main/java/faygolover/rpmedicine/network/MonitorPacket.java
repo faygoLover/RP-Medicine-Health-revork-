@@ -1,6 +1,8 @@
 package faygolover.rpmedicine.network;
 
+import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.core.Physiology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
@@ -14,14 +16,21 @@ import java.util.function.Supplier;
  * на монитор, и только пока смотрит. −1 — прибор не может измерить (нет пульса).
  *
  * @param state  0 — пациент есть, 1 — койка пуста, 2 — не хватает уровня «Медицины»
- * @param rhythm 0 — синусовый, 1 — фибрилляция, 2 — асистолия
+ * @param rhythm 0 — синусовый, 1 — крупноволновая фибрилляция, 2 — асистолия, 3 — мелковолновая фибрилляция,
+ *               4 — синусовая тахикардия, 5 — синусовая брадикардия
  */
 public record MonitorPacket(BlockPos pos, byte state, short hr, short sys, short dia, short spo2, short rr, byte rhythm) {
+    /** Смертельный ритм — красная тревога на мониторе. */
+    public static boolean lethal(byte rhythm) {
+        return rhythm >= 1 && rhythm <= 3;
+    }
+
     public static MonitorPacket of(BlockPos pos, MedicalState m) {
+        MedicalSettings s = MedicalSettings.get();
         boolean pulse = m.heart == MedicalState.Heart.NORMAL;
         byte rhythm = (byte) switch (m.heart) {
-            case NORMAL -> 0;
-            case FIBRILLATION -> 1;
+            case NORMAL -> m.heartRate > s.tachycardiaRate ? 4 : m.heartRate < s.bradycardiaRate ? 5 : 0;
+            case FIBRILLATION -> Physiology.fineFibrillation(m, s) ? 3 : 1;
             case ARREST -> 2;
         };
         short hr = (short) (pulse ? Math.round(m.heartRate) : 0);

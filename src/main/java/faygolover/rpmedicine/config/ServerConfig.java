@@ -253,6 +253,10 @@ public final class ServerConfig {
         bind("fibrillationDelaySeconds", "Сколько секунд низкого давления до фибрилляции.");
         bind("fibrillationToArrestSeconds", "Фибрилляция без помощи переходит в остановку за, секунды.");
         bind("defibSuccessChance", "Шанс успешного разряда дефибриллятора.");
+        bind("fineFibrillationFraction", "С какой доли времени до остановки фибрилляция становится мелковолновой (0–1).");
+        bind("defibFineSuccessChance", "Шанс успешного разряда на мелковолновой фибрилляции.");
+        bind("tachycardiaRate", "Пульс выше — монитор пишет «тахикардия».");
+        bind("bradycardiaRate", "Пульс ниже — монитор пишет «брадикардия».");
         bind("cprRestartChance", "Шанс запуска сердца за каждые 5 секунд СЛР при введённом адреналине.");
         bind("cprPerfusion", "СЛР даёт мозгу эту долю нормального кровотока.");
         bind("spo2Normal", "Нормальная сатурация.");

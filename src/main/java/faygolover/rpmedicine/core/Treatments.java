@@ -594,7 +594,8 @@ public final class Treatments {
             case DEFIBRILLATOR -> {
                 if (error) return Result.failed("shock_failed");
                 boolean can = m.heart == Heart.FIBRILLATION || Physiology.canRestartHeart(m, s);
-                if (can && rnd.nextDouble() < s.defibSuccessChance && Physiology.canRestartHeart(m, s)) {
+                double chance = Physiology.fineFibrillation(m, s) ? s.defibFineSuccessChance : s.defibSuccessChance;
+                if (can && rnd.nextDouble() < chance && Physiology.canRestartHeart(m, s)) {
                     Physiology.restartHeart(m, s);
                     return Result.ok("rhythm_restored");
                 }
