@@ -703,3 +703,31 @@ tonometer, airway (места наложения кубов).
 **Предложения, если дойдёт до кода:** седация снижает шанс судорог (А3); после долгой трезвости «Алкоголик» снимается сам с учётом 4 баллов (А4); «Закалённый» — конфликт с «Алкоголиком» или отдельный плюс, не мешает зависимости проходить, описание честное (А1, А2); запои понемногу вредят печени, 20 % от перка заживают медленно (А5); `isQuiet` учитывает вещества и опьянение (А7).
 
 Остальные перки и зависимости — `RP Perks/docs/perks_audit_2026-11-06.md`.
+
+## 15.11.2026 — тесты краёв состояния (план `_family/refactor`, T0.3). Не исправлено.
+
+Новый тест `MedicalEdgeTests.nbtCoversEveryField` меняет по одному каждое простое поле `MedicalState` и
+`BodyPartState` (181 поле) и смотрит, попало ли изменение в NBT.
+
+**37 полей не пишутся в NBT вовсе** (в `capability/MedicalNbt` их нет), после перезахода и рестарта сервера сбрасываются:
+- короткие состояния: `acutePain`, `acutePainSeconds`, `asthmaAttackSeconds`, `asthmaLoad`, `inhalerSeconds`,
+  `faintSeconds`, `dizzySeconds`, `deafSeconds`, `headacheSeconds`, `nauseaSeconds`, `panicSeconds`, `vomitTimer`,
+  `spinVomitIn`, `spinVomitCooldown`, `hypoxiaSeconds`, `lowPressureSeconds`;
+- реанимация: `cprSeconds`, `cprAccum`, `cprRecentSeconds`, `ambuSeconds`, `onOxygen`;
+- питание и вода без RP Culinary: `satiety`, `thirst`, `nutrients[]`, `nutritionKnown`, `poorAppetite`;
+- прочее: `luckCooldown` (откат «Везучего»), `profileBloodMl`, `resistant`, `substanceTraits`, `stressHeartRate`,
+  `pendingStamina`, `timePaused`, `exposureRule`, `exposureStart`, `exposureLast`.
+
+Часть из них временные по замыслу (`pendingStamina`, `exposure*`, `timePaused`, `stressHeartRate` пересчитываются
+каждый шаг). Что должно переживать перезаход, решает Алекс. Известные из ревью 09.11: приступ астмы и обморок
+обрываются перезаходом; откат «Везучего» не переживает перезаход (ревью 08.11). Список зашит в
+`MedicalEdgeTests.NOT_SAVED`: новое забытое поле уронит тест.
+
+**26 полей пишутся только вместе с другим полем** (время жгута — при жгуте, срастание — при переломе, протез — при
+отсутствующей конечности и т. д.) — `MedicalEdgeTests.SAVED_WITH_OTHER`. Этим тестом они не проверены.
+
+Коллекции (`doses`, `drugLevels`, `effects`, `pkEffects`, раны частей тела) этим способом не проверяются.
+
+Что проверено и проходит: чтение пустого тега даёт состояние нового игрока; после смерти остаются вес, рост,
+группа крови, следы травм, шрамы и личные настройки; возврат из Края и перезаход не меняют состояние.
+
