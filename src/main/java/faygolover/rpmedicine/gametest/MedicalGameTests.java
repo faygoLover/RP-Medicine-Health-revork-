@@ -33,6 +33,18 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.mojang.authlib.GameProfile;
+import faygolover.rpmedicine.core.TreatmentAction;
+import faygolover.rpmedicine.server.ActionManager;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Серверные сценарии из п. 13 ТЗ. Запуск: {@code ./gradlew runGameTestServer}. Игроки — фальшивые
@@ -67,16 +79,16 @@ public final class MedicalGameTests {
 
     static ServerPlayer player(GameTestHelper h, double x, double z) {
         var server = h.getLevel().getServer();
-        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "rpm-test-" + (counter++));
+        var profile = new GameProfile(UUID.randomUUID(), "rpm-test-" + (counter++));
         ServerPlayer p = new ServerPlayer(server, h.getLevel(), profile);
-        net.minecraft.network.Connection conn = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(conn);
+        Connection conn = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(conn);
         server.getPlayerList().placeNewPlayer(conn, p);
-        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setGameMode(GameType.SURVIVAL);
         // Справочник медика выдаётся при первом входе — у тестового игрока руки должны быть пустыми.
         p.getInventory().clearContent();
         // Ванильная защита после входа (3 с) мешает проверять урон — снимаем.
-        net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, p, 0, "f_8921_");
+        ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, p, 0, "f_8921_");
         Vec3 pos = h.absoluteVec(new Vec3(x, 1, z));
         p.moveTo(pos.x, pos.y, pos.z, 0, 0);
         p.yBodyRot = 0;
@@ -248,7 +260,7 @@ public final class MedicalGameTests {
         ServerPlayer p = player(h, 2, 3);
         ServerPlayer medic = player(h, 3, 3);
         // Медик нулевого уровня (без RP Perks по умолчанию все на максимуме — тогда ручка спросила бы дозу).
-        faygolover.rpmedicine.server.Medical.data(medic).skillOverride = 0;
+        Medical.data(medic).skillOverride = 0;
         MedicalState m = state(p);
         m.heart = MedicalState.Heart.ARREST;
         m.down = MedicalState.Down.KNOCKDOWN;
@@ -257,12 +269,12 @@ public final class MedicalGameTests {
             tickPatients(p);
             if (m.down == MedicalState.Down.CLINICAL) {
                 medic.getInventory().selected = 0;
-                if (m.adrenalineInjectionSeconds <= 0 && !faygolover.rpmedicine.server.ActionManager.isBusy(medic)) {
+                if (m.adrenalineInjectionSeconds <= 0 && !ActionManager.isBusy(medic)) {
                     // Как с панели: адреналин из слота 1 на грудь. Уровень 0 — укол может быть слабее, повторяем.
                     medic.getInventory().setItem(1, new ItemStack(ModItems.ADRENALINE.get()));
                     TreatmentService.startWithItem(medic, p, 1, BodyPart.CHEST);
                 }
-                TreatmentService.hold(medic, p, faygolover.rpmedicine.core.TreatmentAction.CPR, 0);
+                TreatmentService.hold(medic, p, TreatmentAction.CPR, 0);
                 // Пробел в такт метронома (≈110 в минуту), как жмёт клиент.
                 if (h.getTick() % 11 == 0) TreatmentService.onRhythm(medic, false, 1f);
             }
@@ -360,7 +372,7 @@ public final class MedicalGameTests {
         h.runAfterDelay(220, () -> {
             h.assertTrue(other.containerMenu instanceof SearchMenu, "после 10 с открыт обыск");
             other.closeContainer();
-            other.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            other.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             FinishService.start(other, victim.getId());
         });
         h.runAfterDelay(340, () -> {
@@ -407,14 +419,14 @@ public final class MedicalGameTests {
     public static void forcedPillStillWorks(GameTestHelper h) {
         noErrors();
         ServerPlayer p = player(h, 2.5, 2.5);
-        faygolover.rpmedicine.server.Medical.data(p).skillOverride = 10;
+        Medical.data(p).skillOverride = 10;
         p.getInventory().selected = 0;
-        p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("rpmedicine", "paracetamol"))));
+        p.getInventory().setItem(0, new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("rpmedicine", "paracetamol"))));
         MedicalState m = state(p);
-        faygolover.rpmedicine.server.TreatmentService.startWithItem(p, p, 0, null);
-        h.assertTrue(m.drugLevels.isEmpty() && faygolover.rpmedicine.server.ActionManager.current(p) == null, "сначала только предупреждение");
-        faygolover.rpmedicine.server.TreatmentService.startWithItem(p, p, 0, null);
-        h.assertTrue(faygolover.rpmedicine.server.ActionManager.current(p) != null, "повтор — применение пошло");
+        TreatmentService.startWithItem(p, p, 0, null);
+        h.assertTrue(m.drugLevels.isEmpty() && ActionManager.current(p) == null, "сначала только предупреждение");
+        TreatmentService.startWithItem(p, p, 0, null);
+        h.assertTrue(ActionManager.current(p) != null, "повтор — применение пошло");
         h.runAfterDelay(200, () -> {
             h.assertTrue(!m.drugLevels.isEmpty(), "парацетамол в крови: " + m.drugLevels.keySet());
             remove(h, p);

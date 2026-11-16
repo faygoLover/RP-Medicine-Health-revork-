@@ -13,6 +13,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.server.RpClock;
+import net.minecraft.world.item.Item;
 
 /**
  * Орган в контейнере (ТЗ третьего этапа, п. 7): какой орган, его повреждение, группа крови донора, когда
@@ -23,7 +25,7 @@ public class OrganItem extends MedicalItem implements Perishable.Item {
         super(props);
     }
 
-    public static ItemStack create(net.minecraft.world.item.Item item, Organ organ, double damage, @Nullable BloodType donor, String donorName, long now) {
+    public static ItemStack create(Item item, Organ organ, double damage, @Nullable BloodType donor, String donorName, long now) {
         ItemStack st = new ItemStack(item);
         var t = st.getOrCreateTag();
         t.putString("Organ", organ.id);
@@ -63,7 +65,7 @@ public class OrganItem extends MedicalItem implements Perishable.Item {
 
     @Override
     public void inventoryTick(ItemStack st, Level level, Entity entity, int slot, boolean selected) {
-        if (!level.isClientSide) Perishable.inventoryTick(st, faygolover.rpmedicine.server.RpClock.now(level));
+        if (!level.isClientSide) Perishable.inventoryTick(st, RpClock.now(level));
     }
 
     @Override
@@ -73,11 +75,11 @@ public class OrganItem extends MedicalItem implements Perishable.Item {
         var t = st.getTag();
         tooltip.add(Component.translatable("rpmedicine.tooltip.organ_donor", t.getString("Donor"),
                 t.contains("Blood") ? BloodType.byId(t.getString("Blood")).map(b -> b.label).orElse("?") : "?").withStyle(ChatFormatting.GRAY));
-        if (level != null && spoiled(st, faygolover.rpmedicine.server.RpClock.now(level))) {
+        if (level != null && spoiled(st, RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.organ_spoiled").withStyle(ChatFormatting.DARK_RED));
         } else if (level != null && Perishable.started(st)) {
-            var s = faygolover.rpmedicine.core.MedicalSettings.get();
-            long now = faygolover.rpmedicine.server.RpClock.now(level);
+            var s = MedicalSettings.get();
+            long now = RpClock.now(level);
             tooltip.add(Perishable.shelfLine(Perishable.cold(st), Perishable.warmTicks(st, now), Perishable.ageTicks(st, now),
                     s.organSpoilWarmHours, Perishable.NO_LIMIT));
         }

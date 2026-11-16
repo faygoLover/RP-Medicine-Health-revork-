@@ -41,6 +41,43 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.network.PacketDistributor;
+import faygolover.rpcore.api.data.PlayerStore;
+import faygolover.rpcore.api.event.FoodEatenEvent;
+import faygolover.rpcore.api.event.RpCharacterWipeEvent;
+import faygolover.rpcore.api.event.RpPostureWakeEvent;
+import faygolover.rpcore.api.event.RpSleepCountEvent;
+import faygolover.rpcore.api.event.RpTimeSkipEvent;
+import faygolover.rpcore.api.event.RpTimeSkipOfflineEvent;
+import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.data.DrugRules;
+import faygolover.rpmedicine.data.SubstanceRules;
+import faygolover.rpmedicine.data.UseTimes;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.hospital.IvStandService;
+import faygolover.rpmedicine.integration.CoreBody;
+import faygolover.rpmedicine.integration.CoreNutrition;
+import faygolover.rpmedicine.integration.EmoteCompat;
+import faygolover.rpmedicine.integration.voice.VoiceState;
+import faygolover.rpmedicine.medcard.MedcardService;
+import faygolover.rpmedicine.medcard.MedcardStore;
+import faygolover.rpmedicine.network.HospitalBlocksPacket;
+import faygolover.rpmedicine.network.LimbsVisualPacket;
+import faygolover.rpmedicine.server.BloodService;
+import faygolover.rpmedicine.server.CharacterWipeService;
+import faygolover.rpmedicine.server.DownedService;
+import faygolover.rpmedicine.server.FallService;
+import faygolover.rpmedicine.server.Feedback;
+import faygolover.rpmedicine.server.GuideBook;
+import faygolover.rpmedicine.server.MedicineXp;
+import faygolover.rpmedicine.server.RpClock;
+import faygolover.rpmedicine.server.RpTimeService;
+import faygolover.rpmedicine.server.SubstanceService;
+import faygolover.rpmedicine.server.SurvivalService;
+import faygolover.rpmedicine.server.VanillaEffects;
+import faygolover.rpmedicine.server.VialService;
+import faygolover.rpmedicine.stats.History;
+import faygolover.rpmedicine.stats.StatsLog;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 
 /** Подписка на события игровой шины Forge. Всё явно, без аннотаций — видно в одном месте. */
 public final class ModSetup {
@@ -66,7 +103,7 @@ public final class ModSetup {
         bus.addListener(ModSetup::onLogout);
         bus.addListener(ModSetup::onStartTracking);
         bus.addListener(CarryService::onMount);
-        bus.addListener(faygolover.rpmedicine.entity.MedCartEntity::onMount);
+        bus.addListener(MedCartEntity::onMount);
         // Взаимодействия
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteract);
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteractSpecific);
@@ -80,30 +117,30 @@ public final class ModSetup {
         bus.addListener(InteractionHandler::onUseStart);
         bus.addListener(InteractionHandler::onUseTick);
         // Вещества от чужих модов (третий этап, п. 9).
-        bus.addListener(faygolover.rpmedicine.server.SubstanceService::onConsume);
-        bus.addListener(faygolover.rpmedicine.server.SubstanceService::onRightClick);
-        bus.addListener(faygolover.rpmedicine.server.SubstanceService::onEffectAdded);
+        bus.addListener(SubstanceService::onConsume);
+        bus.addListener(SubstanceService::onRightClick);
+        bus.addListener(SubstanceService::onEffectAdded);
         bus.addListener(InteractionHandler::onJump);
         // Бытовые падения: свеситься с уступа, ловля (docs/16_falls.md). До RP Perks — те видят укороченную высоту.
-        bus.addListener(faygolover.rpmedicine.server.FallService::onJump);
-        bus.addListener(EventPriority.HIGH, faygolover.rpmedicine.server.FallService::onFall);
-        bus.addListener(faygolover.rpmedicine.server.BloodService::onContainerClose);
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.FoodEatenEvent.class,
-                faygolover.rpmedicine.integration.CoreNutrition::onEaten);
-        bus.addListener(faygolover.rpmedicine.server.VanillaEffects::onUseFinish);
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpCharacterWipeEvent.class,
-                faygolover.rpmedicine.server.CharacterWipeService::onWipe);
+        bus.addListener(FallService::onJump);
+        bus.addListener(EventPriority.HIGH, FallService::onFall);
+        bus.addListener(BloodService::onContainerClose);
+        bus.addListener(EventPriority.NORMAL, false, FoodEatenEvent.class,
+                CoreNutrition::onEaten);
+        bus.addListener(VanillaEffects::onUseFinish);
+        bus.addListener(EventPriority.NORMAL, false, RpCharacterWipeEvent.class,
+                CharacterWipeService::onWipe);
         // Время RP (/rptime RP Core): прокрутка ран и голода, у вышедших — их тел.
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpTimeSkipEvent.class,
-                faygolover.rpmedicine.server.RpTimeService::onSkip);
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpTimeSkipOfflineEvent.class,
-                faygolover.rpmedicine.server.RpTimeService::onSkipOffline);
+        bus.addListener(EventPriority.NORMAL, false, RpTimeSkipEvent.class,
+                RpTimeService::onSkip);
+        bus.addListener(EventPriority.NORMAL, false, RpTimeSkipOfflineEvent.class,
+                RpTimeService::onSkipOffline);
         // Ускорение ночи RP Time: койка — спит, без сознания — держит ночь, клиническая смерть — не считается.
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpSleepCountEvent.class,
-                faygolover.rpmedicine.server.RpTimeService::onSleepCount);
+        bus.addListener(EventPriority.NORMAL, false, RpSleepCountEvent.class,
+                RpTimeService::onSleepCount);
         // Сон сидя или лёжа (RP Core /sleep): иногда «отлежал».
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, faygolover.rpcore.api.event.RpPostureWakeEvent.class,
-                faygolover.rpmedicine.server.RpTimeService::onPostureWake);
+        bus.addListener(EventPriority.NORMAL, false, RpPostureWakeEvent.class,
+                RpTimeService::onPostureWake);
         // Чат
         bus.addListener(EventPriority.HIGH, ChatHandler::onChat);
         bus.addListener(EventPriority.HIGH, ChatHandler::onCommand);
@@ -121,12 +158,12 @@ public final class ModSetup {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) return;
         PatientTicker.tickPlayer(sp);
         CarryService.tickCarrier(sp);
-        faygolover.rpmedicine.server.FallService.tick(sp);
+        FallService.tick(sp);
         // Тащат, везут, лежит на койке или столе — эмоции Emotecraft снимаются (Ж6).
-        if (sp.tickCount % 5 == 0 && Medical.placedByOthers(sp)) faygolover.rpmedicine.integration.EmoteCompat.stop(sp);
+        if (sp.tickCount % 5 == 0 && Medical.placedByOthers(sp)) EmoteCompat.stop(sp);
         MedicalData d = Medical.data(sp);
         if (d != null) HospitalService.tickPlayer(sp, d);
-        faygolover.rpmedicine.server.GuideBook.tick(sp);
+        GuideBook.tick(sp);
     }
 
     private static void onLivingTick(LivingEvent.LivingTickEvent e) {
@@ -140,7 +177,7 @@ public final class ModSetup {
         TreatmentService.tickHolds(e.getServer());
         ExamService.tick(e.getServer());
         Integrations.endServerTick();
-        faygolover.rpmedicine.server.RpClock.tick(e.getServer());
+        RpClock.tick(e.getServer());
         Profiler.recordOther(System.nanoTime() - t0);
         Profiler.serverTick();
     }
@@ -148,43 +185,43 @@ public final class ModSetup {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         StubService.onLogin(sp);
-        faygolover.rpmedicine.server.BloodService.onLogin(sp);
-        faygolover.rpmedicine.medcard.MedcardService.onLogin(sp);
-        faygolover.rpmedicine.server.SurvivalService.onLogin(sp);
-        faygolover.rpmedicine.server.RpClock.onLogin(sp);
+        BloodService.onLogin(sp);
+        MedcardService.onLogin(sp);
+        SurvivalService.onLogin(sp);
+        RpClock.onLogin(sp);
         Medical.migrateSkill(sp);
-        faygolover.rpmedicine.server.GuideBook.onLogin(sp);
-        faygolover.rpmedicine.stats.History.load(sp.server, sp.getUUID());
+        GuideBook.onLogin(sp);
+        History.load(sp.server, sp.getUUID());
         SelfSync.forceSync(sp);
         MedicalState m = Medical.state(sp);
-        if (m != null && (m.isDown() || HospitalService.isOnBed(sp))) faygolover.rpmedicine.server.DownedService.broadcastPose(sp);
+        if (m != null && (m.isDown() || HospitalService.isOnBed(sp))) DownedService.broadcastPose(sp);
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         // До заглушки: встать с кресла (иначе ваниль унесёт его вместе с игроком) и отпустить ручки.
-        faygolover.rpmedicine.entity.MedCartEntity.onLogout(sp);
+        MedCartEntity.onLogout(sp);
         StubService.onLogout(sp);
         ExamService.onLogout(sp);
-        faygolover.rpmedicine.stats.History.saveAndForget(sp.server, sp.getUUID());
-        faygolover.rpmedicine.integration.voice.VoiceState.remove(sp.getUUID());
-        faygolover.rpmedicine.medcard.MedcardStore.forgetOffline(sp.server, sp.getUUID());
+        History.saveAndForget(sp.server, sp.getUUID());
+        VoiceState.remove(sp.getUUID());
+        MedcardStore.forgetOffline(sp.server, sp.getUUID());
         // Таблицы по игрокам, которые иначе росли бы до перезапуска сервера (ревью 11.10, п. 7).
-        faygolover.rpmedicine.server.MedicineXp.forget(sp);
-        faygolover.rpmedicine.server.FallService.forget(sp);
-        faygolover.rpmedicine.server.SubstanceService.forget(sp);
-        faygolover.rpmedicine.hospital.IvStandService.forget(sp);
-        faygolover.rpmedicine.server.TreatmentService.forget(sp);
-        faygolover.rpmedicine.server.VialService.forget(sp);
-        faygolover.rpmedicine.server.Feedback.forget(sp);
-        faygolover.rpmedicine.integration.CoreBody.forget(sp);
+        MedicineXp.forget(sp);
+        FallService.forget(sp);
+        SubstanceService.forget(sp);
+        IvStandService.forget(sp);
+        TreatmentService.forget(sp);
+        VialService.forget(sp);
+        Feedback.forget(sp);
+        CoreBody.forget(sp);
     }
 
     /**
      * Что переносится при возрождении (зовёт RP Core через {@code MedicalCapability.STORE}). Возврат из Края — всё;
      * смерть — здоровье чистое, а что сохранить, решает конфиг (п. 5.6 ТЗ).
      */
-    public static void copyOnClone(MedicalData oldD, MedicalData newD, faygolover.rpcore.api.data.PlayerStore.CloneContext ctx) {
+    public static void copyOnClone(MedicalData oldD, MedicalData newD, PlayerStore.CloneContext ctx) {
         Player oldP = ctx.oldPlayer();
         // Настройки клиента приходят только при их смене, сам клиент их заново не пришлёт.
         newD.leaveBody = oldD.leaveBody;
@@ -225,7 +262,7 @@ public final class ModSetup {
                     for (var w : o.parts[i].wounds) n.parts[i].wounds.add(w.copy());
                 }
             }
-            faygolover.rpmedicine.core.Limbs.keepAmputee(o, n, faygolover.rpmedicine.server.Medical.traits(oldP).amputee);
+            Limbs.keepAmputee(o, n, Medical.traits(oldP).amputee);
         }
         newD.markDirty();
     }
@@ -234,7 +271,7 @@ public final class ModSetup {
     public static void afterRespawn(ServerPlayer sp) {
         sp.setForcedPose(null);
         SelfSync.forceSync(sp);
-        faygolover.rpmedicine.server.DownedService.broadcastDowned(sp, false);
+        DownedService.broadcastDowned(sp, false);
     }
 
     private static void onDeathCleanup(LivingDeathEvent e) {
@@ -250,33 +287,33 @@ public final class ModSetup {
         // Отсутствующие конечности — новому наблюдателю (третий этап, п. 12).
         if (e.getTarget() instanceof ServerPlayer target && e.getEntity() instanceof ServerPlayer viewer) {
             var m = Medical.state(target);
-            int mask = m != null ? faygolover.rpmedicine.server.PatientTicker.limbMask(m) : 0;
+            int mask = m != null ? PatientTicker.limbMask(m) : 0;
             if (mask != 0) Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
-                    new faygolover.rpmedicine.network.LimbsVisualPacket(target.getId(), mask));
+                    new LimbsVisualPacket(target.getId(), mask));
         }
         if (e.getTarget() instanceof ServerPlayer target && e.getEntity() instanceof ServerPlayer viewer
                 && (Medical.isDown(target) || HospitalService.isOnBed(target) || Medical.data(target) != null && Medical.data(target).crawling)) {
             Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
                     new EntityDownedPacket(target.getId(), Medical.isDown(target), HospitalService.isOnBed(target),
-                            faygolover.rpmedicine.server.DownedService.bedQuarter(target), Medical.data(target).crawling));
+                            DownedService.bedQuarter(target), Medical.data(target).crawling));
         }
     }
 
     private static void onReloadListeners(AddReloadListenerEvent e) {
         e.addListener(DamageRules.INSTANCE);
         e.addListener(ItemRules.ITEMS);
-        e.addListener(faygolover.rpmedicine.data.UseTimes.LOADER);
+        e.addListener(UseTimes.LOADER);
         e.addListener(ItemRules.ALIASES);
         e.addListener(MobRules.INSTANCE);
         e.addListener(HospitalBlocks.LOADER);
-        e.addListener(faygolover.rpmedicine.data.DrugRules.LOADER);
-        e.addListener(faygolover.rpmedicine.data.SubstanceRules.LOADER);
+        e.addListener(DrugRules.LOADER);
+        e.addListener(SubstanceRules.LOADER);
     }
 
     /** Клиенты получают списки функций госпиталя при входе и после /reload. */
-    private static void onDatapackSync(net.minecraftforge.event.OnDatapackSyncEvent e) {
-        var packet = new faygolover.rpmedicine.network.HospitalBlocksPacket(HospitalBlocks.entries(), HospitalBlocks.radii());
-        var info = faygolover.rpmedicine.data.ItemRules.infoPacket();
+    private static void onDatapackSync(OnDatapackSyncEvent e) {
+        var packet = new HospitalBlocksPacket(HospitalBlocks.entries(), HospitalBlocks.radii());
+        var info = ItemRules.infoPacket();
         if (e.getPlayer() != null) {
             Network.send(e.getPlayer(), packet);
             Network.send(e.getPlayer(), info);
@@ -296,16 +333,16 @@ public final class ModSetup {
     }
 
     private static void onServerStopped(ServerStoppedEvent e) {
-        faygolover.rpmedicine.server.RpClock.onServerStopped();
+        RpClock.onServerStopped();
         ActionManager.clear();
         CarryService.clear();
-        faygolover.rpmedicine.server.FallService.clear();
-        faygolover.rpmedicine.entity.MedCartEntity.clear();
+        FallService.clear();
+        MedCartEntity.clear();
         ExamService.clear();
         Integrations.serverStopped();
-        faygolover.rpmedicine.integration.voice.VoiceState.clear();
-        faygolover.rpmedicine.medcard.MedcardStore.shutdown();
-        faygolover.rpmedicine.stats.History.saveAll(e.getServer());
-        faygolover.rpmedicine.stats.StatsLog.flush();
+        VoiceState.clear();
+        MedcardStore.shutdown();
+        History.saveAll(e.getServer());
+        StatsLog.flush();
     }
 }

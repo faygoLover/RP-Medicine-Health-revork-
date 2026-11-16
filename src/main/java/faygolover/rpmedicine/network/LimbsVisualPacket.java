@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientState;
 
 /**
  * Сервер → клиенты: каких конечностей у игрока не видно (ТЗ третьего этапа, п. 12). Биты — части тела
@@ -23,8 +24,8 @@ public record LimbsVisualPacket(int entityId, int mask) {
 
     public static void handle(LimbsVisualPacket p, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (p.mask == 0) faygolover.rpmedicine.client.ClientState.MISSING_LIMBS.remove(p.entityId);
-            else faygolover.rpmedicine.client.ClientState.MISSING_LIMBS.put(p.entityId, p.mask);
+            if (p.mask == 0) ClientState.MISSING_LIMBS.remove(p.entityId);
+            else ClientState.MISSING_LIMBS.put(p.entityId, p.mask);
         }));
         ctx.get().setPacketHandled(true);
     }

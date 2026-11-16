@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientState;
 
 /**
  * Сервер → клиенты рядом: кто кого тащит волоком (замечание 24) — медик развёрнут к телу и тянет к нему руки,
@@ -23,8 +24,8 @@ public record CarryPacket(int carrierId, int carriedId) {
 
     public static void handle(CarryPacket p, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (p.carriedId() >= 0) faygolover.rpmedicine.client.ClientState.CARRYING.put(p.carrierId(), p.carriedId());
-            else faygolover.rpmedicine.client.ClientState.CARRYING.remove(p.carrierId());
+            if (p.carriedId() >= 0) ClientState.CARRYING.put(p.carrierId(), p.carriedId());
+            else ClientState.CARRYING.remove(p.carrierId());
         }));
         ctx.get().setPacketHandled(true);
     }

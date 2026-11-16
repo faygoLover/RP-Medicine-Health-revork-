@@ -8,6 +8,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /**
  * Сервер → клиент: прогресс-бар действия. {@code totalTicks} ≤ 0 — действие закончилось или прервано.
@@ -45,7 +46,7 @@ public record ProgressPacket(String labelKey, int totalTicks, int doneTicks, Ite
     }
 
     public static void handle(ProgressPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onProgress(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onProgress(p)));
         ctx.get().setPacketHandled(true);
     }
 }

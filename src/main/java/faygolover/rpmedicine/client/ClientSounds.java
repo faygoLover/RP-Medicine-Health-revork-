@@ -5,6 +5,9 @@ import faygolover.rpmedicine.network.SelfView;
 import faygolover.rpmedicine.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
 
 /** Звуки состояния у самого игрока: стук сердца, тяжёлое дыхание, звон после контузии (п. 7.5 ТЗ). */
 public final class ClientSounds {
@@ -18,11 +21,11 @@ public final class ClientSounds {
     private static RingingSound ringing;
 
     /** Звон в ушах: громкость по силе звона, плавное затухание, стоп после смерти. */
-    private static final class RingingSound extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+    private static final class RingingSound extends AbstractTickableSoundInstance {
         private float target;
 
         RingingSound() {
-            super(ModSounds.EAR_RINGING.get(), net.minecraft.sounds.SoundSource.MASTER, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
+            super(ModSounds.EAR_RINGING.get(), SoundSource.MASTER, SoundInstance.createUnseededRandom());
             this.looping = true;
             this.relative = true;
             this.attenuation = Attenuation.NONE;
@@ -32,7 +35,7 @@ public final class ClientSounds {
         @Override
         public void tick() {
             Minecraft mc = Minecraft.getInstance();
-            SelfView v = faygolover.rpmedicine.client.ClientState.self;
+            SelfView v = ClientState.self;
             boolean on = mc.player != null && !mc.player.isDeadOrDying() && v.down != 3 && ClientConfig.CONCUSSION_RINGING.get();
             float vol = (float) (double) ClientConfig.RINGING_VOLUME.get();
             target = on ? (0.15f + v.ringing / 20f * 0.6f) * vol : 0f;

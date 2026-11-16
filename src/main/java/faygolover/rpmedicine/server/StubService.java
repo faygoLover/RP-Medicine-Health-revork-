@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.stats.StatsService;
+import java.util.ArrayList;
 
 /**
  * Заглушка — тело офлайн-игрока (п. 5.5 ТЗ).
@@ -141,7 +143,7 @@ public final class StubService {
         fill(r, stub);
         r.dead = true;
         reg.setDirty();
-        faygolover.rpmedicine.stats.StatsService.event(stub, "death", src.getMsgId());
+        StatsService.event(stub, "death", src.getMsgId());
         RpMedicine.LOGGER.info("RP Medicine: заглушка игрока {} убита ({})", stub.ownerName(), src.getMsgId());
     }
 
@@ -156,7 +158,7 @@ public final class StubService {
         MedicalState m = Medical.state(sp);
         if (m == null) return;
         Inventory inv = sp.getInventory();
-        List<ItemStack> leftovers = new java.util.ArrayList<>();
+        List<ItemStack> leftovers = new ArrayList<>();
         // Всё, что успело оказаться в инвентаре игрока, сохраняем и возвращаем после.
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (!inv.getItem(i).isEmpty()) leftovers.add(inv.getItem(i).copy());

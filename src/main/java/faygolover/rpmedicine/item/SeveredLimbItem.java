@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpmedicine.server.RpClock;
+import net.minecraft.world.item.Item;
 
 /**
  * Отнятая конечность (ТЗ третьего этапа, п. 6.1, 7.2): часть тела, чья, когда отнята. Пришить обратно
@@ -22,7 +24,7 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
         super(props);
     }
 
-    public static ItemStack create(net.minecraft.world.item.Item item, BodyPart part, UUID owner, String ownerName, long gameTime) {
+    public static ItemStack create(Item item, BodyPart part, UUID owner, String ownerName, long gameTime) {
         ItemStack st = new ItemStack(item);
         var t = st.getOrCreateTag();
         t.putString("Part", part.id);
@@ -50,7 +52,7 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
 
     @Override
     public void inventoryTick(ItemStack st, Level level, Entity entity, int slot, boolean selected) {
-        if (!level.isClientSide) Perishable.inventoryTick(st, faygolover.rpmedicine.server.RpClock.now(level));
+        if (!level.isClientSide) Perishable.inventoryTick(st, RpClock.now(level));
     }
 
     @Override
@@ -58,11 +60,11 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
         super.appendHoverText(st, level, tooltip, flag);
         if (st.hasTag() && st.getTag().contains("OwnerName"))
             tooltip.add(Component.translatable("rpmedicine.tooltip.limb_owner", st.getTag().getString("OwnerName")).withStyle(ChatFormatting.GRAY));
-        if (level != null && spoiled(st, faygolover.rpmedicine.server.RpClock.now(level))) {
+        if (level != null && spoiled(st, RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.organ_spoiled").withStyle(ChatFormatting.DARK_RED));
         } else if (level != null && Perishable.started(st)) {
-            var s = faygolover.rpmedicine.core.MedicalSettings.get();
-            long now = faygolover.rpmedicine.server.RpClock.now(level);
+            var s = MedicalSettings.get();
+            long now = RpClock.now(level);
             tooltip.add(Perishable.shelfLine(Perishable.cold(st), Perishable.warmTicks(st, now), Perishable.ageTicks(st, now),
                     s.organSpoilWarmHours, s.limbReattachHours));
         }

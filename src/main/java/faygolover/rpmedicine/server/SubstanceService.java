@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.UUID;
+import faygolover.rpcore.api.event.RpConsumeEvent;
 
 /**
  * Дозы веществ от чужих модов (ТЗ третьего этапа, п. 9.1) по датапаку {@code substances}: допитый
@@ -34,7 +35,7 @@ public final class SubstanceService {
     private static final Map<UUID, Long> CRAVING = new HashMap<>();
 
     /** Съел или выпил долю (RP Core: укус, глоток или целиком) — доза веществ этой долей. */
-    public static void onConsume(faygolover.rpcore.api.event.RpConsumeEvent e) {
+    public static void onConsume(RpConsumeEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp) || e.fraction() <= 0) return;
         if (core(sp, Consumables.forItem(e.stack()), e.fraction())) return;
         SubstanceRules.Entry rule = SubstanceRules.forItem(ForgeRegistries.ITEMS.getKey(e.stack().getItem()));

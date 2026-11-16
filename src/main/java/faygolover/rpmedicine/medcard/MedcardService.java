@@ -19,6 +19,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpcore.api.BodyProfile;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.item.LabReportItem;
+import faygolover.rpmedicine.registry.ModItems;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.SplittableRandom;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraftforge.registries.RegistryObject;
 
 /**
  * Медкарта (ТЗ второго этапа, п. 10): синхронизация роста, веса и группы с состоянием, предложения
@@ -52,16 +63,16 @@ public final class MedcardService {
         if (c.height > 0) m.heightCm = c.height;
         else c.height = m.heightCm;
         if (c.weight > 0) {
-            double f = m.bloodFraction(faygolover.rpmedicine.core.MedicalSettings.get());
+            double f = m.bloodFraction(MedicalSettings.get());
             m.weightKg = c.weight;
-            m.bloodVolume = m.normalBlood(faygolover.rpmedicine.core.MedicalSettings.get()) * f;
+            m.bloodVolume = m.normalBlood(MedicalSettings.get()) * f;
         } else {
             c.weight = m.weightKg;
         }
         if (!c.bloodType.isEmpty()) BloodType.byId(c.bloodType).ifPresent(t -> m.bloodType = t);
         else if (m.bloodType != null) c.bloodType = m.bloodType.id;
         // Хронические состояния от перков — предложение записи один раз (третий этап, п. 11).
-        var traits = faygolover.rpmedicine.server.Medical.traits(sp);
+        var traits = Medical.traits(sp);
         // «Алкоголизм» — у Алкоголика (зависимость), не у «Закалённого» (аудит С5).
         String[][] chronic = {{"diabetic", String.valueOf(traits.diabetic)}, {"smoker", String.valueOf(traits.smoker)}, {"alcoholic", String.valueOf(traits.alcoholAddict)}};
         for (String[] ch : chronic) {
@@ -98,10 +109,10 @@ public final class MedcardService {
     /** Женский персонаж (пол — в медкарте; замечание 28). */
     public static boolean female(@Nullable Entity e) {
         // Пол из анкеты тела RP Core, если она заполнена; иначе — из медкарты.
-        if (e instanceof net.minecraft.world.entity.player.Player p) {
-            faygolover.rpcore.api.BodyProfile prof = faygolover.rpcore.api.RpCoreAPI.profile(p);
-            if (prof.filled() && prof.sex() != faygolover.rpcore.api.BodyProfile.Sex.NONE)
-                return prof.sex() == faygolover.rpcore.api.BodyProfile.Sex.FEMALE;
+        if (e instanceof Player p) {
+            BodyProfile prof = RpCoreAPI.profile(p);
+            if (prof.filled() && prof.sex() != BodyProfile.Sex.NONE)
+                return prof.sex() == BodyProfile.Sex.FEMALE;
         }
         UUID uuid = ownerOf(e);
         if (uuid == null || e.getServer() == null) return false;
@@ -109,8 +120,8 @@ public final class MedcardService {
     }
 
     /** Голос по полу: мужской или женский вариант звука (стоны, вскрики, кашель). */
-    public static net.minecraft.sounds.SoundEvent voice(@Nullable Entity e, net.minecraftforge.registries.RegistryObject<net.minecraft.sounds.SoundEvent> male,
-                                                        net.minecraftforge.registries.RegistryObject<net.minecraft.sounds.SoundEvent> female) {
+    public static SoundEvent voice(@Nullable Entity e, RegistryObject<SoundEvent> male,
+                                                        RegistryObject<SoundEvent> female) {
         return female(e) ? female.get() : male.get();
     }
 
@@ -129,7 +140,7 @@ public final class MedcardService {
     }
 
     /** Поля титула, которые правят с экрана карты (рост, вес и группу — только ГМ командой). */
-    private static final java.util.Set<String> EDITABLE = java.util.Set.of("fullName", "callsign", "serviceDate", "birthDate", "gender",
+    private static final Set<String> EDITABLE = Set.of("fullName", "callsign", "serviceDate", "birthDate", "gender",
             "department", "allergies", "chronic", "medications", "implants", "disability", "comment", "marks", "closed");
 
     /** Правка с экрана карты. Открыть и дописать может любой с картой (известная проблема 1.10). */
@@ -174,15 +185,15 @@ public final class MedcardService {
                 var inv = sp.getInventory();
                 for (int i = 0; i < inv.getContainerSize(); i++) {
                     var st = inv.getItem(i);
-                    if (!st.is(faygolover.rpmedicine.registry.ModItems.LAB_REPORT.get()) || !p.uuid().equals(faygolover.rpmedicine.item.LabReportItem.patient(st)))
+                    if (!st.is(ModItems.LAB_REPORT.get()) || !p.uuid().equals(LabReportItem.patient(st)))
                         continue;
-                    var r = faygolover.rpmedicine.item.LabReportItem.read(st);
+                    var r = LabReportItem.read(st);
                     if (r == null) continue;
                     double[] v = r.values();
                     c.add("lab", List.of(r.bloodType().isEmpty() ? "?" : r.bloodType(), String.valueOf(Math.round(v[0])),
-                            String.format(java.util.Locale.ROOT, "%.1f", v[1]), r.sepsis() ? "#rpmedicine.medcard.yes" : "#rpmedicine.medcard.no"), "", me, false);
-                    c.add("lab_nutrition", List.of(String.valueOf(Math.round(v[5])), String.format(java.util.Locale.ROOT, "%.1f", v[6]),
-                            String.format(java.util.Locale.ROOT, "%.1f", v[7]), String.valueOf(Math.round(v[8]))), "", me, false);
+                            String.format(Locale.ROOT, "%.1f", v[1]), r.sepsis() ? "#rpmedicine.medcard.yes" : "#rpmedicine.medcard.no"), "", me, false);
+                    c.add("lab_nutrition", List.of(String.valueOf(Math.round(v[5])), String.format(Locale.ROOT, "%.1f", v[6]),
+                            String.format(Locale.ROOT, "%.1f", v[7]), String.valueOf(Math.round(v[8]))), "", me, false);
                     st.shrink(1);
                     break;
                 }
@@ -223,7 +234,7 @@ public final class MedcardService {
             case "serviceDate" -> c.serviceDate = v.length() > 16 ? v.substring(0, 16) : v;
             case "birthDate" -> c.birthDate = v.length() > 16 ? v.substring(0, 16) : v;
             case "gender" -> c.gender = v.equals("m") || v.equals("f") ? v : "";
-            case "department" -> c.department = java.util.Arrays.asList(Medcard.DEPARTMENTS).contains(v) ? v : "";
+            case "department" -> c.department = Arrays.asList(Medcard.DEPARTMENTS).contains(v) ? v : "";
             case "allergies" -> c.allergies = v;
             case "chronic" -> c.chronic = v;
             case "medications" -> c.medications = v;
@@ -247,7 +258,7 @@ public final class MedcardService {
         if (c.name.isEmpty()) c.name = name;
         ServerPlayer online = server.getPlayerList().getPlayer(uuid);
         MedicalState m = online != null ? Medical.state(online) : null;
-        var s = faygolover.rpmedicine.core.MedicalSettings.get();
+        var s = MedicalSettings.get();
         switch (field) {
             case "height" -> {
                 double v = Double.parseDouble(value);
@@ -266,7 +277,7 @@ public final class MedcardService {
                 }
             }
             case "blood_type" -> {
-                BloodType t = value.equalsIgnoreCase("random") ? BloodType.random(s.bloodTypeWeights, new java.util.SplittableRandom())
+                BloodType t = value.equalsIgnoreCase("random") ? BloodType.random(s.bloodTypeWeights, new SplittableRandom())
                         : BloodType.byId(value).orElseThrow(() -> new IllegalArgumentException("o-, o+, a-, a+, b-, b+, ab-, ab+, random"));
                 c.bloodType = t.id;
                 if (m != null) m.bloodType = t;
@@ -276,7 +287,7 @@ public final class MedcardService {
                 c.gender = value.equals("-") ? "" : value;
             }
             case "department" -> {
-                if (!java.util.Arrays.asList(Medcard.DEPARTMENTS).contains(value)) throw new IllegalArgumentException("health, security, research, engineering, admin");
+                if (!Arrays.asList(Medcard.DEPARTMENTS).contains(value)) throw new IllegalArgumentException("health, security, research, engineering, admin");
                 c.department = value;
             }
             default -> {

@@ -15,6 +15,11 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.client.ItemPoses;
+import faygolover.rpmedicine.server.ActionManager;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 /** Подсумок и аптечка: контейнер только для медицинских предметов (п. 6.2 ТЗ). */
 public class MedicalContainerItem extends Item {
@@ -34,8 +39,8 @@ public class MedicalContainerItem extends Item {
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             // Аптечка: сначала анимация — расстегнуть молнию (LR Tactical), потом открыть (замечание 06.10).
             if (animated && hand == InteractionHand.MAIN_HAND) {
-                if (!(faygolover.rpmedicine.server.ActionManager.current(sp) instanceof OpenKit))
-                    faygolover.rpmedicine.server.ActionManager.start(new OpenKit(sp, stack.copy(), this));
+                if (!(ActionManager.current(sp) instanceof OpenKit))
+                    ActionManager.start(new OpenKit(sp, stack.copy(), this));
             } else {
                 open(sp, hand, stack);
             }
@@ -55,7 +60,7 @@ public class MedicalContainerItem extends Item {
     }
 
     /** Открыть аптечку: время на анимацию молнии. */
-    static final class OpenKit extends faygolover.rpmedicine.server.ActionManager.TimedAction {
+    static final class OpenKit extends ActionManager.TimedAction {
         private final ItemStack original;
         private final MedicalContainerItem item;
 
@@ -94,7 +99,7 @@ public class MedicalContainerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("rpmedicine.tooltip.container", slots).withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("rpmedicine.tooltip.container", slots).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -104,8 +109,8 @@ public class MedicalContainerItem extends Item {
 
     /** 3D-модель в руке (если для предмета она есть в rpgeo/items.json) — {@code GeoItemRenderer}. */
     @Override
-    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         // 3D-модели и хват двумя руками — клиентский класс.
-        consumer.accept(faygolover.rpmedicine.client.ItemPoses.EXTENSIONS);
+        consumer.accept(ItemPoses.EXTENSIONS);
     }
 }

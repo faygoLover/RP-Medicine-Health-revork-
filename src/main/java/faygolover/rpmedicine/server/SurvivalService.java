@@ -9,6 +9,11 @@ import faygolover.rpmedicine.integration.CoreNutrition;
 import faygolover.rpmedicine.integration.Integrations;
 import faygolover.rpmedicine.integration.lso.LsoCompat;
 import net.minecraft.server.level.ServerPlayer;
+import faygolover.rpcore.api.BodyNorms;
+import faygolover.rpcore.api.BodyProfile;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.RpIds;
+import faygolover.rpmedicine.integration.CoreCompat;
 
 /**
  * Голод, жажда, температура среды. Голод и жажду с 0.3.0 ведёт RP Culinary (через RP Core,
@@ -25,30 +30,30 @@ public final class SurvivalService {
         NutritionProvider n = CoreNutrition.provider();
         if (CoreNutrition.pull(sp, d) && n != null) {
             in.satiety = Math.min(1, n.satiety(sp));
-            in.hydration = n.handles(faygolover.rpcore.api.RpIds.FOOD_THIRST) ? m.thirst / 100.0 : 1.0;
+            in.hydration = n.handles(RpIds.FOOD_THIRST) ? m.thirst / 100.0 : 1.0;
         } else {
             in.satiety = sp.getFoodData().getFoodLevel() / 20.0;
             double h = Integrations.lso() ? LsoCompat.hydration(sp) : -1;
             in.hydration = h < 0 ? 1 : h;
             m.thirst = in.hydration * 100;
         }
-        double stressShare = (faygolover.rpcore.api.RpCoreAPI.stress(sp) - s.stressPulseFrom) / Math.max(1, s.stressPulseFull - s.stressPulseFrom);
+        double stressShare = (RpCoreAPI.stress(sp) - s.stressPulseFrom) / Math.max(1, s.stressPulseFull - s.stressPulseFrom);
         m.stressHeartRate = s.stressPulseMax * Math.max(0, Math.min(1, stressShare));
         // Покой и сон (решение 10.11): кровать или спальник — бонус и без сна (медкровать даёт свой, больше), сон — сверху.
-        in.healFactor *= restFactor(sp, d, s, faygolover.rpcore.api.RpCoreAPI.asleep(sp));
-        if (faygolover.rpcore.api.RpCoreAPI.asleep(sp)) in.immunityFactor *= s.immunitySleepFactor;
+        in.healFactor *= restFactor(sp, d, s, RpCoreAPI.asleep(sp));
+        if (RpCoreAPI.asleep(sp)) in.immunityFactor *= s.immunitySleepFactor;
         // Перки RP Perks через черты Core: «Живучий»/«Хрупкий» — заживление, «Турист»/«Домашний» — иммунитет.
-        in.healFactor *= faygolover.rpmedicine.integration.CoreCompat.healingFactor(sp, s);
+        in.healFactor *= CoreCompat.healingFactor(sp, s);
         // Анкета тела RP Core: возраст — заживление, пол, рост и вес — объём крови по Надлеру.
-        faygolover.rpcore.api.BodyProfile prof = faygolover.rpcore.api.RpCoreAPI.profile(sp);
+        BodyProfile prof = RpCoreAPI.profile(sp);
         MedicalState pm = m;
         if (prof.filled()) {
-            in.healFactor *= faygolover.rpcore.api.BodyNorms.ageHealing(prof.age());
-            pm.profileBloodMl = faygolover.rpcore.api.BodyNorms.bloodVolumeMl(prof.sex(), prof.heightCm(), pm.weightKg);
+            in.healFactor *= BodyNorms.ageHealing(prof.age());
+            pm.profileBloodMl = BodyNorms.bloodVolumeMl(prof.sex(), prof.heightCm(), pm.weightKg);
         } else {
             pm.profileBloodMl = 0;
         }
-        in.immunityFactor *= faygolover.rpmedicine.integration.CoreCompat.immunityFactor(sp, s);
+        in.immunityFactor *= CoreCompat.immunityFactor(sp, s);
         boolean survival = !sp.isCreative() && !sp.isSpectator();
         if (Integrations.lso()) {
             in.ambientTempShift = LsoCompat.temperatureOffset(sp) * s.lsoTempScale;

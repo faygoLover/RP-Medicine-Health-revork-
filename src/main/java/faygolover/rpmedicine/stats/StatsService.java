@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Locale;
+import net.minecraft.world.entity.EntityType;
 
 /** Статистика ГМа (ТЗ второго этапа, п. 11.1): запись событий и сводка по игроку. */
 public final class StatsService {
@@ -59,7 +62,7 @@ public final class StatsService {
         who("patient", patient, o);
         o.addProperty("profile", profile);
         if (part != null) o.addProperty("part", part.id);
-        if (source != null) o.addProperty("source", net.minecraft.world.entity.EntityType.getKey(source.getType()).toString());
+        if (source != null) o.addProperty("source", EntityType.getKey(source.getType()).toString());
         o.addProperty("severity", Math.round(severity * 10) / 10.0);
         StatsLog.log(patient.getServer(), "injury", o);
     }
@@ -118,8 +121,8 @@ public final class StatsService {
                 default -> { }
             }
         }
-        List<Component> out = new java.util.ArrayList<>();
-        out.add(Component.translatable("rpmedicine.stats.title", name, String.format(java.util.Locale.ROOT, "%.0f", hours)).withStyle(ChatFormatting.GOLD));
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable("rpmedicine.stats.title", name, String.format(Locale.ROOT, "%.0f", hours)).withStyle(ChatFormatting.GOLD));
         out.add(Component.translatable("rpmedicine.stats.treat_given", given, givenErr));
         if (!items.isEmpty()) out.add(Component.literal("  " + items).withStyle(ChatFormatting.GRAY));
         out.add(Component.translatable("rpmedicine.stats.treat_received", received, receivedErr));

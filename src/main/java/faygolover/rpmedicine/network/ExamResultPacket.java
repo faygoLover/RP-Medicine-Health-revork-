@@ -11,6 +11,8 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
+import java.util.Arrays;
 
 /**
  * Сервер → клиент: результат осмотра для панели. Строки уже отфильтрованы по уровню медицины
@@ -31,10 +33,10 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
                                byte[] bars, byte overall, boolean numbers, short knockdownSeconds, byte general,
                                byte[] maxBars, byte[] scarMarks, byte overallMax) {
     public boolean sameAs(ExamResultPacket o) {
-        return o != null && view.equals(o.view) && java.util.Arrays.equals(removable, o.removable) && downState == o.downState
-                && java.util.Arrays.equals(bars, o.bars) && overall == o.overall && numbers == o.numbers
+        return o != null && view.equals(o.view) && Arrays.equals(removable, o.removable) && downState == o.downState
+                && Arrays.equals(bars, o.bars) && overall == o.overall && numbers == o.numbers
                 && knockdownSeconds == o.knockdownSeconds && general == o.general
-                && java.util.Arrays.equals(maxBars, o.maxBars) && java.util.Arrays.equals(scarMarks, o.scarMarks) && overallMax == o.overallMax;
+                && Arrays.equals(maxBars, o.maxBars) && Arrays.equals(scarMarks, o.scarMarks) && overallMax == o.overallMax;
     }
 
     public static void encode(ExamResultPacket p, FriendlyByteBuf buf) {
@@ -104,7 +106,7 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
     }
 
     public static void handle(ExamResultPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onExam(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onExam(p)));
         ctx.get().setPacketHandled(true);
     }
 }

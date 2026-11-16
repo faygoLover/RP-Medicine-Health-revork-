@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → ГМ: список игроков онлайн и тел для панели ГМа (только операторам). */
 public record GmPanelPacket(List<Row> rows, List<String> drugs) {
@@ -43,7 +44,7 @@ public record GmPanelPacket(List<Row> rows, List<String> drugs) {
     }
 
     public static void handle(GmPanelPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onGmPanel(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onGmPanel(p)));
         ctx.get().setPacketHandled(true);
     }
 }

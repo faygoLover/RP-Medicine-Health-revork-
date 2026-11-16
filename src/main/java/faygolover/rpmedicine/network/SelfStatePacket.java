@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → клиент: собственное состояние игрока (ощущения, HUD, эффекты). Только при изменении. */
 public record SelfStatePacket(SelfView view) {
@@ -18,7 +19,7 @@ public record SelfStatePacket(SelfView view) {
     }
 
     public static void handle(SelfStatePacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onSelfState(p.view)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onSelfState(p.view)));
         ctx.get().setPacketHandled(true);
     }
 }

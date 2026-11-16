@@ -24,6 +24,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * Стойка капельницы (замечание 35): до трёх пакетов на крючках, шланг к катетеру пациента.
@@ -32,8 +37,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class IvStandBlock extends HorizontalDirectionalBlock implements EntityBlock {
     /** Верхняя половина: невидимая (модель рисует нижняя), но со своей коллизией и кликом (замечание 06.10). */
-    public static final net.minecraft.world.level.block.state.properties.BooleanProperty UPPER =
-            net.minecraft.world.level.block.state.properties.BooleanProperty.create("upper");
+    public static final BooleanProperty UPPER =
+            BooleanProperty.create("upper");
     private static final VoxelShape SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(6.5, 0, 6.5, 9.5, 16, 9.5));
     private static final VoxelShape COLLISION = Shapes.or(Block.box(3, 0, 3, 13, 2, 13), Block.box(7, 0, 7, 9, 16, 9));
     private static final VoxelShape TOP_SHAPE = Shapes.or(Block.box(6.5, 0, 6.5, 9.5, 12, 9.5), Block.box(2, 10, 2, 14, 16, 14));
@@ -57,19 +62,19 @@ public class IvStandBlock extends HorizontalDirectionalBlock implements EntityBl
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState st, @Nullable net.minecraft.world.entity.LivingEntity by,
-                            net.minecraft.world.item.ItemStack stack) {
+    public void setPlacedBy(Level level, BlockPos pos, BlockState st, @Nullable LivingEntity by,
+                            ItemStack stack) {
         level.setBlock(pos.above(), st.setValue(UPPER, true), 3);
     }
 
     /** Половины держат друг друга: нет пары — блок исчезает (как дверь). */
     @Override
     @SuppressWarnings("deprecation")
-    public BlockState updateShape(BlockState st, Direction dir, BlockState other, net.minecraft.world.level.LevelAccessor level,
+    public BlockState updateShape(BlockState st, Direction dir, BlockState other, LevelAccessor level,
                                   BlockPos pos, BlockPos otherPos) {
         boolean upper = st.getValue(UPPER);
         if (dir == (upper ? Direction.DOWN : Direction.UP) && !(other.is(this) && other.getValue(UPPER) != upper))
-            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            return Blocks.AIR.defaultBlockState();
         return super.updateShape(st, dir, other, level, pos, otherPos);
     }
 

@@ -10,6 +10,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import faygolover.rpmedicine.data.DrugRules;
+import faygolover.rpmedicine.registry.ModItems;
+import net.minecraft.ChatFormatting;
 
 /** Шприц, набранный из флакона (решения, п. 1.16): препарат и объём в мл (1 мл = 1 стандартная доза). */
 public class FilledSyringeItem extends MedicalItem {
@@ -21,7 +24,7 @@ public class FilledSyringeItem extends MedicalItem {
     }
 
     public static ItemStack of(String drug, double ml) {
-        ItemStack st = new ItemStack(faygolover.rpmedicine.registry.ModItems.FILLED_SYRINGE.get());
+        ItemStack st = new ItemStack(ModItems.FILLED_SYRINGE.get());
         CompoundTag t = st.getOrCreateTag();
         t.putString(DRUG, drug);
         t.putFloat(ML, (float) ml);
@@ -42,7 +45,7 @@ public class FilledSyringeItem extends MedicalItem {
     @Nullable
     public static Drug drugOf(ItemStack st) {
         String id = drug(st);
-        return id == null ? null : faygolover.rpmedicine.data.DrugRules.byId(id);
+        return id == null ? null : DrugRules.byId(id);
     }
 
     /** Предмет флакона этого препарата — для названия. */
@@ -61,6 +64,6 @@ public class FilledSyringeItem extends MedicalItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.rpmedicine.filled_syringe.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.rpmedicine.filled_syringe.desc").withStyle(ChatFormatting.GRAY));
     }
 }

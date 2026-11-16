@@ -14,6 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.EnumSet;
+import java.util.Random;
+import java.util.Set;
+import net.minecraft.world.entity.EquipmentSlot;
 
 /** Точка удара → часть тела (п. 2.2 ТЗ): переводит мировые координаты в координаты тела. */
 public final class HitResolver {
@@ -113,19 +117,19 @@ public final class HitResolver {
     /** Часть тела по источнику урона; если точку не определить — случайная. */
     public static BodyPart locate(LivingEntity target, DamageSource src, RandomSource rnd) {
         Vec3 p = hitPoint(target, src);
-        if (p == null) return Injuries.randomPart(new java.util.Random(rnd.nextLong()));
+        if (p == null) return Injuries.randomPart(new Random(rnd.nextLong()));
         return locate(target, p);
     }
 
     /** Части тела, не закрытые бронёй: голова — шлем, туловище и руки — нагрудник, ноги — поножи, стопы — ботинки. */
-    public static java.util.Set<BodyPart> exposedParts(LivingEntity target) {
-        java.util.EnumSet<BodyPart> out = java.util.EnumSet.noneOf(BodyPart.class);
+    public static Set<BodyPart> exposedParts(LivingEntity target) {
+        EnumSet<BodyPart> out = EnumSet.noneOf(BodyPart.class);
         for (BodyPart p : BodyPart.VALUES) {
-            net.minecraft.world.entity.EquipmentSlot slot = switch (p.kind) {
-                case HEAD -> net.minecraft.world.entity.EquipmentSlot.HEAD;
-                case TORSO, ARM -> net.minecraft.world.entity.EquipmentSlot.CHEST;
-                case LEG -> net.minecraft.world.entity.EquipmentSlot.LEGS;
-                case FOOT -> net.minecraft.world.entity.EquipmentSlot.FEET;
+            EquipmentSlot slot = switch (p.kind) {
+                case HEAD -> EquipmentSlot.HEAD;
+                case TORSO, ARM -> EquipmentSlot.CHEST;
+                case LEG -> EquipmentSlot.LEGS;
+                case FOOT -> EquipmentSlot.FEET;
             };
             if (target.getItemBySlot(slot).isEmpty()) out.add(p);
         }

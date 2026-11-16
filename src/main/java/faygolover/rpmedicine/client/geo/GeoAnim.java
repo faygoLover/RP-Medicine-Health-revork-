@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import faygolover.rpmedicine.RpMedicine;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Анимации в формате Bedrock: для каждой кости ключевые кадры поворота, сдвига и масштаба.
@@ -19,7 +21,7 @@ public final class GeoAnim {
     record Key(float t, float[] pre, float[] post, boolean smooth) {}
 
     /** Звук в момент t (ключи sound_effects анимации). */
-    public record Sound(float t, net.minecraft.resources.ResourceLocation id) {}
+    public record Sound(float t, ResourceLocation id) {}
 
     /** Канал: 0 — поворот, 1 — сдвиг, 2 — масштаб. */
     public static final class Clip {
@@ -95,7 +97,7 @@ public final class GeoAnim {
                     else list.add(se.getValue());
                     for (JsonElement el : list) {
                         if (!el.isJsonObject() || !el.getAsJsonObject().has("effect")) continue;
-                        net.minecraft.resources.ResourceLocation id = soundId(el.getAsJsonObject().get("effect").getAsString());
+                        ResourceLocation id = soundId(el.getAsJsonObject().get("effect").getAsString());
                         if (id != null) clip.sounds.add(new Sound(t, id));
                     }
                 }
@@ -108,10 +110,10 @@ public final class GeoAnim {
     }
 
     /** Звуки LR Tactical лежат у нас как rpmedicine:lr.<имя> (sounds.json, scripts/gen_data.py); чужие — пропускаем. */
-    private static net.minecraft.resources.ResourceLocation soundId(String effect) {
+    private static ResourceLocation soundId(String effect) {
         String prefix = "lrtactical:consumable/";
         if (!effect.startsWith(prefix)) return null;
-        return net.minecraft.resources.ResourceLocation.tryBuild(faygolover.rpmedicine.RpMedicine.MODID, "lr." + effect.substring(prefix.length()));
+        return ResourceLocation.tryBuild(RpMedicine.MODID, "lr." + effect.substring(prefix.length()));
     }
 
     private static List<Key> keys(JsonElement el, boolean scale) {

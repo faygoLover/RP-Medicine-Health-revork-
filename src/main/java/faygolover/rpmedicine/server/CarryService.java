@@ -14,6 +14,18 @@ import net.minecraftforge.event.entity.EntityMountEvent;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.integration.CoreCompat;
+import faygolover.rpmedicine.network.CarryPacket;
+import faygolover.rpmedicine.network.Network;
+import java.util.ArrayList;
+import java.util.SplittableRandom;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraftforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Переноска лежачего — волоком по земле (решения, п. 1.16; было «на плече»). Тело лежит и тянется за
@@ -27,7 +39,7 @@ import java.util.UUID;
 public final class CarryService {
     private CarryService() {}
 
-    private static final java.util.SplittableRandom JERK = new java.util.SplittableRandom();
+    private static final SplittableRandom JERK = new SplittableRandom();
     /** Несущий → кого несёт. */
     private static final Map<UUID, Entity> CARRIED = new HashMap<>();
     /** Разрешённое нами слезание (сброс). */
@@ -45,7 +57,7 @@ public final class CarryService {
     }
 
     /** Кого несёт игрок (или null). */
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     public static Entity carried(ServerPlayer sp) {
         return CARRIED.get(sp.getUUID());
     }
@@ -56,8 +68,8 @@ public final class CarryService {
 
     public static boolean pickUp(ServerPlayer carrier, LivingEntity target) {
         if (carrier == target || isCarrying(carrier) || !Medical.isDown(target)) return false;
-        if (faygolover.rpmedicine.entity.MedCartEntity.pushedBy(carrier) != null) return false;
-        if (target.isPassenger() && !(target.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity)) return false;
+        if (MedCartEntity.pushedBy(carrier) != null) return false;
+        if (target.isPassenger() && !(target.getVehicle() instanceof MedCartEntity)) return false;
         if (Medical.isDown(carrier)) return false;
         MedicalData d = Medical.data(carrier);
         if (d != null && d.lastMods.armsDisabled) {
@@ -67,13 +79,13 @@ public final class CarryService {
         if (carrier.distanceTo(target) > ServerConfig.INTERACT_DISTANCE.get() + 0.5) return false;
         if (isCarried(target)) return false;
         // С кресла или каталки — снять.
-        if (target.isPassenger()) faygolover.rpmedicine.entity.MedCartEntity.unseat(target);
+        if (target.isPassenger()) MedCartEntity.unseat(target);
         CARRIED.put(carrier.getUUID(), target);
         // Рывок при подъёме на плечо — малый шанс вывиха плеча (второй этап, п. 7).
-        var s = faygolover.rpmedicine.core.MedicalSettings.get();
+        var s = MedicalSettings.get();
         var m = Medical.state(target);
         if (m != null && s.dislocationsEnabled && JERK.nextDouble() < s.carryDislocationChance) {
-            var arm = m.part(JERK.nextBoolean() ? faygolover.rpmedicine.core.BodyPart.LEFT_ARM : faygolover.rpmedicine.core.BodyPart.RIGHT_ARM);
+            var arm = m.part(JERK.nextBoolean() ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);
             if (!arm.hasFracture()) arm.dislocated = true;
         }
         if (target instanceof ServerPlayer tp) ActionManager.cancel(tp, null);
@@ -98,7 +110,7 @@ public final class CarryService {
     }
 
     /** Положить тело на указанное место (Shift+ПКМ по блоку): блок рядом, место свободно. */
-    public static boolean dropAt(ServerPlayer carrier, net.minecraft.core.BlockPos pos) {
+    public static boolean dropAt(ServerPlayer carrier, BlockPos pos) {
         Entity e = CARRIED.get(carrier.getUUID());
         if (e == null) return false;
         Vec3 spot = new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -117,7 +129,7 @@ public final class CarryService {
 
     /** Сбросить игрока, если его несут (пришёл в себя, умер, вышел). */
     public static void dropIfCarried(Entity e) {
-        for (var en : new java.util.ArrayList<>(CARRIED.entrySet())) {
+        for (var en : new ArrayList<>(CARRIED.entrySet())) {
             if (en.getValue() != e) continue;
             ServerPlayer carrier = e.getServer() != null ? e.getServer().getPlayerList().getPlayer(en.getKey()) : null;
             if (carrier != null) dropCarried(carrier);
@@ -149,7 +161,7 @@ public final class CarryService {
         // Плавно, без рывков; по высоте — как медик (ступеньки, склоны). Тело лежит головой к медику.
         Vec3 next = cur.lerp(new Vec3(want.x, carrier.getY(), want.z), 0.5);
         float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
-        if (cur.distanceToSqr(next) > 1e-4 || Math.abs(net.minecraft.util.Mth.wrapDegrees(e.getYRot() - yaw)) > 2) {
+        if (cur.distanceToSqr(next) > 1e-4 || Math.abs(Mth.wrapDegrees(e.getYRot() - yaw)) > 2) {
             if (e instanceof ServerPlayer tp) tp.connection.teleport(next.x, next.y, next.z, yaw, tp.getXRot());
             else e.moveTo(next.x, next.y, next.z, yaw, e.getXRot());
             e.fallDistance = 0;
@@ -170,8 +182,8 @@ public final class CarryService {
         }
         if (carrier.tickCount % 20 == 0) {
             // Сильному нести легче (0.7.0): расход делится на множитель Силы.
-            double k = faygolover.rpmedicine.core.MedicalSettings.get().carryStrengthDiscount
-                    ? Math.max(0.5, faygolover.rpmedicine.integration.CoreCompat.strengthFactor(carrier)) : 1.0;
+            double k = MedicalSettings.get().carryStrengthDiscount
+                    ? Math.max(0.5, CoreCompat.strengthFactor(carrier)) : 1.0;
             Integrations.consumeStamina(carrier, (float) (ServerConfig.CARRY_STAMINA_PER_SECOND.get() / k));
         }
     }
@@ -198,16 +210,16 @@ public final class CarryService {
 
     /** Сказать всем, кто видит медика (и ему), кого он тащит; −1 — никого. */
     private static void broadcast(ServerPlayer carrier, int carriedId) {
-        faygolover.rpmedicine.network.Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
-                new faygolover.rpmedicine.network.CarryPacket(carrier.getId(), carriedId));
+        Network.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                new CarryPacket(carrier.getId(), carriedId));
     }
 
     /** Новый наблюдатель увидел медика, который тащит тело. */
     public static void onStartTracking(ServerPlayer viewer, Entity target) {
         if (!(target instanceof ServerPlayer carrier)) return;
         Entity e = CARRIED.get(carrier.getUUID());
-        if (e != null) faygolover.rpmedicine.network.Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> viewer),
-                new faygolover.rpmedicine.network.CarryPacket(carrier.getId(), e.getId()));
+        if (e != null) Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
+                new CarryPacket(carrier.getId(), e.getId()));
     }
 
     private static void setCarrying(ServerPlayer sp, boolean on) {

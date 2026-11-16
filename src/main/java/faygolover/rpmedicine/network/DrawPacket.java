@@ -8,6 +8,8 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
+import faygolover.rpmedicine.server.VialService;
 
 /**
  * Набор шприцем из флакона (решения, п. 1.16). Сервер → клиент: что во флаконе, сколько мл осталось, подсказка
@@ -32,7 +34,7 @@ public final class DrawPacket {
         }
 
         public static void handle(Request p, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onDrawRequest(p)));
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onDrawRequest(p)));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -49,7 +51,7 @@ public final class DrawPacket {
 
         public static void handle(Choice p, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer sp = ctx.get().getSender();
-            if (sp != null) ctx.get().enqueueWork(() -> faygolover.rpmedicine.server.VialService.onChoice(sp, p.ml, p.misses));
+            if (sp != null) ctx.get().enqueueWork(() -> VialService.onChoice(sp, p.ml, p.misses));
             ctx.get().setPacketHandled(true);
         }
     }

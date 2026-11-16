@@ -17,6 +17,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import faygolover.rpmedicine.core.Drug;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.item.FilledSyringeItem;
+import faygolover.rpmedicine.registry.ModItems;
 
 /** Стойка капельницы: повесить и снять пакет, взять шланг, подключить к катетеру пациента (замечание 35). */
 public final class IvStandService {
@@ -41,20 +45,20 @@ public final class IvStandService {
             return true;
         }
         // Набранный шприц с препаратом для капельницы — ввести в пакет физраствора (решения, п. 1.16).
-        if (hand.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem) {
-            var d = faygolover.rpmedicine.item.FilledSyringeItem.drugOf(hand);
-            if (d == null || d.form() != faygolover.rpmedicine.core.Drug.Form.DRIP) {
+        if (hand.getItem() instanceof FilledSyringeItem) {
+            var d = FilledSyringeItem.drugOf(hand);
+            if (d == null || d.form() != Drug.Form.DRIP) {
                 msg(sp, "rpmedicine.iv.drug_not_for_drip", ChatFormatting.YELLOW);
                 return true;
             }
-            String why = be.inject(d.id(), faygolover.rpmedicine.item.FilledSyringeItem.ml(hand));
+            String why = be.inject(d.id(), FilledSyringeItem.ml(hand));
             if (why != null) {
                 msg(sp, why, ChatFormatting.YELLOW);
                 return true;
             }
             if (!sp.getAbilities().instabuild) {
                 hand.shrink(1);
-                ItemStack dirty = new ItemStack(faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get());
+                ItemStack dirty = new ItemStack(ModItems.DIRTY_SYRINGE.get());
                 if (!sp.getInventory().add(dirty)) sp.drop(dirty, false);
             }
             msg(sp, "rpmedicine.iv.drug_added", ChatFormatting.WHITE);
@@ -66,7 +70,7 @@ public final class IvStandService {
             if (bag == null) {
                 msg(sp, be.linked() ? "rpmedicine.iv.bag_in_use" : "rpmedicine.iv.no_bags", ChatFormatting.YELLOW);
             } else {
-                boolean used = bag.is(faygolover.rpmedicine.registry.ModItems.USED_IV_BAG.get());
+                boolean used = bag.is(ModItems.USED_IV_BAG.get());
                 if (!sp.getInventory().add(bag)) sp.drop(bag, false);
                 msg(sp, used ? "rpmedicine.iv.bag_used" : "rpmedicine.iv.bag_taken", ChatFormatting.WHITE);
             }
@@ -107,7 +111,7 @@ public final class IvStandService {
             msg(sp, "rpmedicine.iv.need_catheter", ChatFormatting.YELLOW);
             return true;
         }
-        double len = faygolover.rpmedicine.core.MedicalSettings.get().ivHoseLength;
+        double len = MedicalSettings.get().ivHoseLength;
         if (patient.position().distanceTo(Vec3.atBottomCenterOf(h.pos())) > len - 0.5) {
             msg(sp, "rpmedicine.iv.too_far", ChatFormatting.YELLOW);
             return true;
@@ -124,7 +128,7 @@ public final class IvStandService {
     public static void detachPatient(LivingEntity patient) {
         if (!(patient.level() instanceof ServerLevel level)) return;
         BlockPos c = patient.blockPosition();
-        int r = (int) Math.ceil(faygolover.rpmedicine.core.MedicalSettings.get().ivHoseLength) + 1;
+        int r = (int) Math.ceil(MedicalSettings.get().ivHoseLength) + 1;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -2, -r), c.offset(r, 2, r))) {
             if (level.getBlockEntity(p) instanceof IvStandBlockEntity be && patient.getUUID().equals(be.patient())) be.detach();
         }

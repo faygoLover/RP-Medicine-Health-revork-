@@ -7,6 +7,7 @@ import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.medcard.MedcardService;
 import faygolover.rpmedicine.medcard.MedcardStore;
 import net.minecraft.server.level.ServerPlayer;
+import faygolover.rpmedicine.stats.StatsService;
 
 /** Вайп персонажа по слову ГМа: тело как у нового игрока, новая группа крови, старая медкарта уходит в архив. */
 public final class CharacterWipeService {
@@ -24,7 +25,7 @@ public final class CharacterWipeService {
         BloodService.onLogin(sp);
         MedcardService.onLogin(sp);
         if (wasDown) DownedService.onWokeUp(sp);
-        faygolover.rpmedicine.stats.StatsService.event(sp, "wipe", "");
+        StatsService.event(sp, "wipe", "");
         Medical.changed(sp);
     }
 }

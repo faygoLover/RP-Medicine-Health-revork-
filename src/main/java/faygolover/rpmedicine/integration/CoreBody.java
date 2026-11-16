@@ -14,6 +14,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Set;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.Body;
+import faygolover.rpmedicine.core.DrugEffect;
+import faygolover.rpmedicine.core.NutritionConditions;
+import faygolover.rpmedicine.core.Physiology;
+import faygolover.rpmedicine.core.Substance;
+import faygolover.rpmedicine.core.Substances;
+import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.hospital.BedPose;
+import faygolover.rpmedicine.integration.lso.LsoCompat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 
 /**
  * RP Medicine — мод тела для RP Core. Перки RP Perks при Medicine не выключаются, а работают через неё:
@@ -25,7 +43,7 @@ public final class CoreBody implements BodyProvider {
             RpIds.BODY_BRUISES, RpIds.BODY_MUSCLES, RpIds.BODY_SENSATIONS, RpIds.BODY_CONDITIONS);
 
     /** Ощущения других модов (ключ перевода → до какого времени, мс) — в ряду своих жалоб над панелью. */
-    private static final java.util.Map<java.util.UUID, java.util.Map<String, Long>> SENSATIONS = new java.util.HashMap<>();
+    private static final Map<UUID, Map<String, Long>> SENSATIONS = new HashMap<>();
 
     @Override
     public boolean handles(ResourceLocation feature) {
@@ -94,8 +112,8 @@ public final class CoreBody implements BodyProvider {
         if (ps.missing) return true;
         MedicalSettings s = MedicalSettings.get();
         double k = 1.0;
-        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(player, RpIds.FRAGILE)) k *= 1.2;
-        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(player, RpIds.TOUGH)) k *= 0.8;
+        if (RpCoreAPI.hasTrait(player, RpIds.FRAGILE)) k *= 1.2;
+        if (RpCoreAPI.hasTrait(player, RpIds.TOUGH)) k *= 0.8;
         double sev = (s.bruiseMinSeverity + (s.bruiseMaxSeverity - s.bruiseMinSeverity) * Math.max(0, Math.min(1, severity))) * k;
         ps.wounds.add(new Wound(WoundType.BRUISE, sev));
         m.painSpike(Math.min(60, sev * 1.2), 6);
@@ -110,7 +128,7 @@ public final class CoreBody implements BodyProvider {
         BodyPart part = part(partId);
         if (m == null || part == null) return false;
         MedicalSettings s = MedicalSettings.get();
-        if (!faygolover.rpmedicine.core.Body.strain(m.part(part), stage, s)) return false;
+        if (!Body.strain(m.part(part), stage, s)) return false;
         if (stage >= 2) m.painSpike(stage >= 3 ? 55 : 35, stage >= 3 ? 20 : 10);
         Medical.changed(player);
         return true;
@@ -126,7 +144,7 @@ public final class CoreBody implements BodyProvider {
         BodyPartState ps = m.part(part);
         if (ps.missing || ps.hasFracture() || ps.dislocated || ps.muscle >= 3) return false;
         MedicalSettings s = MedicalSettings.get();
-        return faygolover.rpmedicine.core.Physiology.partPain(m, ps, s) < s.exertPainLimit;
+        return Physiology.partPain(m, ps, s) < s.exertPainLimit;
     }
 
     /** Боль режет опыт: ощущаемая боль (обезболивание её снимает) от «с этой боли» до «минимум». */
@@ -146,15 +164,15 @@ public final class CoreBody implements BodyProvider {
     public boolean condition(Player player, ResourceLocation id, double severity) {
         MedicalState m = Medical.state(player);
         if (m == null) return false;
-        int i = id.equals(RpIds.COND_OVERFILL) ? faygolover.rpmedicine.core.NutritionConditions.OVERFILL
-                : id.equals(RpIds.COND_STOMACH_INJURY) ? faygolover.rpmedicine.core.NutritionConditions.STOMACH
-                : id.equals(RpIds.COND_OVERHYDRATION) ? faygolover.rpmedicine.core.NutritionConditions.OVERHYDRATION
-                : id.equals(RpIds.COND_SCURVY) ? faygolover.rpmedicine.core.NutritionConditions.SCURVY
-                : id.equals(RpIds.COND_KIDNEY_STONES) ? faygolover.rpmedicine.core.NutritionConditions.KIDNEY
-                : id.equals(RpIds.COND_PROTEIN_DEFICIENCY) ? faygolover.rpmedicine.core.NutritionConditions.PROTEIN
-                : id.equals(RpIds.COND_HIGH_PRESSURE) ? faygolover.rpmedicine.core.NutritionConditions.PRESSURE : -1;
+        int i = id.equals(RpIds.COND_OVERFILL) ? NutritionConditions.OVERFILL
+                : id.equals(RpIds.COND_STOMACH_INJURY) ? NutritionConditions.STOMACH
+                : id.equals(RpIds.COND_OVERHYDRATION) ? NutritionConditions.OVERHYDRATION
+                : id.equals(RpIds.COND_SCURVY) ? NutritionConditions.SCURVY
+                : id.equals(RpIds.COND_KIDNEY_STONES) ? NutritionConditions.KIDNEY
+                : id.equals(RpIds.COND_PROTEIN_DEFICIENCY) ? NutritionConditions.PROTEIN
+                : id.equals(RpIds.COND_HIGH_PRESSURE) ? NutritionConditions.PRESSURE : -1;
         if (i < 0) return false;
-        faygolover.rpmedicine.core.NutritionConditions.set(m, i, severity, MedicalSettings.get());
+        NutritionConditions.set(m, i, severity, MedicalSettings.get());
         Medical.changed(player);
         return true;
     }
@@ -169,7 +187,7 @@ public final class CoreBody implements BodyProvider {
         for (var l : m.drugLevels.values()) {
             if (l.drug == null) continue;
             boolean hypnotic = false;
-            for (var d : l.drug.effects()) if (d.effect() == faygolover.rpmedicine.core.DrugEffect.HYPNOTIC) hypnotic = true;
+            for (var d : l.drug.effects()) if (d.effect() == DrugEffect.HYPNOTIC) hypnotic = true;
             double level = l.plasma + l.depot;
             if (hypnotic && level >= l.drug.kinetics().minLevel()) sum += level;
         }
@@ -195,8 +213,8 @@ public final class CoreBody implements BodyProvider {
      * как мёртвое, с состоянием — не выше «на ногах» → нокдаун).
      */
     @Override
-    public DownState down(net.minecraft.world.entity.Entity entity) {
-        if (entity instanceof faygolover.rpmedicine.entity.BodyStubEntity stub) {
+    public DownState down(Entity entity) {
+        if (entity instanceof BodyStubEntity stub) {
             MedicalState m = stub.state();
             if (m == null) return DownState.CLINICAL;
             return m.down == MedicalState.Down.NONE ? DownState.KNOCKDOWN : DOWN[m.down.ordinal()];
@@ -210,7 +228,7 @@ public final class CoreBody implements BodyProvider {
     @Override
     public boolean withdrawal(Player player) {
         MedicalState m = Medical.state(player);
-        return m != null && faygolover.rpmedicine.core.Substances.anyWithdrawal(m, MedicalSettings.get());
+        return m != null && Substances.anyWithdrawal(m, MedicalSettings.get());
     }
 
     /** Зависим, ломки нет, но тянет: за полсуток до ломки или после острой фазы. На паузе времени — нет. */
@@ -219,10 +237,10 @@ public final class CoreBody implements BodyProvider {
         MedicalState m = Medical.state(player);
         if (m == null || m.timePaused) return false;
         MedicalSettings ms = MedicalSettings.get();
-        for (faygolover.rpmedicine.core.Substance x : faygolover.rpmedicine.core.Substance.VALUES) {
-            if (faygolover.rpmedicine.core.Substances.dependent(m, x) && !faygolover.rpmedicine.core.Substances.withdrawal(m, x, ms)
-                    && (faygolover.rpmedicine.core.Substances.craving(m, x, ms)
-                    || m.sinceDose[x.ordinal()] >= faygolover.rpmedicine.core.Substances.onsetSeconds(x, ms) / 2)) return true;
+        for (Substance x : Substance.VALUES) {
+            if (Substances.dependent(m, x) && !Substances.withdrawal(m, x, ms)
+                    && (Substances.craving(m, x, ms)
+                    || m.sinceDose[x.ordinal()] >= Substances.onsetSeconds(x, ms) / 2)) return true;
         }
         return false;
     }
@@ -231,15 +249,15 @@ public final class CoreBody implements BodyProvider {
     public String formerAddiction(Player player) {
         MedicalState m = Medical.state(player);
         if (m == null || m.timePaused) return null;
-        for (faygolover.rpmedicine.core.Substance x : faygolover.rpmedicine.core.Substance.VALUES)
-            if (faygolover.rpmedicine.core.Substances.formerAddict(m, x)) return x.id;
+        for (Substance x : Substance.VALUES)
+            if (Substances.formerAddict(m, x)) return x.id;
         return null;
     }
 
     @Override
     public double antipsychotic(Player player) {
         MedicalState m = Medical.state(player);
-        return m == null ? 0 : m.effect(faygolover.rpmedicine.core.DrugEffect.ANTIPSYCHOTIC);
+        return m == null ? 0 : m.effect(DrugEffect.ANTIPSYCHOTIC);
     }
 
     /** Заражение крови от еды (RP Culinary): сепсис не ниже заданного и его рост ещё {@code hours} часов. */
@@ -260,18 +278,18 @@ public final class CoreBody implements BodyProvider {
 
     @Override
     public double temperatureOffset(Player player) {
-        return Integrations.lso() && player instanceof net.minecraft.server.level.ServerPlayer sp
-                ? faygolover.rpmedicine.integration.lso.LsoCompat.temperatureOffset(sp) : 0;
+        return Integrations.lso() && player instanceof ServerPlayer sp
+                ? LsoCompat.temperatureOffset(sp) : 0;
     }
 
     @Override
-    public java.util.UUID bodyOwner(net.minecraft.world.entity.Entity entity) {
-        return entity instanceof faygolover.rpmedicine.entity.BodyStubEntity stub ? stub.ownerId() : null;
+    public UUID bodyOwner(Entity entity) {
+        return entity instanceof BodyStubEntity stub ? stub.ownerId() : null;
     }
 
     @Override
     public boolean inHospitalBed(Player player) {
-        return faygolover.rpmedicine.hospital.BedPose.onBed(player);
+        return BedPose.onBed(player);
     }
 
     @Override
@@ -283,29 +301,29 @@ public final class CoreBody implements BodyProvider {
     @Override
     public double sedation(Player player) {
         MedicalState m = Medical.state(player);
-        return m == null ? 0 : m.effect(faygolover.rpmedicine.core.DrugEffect.SEDATION);
+        return m == null ? 0 : m.effect(DrugEffect.SEDATION);
     }
 
     @Override
     public boolean sensation(Player player, String key) {
         if (key == null || key.isEmpty()) return false;
         long until = System.currentTimeMillis() + (long) (MedicalSettings.get().externalSensationSeconds * 1000);
-        SENSATIONS.computeIfAbsent(player.getUUID(), k -> new java.util.LinkedHashMap<>()).put(key, until);
+        SENSATIONS.computeIfAbsent(player.getUUID(), k -> new LinkedHashMap<>()).put(key, until);
         Medical.changed(player);
         return true;
     }
 
     /** Действующие ощущения других модов (просроченные убираются). */
-    public static java.util.List<String> sensations(Player player) {
+    public static List<String> sensations(Player player) {
         var map = SENSATIONS.get(player.getUUID());
-        if (map == null) return java.util.List.of();
+        if (map == null) return List.of();
         long now = System.currentTimeMillis();
         map.values().removeIf(t -> t < now);
         if (map.isEmpty()) {
             SENSATIONS.remove(player.getUUID());
-            return java.util.List.of();
+            return List.of();
         }
-        return new java.util.ArrayList<>(map.keySet());
+        return new ArrayList<>(map.keySet());
     }
 
     public static void forget(Player player) {

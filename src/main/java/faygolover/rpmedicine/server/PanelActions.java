@@ -10,6 +10,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.TreatmentAction;
+import faygolover.rpmedicine.hospital.HospitalService;
+import faygolover.rpmedicine.hospital.IvStandService;
+import faygolover.rpmedicine.item.MedicalContainerItem;
+import faygolover.rpmedicine.menu.MedicalContainerMenu;
+import faygolover.rpmedicine.registry.ModItems;
+import java.util.Locale;
+import net.minecraft.nbt.Tag;
 
 /**
  * Действия с панели осмотра (п. 6.1, 6.2 ТЗ): перетаскивание предмета на часть тела, снятие
@@ -49,7 +59,7 @@ public final class PanelActions {
                     sp.displayClientMessage(Component.translatable("rpmedicine.refuse.empty_hand").withStyle(ChatFormatting.YELLOW), true);
                     return;
                 }
-                TreatmentService.startHandAction(sp, target, p.part(), faygolover.rpmedicine.core.TreatmentAction.REDUCE, 4, 2);
+                TreatmentService.startHandAction(sp, target, p.part(), TreatmentAction.REDUCE, 4, 2);
             }
             default -> { }
         }
@@ -58,16 +68,16 @@ public final class PanelActions {
     /** Достать одну штуку из ячейки контейнера в инвентарь; слот, куда легла, или −1. */
     private static int takeFromContainer(ServerPlayer sp, int code) {
         // Открытое меню держит свою копию содержимого и при клике записало бы старое обратно (дюп).
-        if (sp.containerMenu instanceof faygolover.rpmedicine.menu.MedicalContainerMenu) return -1;
+        if (sp.containerMenu instanceof MedicalContainerMenu) return -1;
         int invSlot = code / 100;
         int inner = code % 100;
         var inv = sp.getInventory();
         if (invSlot < 0 || invSlot >= inv.getContainerSize()) return -1;
         ItemStack bag = inv.getItem(invSlot);
-        if (!(bag.getItem() instanceof faygolover.rpmedicine.item.MedicalContainerItem) || !bag.hasTag()
+        if (!(bag.getItem() instanceof MedicalContainerItem) || !bag.hasTag()
                 || !bag.getTag().contains("Inventory")) return -1;
         var invTag = bag.getTag().getCompound("Inventory");
-        var list = invTag.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        var list = invTag.getList("Items", Tag.TAG_COMPOUND);
         for (int k = 0; k < list.size(); k++) {
             var it = list.getCompound(k);
             if (it.getInt("Slot") != inner) continue;
@@ -103,7 +113,7 @@ public final class PanelActions {
         // Без капельницы — вынуть катетер.
         if (m.bloodDripRemaining <= 0 && m.salineDripRemaining <= 0) {
             if (m.catheterPart < 0) return;
-            faygolover.rpmedicine.hospital.IvStandService.detachPatient(target);
+            IvStandService.detachPatient(target);
             m.catheterPart = -1;
             Medical.changed(target);
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.catheter_removed"), true);
@@ -111,7 +121,7 @@ public final class PanelActions {
             return;
         }
         // Со стойки: недокапавшее остаётся в пакете.
-        faygolover.rpmedicine.hospital.IvStandService.detachPatient(target);
+        IvStandService.detachPatient(target);
         m.bloodDripRemaining = 0;
         m.bloodDripRate = 0;
         m.bloodDripType = null;
@@ -145,7 +155,7 @@ public final class PanelActions {
     /** Зафиксировать или освободить: только чужого и только на столе с фиксацией; освободить можно всегда. */
     private static void restrain(ServerPlayer sp, LivingEntity target, MedicalState m) {
         if (target == sp) return;
-        if (!m.restrained && !faygolover.rpmedicine.hospital.HospitalService.onRestraintTable(target)) {
+        if (!m.restrained && !HospitalService.onRestraintTable(target)) {
             sp.displayClientMessage(Component.translatable("rpmedicine.refuse.not_on_restraint_table").withStyle(ChatFormatting.YELLOW), true);
             return;
         }
@@ -158,24 +168,24 @@ public final class PanelActions {
         ExamService.refreshFor(sp);
     }
 
-    private static void removeProsthesis(ServerPlayer sp, LivingEntity target, MedicalState m, faygolover.rpmedicine.core.BodyPart part) {
+    private static void removeProsthesis(ServerPlayer sp, LivingEntity target, MedicalState m, BodyPart part) {
         var ps = m.part(part);
-        if (ps.prosthesis == faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE) return;
+        if (ps.prosthesis == BodyPartState.Prosthesis.NONE) return;
         // Себе протез руки снимают другой, живой рукой; с единственной руки — нечем (замечание живого теста 25).
         if (target == sp && part.isArm()) {
-            var other = m.part(part == faygolover.rpmedicine.core.BodyPart.RIGHT_ARM ? faygolover.rpmedicine.core.BodyPart.LEFT_ARM : faygolover.rpmedicine.core.BodyPart.RIGHT_ARM);
+            var other = m.part(part == BodyPart.RIGHT_ARM ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);
             if (other.missing) {
                 sp.displayClientMessage(Component.translatable("rpmedicine.refuse.need_other_hand").withStyle(ChatFormatting.YELLOW), true);
                 return;
             }
         }
         var item = switch (ps.prosthesis) {
-            case FOOT -> faygolover.rpmedicine.registry.ModItems.PROSTHETIC_FOOT.get();
-            case PEG_LEG -> faygolover.rpmedicine.registry.ModItems.PEG_LEG.get();
-            default -> faygolover.rpmedicine.registry.ModItems.PROSTHETIC_HOOK.get();
+            case FOOT -> ModItems.PROSTHETIC_FOOT.get();
+            case PEG_LEG -> ModItems.PEG_LEG.get();
+            default -> ModItems.PROSTHETIC_HOOK.get();
         };
-        ps.prosthesis = faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE;
-        if (!sp.getInventory().add(new net.minecraft.world.item.ItemStack(item))) sp.drop(new net.minecraft.world.item.ItemStack(item), false);
+        ps.prosthesis = BodyPartState.Prosthesis.NONE;
+        if (!sp.getInventory().add(new ItemStack(item))) sp.drop(new ItemStack(item), false);
         Medical.changed(target);
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.prosthesis_removed"), true);
         ExamService.refreshFor(sp);
@@ -199,16 +209,16 @@ public final class PanelActions {
             return;
         }
         boolean cat = what == Treatments.Removal.TOURNIQUET
-                && (p.part() == faygolover.rpmedicine.core.BodyPart.HEAD ? m.neckTourniquet : m.part(p.part()).tourniquet)
-                == faygolover.rpmedicine.core.BodyPartState.Tourniquet.CAT;
+                && (p.part() == BodyPart.HEAD ? m.neckTourniquet : m.part(p.part()).tourniquet)
+                == BodyPartState.Tourniquet.CAT;
         if (Treatments.remove(m, p.part(), what)) {
             // Турникет многоразовый — возвращается в руки; жгут Эсмарха одноразовый (п. 6.2 ТЗ).
             if (cat) {
-                net.minecraft.world.item.ItemStack back = new net.minecraft.world.item.ItemStack(faygolover.rpmedicine.registry.ModItems.TOURNIQUET.get());
+                ItemStack back = new ItemStack(ModItems.TOURNIQUET.get());
                 if (!sp.getInventory().add(back)) sp.drop(back, false);
             }
             Medical.changed(target);
-            sp.displayClientMessage(Component.translatable("rpmedicine.msg.removed_" + what.name().toLowerCase(java.util.Locale.ROOT),
+            sp.displayClientMessage(Component.translatable("rpmedicine.msg.removed_" + what.name().toLowerCase(Locale.ROOT),
                     Component.translatable(p.part().translationKey())), true);
             ExamService.refreshFor(sp);
         }

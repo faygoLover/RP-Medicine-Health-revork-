@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → ГМ: полный осмотр цифрами или история для панели ГМа. */
 public record GmReportPacket(UUID uuid, List<Component> lines, byte[] colors) {
@@ -33,7 +34,7 @@ public record GmReportPacket(UUID uuid, List<Component> lines, byte[] colors) {
     }
 
     public static void handle(GmReportPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onGmReport(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onGmReport(p)));
         ctx.get().setPacketHandled(true);
     }
 }

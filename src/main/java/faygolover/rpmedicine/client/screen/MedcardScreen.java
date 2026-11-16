@@ -25,6 +25,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.blaze3d.platform.NativeImage;
+import faygolover.rpcore.client.photo.ClientPhotos;
+import faygolover.rpmedicine.item.LabReportItem;
+import faygolover.rpmedicine.registry.ModItems;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Медкарта — книга по форме «Медицинская карта пациента» (решения, п. 1.14). Первый разворот: слева
@@ -181,7 +197,7 @@ public class MedcardScreen extends Screen {
             b.setMessage(genderLabel());
         }).bounds(fx, t + 150, 70, 12).build());
         addRenderableWidget(Button.builder(departmentLabel(), b -> {
-            int i = java.util.Arrays.asList(Medcard.DEPARTMENTS).indexOf(department);
+            int i = Arrays.asList(Medcard.DEPARTMENTS).indexOf(department);
             department = Medcard.DEPARTMENTS[(i + 1) % Medcard.DEPARTMENTS.length];
             b.setMessage(departmentLabel());
         }).bounds(fx, t + 164, fw, 12).build());
@@ -261,11 +277,11 @@ public class MedcardScreen extends Screen {
     }
 
     private boolean hasReport() {
-        var p = net.minecraft.client.Minecraft.getInstance().player;
+        var p = Minecraft.getInstance().player;
         if (p == null) return false;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             var st = p.getInventory().getItem(i);
-            if (st.is(faygolover.rpmedicine.registry.ModItems.LAB_REPORT.get()) && card.uuid.equals(faygolover.rpmedicine.item.LabReportItem.patient(st)))
+            if (st.is(ModItems.LAB_REPORT.get()) && card.uuid.equals(LabReportItem.patient(st)))
                 return true;
         }
         return false;
@@ -380,7 +396,7 @@ public class MedcardScreen extends Screen {
     /** Группа крови по форме: «A (II) Rh+». */
     private static String bloodLong(String id) {
         if (id.isEmpty()) return "?";
-        String abo = id.substring(0, id.length() - 1).toUpperCase(java.util.Locale.ROOT);
+        String abo = id.substring(0, id.length() - 1).toUpperCase(Locale.ROOT);
         String roman = switch (abo) {
             case "O" -> "I";
             case "A" -> "II";
@@ -560,46 +576,46 @@ public class MedcardScreen extends Screen {
     }
 
     /** Запасные скины для фото по карте (старый снимок или профиль), если у службы фото Core фото нет (замечание 50). */
-    private static final Map<UUID, net.minecraft.resources.ResourceLocation> PHOTO_SKINS = new java.util.LinkedHashMap<>(16, 0.75f, true) {
+    private static final Map<UUID, ResourceLocation> PHOTO_SKINS = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, net.minecraft.resources.ResourceLocation> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<UUID, ResourceLocation> eldest) {
             if (size() <= PHOTO_SKINS_KEPT) return false;
             // Свои текстуры из снимков освобождаем; скины профиля и скин по умолчанию принадлежат игре.
             if (eldest.getValue().getPath().startsWith("dynamic/rpmedicine_photo"))
-                net.minecraft.client.Minecraft.getInstance().getTextureManager().release(eldest.getValue());
+                Minecraft.getInstance().getTextureManager().release(eldest.getValue());
             return true;
         }
     };
     private static final int PHOTO_SKINS_KEPT = 32;
 
-    private net.minecraft.resources.ResourceLocation photoSkin() {
+    private ResourceLocation photoSkin() {
         // Главное — фото из службы фото RP Core; пока оно не пришло или его нет — запасное.
-        var core = faygolover.rpcore.client.photo.ClientPhotos.skin(card.uuid);
+        var core = ClientPhotos.skin(card.uuid);
         if (core != null) return core;
         // Ключ — с учётом снимка: пришёл позже — нарисуется он, а не скин по умолчанию.
-        java.util.UUID key = new java.util.UUID(card.uuid.getMostSignificantBits(), card.uuid.getLeastSignificantBits() ^ card.photoPng.hashCode());
+        UUID key = new UUID(card.uuid.getMostSignificantBits(), card.uuid.getLeastSignificantBits() ^ card.photoPng.hashCode());
         return PHOTO_SKINS.computeIfAbsent(key, u -> {
             if (!card.photoPng.isEmpty()) {
                 try {
-                    byte[] png = java.util.Base64.getDecoder().decode(card.photoPng);
-                    var img = com.mojang.blaze3d.platform.NativeImage.read(new java.io.ByteArrayInputStream(png));
-                    return minecraft.getTextureManager().register("rpmedicine_photo", new net.minecraft.client.renderer.texture.DynamicTexture(img));
+                    byte[] png = Base64.getDecoder().decode(card.photoPng);
+                    var img = NativeImage.read(new ByteArrayInputStream(png));
+                    return minecraft.getTextureManager().register("rpmedicine_photo", new DynamicTexture(img));
                 } catch (Exception ignored) {
                     // Снимок не читается — дальше по профилю.
                 }
             }
             if (!card.photo.isEmpty()) {
                 try {
-                    String json = new String(java.util.Base64.getDecoder().decode(card.photo), java.nio.charset.StandardCharsets.UTF_8);
-                    var o = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                    String json = new String(Base64.getDecoder().decode(card.photo), StandardCharsets.UTF_8);
+                    var o = JsonParser.parseString(json).getAsJsonObject();
                     var skin = o.getAsJsonObject("textures").getAsJsonObject("SKIN");
-                    var tex = new com.mojang.authlib.minecraft.MinecraftProfileTexture(skin.get("url").getAsString(), java.util.Map.of());
-                    return minecraft.getSkinManager().registerTexture(tex, com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN);
+                    var tex = new MinecraftProfileTexture(skin.get("url").getAsString(), Map.of());
+                    return minecraft.getSkinManager().registerTexture(tex, MinecraftProfileTexture.Type.SKIN);
                 } catch (Exception ignored) {
                     // Нет снимка — скин по умолчанию.
                 }
             }
-            return net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(card.uuid);
+            return DefaultPlayerSkin.getDefaultSkin(card.uuid);
         });
     }
 

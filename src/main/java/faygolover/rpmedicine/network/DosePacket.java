@@ -9,6 +9,8 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
+import faygolover.rpmedicine.server.TreatmentService;
 
 /**
  * Выбор дозы шприцем (решения, п. 1.13). Сервер → клиент: запрос (кому, из какого слота, вес пациента);
@@ -37,7 +39,7 @@ public final class DosePacket {
         }
 
         public static void handle(Request p, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onDoseRequest(p)));
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onDoseRequest(p)));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -56,7 +58,7 @@ public final class DosePacket {
 
         public static void handle(Choice p, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer sp = ctx.get().getSender();
-            if (sp != null) ctx.get().enqueueWork(() -> faygolover.rpmedicine.server.TreatmentService.onDoseChoice(sp, p.targetId, p.slot,
+            if (sp != null) ctx.get().enqueueWork(() -> TreatmentService.onDoseChoice(sp, p.targetId, p.slot,
                     p.part < 0 ? null : BodyPart.byOrdinal(p.part), p.dose));
             ctx.get().setPacketHandled(true);
         }

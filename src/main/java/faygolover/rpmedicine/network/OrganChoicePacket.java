@@ -10,6 +10,8 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
+import faygolover.rpmedicine.server.TreatmentService;
 
 /** Какой орган изъять (ТЗ третьего этапа, п. 7.1): сервер → клиент — органы части; клиент → сервер — выбор (пусто — отмена). */
 public final class OrganChoicePacket {
@@ -35,7 +37,7 @@ public final class OrganChoicePacket {
         }
 
         public static void handle(Request p, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onOrganChoice(p)));
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onOrganChoice(p)));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -54,7 +56,7 @@ public final class OrganChoicePacket {
 
         public static void handle(Choice p, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer sp = ctx.get().getSender();
-            if (sp != null) ctx.get().enqueueWork(() -> faygolover.rpmedicine.server.TreatmentService.onOrganChoice(sp, p.targetId, p.slot,
+            if (sp != null) ctx.get().enqueueWork(() -> TreatmentService.onOrganChoice(sp, p.targetId, p.slot,
                     p.part >= 0 && p.part < BodyPart.VALUES.length ? BodyPart.VALUES[p.part] : BodyPart.ABDOMEN, p.organ));
             ctx.get().setPacketHandled(true);
         }

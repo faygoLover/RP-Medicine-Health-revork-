@@ -16,6 +16,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpmedicine.client.Silhouette;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.WoundType;
+import faygolover.rpmedicine.server.GmPanelService;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.client.gui.components.EditBox;
 
 /**
  * Панель ГМа (ТЗ второго этапа, п. 11.3): слева игроки онлайн и тела с цветом состояния, в середине —
@@ -28,7 +36,7 @@ public class GmPanelScreen extends Screen {
     private static final int LIST_W = 120;
     /** Силуэт: клетка в пикселях и ширина колонки. */
     private static final int UNIT = 4;
-    private static final int BODY_W = faygolover.rpmedicine.client.Silhouette.GRID_W * UNIT + 16;
+    private static final int BODY_W = Silhouette.GRID_W * UNIT + 16;
     private static final double[] SEVERITIES = {10, 20, 40, 70, 100};
     private static final double[] DOSES = {0.5, 1, 1.5, 2, 3};
     private static final int ROW_H = 12;
@@ -42,14 +50,14 @@ public class GmPanelScreen extends Screen {
     private int reportScroll;
     private byte[] colors = new byte[0];
     @Nullable
-    private faygolover.rpmedicine.core.BodyPart part;
+    private BodyPart part;
     private int woundType = 3;
     private int severity = 1;
     private int drug;
     private int dose = 1;
     /** Вкладка справа: 0 — осмотр, 1 — тело (силуэт и правка), 2 — показатели (замечание 57). */
     private int tab;
-    private final java.util.Map<String, net.minecraft.client.gui.components.EditBox> values = new java.util.HashMap<>();
+    private final Map<String, EditBox> values = new HashMap<>();
     private static final String[] TABS = {"exam", "body", "values"};
 
     public GmPanelScreen(GmPanelPacket panel) {
@@ -115,7 +123,7 @@ public class GmPanelScreen extends Screen {
         int aw = (W - LIST_W - 16) / actions.length;
         for (int i = 0; i < actions.length; i++) {
             GmActionPacket.Action a = actions[i];
-            addRenderableWidget(Button.builder(Component.translatable("rpmedicine.gm." + a.name().toLowerCase(java.util.Locale.ROOT)), b -> {
+            addRenderableWidget(Button.builder(Component.translatable("rpmedicine.gm." + a.name().toLowerCase(Locale.ROOT)), b -> {
                 if (selected == null) return;
                 if (a == GmActionPacket.Action.HISTORY || a == GmActionPacket.Action.INSPECT) {
                     tab = 0;
@@ -132,7 +140,7 @@ public class GmPanelScreen extends Screen {
         int bx = contentX() + BODY_W + 10;
         int by = bodyY();
         int bw = W - LIST_W - BODY_W - 30;
-        var types = faygolover.rpmedicine.core.WoundType.VALUES;
+        var types = WoundType.VALUES;
         addRenderableWidget(Button.builder(Component.translatable("rpmedicine.wound." + types[woundType].id), b -> {
             woundType = (woundType + 1) % types.length;
             b.setMessage(Component.translatable("rpmedicine.wound." + types[woundType].id));
@@ -166,8 +174,8 @@ public class GmPanelScreen extends Screen {
         values.clear();
         int x = contentX();
         int y = bodyY();
-        for (String key : faygolover.rpmedicine.server.GmPanelService.SETTABLE) {
-            var box = addRenderableWidget(new net.minecraft.client.gui.components.EditBox(font, x + 150, y, 70, 14, Component.empty()));
+        for (String key : GmPanelService.SETTABLE) {
+            var box = addRenderableWidget(new EditBox(font, x + 150, y, 70, 14, Component.empty()));
             box.setMaxLength(8);
             box.setFilter(t -> t.matches("[0-9.]*"));
             values.put(key, box);
@@ -175,7 +183,7 @@ public class GmPanelScreen extends Screen {
                 try {
                     double v = Double.parseDouble(box.getValue());
                     if (selected != null) Network.sendToServer(new GmEditPacket(selected, GmEditPacket.Op.SET,
-                            faygolover.rpmedicine.core.BodyPart.CHEST, key, (float) v));
+                            BodyPart.CHEST, key, (float) v));
                 } catch (NumberFormatException ignored) {
                     // Пустое поле — ничего.
                 }
@@ -220,15 +228,15 @@ public class GmPanelScreen extends Screen {
             for (int i = 0; i < maxLines && reportScroll + i < lines.size(); i++)
                 g.drawString(font, lines.get(reportScroll + i), contentX(), bodyY() + i * 10, 0xFFFFFF, false);
         } else if (tab == 1) {
-            byte[] c = colors.length == faygolover.rpmedicine.core.BodyPart.VALUES.length ? colors : new byte[faygolover.rpmedicine.core.BodyPart.VALUES.length];
-            var hover = faygolover.rpmedicine.client.Silhouette.partAt(bodyX() + 6, bodyY(), UNIT, mx, my);
-            faygolover.rpmedicine.client.Silhouette.draw(g, bodyX() + 6, bodyY(), UNIT, c, part, hover);
+            byte[] c = colors.length == BodyPart.VALUES.length ? colors : new byte[BodyPart.VALUES.length];
+            var hover = Silhouette.partAt(bodyX() + 6, bodyY(), UNIT, mx, my);
+            Silhouette.draw(g, bodyX() + 6, bodyY(), UNIT, c, part, hover);
             Component cap = part != null ? Component.translatable(part.translationKey()) : Component.translatable("rpmedicine.gm.body_pick");
-            g.drawCenteredString(font, cap, bodyX() + BODY_W / 2 - 2, bodyY() + faygolover.rpmedicine.client.Silhouette.GRID_H * UNIT + 3,
+            g.drawCenteredString(font, cap, bodyX() + BODY_W / 2 - 2, bodyY() + Silhouette.GRID_H * UNIT + 3,
                     part != null ? 0xFFD700 : 0x808080);
         } else {
             int y = bodyY() + 3;
-            for (String key : faygolover.rpmedicine.server.GmPanelService.SETTABLE) {
+            for (String key : GmPanelService.SETTABLE) {
                 g.drawString(font, Component.translatable("rpmedicine.gm.value." + key), contentX(), y, 0xC0C0C0, false);
                 y += 18;
             }
@@ -257,7 +265,7 @@ public class GmPanelScreen extends Screen {
         int l = left();
         int t = top();
         if (button == 0 && selected != null && tab == 1) {
-            var p = faygolover.rpmedicine.client.Silhouette.partAt(bodyX() + 6, bodyY(), UNIT, mx, my);
+            var p = Silhouette.partAt(bodyX() + 6, bodyY(), UNIT, mx, my);
             if (p != null) {
                 part = part == p ? null : p;
                 rebuildWidgets();

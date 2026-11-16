@@ -16,6 +16,8 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Set;
 import java.util.TreeSet;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.StepInput;
 
 /**
  * Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход. Страховка перед переводом данных
@@ -178,7 +180,7 @@ public final class MedicalEdgeTests {
      */
     @GameTest(template = T, batch = "med_edge_reference")
     public static void bodyReferenceMatchesCore(GameTestHelper h) {
-        if (faygolover.rpmedicine.core.StepInput.REFERENCE_RP_SCALE != faygolover.rpcore.api.RpCoreAPI.BODY_REFERENCE)
+        if (StepInput.REFERENCE_RP_SCALE != RpCoreAPI.BODY_REFERENCE)
             h.fail("Эталон времени тела в Medicine и в RP Core разошёлся");
         h.succeed();
     }

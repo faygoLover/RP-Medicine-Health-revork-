@@ -8,6 +8,8 @@ import faygolover.rpmedicine.entity.BodyStubEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.integration.CoreCompat;
 
 /** Единая точка доступа к медицинскому состоянию игрока или заглушки на сервере. */
 public final class Medical {
@@ -34,7 +36,7 @@ public final class Medical {
     }
 
     public static PatientTraits traits(Entity e) {
-        if (e instanceof Player p) return faygolover.rpmedicine.integration.CoreCompat.traits(p);
+        if (e instanceof Player p) return CoreCompat.traits(p);
         if (e instanceof BodyStubEntity stub) return stub.traits();
         return PatientTraits.NONE;
     }
@@ -55,7 +57,7 @@ public final class Medical {
      */
     public static boolean placedByOthers(@Nullable Entity e) {
         if (e == null) return false;
-        if (e.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity || CarryService.isCarried(e)) return true;
+        if (e.getVehicle() instanceof MedCartEntity || CarryService.isCarried(e)) return true;
         MedicalData d = e instanceof Player p ? data(p) : null;
         return d != null && d.bedPos != null;
     }
@@ -95,13 +97,13 @@ public final class Medical {
     public static int medicineLevel(Player p) {
         MedicalData d = MedicalCapability.get(p);
         if (d != null && d.skillOverride >= 0) return d.skillOverride;
-        return faygolover.rpmedicine.integration.CoreCompat.medicineLevel(p);
+        return CoreCompat.medicineLevel(p);
     }
 
     /** Вход: уровень, выставленный раньше командой RP Medicine, переезжает в RP Perks (если он стоит). */
     public static void migrateSkill(Player p) {
         MedicalData d = MedicalCapability.get(p);
-        if (d == null || d.skillOverride < 0 || !faygolover.rpmedicine.integration.CoreCompat.medicineManaged()) return;
-        if (faygolover.rpmedicine.integration.CoreCompat.setMedicine(p, d.skillOverride)) d.skillOverride = -1;
+        if (d == null || d.skillOverride < 0 || !CoreCompat.medicineManaged()) return;
+        if (CoreCompat.setMedicine(p, d.skillOverride)) d.skillOverride = -1;
     }
 }

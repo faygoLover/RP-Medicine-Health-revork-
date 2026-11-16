@@ -8,6 +8,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import faygolover.rpmedicine.client.ExamText;
+import faygolover.rpmedicine.client.MedicalHud;
+import faygolover.rpmedicine.config.ClientConfig;
+import net.minecraft.ChatFormatting;
 
 /** Меню лежачего (нокдаун, обморок): кнопка «Сдаться» — настоящая смерть (п. 5.3 ТЗ). */
 public class DownedScreen extends Screen {
@@ -39,15 +43,15 @@ public class DownedScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, height / 2 - 30, 0xFFFFFF);
         // Своё время до гибели: таймер нокдауна или «без сознания».
         var v = ClientState.self;
-        net.minecraft.network.chat.Component sub = v.down == 2 && v.knockdownSeconds >= 0
-                ? net.minecraft.network.chat.Component.translatable("rpmedicine.hud.knockdown", faygolover.rpmedicine.client.ExamText.time(v.knockdownSeconds))
-                        .withStyle(net.minecraft.ChatFormatting.RED)
-                : net.minecraft.network.chat.Component.translatable("rpmedicine.hud.unconscious").withStyle(net.minecraft.ChatFormatting.GRAY);
+        Component sub = v.down == 2 && v.knockdownSeconds >= 0
+                ? Component.translatable("rpmedicine.hud.knockdown", ExamText.time(v.knockdownSeconds))
+                        .withStyle(ChatFormatting.RED)
+                : Component.translatable("rpmedicine.hud.unconscious").withStyle(ChatFormatting.GRAY);
         g.drawCenteredString(font, sub, width / 2, height / 2 - 18, 0xFFFFFF);
-        if (faygolover.rpmedicine.client.ClientState.incomingActive()) {
+        if (ClientState.incomingActive()) {
             g.pose().pushPose();
             g.pose().translate(width / 2 - 50, height / 2 + 54, 0);
-            faygolover.rpmedicine.client.MedicalHud.drawElement(g, font, faygolover.rpmedicine.config.ClientConfig.HudElement.PROGRESS, v, false);
+            MedicalHud.drawElement(g, font, ClientConfig.HudElement.PROGRESS, v, false);
             g.pose().popPose();
         }
         super.render(g, mx, my, pt);

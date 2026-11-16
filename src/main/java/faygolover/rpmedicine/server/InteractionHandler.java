@@ -23,6 +23,21 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import faygolover.rpmedicine.client.ClientInteraction;
+import faygolover.rpmedicine.client.ClientState;
+import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.hospital.HospitalFunction;
+import faygolover.rpmedicine.hospital.HospitalGeoBlock;
+import faygolover.rpmedicine.hospital.HospitalStorageBlockEntity;
+import faygolover.rpmedicine.hospital.IvStandService;
+import faygolover.rpmedicine.item.SurgicalInstrumentItem;
+import faygolover.rpmedicine.menu.MedicalContainerMenu;
+import faygolover.rpmedicine.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
 
 /**
  * Взаимодействия: лечение предметом по себе и другому (быстрый способ, п. 6.1 ТЗ), СЛР и переноска
@@ -56,12 +71,12 @@ public final class InteractionHandler {
         if (event.getLevel().isClientSide) {
             // Клиент: жест переноски и медпредметы поглощаем, чтобы не сработали чужие действия.
             // CONSUME, а не SUCCESS: рука не машет на каждый повтор ПКМ (мешок Амбу, замечание 70).
-            if (carryOnGesture || main.is(faygolover.rpmedicine.menu.MedicalContainerMenu.MEDICAL_ITEMS)) {
+            if (carryOnGesture || main.is(MedicalContainerMenu.MEDICAL_ITEMS)) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.CONSUME);
             }
             // СЛР пустой рукой: рука вытянута, а не машет на каждый повтор.
-            else if (main.isEmpty() && faygolover.rpmedicine.client.ClientInteraction.isDowned(target)) {
+            else if (main.isEmpty() && ClientInteraction.isDowned(target)) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.CONSUME);
             }
@@ -69,8 +84,8 @@ public final class InteractionHandler {
         }
         ServerPlayer sp = (ServerPlayer) p;
         // Шланг стойки в руке: подключить к катетеру (замечание 35).
-        if (main.isEmpty() && faygolover.rpmedicine.hospital.IvStandService.holdingHose(sp)) {
-            if (faygolover.rpmedicine.hospital.IvStandService.onPatient(sp, target)) cancel(event);
+        if (main.isEmpty() && IvStandService.holdingHose(sp)) {
+            if (IvStandService.onPatient(sp, target)) cancel(event);
             return;
         }
         ItemRules.Spec spec = ItemRules.specFor(main);
@@ -118,15 +133,15 @@ public final class InteractionHandler {
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof GmScannerItem || stack.getItem() instanceof MedicalContainerItem) return;
         // Шприц в руке, флакон во второй — набрать (решения, п. 1.16). Пустой шприц сам ничего не делает.
-        if (event.getHand() == InteractionHand.MAIN_HAND && stack.is(faygolover.rpmedicine.registry.ModItems.SYRINGE.get())) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && stack.is(ModItems.SYRINGE.get())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
-            if (!event.getLevel().isClientSide && faygolover.rpmedicine.server.VialService.canDraw((ServerPlayer) p))
-                faygolover.rpmedicine.server.VialService.start((ServerPlayer) p);
+            if (!event.getLevel().isClientSide && VialService.canDraw((ServerPlayer) p))
+                VialService.start((ServerPlayer) p);
             return;
         }
         if (event.getLevel().isClientSide) {
-            if (stack.is(faygolover.rpmedicine.menu.MedicalContainerMenu.MEDICAL_ITEMS)) {
+            if (stack.is(MedicalContainerMenu.MEDICAL_ITEMS)) {
                 event.setCanceled(true);
                 // CONSUME: рука не «бьёт» перед анимацией применения (замечание автора 06.10).
                 event.setCancellationResult(InteractionResult.CONSUME);
@@ -152,7 +167,7 @@ public final class InteractionHandler {
         Player p = event.getEntity();
         // Без обеих рук двери, рычаги, сундуки не открыть (замечание живого теста 26).
         // Лечь на койку можно и без рук.
-        boolean armlessBlocked = faygolover.rpmedicine.core.Limbs.armless(limbMask(p)) && !HospitalBlocks.isBed(event.getLevel().getBlockState(event.getPos()));
+        boolean armlessBlocked = Limbs.armless(limbMask(p)) && !HospitalBlocks.isBed(event.getLevel().getBlockState(event.getPos()));
         if (Medical.isDown(p) || armlessBlocked) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
@@ -160,45 +175,45 @@ public final class InteractionHandler {
         }
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         // Лабораторный стол: пробирка в руке (второй этап, п. 3).
-        if (p.getMainHandItem().is(faygolover.rpmedicine.registry.ModItems.BLOOD_SAMPLE.get())
-                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), faygolover.rpmedicine.hospital.HospitalFunction.LAB)) {
+        if (p.getMainHandItem().is(ModItems.BLOOD_SAMPLE.get())
+                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), HospitalFunction.LAB)) {
             if (!event.getLevel().isClientSide) LabService.onUseBlock((ServerPlayer) p, event.getPos());
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
         }
         // Свой стерилизатор (с инвентарём) — всегда, без карты функций датапака: предмет внутрь, цикл идёт сам.
-        if (faygolover.rpmedicine.hospital.HospitalStorageBlockEntity.sterilizable(p.getMainHandItem())
-                && event.getLevel().getBlockEntity(event.getPos()) instanceof faygolover.rpmedicine.hospital.HospitalStorageBlockEntity sbe
-                && sbe.kind() == faygolover.rpmedicine.hospital.HospitalGeoBlock.Kind.STERILIZER) {
+        if (HospitalStorageBlockEntity.sterilizable(p.getMainHandItem())
+                && event.getLevel().getBlockEntity(event.getPos()) instanceof HospitalStorageBlockEntity sbe
+                && sbe.kind() == HospitalGeoBlock.Kind.STERILIZER) {
             if (!event.getLevel().isClientSide) putInSterilizer(p, event.getLevel(), event.getPos());
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
         }
         // Стерилизатор: грязные шприцы и пробирки (вся стопка) снова чистые.
-        if ((p.getMainHandItem().is(faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get())
-                || p.getMainHandItem().is(faygolover.rpmedicine.registry.ModItems.DIRTY_TEST_TUBE.get()))
-                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), faygolover.rpmedicine.hospital.HospitalFunction.STERILIZER)) {
+        if ((p.getMainHandItem().is(ModItems.DIRTY_SYRINGE.get())
+                || p.getMainHandItem().is(ModItems.DIRTY_TEST_TUBE.get()))
+                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), HospitalFunction.STERILIZER)) {
             if (!event.getLevel().isClientSide) {
                 ItemStack dirty = p.getMainHandItem();
-                var clean = dirty.is(faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get())
-                        ? faygolover.rpmedicine.registry.ModItems.SYRINGE.get() : faygolover.rpmedicine.registry.ModItems.TEST_TUBE.get();
+                var clean = dirty.is(ModItems.DIRTY_SYRINGE.get())
+                        ? ModItems.SYRINGE.get() : ModItems.TEST_TUBE.get();
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(clean, dirty.getCount()));
-                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.sterilized"), true);
-                faygolover.rpmedicine.hospital.HospitalGeoBlock.animate(event.getLevel(), event.getPos());
+                p.displayClientMessage(Component.translatable("rpmedicine.msg.sterilized"), true);
+                HospitalGeoBlock.animate(event.getLevel(), event.getPos());
             }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
         }
         // Стерилизатор: инструмент в руке снова стерилен (второй этап, п. 2.1).
-        if (p.getMainHandItem().getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem
-                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), faygolover.rpmedicine.hospital.HospitalFunction.STERILIZER)) {
+        if (p.getMainHandItem().getItem() instanceof SurgicalInstrumentItem
+                && HospitalBlocks.is(event.getLevel().getBlockState(event.getPos()), HospitalFunction.STERILIZER)) {
             if (!event.getLevel().isClientSide) {
-                faygolover.rpmedicine.item.SurgicalInstrumentItem.setSterile(p.getMainHandItem(), true);
-                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.sterilized"), true);
-                faygolover.rpmedicine.hospital.HospitalGeoBlock.animate(event.getLevel(), event.getPos());
+                SurgicalInstrumentItem.setSterile(p.getMainHandItem(), true);
+                p.displayClientMessage(Component.translatable("rpmedicine.msg.sterilized"), true);
+                HospitalGeoBlock.animate(event.getLevel(), event.getPos());
             }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
@@ -208,7 +223,7 @@ public final class InteractionHandler {
         boolean carrying = p instanceof ServerPlayer spc ? CarryService.isCarrying(spc) : !p.getPassengers().isEmpty();
         if (carrying && p.isShiftKeyDown() && !HospitalBlocks.isBed(event.getLevel().getBlockState(event.getPos()))) {
             if (!event.getLevel().isClientSide)
-                CarryService.dropAt((ServerPlayer) p, event.getPos().relative(event.getFace() != null ? event.getFace() : net.minecraft.core.Direction.UP));
+                CarryService.dropAt((ServerPlayer) p, event.getPos().relative(event.getFace() != null ? event.getFace() : Direction.UP));
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
@@ -233,7 +248,7 @@ public final class InteractionHandler {
         Player p = event.getEntity();
         if (p.level().isClientSide) {
             // Клиент предсказывает ломание сам — те же множители, иначе блок «отскакивает».
-            faygolover.rpmedicine.client.ClientInteraction.onBreakSpeed(event);
+            ClientInteraction.onBreakSpeed(event);
             return;
         }
         if (Medical.isDown(p)) {
@@ -247,7 +262,7 @@ public final class InteractionHandler {
     public static void onAttack(AttackEntityEvent event) {
         Player p = event.getEntity();
         if (p.level().isClientSide) {
-            if (faygolover.rpmedicine.client.ClientInteraction.armsDisabled()) event.setCanceled(true);
+            if (ClientInteraction.armsDisabled()) event.setCanceled(true);
             return;
         }
         if (Medical.isDown(p)) {
@@ -258,7 +273,7 @@ public final class InteractionHandler {
         // Обе руки сломаны: не ударить (п. 2.4 ТЗ).
         if (d != null && d.lastMods.armsDisabled) {
             event.setCanceled(true);
-            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.arms_disabled"), true);
+            p.displayClientMessage(Component.translatable("rpmedicine.msg.arms_disabled"), true);
         }
     }
 
@@ -273,12 +288,12 @@ public final class InteractionHandler {
     }
 
     public static void onPickup(EntityItemPickupEvent event) {
-        if (Medical.isDown(event.getEntity()) || faygolover.rpmedicine.core.Limbs.armless(limbMask(event.getEntity()))) event.setCanceled(true);
+        if (Medical.isDown(event.getEntity()) || Limbs.armless(limbMask(event.getEntity()))) event.setCanceled(true);
     }
 
     /** Отсутствующие части без протеза: на сервере — из состояния, на клиенте — из пакета видимости конечностей. */
     public static int limbMask(Player p) {
-        if (p.level().isClientSide) return faygolover.rpmedicine.client.ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0);
+        if (p.level().isClientSide) return ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0);
         var m = Medical.state(p);
         return m != null ? PatientTicker.limbMask(m) : 0;
     }
@@ -286,7 +301,7 @@ public final class InteractionHandler {
     /** Использование предметов: дольше при плохой руке; лук и арбалет — нельзя лежачему, несущему, без рук. */
     public static void onUseStart(LivingEntityUseItemEvent.Start event) {
         if (event.getEntity() instanceof Player cp && cp.level().isClientSide) {
-            faygolover.rpmedicine.client.ClientInteraction.onUseStart(event);
+            ClientInteraction.onUseStart(event);
             return;
         }
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
@@ -294,7 +309,7 @@ public final class InteractionHandler {
             event.setCanceled(true);
             return;
         }
-        faygolover.rpmedicine.core.MedicalState ms = Medical.state(sp);
+        MedicalState ms = Medical.state(sp);
         if (Medical.isDown(sp) || ms != null && ms.restrained) {
             event.setCanceled(true);
         }
@@ -308,7 +323,7 @@ public final class InteractionHandler {
     public static void onUseTick(LivingEntityUseItemEvent.Tick event) {
         double factor;
         if (event.getEntity() instanceof Player cp && cp.level().isClientSide) {
-            factor = faygolover.rpmedicine.client.ClientInteraction.useTimeFactor(cp);
+            factor = ClientInteraction.useTimeFactor(cp);
         } else if (event.getEntity() instanceof ServerPlayer sp) {
             MedicalData d = Medical.data(sp);
             // «Приелось» (ест дольше) — в RP Culinary.
@@ -329,7 +344,7 @@ public final class InteractionHandler {
 
     public static void onJump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof Player cp && cp.level().isClientSide) {
-            faygolover.rpmedicine.client.ClientInteraction.onJump(cp);
+            ClientInteraction.onJump(cp);
             return;
         }
         if (event.getEntity() instanceof ServerPlayer sp) {
@@ -342,15 +357,15 @@ public final class InteractionHandler {
      * Свой стерилизатор (блок с инвентарём, замечание 09.10, М3): предмет из руки кладётся внутрь, цикл начнётся сам.
      * Чужие блоки, назначенные стерилизатором в датапаке, стерилизуют сразу (ветки ниже).
      */
-    private static boolean putInSterilizer(net.minecraft.world.entity.player.Player p, net.minecraft.world.level.Level level,
-                                           net.minecraft.core.BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof faygolover.rpmedicine.hospital.HospitalStorageBlockEntity be)
-                || be.kind() != faygolover.rpmedicine.hospital.HospitalGeoBlock.Kind.STERILIZER) return false;
+    private static boolean putInSterilizer(Player p, Level level,
+                                           BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof HospitalStorageBlockEntity be)
+                || be.kind() != HospitalGeoBlock.Kind.STERILIZER) return false;
         ItemStack left = be.insert(p.getMainHandItem());
         boolean moved = left.getCount() != p.getMainHandItem().getCount();
         p.setItemInHand(InteractionHand.MAIN_HAND, left);
-        p.displayClientMessage(net.minecraft.network.chat.Component.translatable(moved ? "rpmedicine.sterilizer.put" : "rpmedicine.sterilizer.full"), true);
-        if (moved) faygolover.rpmedicine.hospital.HospitalGeoBlock.lidSound(level, pos, faygolover.rpmedicine.hospital.HospitalGeoBlock.Kind.STERILIZER, false);
+        p.displayClientMessage(Component.translatable(moved ? "rpmedicine.sterilizer.put" : "rpmedicine.sterilizer.full"), true);
+        if (moved) HospitalGeoBlock.lidSound(level, pos, HospitalGeoBlock.Kind.STERILIZER, false);
         return true;
     }
 }

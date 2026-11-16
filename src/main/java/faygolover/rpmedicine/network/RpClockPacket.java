@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → клиент: часы времени RP для сроков годности ({@link faygolover.rpmedicine.server.RpClock}). */
 public record RpClockPacket(long stopped, boolean running) {
@@ -19,7 +20,7 @@ public record RpClockPacket(long stopped, boolean running) {
     }
 
     public static void handle(RpClockPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.rpClock(p.stopped, p.running)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.rpClock(p.stopped, p.running)));
         ctx.get().setPacketHandled(true);
     }
 }

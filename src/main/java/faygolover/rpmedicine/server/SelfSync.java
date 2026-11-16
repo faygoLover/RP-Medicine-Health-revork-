@@ -11,6 +11,12 @@ import faygolover.rpmedicine.network.Network;
 import faygolover.rpmedicine.network.SelfStatePacket;
 import faygolover.rpmedicine.network.SelfView;
 import net.minecraft.server.level.ServerPlayer;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.DrugEffect;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.core.Speech;
+import faygolover.rpmedicine.integration.CoreBody;
+import faygolover.rpmedicine.integration.voice.VoiceState;
 
 /**
  * Собирает, что игрок знает о себе ({@link SelfView}), и отправляет только при изменении.
@@ -30,7 +36,7 @@ public final class SelfSync {
         boolean fracture = false;
         for (BodyPartState ps : m.parts) {
             v.partColors[ps.part.ordinal()] = (byte) Examination.partColor(m, ps, s);
-            v.partScars[ps.part.ordinal()] = (byte) faygolover.rpmedicine.core.Scars.mark(ps, s);
+            v.partScars[ps.part.ordinal()] = (byte) Scars.mark(ps, s);
             bleed = Math.max(bleed, Examination.bleedClass(Physiology.partExternalBleed(m, ps, s), s));
             if (ps.hasFracture()) fracture = true;
             if (ps.hasTourniquet()) v.tourniquets.add(new int[]{ps.part.ordinal(), (int) (ps.tourniquetSeconds / 60)});
@@ -47,7 +53,7 @@ public final class SelfSync {
         v.stabilized = m.stabilizedSeconds > 0;
         v.drip = m.bloodDripRemaining > 0 || m.salineDripRemaining > 0;
         for (BodyPartState ps : m.parts) if (ps.splint) v.splint = true;
-        v.sedated = m.effect(faygolover.rpmedicine.core.DrugEffect.SEDATION) > 0;
+        v.sedated = m.effect(DrugEffect.SEDATION) > 0;
 
         double loss = 1 - m.bloodFraction(s);
         v.vignette = pct((m.pain - 50) / 50.0);
@@ -65,8 +71,8 @@ public final class SelfSync {
         // Морфин и опиаты из датапака, седация — мир «плывёт».
         double high = 0;
         if (m.morphineSeconds > 0 && m.morphineDelay <= 0) high = Math.max(high, m.morphineOverdoseSeconds > 0 ? 1.0 : 0.6);
-        high = Math.max(high, Math.min(1.0, m.effect(faygolover.rpmedicine.core.DrugEffect.SEDATION) / 60.0));
-        if (m.effect(faygolover.rpmedicine.core.DrugEffect.ANALGESIA) >= 30) high = Math.max(high, 0.35);
+        high = Math.max(high, Math.min(1.0, m.effect(DrugEffect.SEDATION) / 60.0));
+        if (m.effect(DrugEffect.ANALGESIA) >= 30) high = Math.max(high, 0.35);
         // Кружение «плывущих» цветов не даёт: небо меняло цвет и экран мигал на входе и выходе (Алекс, 20.10.2026).
         v.high = pct(high);
         // Пороги кружения: клиент считает обороты сам и шлёт пакет, только когда дошёл до порога.
@@ -78,8 +84,8 @@ public final class SelfSync {
         v.noJump = mods.noJump || d.carrying;
         v.crawl = mods.crawl;
         v.armsDisabled = mods.armsDisabled;
-        v.leftArmOut = faygolover.rpmedicine.core.GameplayEffects.armOut(m, faygolover.rpmedicine.core.BodyPart.LEFT_ARM, s);
-        v.rightArmOut = faygolover.rpmedicine.core.GameplayEffects.armOut(m, faygolover.rpmedicine.core.BodyPart.RIGHT_ARM, s);
+        v.leftArmOut = GameplayEffects.armOut(m, BodyPart.LEFT_ARM, s);
+        v.rightArmOut = GameplayEffects.armOut(m, BodyPart.RIGHT_ARM, s);
         v.breakSpeedPct = (byte) Math.round(Math.max(0, Math.min(1, mods.breakSpeed)) * 100);
         v.useTimePct = (short) Math.round(Math.min(1000, mods.useTimeFactor * 100));
         v.medLevel = (byte) Medical.medicineLevel(sp);
@@ -89,7 +95,7 @@ public final class SelfSync {
         v.carried = CarryService.isCarried(sp);
         if (!m.isDown()) {
             v.sensations.addAll(Examination.complaints(m, s));
-            for (String k : faygolover.rpmedicine.integration.CoreBody.sensations(sp)) v.sensations.add("!" + k);
+            for (String k : CoreBody.sensations(sp)) v.sensations.add("!" + k);
         }
         // Глухота после взрыва (второй этап, п. 13): секунды, не больше 127.
         v.deaf = (byte) Math.min(127, Math.ceil(m.deafSeconds));
@@ -103,8 +109,8 @@ public final class SelfSync {
     public static void sync(ServerPlayer sp, MedicalData d, MedicalState m, GameplayEffects.Mods mods) {
         SelfView v = build(m, mods, d, MedicalSettings.get(), sp);
         MedicalSettings s = MedicalSettings.get();
-        faygolover.rpmedicine.integration.voice.VoiceState.set(sp.getUUID(), faygolover.rpmedicine.core.Speech.of(m, s),
-                faygolover.rpmedicine.core.Speech.breathlessness(m, s));
+        VoiceState.set(sp.getUUID(), Speech.of(m, s),
+                Speech.breathlessness(m, s));
         if (v.equals(d.lastSelf)) return;
         d.lastSelf = v;
         Network.send(sp, new SelfStatePacket(v));

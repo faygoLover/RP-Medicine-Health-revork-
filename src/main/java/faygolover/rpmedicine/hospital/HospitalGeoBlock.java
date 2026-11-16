@@ -22,6 +22,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpmedicine.registry.ModBlocks;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraftforge.network.NetworkHooks;
 
 /**
  * Блоки госпиталя из Health & Disease (JEDIGD, MIT), забранные к себе (решения, п. 1.16): аптечный шкаф и
@@ -95,7 +106,7 @@ public class HospitalGeoBlock extends HorizontalDirectionalBlock implements Enti
             }
             return InteractionResult.CONSUME;
         }
-        if (!level.isClientSide) net.minecraftforge.network.NetworkHooks.openScreen((ServerPlayer) player, be, buf -> {
+        if (!level.isClientSide) NetworkHooks.openScreen((ServerPlayer) player, be, buf -> {
             buf.writeVarInt(kind.slots / 9);
             buf.writeByte(kind.filter);
         });
@@ -105,47 +116,47 @@ public class HospitalGeoBlock extends HorizontalDirectionalBlock implements Enti
     /** Стерилизатор работает сам, пока крышка закрыта (замечание 09.10, М3). */
     @Nullable
     @Override
-    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState st,
-            net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
-        if (level.isClientSide || kind != Kind.STERILIZER || type != faygolover.rpmedicine.registry.ModBlocks.HOSPITAL_STORAGE_BE.get()) return null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState st,
+            BlockEntityType<T> type) {
+        if (level.isClientSide || kind != Kind.STERILIZER || type != ModBlocks.HOSPITAL_STORAGE_BE.get()) return null;
         return (l, p, s, be) -> ((HospitalStorageBlockEntity) be).sterilizerTick();
     }
 
     /** Пар и шипение у стерилизатора: {@code strong} — после цикла (горячий). */
     public static void steam(Level level, BlockPos pos, boolean strong) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
-        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
+        if (!(level instanceof ServerLevel sl)) return;
+        sl.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 strong ? 10 : 4, 0.2, 0.1, 0.2, strong ? 0.02 : 0.008);
-        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS,
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
                 strong ? 0.4f : 0.2f, 1.6f);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void tick(BlockState st, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource rnd) {
+    public void tick(BlockState st, ServerLevel level, BlockPos pos, RandomSource rnd) {
         level.blockEvent(pos, this, 1, 0);
         lidSound(level, pos, kind, false);
     }
 
     /** Звук дверцы или крышки (замечания живого теста 1, 2: открывались беззвучно). */
     public static void lidSound(Level level, BlockPos pos, Kind kind, boolean open) {
-        net.minecraft.sounds.SoundEvent ev = switch (kind) {
-            case CRATE -> open ? net.minecraft.sounds.SoundEvents.BARREL_OPEN : net.minecraft.sounds.SoundEvents.BARREL_CLOSE;
-            case CABINET, STERILIZER, THERMOSTAT -> open ? net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_OPEN : net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE;
+        SoundEvent ev = switch (kind) {
+            case CRATE -> open ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE;
+            case CABINET, STERILIZER, THERMOSTAT -> open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
             case LAB_TABLE -> null;
         };
         if (ev == null) return;
         float pitch = kind == Kind.STERILIZER || kind == Kind.THERMOSTAT ? 1.4f : kind == Kind.CABINET ? 1.2f : 1.0f;
-        level.playSound(null, pos, ev, net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, pitch * (0.95f + level.random.nextFloat() * 0.1f));
+        level.playSound(null, pos, ev, SoundSource.BLOCKS, 0.5f, pitch * (0.95f + level.random.nextFloat() * 0.1f));
     }
 
     /** Открыть или закрыть крышку для всех (стерилизатор после работы). */
     public static void animate(Level level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
-        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+        if (level instanceof ServerLevel sl) {
             // Пар и шипение: видно и слышно, что стерилизатор поработал (замечание живого теста 2).
-            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0.01);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 0.4f, 1.6f);
+            sl.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0.01);
+            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 1.6f);
         }
         if (st.getBlock() instanceof HospitalGeoBlock b && !level.isClientSide && !level.getBlockTicks().hasScheduledTick(pos, b)) {
             level.blockEvent(pos, b, 1, 1);
@@ -180,8 +191,8 @@ public class HospitalGeoBlock extends HorizontalDirectionalBlock implements Enti
 
     /** Термостат: видно, сколько пробирок внутри (модели H&D tube1–tube8). */
     public static class Thermostat extends HospitalGeoBlock {
-        public static final net.minecraft.world.level.block.state.properties.IntegerProperty TUBES =
-                net.minecraft.world.level.block.state.properties.IntegerProperty.create("tubes", 0, 8);
+        public static final IntegerProperty TUBES =
+                IntegerProperty.create("tubes", 0, 8);
 
         public Thermostat(Properties props) {
             super(props, Kind.THERMOSTAT);

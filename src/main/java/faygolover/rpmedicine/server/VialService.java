@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import faygolover.rpmedicine.network.DrawPacket;
+import faygolover.rpmedicine.network.Network;
 
 /**
  * Набор шприцем из флакона (решения, п. 1.16): шприц в руке, флакон во второй — мини-игра (проткнуть пробку,
@@ -46,7 +48,7 @@ public final class VialService {
         double left = ModItems.remainingDoses(vial);
         PENDING.put(sp.getUUID(), sp.level().getGameTime());
         float hint = skilled ? (float) Math.min(left, hint(d, s)) : 0;
-        faygolover.rpmedicine.network.Network.send(sp, new faygolover.rpmedicine.network.DrawPacket.Request(vial.getHoverName(), label(d), (float) left, hint, skilled, level));
+        Network.send(sp, new DrawPacket.Request(vial.getHoverName(), label(d), (float) left, hint, skilled, level));
     }
 
     /** Сколько набрать: стандартная доза; для капельницы — чтобы держать уровень на время пакета. */

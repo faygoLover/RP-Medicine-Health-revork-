@@ -37,6 +37,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpmedicine.hospital.HospitalService;
+import java.util.Objects;
+import net.minecraft.core.BlockPos;
 
 /**
  * Заглушка: тело игрока, который вышел из игры лежачим (п. 5.5 ТЗ). Хранит копию медицинского
@@ -67,7 +70,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     public long lastHurtTick = Long.MIN_VALUE / 2;
     /** Койка, на которой лежит тело (второй этап: выход на койке оставляет тело на ней). */
     @Nullable
-    private net.minecraft.core.BlockPos bedPos;
+    private BlockPos bedPos;
 
     public record CurioEntry(String identifier, int index, ItemStack stack) {}
 
@@ -122,12 +125,12 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     }
 
     @Nullable
-    public net.minecraft.core.BlockPos bedPos() {
+    public BlockPos bedPos() {
         return bedPos;
     }
 
-    public void setBedPos(@Nullable net.minecraft.core.BlockPos pos) {
-        if (!java.util.Objects.equals(bedPos, pos)) {
+    public void setBedPos(@Nullable BlockPos pos) {
+        if (!Objects.equals(bedPos, pos)) {
             bedPos = pos;
             markChanged();
         }
@@ -166,7 +169,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
             // Ванильное здоровье всегда полное.
             if (getHealth() < getMaxHealth() && isAlive()) setHealth(getMaxHealth());
             PatientTicker.tickStub(this);
-            faygolover.rpmedicine.hospital.HospitalService.tickStub(this);
+            HospitalService.tickStub(this);
             if (changed) {
                 changed = false;
                 StubService.snapshot(this);
@@ -266,7 +269,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         selectedSlot = tag.getInt("Selected");
         traitFlags = tag.getInt("Traits");
         hiddenSlots = tag.getLong("Hidden");
-        bedPos = tag.contains("Bed") ? net.minecraft.core.BlockPos.of(tag.getLong("Bed")) : null;
+        bedPos = tag.contains("Bed") ? BlockPos.of(tag.getLong("Bed")) : null;
     }
 
     public ListTag saveInventory() {

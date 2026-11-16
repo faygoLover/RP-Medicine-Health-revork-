@@ -18,6 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 
 /**
  * Добивание лежачего (п. 5.2 ТЗ): удержание клавиши с оружием в руке. Защиты от своих нет.
@@ -83,15 +86,15 @@ public final class FinishService {
             if (!ItemStack.isSameItem(actor.getMainHandItem(), weapon)) return "rpmedicine.action.item_changed";
             if (Medical.isDown(actor)) return "rpmedicine.action.interrupted";
             // Замах: рука поднимается раз в полсекунды, пока идёт добивание.
-            if (ticks % 10 == 0) actor.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            if (ticks % 10 == 0) actor.swing(InteractionHand.MAIN_HAND, true);
             return null;
         }
 
         @Override
         public void complete() {
-            actor.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            actor.swing(InteractionHand.MAIN_HAND, true);
             actor.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-                    net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 0.8f);
+                    SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0f, 0.8f);
             DownedService.lethal(target, DownedService.FINISHED, actor);
         }
 

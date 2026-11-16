@@ -2,6 +2,8 @@ package faygolover.rpmedicine.item;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 /**
  * Портящееся содержимое предмета (орган, конечность; ТЗ третьего этапа, п. 7.2): считается время вне
@@ -65,26 +67,26 @@ public final class Perishable {
     /** Без общего срока: в холоде порча стоит совсем (решения, п. 1.16). */
     public static final double NO_LIMIT = 1e9;
 
-    public static net.minecraft.network.chat.Component shelfLine(boolean cold, long warmTicks, long ageTicks, double warmHours, double maxHours) {
+    public static Component shelfLine(boolean cold, long warmTicks, long ageTicks, double warmHours, double maxHours) {
         if (cold && maxHours >= NO_LIMIT)
-            return net.minecraft.network.chat.Component.translatable("rpmedicine.tooltip.shelf_frozen").withStyle(net.minecraft.ChatFormatting.AQUA);
+            return Component.translatable("rpmedicine.tooltip.shelf_frozen").withStyle(ChatFormatting.AQUA);
         long warmLeft = Math.max(0, (long) (warmHours * 72000) - warmTicks);
         long totalLeft = Math.max(0, (long) (maxHours * 72000) - ageTicks);
         long left = cold ? totalLeft : Math.min(warmLeft, totalLeft);
         String time = duration(left);
         return cold
-                ? net.minecraft.network.chat.Component.translatable("rpmedicine.tooltip.shelf_cold", time).withStyle(net.minecraft.ChatFormatting.AQUA)
-                : net.minecraft.network.chat.Component.translatable("rpmedicine.tooltip.shelf_warm", time,
-                duration(warmLeft)).withStyle(net.minecraft.ChatFormatting.GRAY);
+                ? Component.translatable("rpmedicine.tooltip.shelf_cold", time).withStyle(ChatFormatting.AQUA)
+                : Component.translatable("rpmedicine.tooltip.shelf_warm", time,
+                duration(warmLeft)).withStyle(ChatFormatting.GRAY);
     }
 
     /** Тики → «2 ч 15 мин» / «40 мин» / «3 дн». */
     public static String duration(long ticks) {
         long min = ticks / 1200;
-        if (min >= 48 * 60) return (min / (24 * 60)) + " " + net.minecraft.network.chat.Component.translatable("rpmedicine.unit.days").getString();
-        if (min >= 60) return (min / 60) + " " + net.minecraft.network.chat.Component.translatable("rpmedicine.unit.hours").getString()
-                + (min % 60 > 0 ? " " + (min % 60) + " " + net.minecraft.network.chat.Component.translatable("rpmedicine.unit.minutes").getString() : "");
-        return Math.max(1, min) + " " + net.minecraft.network.chat.Component.translatable("rpmedicine.unit.minutes").getString();
+        if (min >= 48 * 60) return (min / (24 * 60)) + " " + Component.translatable("rpmedicine.unit.days").getString();
+        if (min >= 60) return (min / 60) + " " + Component.translatable("rpmedicine.unit.hours").getString()
+                + (min % 60 > 0 ? " " + (min % 60) + " " + Component.translatable("rpmedicine.unit.minutes").getString() : "");
+        return Math.max(1, min) + " " + Component.translatable("rpmedicine.unit.minutes").getString();
     }
 
     public static boolean cold(ItemStack st) {

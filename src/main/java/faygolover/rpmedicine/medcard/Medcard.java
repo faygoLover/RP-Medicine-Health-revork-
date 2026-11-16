@@ -3,6 +3,7 @@ package faygolover.rpmedicine.medcard;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Locale;
 
 /**
  * Медкарта персонажа (ТЗ второго этапа, п. 10; форма — «Медицинская карта пациента» из каталога квент автора,
@@ -107,7 +108,7 @@ public final class Medcard {
     /** Номер карты: четыре цифры, постоянные для персонажа. */
     public void ensureNumber() {
         if (cardNumber == null || cardNumber.isEmpty())
-            cardNumber = String.format(java.util.Locale.ROOT, "%04d", Math.floorMod(uuid.hashCode(), 10000));
+            cardNumber = String.format(Locale.ROOT, "%04d", Math.floorMod(uuid.hashCode(), 10000));
     }
 
     /** Строки карты не бывают null (старые файлы без новых полей). */

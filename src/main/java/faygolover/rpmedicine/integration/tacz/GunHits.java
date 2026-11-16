@@ -29,6 +29,9 @@ import net.minecraftforge.fml.LogicalSide;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.SplittableRandom;
+import faygolover.rpmedicine.server.InteractionHandler;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 /**
  * Пули TaCZ (п. 3.4 ТЗ). Одно попадание TaCZ — два вызова урона (обычная и бронебойная доля), а
@@ -89,7 +92,7 @@ public final class GunHits {
     @SubscribeEvent
     public static void onShoot(GunShootEvent e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer sp)) return;
-        if (!faygolover.rpmedicine.server.InteractionHandler.canUseWeapons(sp)) e.setCanceled(true);
+        if (!InteractionHandler.canUseWeapons(sp)) e.setCanceled(true);
     }
 
     private static BodyPart partFromBullet(LivingEntity target, Entity bullet) {
@@ -174,7 +177,7 @@ public final class GunHits {
         if (outcome == Outcome.HELMET) {
             Injuries.addConcussion(m, ServerConfig.ZC_HELMET_CONCUSSION.get(), RANDOM.split(), MedicalSettings.get());
             target.level().playSound(null, target.getX(), target.getEyeY(), target.getZ(),
-                    net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.3f);
+                    SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.3f);
             Medical.changed(target);
         }
     }
@@ -184,7 +187,7 @@ public final class GunHits {
         if (m == null) return;
         Injuries.addConcussion(m, ServerConfig.ZC_HELMET_CONCUSSION.get(), RANDOM.split(), MedicalSettings.get());
         p.target.level().playSound(null, p.target.getX(), p.target.getEyeY(), p.target.getZ(),
-                net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.3f);
+                SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.3f);
         Medical.changed(p.target);
     }
 

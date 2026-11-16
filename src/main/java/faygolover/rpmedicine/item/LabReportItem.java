@@ -17,6 +17,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpmedicine.client.ClientHandlers;
+import faygolover.rpmedicine.registry.ModItems;
+import net.minecraft.nbt.FloatTag;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 /**
  * Бланк анализа крови (замечание 06.10): выдаётся после анализа, ПКМ — перечитать. В медкарту попадает,
@@ -28,13 +33,13 @@ public class LabReportItem extends Item {
     }
 
     public static ItemStack of(LabResultPacket r, @Nullable UUID patient, long date) {
-        ItemStack st = new ItemStack(faygolover.rpmedicine.registry.ModItems.LAB_REPORT.get());
+        ItemStack st = new ItemStack(ModItems.LAB_REPORT.get());
         CompoundTag t = st.getOrCreateTag();
         t.putString("Patient", r.patient());
         if (patient != null) t.putUUID("PatientId", patient);
         t.putString("Type", r.bloodType());
         ListTag v = new ListTag();
-        for (double d : r.values()) v.add(net.minecraft.nbt.FloatTag.valueOf((float) d));
+        for (double d : r.values()) v.add(FloatTag.valueOf((float) d));
         t.put("Values", v);
         t.putBoolean("Sepsis", r.sepsis());
         t.putByte("Compat", r.compat());
@@ -64,8 +69,8 @@ public class LabReportItem extends Item {
         ItemStack st = player.getItemInHand(hand);
         LabResultPacket r = read(st);
         if (r != null && level.isClientSide)
-            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
-                    () -> () -> faygolover.rpmedicine.client.ClientHandlers.openLab(r));
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> ClientHandlers.openLab(r));
         return InteractionResultHolder.consume(st);
     }
 

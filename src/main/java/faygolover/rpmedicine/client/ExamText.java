@@ -5,6 +5,8 @@ import faygolover.rpmedicine.core.WoundType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.core.Substance;
 
 /** Перевод строк осмотра в текст. Сервер присылает ключи и малые целые — без цифр физиологии. */
 public final class ExamText {
@@ -27,9 +29,9 @@ public final class ExamText {
             case "pulse" -> Component.translatable(k + "_" + arg(a, 0) + (arg(a, 1) == 1 ? "_weak" : ""));
             case "hover_knockdown" -> Component.translatable(k, time(arg(a, 0)));
             case "withdrawal" -> Component.translatable(k, Component.translatable(
-                    faygolover.rpmedicine.core.Substance.VALUES[Math.max(0, Math.min(faygolover.rpmedicine.core.Substance.VALUES.length - 1, arg(a, 0)))].translationKey()));
+                    Substance.VALUES[Math.max(0, Math.min(Substance.VALUES.length - 1, arg(a, 0)))].translationKey()));
             case "organ_rejection" -> Component.translatable(k, Component.translatable(
-                    faygolover.rpmedicine.core.Organ.VALUES[Math.max(0, Math.min(faygolover.rpmedicine.core.Organ.VALUES.length - 1, arg(a, 0)))].translationKey()));
+                    Organ.VALUES[Math.max(0, Math.min(Organ.VALUES.length - 1, arg(a, 0)))].translationKey()));
             case "bleeding_kind" -> Component.translatable(k, Component.translatable("rpmedicine.exam.bleed_strength_" + arg(a, 0)),
                     Component.translatable("rpmedicine.exam.bleed_kind_" + arg(a, 1)));
             case "dressing_seeping" -> Component.translatable(k, Component.translatable("rpmedicine.exam.bleed_strength_" + arg(a, 0)));

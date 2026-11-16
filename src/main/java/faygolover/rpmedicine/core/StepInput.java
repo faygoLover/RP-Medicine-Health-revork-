@@ -1,6 +1,7 @@
 package faygolover.rpmedicine.core;
 
 import java.util.random.RandomGenerator;
+import java.util.SplittableRandom;
 
 /** Что слой Minecraft сообщает физиологии за шаг пересчёта. */
 public final class StepInput {
@@ -64,7 +65,7 @@ public final class StepInput {
     /** Вода 0–1 (своя жажда или LSO) и сытость 0–1 (ванильная еда). */
     public double hydration = 1.0;
     public double satiety = 1.0;
-    public RandomGenerator random = new java.util.SplittableRandom();
+    public RandomGenerator random = new SplittableRandom();
 
     public StepInput() {}
 

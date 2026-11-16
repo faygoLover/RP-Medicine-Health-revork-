@@ -9,6 +9,8 @@ import net.minecraftforge.event.entity.EntityEvent;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import java.util.Map;
 
 /**
  * Поза на койке: игрок лежит на спине (поза сна), но с обычным хитбоксом лежачего — иначе у позы сна
@@ -24,7 +26,7 @@ public final class BedPose {
     /** Клиент: id игроков на койках (заполняется пакетом позы). */
     public static final Set<Integer> CLIENT_ON_BED = ConcurrentHashMap.newKeySet();
     /** Клиент: поворот тела на койке, градусы. */
-    public static final java.util.Map<Integer, Float> CLIENT_BED_YAW = new ConcurrentHashMap<>();
+    public static final Map<Integer, Float> CLIENT_BED_YAW = new ConcurrentHashMap<>();
 
     public static boolean onBed(Player p) {
         if (p.level().isClientSide) return CLIENT_ON_BED.contains(p.getId());
@@ -34,7 +36,7 @@ public final class BedPose {
 
     public static void onSize(EntityEvent.Size e) {
         // На каталке — лежит, в любой позе (в сознании — поза стоя, без сознания — плавания) (Ж2).
-        if (e.getEntity() instanceof Player p && p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()) {
+        if (e.getEntity() instanceof Player p && p.getVehicle() instanceof MedCartEntity c && c.lying()) {
             e.setNewSize(SIZE);
             e.setNewEyeHeight(EYE_HEIGHT);
             return;

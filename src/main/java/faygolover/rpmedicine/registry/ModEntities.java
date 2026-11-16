@@ -8,6 +8,8 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.entity.VomitEntity;
 
 /** Сущности: тело офлайн-игрока (заглушка, п. 5.5 ТЗ). */
 public final class ModEntities {
@@ -20,19 +22,19 @@ public final class ModEntities {
                     .build("rpmedicine:body_stub"));
 
     /** Лужа рвоты. */
-    public static final RegistryObject<EntityType<faygolover.rpmedicine.entity.VomitEntity>> VOMIT = ENTITIES.register("vomit",
-            () -> EntityType.Builder.<faygolover.rpmedicine.entity.VomitEntity>of(faygolover.rpmedicine.entity.VomitEntity::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<VomitEntity>> VOMIT = ENTITIES.register("vomit",
+            () -> EntityType.Builder.<VomitEntity>of(VomitEntity::new, MobCategory.MISC)
                     .sized(0.6f, 0.05f)
                     .clientTrackingRange(6)
                     .updateInterval(40)
                     .build("rpmedicine:vomit"));
 
     /** Инвалидное кресло и каталка (27.10.2026): один класс, разные модели. */
-    public static final RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> WHEELCHAIR = cart("wheelchair", 0.8f, 1.4f);
-    public static final RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> STRETCHER = cart("stretcher", 1.2f, 0.9f);
+    public static final RegistryObject<EntityType<MedCartEntity>> WHEELCHAIR = cart("wheelchair", 0.8f, 1.4f);
+    public static final RegistryObject<EntityType<MedCartEntity>> STRETCHER = cart("stretcher", 1.2f, 0.9f);
 
-    private static RegistryObject<EntityType<faygolover.rpmedicine.entity.MedCartEntity>> cart(String name, float w, float h) {
-        return ENTITIES.register(name, () -> EntityType.Builder.<faygolover.rpmedicine.entity.MedCartEntity>of(faygolover.rpmedicine.entity.MedCartEntity::new, MobCategory.MISC)
+    private static RegistryObject<EntityType<MedCartEntity>> cart(String name, float w, float h) {
+        return ENTITIES.register(name, () -> EntityType.Builder.<MedCartEntity>of(MedCartEntity::new, MobCategory.MISC)
                 .sized(w, h)
                 .clientTrackingRange(10)
                 .updateInterval(2)

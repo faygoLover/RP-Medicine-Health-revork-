@@ -11,6 +11,9 @@ import net.minecraftforge.event.ServerChatEvent;
 
 import java.util.Locale;
 import java.util.Set;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.Substances;
+import java.util.SplittableRandom;
 
 /**
  * Чат лежачего (п. 5.3, 8 ТЗ): всё, что он пишет в общий чат или через /tell, заменяется на «...».
@@ -20,7 +23,7 @@ public final class ChatHandler {
     private ChatHandler() {}
 
     private static final Set<String> PRIVATE = Set.of("tell", "msg", "w", "teammsg", "tm", "me");
-    private static final java.util.SplittableRandom RANDOM = new java.util.SplittableRandom();
+    private static final SplittableRandom RANDOM = new SplittableRandom();
     public static final String DOTS = "...";
 
     public static void onChat(ServerChatEvent event) {
@@ -32,7 +35,7 @@ public final class ChatHandler {
         else {
             // Одышка текст чата не искажает (замечание 64) — только голос.
             String text = event.getRawText();
-            text = faygolover.rpmedicine.core.Substances.slur(text, m.intoxication, RANDOM.split());
+            text = Substances.slur(text, m.intoxication, RANDOM.split());
             if (!text.equals(event.getRawText())) event.setMessage(Component.literal(text));
         }
     }
@@ -41,12 +44,12 @@ public final class ChatHandler {
      * Фильтр речи Core: опьянение искажает речь рядом (RP PDA зовёт фильтры сам; без PDA работает подмена в
      * {@link #onChat}). Сообщения КПК не трогаем — как и раньше, только речь.
      */
-    public static String filterSpeech(net.minecraft.server.level.ServerPlayer sp, String text,
-                                      faygolover.rpcore.api.RpCoreAPI.SpeechChannel channel) {
-        if (channel != faygolover.rpcore.api.RpCoreAPI.SpeechChannel.VOICE_NEARBY) return text;
+    public static String filterSpeech(ServerPlayer sp, String text,
+                                      RpCoreAPI.SpeechChannel channel) {
+        if (channel != RpCoreAPI.SpeechChannel.VOICE_NEARBY) return text;
         MedicalState m = Medical.state(sp);
         if (m == null || Speech.of(m) == Speech.SILENCED) return text;
-        return faygolover.rpmedicine.core.Substances.slur(text, m.intoxication, RANDOM.split());
+        return Substances.slur(text, m.intoxication, RANDOM.split());
     }
 
     public static void onCommand(CommandEvent event) {

@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 
 /**
  * Выбор дозы шприц-ручкой (замечание 06.10): как у настоящей ручки — колёсиком мыши вращаешь пятку поршня,
@@ -41,8 +43,8 @@ public class DoseScreen extends Screen {
         tenths = Math.max(0, Math.min(maxTenths(), tenths + (delta > 0 ? 1 : -1)));
         if (tenths != before) {
             spin += delta > 0 ? 36 : -36;
-            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 2.0f, 0.15f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+                    SoundEvents.UI_BUTTON_CLICK.value(), 2.0f, 0.15f));
         }
         return true;
     }

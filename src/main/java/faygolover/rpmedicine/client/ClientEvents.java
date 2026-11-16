@@ -43,6 +43,25 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpmedicine.client.geo.GeoSounds;
+import faygolover.rpmedicine.client.render.DownedPose;
+import faygolover.rpmedicine.client.render.MissingLimbs;
+import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.network.ClientPrefsPacket;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 
 /** Клиентские события: клавиши, ввод лежачего, наведение, эффекты, чат клинической смерти. */
 @Mod.EventBusSubscriber(modid = RpMedicine.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
@@ -56,7 +75,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent e) {
         if (e.phase == TickEvent.Phase.START) {
-            faygolover.rpmedicine.client.render.DownedPose.restoreHidden(Minecraft.getInstance());
+            DownedPose.restoreHidden(Minecraft.getInstance());
             return;
         }
         if (e.phase != TickEvent.Phase.END) return;
@@ -85,11 +104,11 @@ public final class ClientEvents {
                 other.refreshDimensions();
             }
         }
-        faygolover.rpmedicine.client.render.DownedPose.tick(mc);
-        faygolover.rpmedicine.client.geo.GeoSounds.tick(mc);
+        DownedPose.tick(mc);
+        GeoSounds.tick(mc);
         // Без рук или без ног по лестнице не залезть — сползает вниз (замечание живого теста 26).
         if (p.onClimbable() && !p.getAbilities().flying
-                && !faygolover.rpmedicine.core.Limbs.canClimb(ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0))) {
+                && !Limbs.canClimb(ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0))) {
             var dm = p.getDeltaMovement();
             if (dm.y > -0.15) p.setDeltaMovement(dm.x, -0.15, dm.z);
         }
@@ -148,7 +167,7 @@ public final class ClientEvents {
             Network.sendToServer(new HoverRequestPacket(id));
             if (id < 0) {
                 ClientState.hoverTarget = -1;
-                ClientState.hoverLines = java.util.List.of();
+                ClientState.hoverLines = List.of();
             }
         }
     }
@@ -161,16 +180,16 @@ public final class ClientEvents {
         // На столе лежит человек и закрывает его собой (Ж16): ищем блок за ним, сквозь сущности.
         if (hr instanceof EntityHitResult) {
             var eye = mc.player.getEyePosition();
-            hr = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(mc.player.getLookAngle().scale(8)),
-                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+            hr = mc.level.clip(new ClipContext(eye, eye.add(mc.player.getLookAngle().scale(8)),
+                    ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
         }
-        if (!(hr instanceof net.minecraft.world.phys.BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) return;
+        if (!(hr instanceof BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) return;
         var pos = bhr.getBlockPos();
         var looked = mc.level.getBlockState(pos);
         // Операционный стол — сам себе монитор (третий этап).
         if (!HospitalBlocks.is(looked, HospitalFunction.MONITOR) && !HospitalBlocks.is(looked, HospitalFunction.OPERATING_TABLE)
                 && !HospitalBlocks.is(looked, HospitalFunction.RESTRAINT_TABLE)) return;
-        if (mc.player.getEyePosition().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 8) return;
+        if (mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > 8) return;
         ClientState.lookingAtMonitor = true;
         Network.sendToServer(new MonitorRequestPacket(pos));
     }
@@ -190,7 +209,7 @@ public final class ClientEvents {
         Entity best = null;
         double bestDist = Double.MAX_VALUE;
         for (Entity e : mc.level.getEntities(p, p.getBoundingBox().inflate(maxDist), x -> x instanceof Player || x instanceof BodyStubEntity)) {
-            net.minecraft.world.phys.AABB bed = bedBox(e);
+            AABB bed = bedBox(e);
             var hit = (bed != null ? bed : e.getBoundingBox().inflate(0.3)).clip(eye, end);
             if (hit.isPresent()) {
                 double d = hit.get().distanceToSqr(eye);
@@ -209,17 +228,17 @@ public final class ClientEvents {
      * этой рамке ищем сами — для панели, подсказок и ПКМ/ЛКМ ({@link #onClickInput}).
      */
     @Nullable
-    static net.minecraft.world.phys.AABB bedBox(Entity e) {
+    static AABB bedBox(Entity e) {
         if (!(e instanceof Player p)) return null;
         // На каталке игрок стоит у изголовья, тело лежит до ног — середина тела над серединой каталки.
-        boolean cart = p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying();
+        boolean cart = p.getVehicle() instanceof MedCartEntity c && c.lying();
         if (!cart && !BedPose.CLIENT_ON_BED.contains(p.getId())) return null;
         Entity mid = cart ? p.getVehicle() : p;
-        double a = Math.toRadians(cart ? mid.getYRot() : faygolover.rpmedicine.client.render.DownedPose.lyingYaw(p));
+        double a = Math.toRadians(cart ? mid.getYRot() : DownedPose.lyingYaw(p));
         double fx = Math.abs(Math.sin(a)), fz = Math.abs(Math.cos(a));
         double half = 0.95, side = 0.35;
         double ex = fx * half + fz * side, ez = fz * half + fx * side;
-        return new net.minecraft.world.phys.AABB(mid.getX() - ex, p.getY(), mid.getZ() - ez, mid.getX() + ex, p.getY() + 0.7, mid.getZ() + ez);
+        return new AABB(mid.getX() - ex, p.getY(), mid.getZ() - ez, mid.getX() + ex, p.getY() + 0.7, mid.getZ() + ez);
     }
 
     /**
@@ -227,14 +246,14 @@ public final class ClientEvents {
      * как ваниль решит, по чему кликнули: дальше обычный клик по сущности, как если бы попали в хитбокс.
      */
     @SubscribeEvent
-    public static void onClickInput(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+    public static void onClickInput(InputEvent.InteractionKeyMappingTriggered e) {
         if (!e.isUseItem() && !e.isAttack()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gameMode == null) return;
         // По каталке с лежачим: с предметом в руке или с Shift — это по пациенту (лечить, снять волоком);
         // пустой рукой — по самой каталке (взяться за ручки).
         if (mc.hitResult instanceof EntityHitResult ehr) {
-            if (!(ehr.getEntity() instanceof faygolover.rpmedicine.entity.MedCartEntity c) || !c.lying()
+            if (!(ehr.getEntity() instanceof MedCartEntity c) || !c.lying()
                     || !(c.getFirstPassenger() instanceof Player)
                     || mc.player.getMainHandItem().isEmpty() && !mc.player.isShiftKeyDown() && e.isUseItem()) return;
         }
@@ -245,11 +264,11 @@ public final class ClientEvents {
                 ? mc.hitResult.getLocation().distanceTo(eye) + 0.05 : reach;
         var end = eye.add(mc.player.getLookAngle().scale(reach));
         Player best = null;
-        net.minecraft.world.phys.Vec3 at = null;
+        Vec3 at = null;
         double bestDist = limit * limit;
         for (Player p : mc.level.players()) {
             if (p == mc.player) continue;
-            net.minecraft.world.phys.AABB box = bedBox(p);
+            AABB box = bedBox(p);
             if (box == null) continue;
             var hit = box.clip(eye, end);
             if (hit.isPresent() && hit.get().distanceToSqr(eye) <= bestDist) {
@@ -293,19 +312,19 @@ public final class ClientEvents {
     }
 
     /** Игроки на койке, для которых в {@link #onRenderPlayerPre} сдвинута матрица. */
-    private static final java.util.Set<Integer> BED_SHIFTED = new java.util.HashSet<>();
+    private static final Set<Integer> BED_SHIFTED = new HashSet<>();
 
     /**
      * На койке: поза сна ванили рисует тело от ног вдоль поворота тела. Поворот фиксируем (иначе тело
      * крутится вслед за взглядом), а тело сдвигаем так, чтобы его середина была над койкой.
      */
     @SubscribeEvent
-    public static void onRenderPlayerPre(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
-        faygolover.rpmedicine.client.render.MissingLimbs.onRenderPre(e);
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre e) {
+        MissingLimbs.onRenderPre(e);
         Player p = e.getEntity();
         Float yaw = BedPose.CLIENT_BED_YAW.get(p.getId());
         // Лежачего и лежащего на койке кладёт DownedPose (поза стоя); старый сдвиг для ванильной позы сна не нужен.
-        if (yaw == null || !p.hasPose(Pose.SLEEPING) || faygolover.rpmedicine.client.render.DownedPose.isDowned(p)) return;
+        if (yaw == null || !p.hasPose(Pose.SLEEPING) || DownedPose.isDowned(p)) return;
         p.yBodyRot = yaw;
         p.yBodyRotO = yaw;
         double a = Math.toRadians(yaw);
@@ -315,14 +334,14 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderPlayerPost(net.minecraftforge.client.event.RenderPlayerEvent.Post e) {
-        faygolover.rpmedicine.client.render.MissingLimbs.onRenderPost(e);
+    public static void onRenderPlayerPost(RenderPlayerEvent.Post e) {
+        MissingLimbs.onRenderPost(e);
         if (BED_SHIFTED.remove(e.getEntity().getId())) e.getPoseStack().popPose();
     }
 
     /** Лежачий ничего не держит в руках — руку не рисуем. */
     @SubscribeEvent
-    public static void onRenderHand(net.minecraftforge.client.event.RenderHandEvent e) {
+    public static void onRenderHand(RenderHandEvent e) {
         if (ClientState.self.isDown()) e.setCanceled(true);
     }
 
@@ -339,8 +358,8 @@ public final class ClientEvents {
         SelfView v = ClientState.self;
         if (Minecraft.getInstance().player == null) return;
         if (v.down == 3 && !(e.getNewScreen() instanceof ClinicalDeathScreen) && e.getNewScreen() != null
-                && !(e.getNewScreen() instanceof net.minecraft.client.gui.screens.PauseScreen)
-                && !(e.getNewScreen() instanceof net.minecraft.client.gui.screens.ConfirmScreen)) {
+                && !(e.getNewScreen() instanceof PauseScreen)
+                && !(e.getNewScreen() instanceof ConfirmScreen)) {
             e.setCanceled(true);
             return;
         }
@@ -372,7 +391,7 @@ public final class ClientEvents {
         if (muffle >= 1f || !(s instanceof SimpleSoundInstance)) return;
         s.resolve(Minecraft.getInstance().getSoundManager());
         e.setSound(new SimpleSoundInstance(s.getLocation(), s.getSource(), s.getVolume() * muffle, s.getPitch() * 0.9f,
-                net.minecraft.util.RandomSource.create(), s.isLooping(), s.getDelay(), s.getAttenuation(), s.getX(), s.getY(), s.getZ(), s.isRelative()));
+                RandomSource.create(), s.isLooping(), s.getDelay(), s.getAttenuation(), s.getX(), s.getY(), s.getZ(), s.isRelative()));
     }
 
     @SubscribeEvent
@@ -382,9 +401,9 @@ public final class ClientEvents {
 
     /** Личные настройки, нужные серверу (оставлять ли тело при выходе). */
     public static void sendPrefs() {
-        if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) return;
-        faygolover.rpmedicine.network.Network.sendToServer(new faygolover.rpmedicine.network.ClientPrefsPacket(
-                faygolover.rpmedicine.config.ClientConfig.LEAVE_BODY.get(), faygolover.rpmedicine.config.ClientConfig.NO_MINIGAMES.get()));
+        if (Minecraft.getInstance().getConnection() == null) return;
+        Network.sendToServer(new ClientPrefsPacket(
+                ClientConfig.LEAVE_BODY.get(), ClientConfig.NO_MINIGAMES.get()));
     }
 
     @SubscribeEvent
@@ -392,7 +411,7 @@ public final class ClientEvents {
         ClientState.reset();
         Rhythm.stop();
         PostEffects.reset();
-        faygolover.rpmedicine.client.render.DownedPose.reset();
+        DownedPose.reset();
         lastHoverTarget = -1;
         finishTarget = -1;
     }

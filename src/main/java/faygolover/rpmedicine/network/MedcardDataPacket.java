@@ -10,6 +10,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → клиент: медкарта целиком (открыть экран или обновить открытый). Карта едет JSON-ом. */
 public record MedcardDataPacket(Medcard card) {
@@ -49,7 +50,7 @@ public record MedcardDataPacket(Medcard card) {
     }
 
     public static void handle(MedcardDataPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onMedcard(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onMedcard(p)));
         ctx.get().setPacketHandled(true);
     }
 }

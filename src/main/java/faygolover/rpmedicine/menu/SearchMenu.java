@@ -16,6 +16,8 @@ import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 
 /**
  * Обыск лежачего (п. 5.2 ТЗ): весь его инвентарь, броня и слоты Curios. Индексы контейнера цели —
@@ -26,8 +28,8 @@ import java.util.function.Predicate;
  */
 public class SearchMenu extends AbstractContainerMenu {
     /** Слоты брони цели слева направо: голова, грудь, ноги, ступни. */
-    private static final net.minecraft.world.entity.EquipmentSlot[] ARMOR = {net.minecraft.world.entity.EquipmentSlot.HEAD,
-            net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD,
+            EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public static final int TARGET_SIZE = 41;
 
     private final Container target;
@@ -71,11 +73,11 @@ public class SearchMenu extends AbstractContainerMenu {
         int y = 18;
         // Броня (голова…ступни) и вторая рука.
         for (int i = 0; i < 4; i++) {
-            net.minecraft.world.entity.EquipmentSlot es = ARMOR[i];
+            EquipmentSlot es = ARMOR[i];
             addSlot(new TargetSlot(target, 39 - i, 8 + i * 18, y) {
                 @Override
-                public boolean mayPlace(net.minecraft.world.item.ItemStack st) {
-                    return super.mayPlace(st) && net.minecraft.world.entity.Mob.getEquipmentSlotForItem(st) == es;
+                public boolean mayPlace(ItemStack st) {
+                    return super.mayPlace(st) && Mob.getEquipmentSlotForItem(st) == es;
                 }
 
                 @Override

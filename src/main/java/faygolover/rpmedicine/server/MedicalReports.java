@@ -14,6 +14,15 @@ import net.minecraft.world.entity.player.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import faygolover.rpcore.api.StatusLines;
+import faygolover.rpmedicine.core.Metabolism;
+import faygolover.rpmedicine.core.Nutrition;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.core.Organs;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.core.Substance;
+import faygolover.rpmedicine.core.Substances;
+import net.minecraft.network.chat.contents.LiteralContents;
 
 /**
  * Состояние цифрами — для ГМа: команда {@code inspect} и ГМ-сканер. Кратко — только отклонения от
@@ -35,7 +44,7 @@ public final class MedicalReports {
     public static List<Component> vertical(LivingEntity target) {
         List<Component> out = new ArrayList<>();
         for (Component line : report(target, true)) {
-            String icon = line.getContents() instanceof net.minecraft.network.chat.contents.LiteralContents lc ? lc.text() : "";
+            String icon = line.getContents() instanceof LiteralContents lc ? lc.text() : "";
             List<Component> sib = line.getSiblings();
             boolean rowLike = icon.length() <= 2 && !icon.isBlank() && sib.size() >= 3
                     && " ".equals(sib.get(0).getString());
@@ -180,29 +189,29 @@ public final class MedicalReports {
         if (all || m.sepsis > 0) x.add("сепсис", f("%.0f%%", m.sepsis), high(m.sepsis, 0, 20, 50));
         if (m.transfusionReactionSeconds > 0) x.add("РЕАКЦИЯ на кровь", f("%.0f с", m.transfusionReactionSeconds), CRIT);
         if (m.spoiledBloodSeconds > 0) x.add("испорченная кровь", f("%.0f с", m.spoiledBloodSeconds), BAD);
-        if (all || Math.abs(m.bloodSugar - faygolover.rpmedicine.core.Metabolism.NORMAL_SUGAR) > 0.5)
+        if (all || Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.5)
             x.add("сахар", f("%.1f", m.bloodSugar), m.bloodSugar < 3.5 || m.bloodSugar > 15 ? BAD : m.bloodSugar > 9 ? MILD : OK);
-        for (faygolover.rpmedicine.core.Organ g : faygolover.rpmedicine.core.Organ.VALUES)
+        for (Organ g : Organ.VALUES)
             if ((m.organRejection & g.bit()) != 0) x.add("отторжение", g.id, BAD);
         if (all || m.restrained) x.add("фиксация", m.restrained ? "да" : "нет", m.restrained ? MILD : OK);
-        if (all || faygolover.rpmedicine.core.Nutrition.anyLow(m, s))
+        if (all || Nutrition.anyLow(m, s))
             x.add("питание", m.nutritionKnown ? f("Б %.0f Ж %.0f У %.0f В %.0f", m.nutrients[0], m.nutrients[1], m.nutrients[2], m.nutrients[3]) : "нет RP Culinary",
-                    faygolover.rpmedicine.core.Nutrition.anyLow(m, s) ? BAD : faygolover.rpmedicine.core.Nutrition.balanced(m, s) ? OK : MILD);
+                    Nutrition.anyLow(m, s) ? BAD : Nutrition.balanced(m, s) ? OK : MILD);
         if (all || m.intoxication > 0) x.add("опьянение", f("%.0f", m.intoxication), high(m.intoxication, 20, 50, 80));
         if (m.seizureSeconds > 0) x.add("СУДОРОГИ", f("%.0f с", m.seizureSeconds), CRIT);
-        for (faygolover.rpmedicine.core.Substance sub : faygolover.rpmedicine.core.Substance.VALUES) {
+        for (Substance sub : Substance.VALUES) {
             double tol = m.tolerance[sub.ordinal()];
-            boolean dep = faygolover.rpmedicine.core.Substances.dependent(m, sub);
+            boolean dep = Substances.dependent(m, sub);
             boolean perk = (m.substancePerk & sub.bit()) != 0, trace = (m.substanceTrace & sub.bit()) != 0;
             if (tol <= 0 && !dep && !trace) continue;
-            boolean wd = faygolover.rpmedicine.core.Substances.withdrawal(m, sub, s);
-            boolean crave = faygolover.rpmedicine.core.Substances.craving(m, sub, s);
+            boolean wd = Substances.withdrawal(m, sub, s);
+            boolean crave = Substances.craving(m, sub, s);
             x.add(sub.id, f("толер. %.0f%%%s%s, %.1f RP-ч без%s", tol, dep ? ", зависим." : "", wd ? ", ЛОМКА" : crave ? ", тяга" : "",
                             m.sinceDose[sub.ordinal()] / 3600, perk ? ", перк" : trace ? ", след" : ""),
                     wd ? BAD : dep ? MOD : MILD);
         }
-        if (faygolover.rpmedicine.core.Organs.worst(m) > 0) {
-            for (faygolover.rpmedicine.core.Organ g : faygolover.rpmedicine.core.Organ.VALUES) {
+        if (Organs.worst(m) > 0) {
+            for (Organ g : Organ.VALUES) {
                 if (!m.hasOrgan(g)) x.add(g.id, "ИЗЪЯТ", CRIT);
                 else if (m.organ(g) > 0) x.add(g.id, f("%.0f%%", m.organ(g)), high(m.organ(g), 10, 40, 70));
             }
@@ -248,17 +257,17 @@ public final class MedicalReports {
                     .withStyle(ps.tourniquetSeconds >= 900 ? BAD : ChatFormatting.AQUA));
             if (ps.ischemia > 0) c.append(Component.literal(f(" │ ишемия %.0f", ps.ischemia)).withStyle(BAD));
             if (ps.occlusive) c.append(Component.literal(" │ наклейка").withStyle(ChatFormatting.AQUA));
-            if (ps.surgery != faygolover.rpmedicine.core.BodyPartState.SurgeryStage.NONE)
+            if (ps.surgery != BodyPartState.SurgeryStage.NONE)
                 c.append(Component.literal(f(" │ операция: %s %.0f мин, загрязнение ×%.2f", ps.surgery, ps.surgeryOpenSeconds / 60, ps.surgeryContamination)).withStyle(MOD));
             if (ps.fixated) c.append(Component.literal(" │ остеосинтез").withStyle(ChatFormatting.AQUA));
             if (ps.necrosis > 0) c.append(Component.literal(f(" │ некроз %.0f%%", ps.necrosis)).withStyle(ps.necrosis >= s.necrosisIrreversible ? CRIT : BAD));
             if (ps.missing) c.append(Component.literal(" │ НЕТ ЧАСТИ").withStyle(CRIT));
-            if (ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE)
+            if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
                 c.append(Component.literal(" │ протез " + ps.prosthesis).withStyle(ChatFormatting.AQUA));
             if (ps.localAnesthesiaSeconds > 0) c.append(Component.literal(f(" │ анестезия %.0f с", ps.localAnesthesiaSeconds)).withStyle(ChatFormatting.AQUA));
             // Следы травм (П11): цифры, максимум части, счётчики.
             if (ps.hasHistory()) {
-                int lv = faygolover.rpmedicine.core.Scars.level(ps, s);
+                int lv = Scars.level(ps, s);
                 c.append(Component.literal(f(" │ следы %.0f (макс %.0f)", ps.trauma, ps.maxIntegrity())
                         + (ps.scars > 0 ? " шрамов " + ps.scars : "") + (ps.fracturesHealed > 0 ? " переломов " + ps.fracturesHealed : "")
                         + (ps.dislocations > 0 ? " вывихов " + ps.dislocations : "")).withStyle(lv == 2 ? BAD : lv == 1 ? MOD : ChatFormatting.GRAY));
@@ -266,8 +275,8 @@ public final class MedicalReports {
             out.add(c);
         }
         // Другие моды семейства (RP Needs: сон) — для ГМа, с цифрами.
-        if (target instanceof net.minecraft.world.entity.player.Player tp) {
-            for (var l : faygolover.rpcore.api.StatusLines.collect(tp, faygolover.rpcore.api.StatusLines.Viewer.GM)) {
+        if (target instanceof Player tp) {
+            for (var l : StatusLines.collect(tp, StatusLines.Viewer.GM)) {
                 Object[] args = new Object[l.args().length];
                 for (int i = 0; i < args.length; i++) args[i] = l.args()[i];
                 out.add(Component.literal("☾ ").withStyle(ChatFormatting.DARK_AQUA).append(Component.translatable(l.key(), args).withStyle(ChatFormatting.GRAY)));

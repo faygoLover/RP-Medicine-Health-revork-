@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.particles.ParticleTypes;
 
 /**
  * Растворы хлоргексидина (замечание 09.10, И9), кроме 0,05 % для ран — он остаётся антисептиком лечения:
@@ -54,7 +55,7 @@ public class ChlorhexidineItem extends MedicalItem {
         player.displayClientMessage(Component.translatable(key, target.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.6f, 1.4f);
         if (level instanceof ServerLevel sl)
-            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, target.getX(), target.getY() + (kind == Kind.HANDS ? 1.0 : 1.2),
+            sl.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY() + (kind == Kind.HANDS ? 1.0 : 1.2),
                     target.getZ(), 8, 0.2, 0.1, 0.2, 0.05);
         if (!player.getAbilities().instabuild) st.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
     }

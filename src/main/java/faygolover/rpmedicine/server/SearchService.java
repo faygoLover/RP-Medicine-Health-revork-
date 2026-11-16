@@ -16,6 +16,8 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.network.NetworkHooks;
 
 import java.util.function.Predicate;
+import faygolover.rpcore.api.RpCoreAPI;
+import net.minecraft.world.Container;
 
 /**
  * Обыск лежачего (п. 5.2 ТЗ): прогресс-бар (по умолчанию 10 с), прерывается; затем открывается
@@ -61,7 +63,7 @@ public final class SearchService {
 
     static void open(ServerPlayer actor, LivingEntity target) {
         IItemHandlerModifiable curios = null;
-        net.minecraft.world.Container container;
+        Container container;
         long hidden;
         if (target instanceof ServerPlayer tp) {
             container = tp.getInventory();
@@ -88,10 +90,10 @@ public final class SearchService {
     }
 
     /** Ячейки инвентаря, которых у игрока нет (RP Inventory через Core): бит на индекс 0–40. */
-    public static long hiddenSlots(net.minecraft.world.entity.player.Player p) {
+    public static long hiddenSlots(Player p) {
         long mask = 0;
         for (int i = 0; i < SearchMenu.TARGET_SIZE; i++) {
-            if (!faygolover.rpcore.api.RpCoreAPI.slotOpen(p, i)) mask |= 1L << i;
+            if (!RpCoreAPI.slotOpen(p, i)) mask |= 1L << i;
         }
         return mask;
     }

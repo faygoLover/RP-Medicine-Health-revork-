@@ -15,6 +15,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import faygolover.rpmedicine.registry.ModItems;
+import java.util.List;
 
 /**
  * Рисует предмет 3D-моделью из {@link GeoLibrary}. В руке у того, кто лечит, проигрывается анимация
@@ -56,7 +58,7 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
             clip = e.clip(e.idle());
             if (clip != null && clip.length > 0) t = (System.currentTimeMillis() % 100000L) / 1000f % clip.length;
         }
-        extraHide = firstPerson ? java.util.List.of() : e.hideStatic();
+        extraHide = firstPerson ? List.of() : e.hideStatic();
         pose.pushPose();
         GeoModel m = e.model();
         if (e.fit()) {
@@ -74,9 +76,9 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
         // Шприц-ручка: окошко заполнено ровно по оставшимся дозам (замечание 09.10, М6: раньше — ступенями по целой дозе,
         // и после 0,1 дозы уровень прыгал на четверть).
         fill = -1;
-        if (faygolover.rpmedicine.registry.ModItems.isPen(stack)) {
-            fill = (float) Math.max(0, Math.min(1, faygolover.rpmedicine.registry.ModItems.remainingDoses(stack) / 4.0));
-        } else if (stack.is(faygolover.rpmedicine.registry.ModItems.USED_PEN.get())) {
+        if (ModItems.isPen(stack)) {
+            fill = (float) Math.max(0, Math.min(1, ModItems.remainingDoses(stack) / 4.0));
+        } else if (stack.is(ModItems.USED_PEN.get())) {
             fill = 0;
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(e.texture()));
@@ -87,7 +89,7 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** Нарисовать модель целиком (блоки госпиталя): начало координат — центр низа блока. */
     public static void renderModel(GeoLibrary.Entry e, @Nullable GeoAnim.Clip clip, float t, PoseStack pose, VertexConsumer vc, int light, int overlay) {
         fill = -1;
-        extraHide = java.util.List.of();
+        extraHide = List.of();
         for (GeoModel.Bone bone : e.model().roots) renderBone(bone, e, clip, t, pose, vc, light, overlay);
     }
 
@@ -111,7 +113,7 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     /** Кости, скрытые в этом виде (hide_static — всё, кроме 1-го лица). */
-    private static java.util.List<String> extraHide = java.util.List.of();
+    private static List<String> extraHide = List.of();
 
     /** Заполнение ручки 0–1 для текущего предмета (-1 — не ручка). */
     private static float fill = -1;
@@ -171,7 +173,7 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
         return Math.abs(v) < 1e-4f ? 1e-4f : v;
     }
 
-    private static void quads(java.util.List<GeoModel.Quad> qs, PoseStack pose, VertexConsumer vc, int light, int overlay) {
+    private static void quads(List<GeoModel.Quad> qs, PoseStack pose, VertexConsumer vc, int light, int overlay) {
         if (qs.isEmpty()) return;
         Matrix4f mat = pose.last().pose();
         Matrix3f nor = pose.last().normal();

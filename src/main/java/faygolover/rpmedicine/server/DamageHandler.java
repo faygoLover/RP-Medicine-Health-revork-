@@ -30,6 +30,15 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.SplittableRandom;
+import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.stats.StatsService;
+import java.util.Set;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Перехват урона (п. 2, 4.6 ТЗ): ванильное здоровье игрока всегда полное, урон превращается в
@@ -42,9 +51,9 @@ public final class DamageHandler {
     private static final SplittableRandom RANDOM = new SplittableRandom();
 
     /** Метка типов урона, которые убивают по-настоящему (разрыв Воронки в Zone Artifacts), если так в конфиге. */
-    public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> TRUE_DEATH =
-            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
-                    new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "true_death"));
+    public static final TagKey<DamageType> TRUE_DEATH =
+            TagKey.create(Registries.DAMAGE_TYPE,
+                    new ResourceLocation(RpMedicine.MODID, "true_death"));
 
     /** Урон, который должен убивать по-настоящему: /kill, пустота, наши типы смерти, метка true_death (если включено). */
     public static boolean isTrueDeath(DamageSource src) {
@@ -61,7 +70,7 @@ public final class DamageHandler {
      */
     public static void onAttack(LivingAttackEvent event) {
         LivingEntity e = event.getEntity();
-        if (e.level().isClientSide || !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) return;
+        if (e.level().isClientSide || !event.getSource().is(DamageTypes.IN_WALL)) return;
         if (Medical.isPatient(e) && Medical.placedByOthers(e)) event.setCanceled(true);
     }
 
@@ -75,7 +84,7 @@ public final class DamageHandler {
         DamageSource src = event.getSource();
         // Пустота — смерть сразу: здоровье пациента каждый тик доливается до полного, и урон пустоты
         // без этого не убивал (замечание живого теста 8). Так же — разрыв Воронки, если в конфиге включено anomaly_true_death.
-        if (src.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD) || isAnomalyTrueDeath(src)) {
+        if (src.is(DamageTypes.FELL_OUT_OF_WORLD) || isAnomalyTrueDeath(src)) {
             event.setAmount(Math.max(event.getAmount(), target.getMaxHealth() * 10));
             return;
         }
@@ -86,7 +95,7 @@ public final class DamageHandler {
         float amount = event.getAmount();
         event.setCanceled(true);
         if (amount <= 0) return;
-        if (target instanceof net.minecraft.server.level.ServerPlayer tp && src.getEntity() instanceof net.minecraft.server.level.ServerPlayer by && by != tp) {
+        if (target instanceof ServerPlayer tp && src.getEntity() instanceof ServerPlayer by && by != tp) {
             var hit = Medical.data(tp);
             if (hit != null) {
                 hit.lastHitBy = by.getUUID();
@@ -107,7 +116,7 @@ public final class DamageHandler {
         }
 
         // Запас поглощения (золотое яблоко) принимает часть урона до травм.
-        if (target.getAbsorptionAmount() > 0 && !src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_EFFECTS)) {
+        if (target.getAbsorptionAmount() > 0 && !src.is(DamageTypeTags.BYPASSES_EFFECTS)) {
             float absorbed = Math.min(target.getAbsorptionAmount(), amount);
             target.setAbsorptionAmount(target.getAbsorptionAmount() - absorbed);
             amount -= absorbed;
@@ -120,7 +129,7 @@ public final class DamageHandler {
         BodyPart part = null;
         double side = 0;
         double reach = -1;
-        java.util.Set<BodyPart> exposed = null;
+        Set<BodyPart> exposed = null;
         switch (prof.location) {
             case HIT_POINT -> {
                 part = HitResolver.locate(target, src, target.getRandom());
@@ -132,12 +141,12 @@ public final class DamageHandler {
             }
             case FOCUS -> {
                 // Первая часть — по точке удара, если источник её знает (Тесла).
-                net.minecraft.world.phys.Vec3 p = HitResolver.hitPoint(target, src);
+                Vec3 p = HitResolver.hitPoint(target, src);
                 if (p != null) part = HitResolver.locate(target, p);
                 amount = armorGeneric(target, src, amount);
             }
             case BOTTOM_UP, EXTREMITIES -> {
-                net.minecraft.world.phys.Vec3 from = src.getSourcePosition();
+                Vec3 from = src.getSourcePosition();
                 if (prof.spreadFromSource && from != null && prof.location == InjuryProfile.Location.BOTTOM_UP) {
                     // Струя из земли: докуда достаёт — по её верху над ступнями.
                     reach = Math.max(0, Math.min(1, (from.y - target.getY()) / Math.max(0.1, target.getBbHeight())));
@@ -183,7 +192,7 @@ public final class DamageHandler {
             if (target instanceof ServerPlayer sp) Feedback.onInjury(sp, rep);
             MedcardHooks.injury(target, rep, part, killer, prof.wound);
             for (BodyPart a : rep.amputated) LimbDrops.drop(target, a);
-            faygolover.rpmedicine.stats.StatsService.injury(target, prof.id, part, killer, rep.totalSeverity);
+            StatsService.injury(target, prof.id, part, killer, rep.totalSeverity);
         }
         Medical.changed(target);
         interrupt(target);

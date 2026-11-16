@@ -1,6 +1,13 @@
 package faygolover.rpmedicine.core;
 
 import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Полное медицинское состояние человека: части тела и физиология. Хранится на сервере у игрока
@@ -220,13 +227,13 @@ public final class MedicalState {
     /** Опиаты из датапака (трамадол и т.п.): сколько ещё действуют — для налоксона и угнетения дыхания с седацией. */
     public double opioidSeconds;
     /** Дозы препаратов в окне: id препарата → сколько секунд в сети осталось каждой дозе до выхода из окна. */
-    public final java.util.Map<String, java.util.List<Double>> doses = new java.util.HashMap<>();
+    public final Map<String, List<Double>> doses = new HashMap<>();
     /** Действующие эффекты лекарств из датапака. */
-    public final java.util.EnumMap<DrugEffect, DrugEffect.Active> effects = new java.util.EnumMap<>(DrugEffect.class);
+    public final EnumMap<DrugEffect, DrugEffect.Active> effects = new EnumMap<>(DrugEffect.class);
     /** Препараты в крови (решения, п. 1.16). */
-    public final java.util.LinkedHashMap<String, DrugLevels.Level> drugLevels = new java.util.LinkedHashMap<>();
+    public final LinkedHashMap<String, DrugLevels.Level> drugLevels = new LinkedHashMap<>();
     /** Эффекты от препаратов в крови — пересчитываются каждый шаг. */
-    public final java.util.EnumMap<DrugEffect, Double> pkEffects = new java.util.EnumMap<>(DrugEffect.class);
+    public final EnumMap<DrugEffect, Double> pkEffects = new EnumMap<>(DrugEffect.class);
     /** Непрерывный урон одного правила (Жарка, Иней): какое правило, когда начался и когда был последний удар, секунды. Не сохраняется. */
     public String exposureRule;
     public double exposureStart;
@@ -316,7 +323,7 @@ public final class MedicalState {
         asthmaAttackSeconds = 0;
         inhalerSeconds = 0;
         panicSeconds = 0;
-        java.util.Arrays.fill(cond, 0);
+        Arrays.fill(cond, 0);
         hematuriaSeconds = 0;
         consciousness = 100;
         brain = 100;
@@ -349,12 +356,12 @@ public final class MedicalState {
         spinVomitIn = 0;
         spinVomitCooldown = 0;
         deafSeconds = 0;
-        java.util.Arrays.fill(organs, 0);
+        Arrays.fill(organs, 0);
         organsMissing = 0;
         organRejection = 0;
         bloodSugar = Metabolism.NORMAL_SUGAR;
-        java.util.Arrays.fill(tolerance, 0);
-        java.util.Arrays.fill(sinceDose, 0);
+        Arrays.fill(tolerance, 0);
+        Arrays.fill(sinceDose, 0);
         dependence = 0;
         substancePerk = 0;
         substanceTrace = 0;
@@ -364,7 +371,7 @@ public final class MedicalState {
         cyanideSeconds = -1;
         neckTourniquet = BodyPartState.Tourniquet.NONE;
         neckTourniquetSeconds = 0;
-        java.util.Arrays.fill(nutrients, 60);
+        Arrays.fill(nutrients, 60);
         faintSeconds = 0;
         concussionRecent = 0;
         acheSeconds = 0;
@@ -561,7 +568,7 @@ public final class MedicalState {
         thirst = o.thirst;
         pendingFoodHours = o.pendingFoodHours;
         doses.clear();
-        for (var e : o.doses.entrySet()) doses.put(e.getKey(), new java.util.ArrayList<>(e.getValue()));
+        for (var e : o.doses.entrySet()) doses.put(e.getKey(), new ArrayList<>(e.getValue()));
         effects.clear();
         for (var e : o.effects.entrySet()) effects.put(e.getKey(), e.getValue().copy());
         drugLevels.clear();

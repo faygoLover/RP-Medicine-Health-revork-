@@ -12,6 +12,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.SplittableRandom;
 import java.util.function.DoubleFunction;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.integration.CoreCompat;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 
 /**
  * Мини-игры (ТЗ второго этапа, п. 9): вне боя действие открывает мини-игру у медика, в бою — прогресс-бар.
@@ -54,13 +58,13 @@ public final class MinigameService {
      * лечение: с качеством — сразу, при отказе — прогресс-бар.
      */
     public static void start(ServerPlayer actor, LivingEntity target, Minigames.Type type, int level, int minLevel, String itemKey,
-                             DoubleFunction<ActionManager.TimedAction> next, java.util.function.Supplier<String> checkContinue) {
+                             DoubleFunction<ActionManager.TimedAction> next, Supplier<String> checkContinue) {
         start(actor, target, type, level, minLevel, itemKey, Minigames.Scene.NONE, next, checkContinue);
     }
 
     /** То же со сценой операции. */
     public static void start(ServerPlayer actor, LivingEntity target, Minigames.Type type, int level, int minLevel, String itemKey,
-                             Minigames.Scene scene, DoubleFunction<ActionManager.TimedAction> next, java.util.function.Supplier<String> checkContinue) {
+                             Minigames.Scene scene, DoubleFunction<ActionManager.TimedAction> next, Supplier<String> checkContinue) {
         int session = ++nextSession;
         float ease = (float) Minigames.ease(level, minLevel);
         // Медик максимального уровня не дрожит; паника гемофоба трясёт руки и ему.
@@ -69,11 +73,11 @@ public final class MinigameService {
             ease *= (float) MedicalSettings.get().hemophobiaMinigameEase;
             steady *= (float) MedicalSettings.get().hemophobiaMinigameEase;
         }
-        ease *= (float) faygolover.rpmedicine.integration.CoreCompat.minigameEase(actor, MedicalSettings.get());
-        steady *= (float) faygolover.rpmedicine.integration.CoreCompat.steadiness(actor, MedicalSettings.get());
+        ease *= (float) CoreCompat.minigameEase(actor, MedicalSettings.get());
+        steady *= (float) CoreCompat.steadiness(actor, MedicalSettings.get());
         // Рабочая рука со следами травм дрожит (П11).
         var ms = Medical.state(actor);
-        if (ms != null) steady *= (float) faygolover.rpmedicine.core.Scars.steadiness(ms, Medical.traits(actor).workingArm(), MedicalSettings.get());
+        if (ms != null) steady *= (float) Scars.steadiness(ms, Medical.traits(actor).workingArm(), MedicalSettings.get());
         ActionManager.start(new MinigameAction(actor, target, type, session, next, checkContinue));
         Network.send(actor, new MinigameStartPacket(session, type, RANDOM.nextLong(), ease, steady, MedicalSettings.get().minigameRefuseAllowed, itemKey, scene));
     }
@@ -108,10 +112,10 @@ public final class MinigameService {
         final Minigames.Type type;
         final int session;
         final DoubleFunction<ActionManager.TimedAction> next;
-        final java.util.function.Supplier<String> checkContinue;
+        final Supplier<String> checkContinue;
 
         MinigameAction(ServerPlayer actor, LivingEntity target, Minigames.Type type, int session, DoubleFunction<ActionManager.TimedAction> next,
-                       java.util.function.Supplier<String> checkContinue) {
+                       Supplier<String> checkContinue) {
             super(actor, TIMEOUT_TICKS);
             this.target = target;
             this.type = type;
@@ -134,7 +138,7 @@ public final class MinigameService {
 
         @Override
         public void complete() {
-            actor.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.action.minigame_timeout"), true);
+            actor.displayClientMessage(Component.translatable("rpmedicine.action.minigame_timeout"), true);
         }
     }
 }

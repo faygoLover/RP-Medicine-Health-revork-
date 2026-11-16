@@ -17,6 +17,11 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import faygolover.rpcore.api.event.RpCharacterWipeEvent;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.server.Medical;
+import java.util.TreeMap;
+import net.minecraftforge.common.MinecraftForge;
 
 /**
  * Тело → инвентарь (источник поправок для RP Inventory, {@link CoreInventory}): что закрывается и замораживается.
@@ -31,7 +36,7 @@ public final class InventoryGameTests {
     static final class Recorder implements InventoryModifier.Changes {
         final Map<Part, Integer> limits = new EnumMap<>(Part.class);
         final Set<Part> frozen = EnumSet.noneOf(Part.class);
-        final Map<String, Integer> curios = new java.util.TreeMap<>();
+        final Map<String, Integer> curios = new TreeMap<>();
 
         @Override
         public void add(Part part, int amount) {}
@@ -114,7 +119,7 @@ public final class InventoryGameTests {
         check(h, r.frozen.contains(Part.OFFHAND) && !r.frozen.contains(Part.HOTBAR), "перелом левой руки: " + r.frozen);
         check(h, r.limits.isEmpty(), "перелом снял ячейки: " + r.limits);
 
-        var d = faygolover.rpmedicine.server.Medical.data(p);
+        var d = Medical.data(p);
         d.lastMods.armsDisabled = true;
         r = record(p);
         check(h, r.frozen.contains(Part.HOTBAR) && r.frozen.contains(Part.OFFHAND), "руки не работают: " + r.frozen);
@@ -130,13 +135,13 @@ public final class InventoryGameTests {
     @GameTest(template = MedicalGameTests.T)
     public static void characterWipeResetsBody(GameTestHelper h) {
         var p = MedicalGameTests.player(h, 2.5, 2.5);
-        var m = faygolover.rpmedicine.server.Medical.state(p);
+        var m = Medical.state(p);
         m.weightKg = 123;
         m.dependence = 1;
         m.intoxication = 50;
         m.stimulantSeconds = 100;
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.RpCharacterWipeEvent(p));
-        var s = faygolover.rpmedicine.core.MedicalSettings.get();
+        MinecraftForge.EVENT_BUS.post(new RpCharacterWipeEvent(p));
+        var s = MedicalSettings.get();
         h.assertTrue(m.weightKg == s.defaultWeightKg, "вес обычный: " + m.weightKg);
         h.assertTrue(m.dependence == 0 && m.intoxication == 0 && m.stimulantSeconds == 0, "зависимости и вещества сброшены");
         MedicalGameTests.remove(h, p);

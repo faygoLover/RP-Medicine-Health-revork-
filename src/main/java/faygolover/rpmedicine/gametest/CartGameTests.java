@@ -23,6 +23,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import faygolover.rpmedicine.server.DamageHandler;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 import static faygolover.rpmedicine.gametest.MedicalGameTests.T;
 import static faygolover.rpmedicine.gametest.MedicalGameTests.noDeath;
@@ -145,8 +147,8 @@ public final class CartGameTests {
         h.assertTrue(p.getVehicle() == c, "лёг");
         h.assertTrue(p.getBbHeight() < 1f && p.getEyeHeight() < 0.5f, "хитбокс лежачего, а не в рост: " + p.getBbHeight());
         // Через само событие: у свежего игрока теста и так неуязвимость после появления.
-        var attack = new net.minecraftforge.event.entity.living.LivingAttackEvent(p, p.damageSources().inWall(), 1f);
-        faygolover.rpmedicine.server.DamageHandler.onAttack(attack);
+        var attack = new LivingAttackEvent(p, p.damageSources().inWall(), 1f);
+        DamageHandler.onAttack(attack);
         h.assertTrue(attack.isCanceled(), "удара «в стене» нет");
         h.assertTrue(c.grab(pusher, false), "взялся за ручки");
         h.runAfterDelay(2, () -> {

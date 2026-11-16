@@ -21,6 +21,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.RpIds;
+import faygolover.rpcore.api.StatusLines;
+import faygolover.rpmedicine.config.ServerConfig;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.hospital.HospitalService;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Осмотр (п. 7 ТЗ): панель себя или другого и краткая сводка при наведении. Сервер решает, что
@@ -53,7 +61,7 @@ public final class ExamService {
     public static double overall(MedicalState m, MedicalSettings s) {
         double sum = 0, weight = 0;
         for (BodyPartState ps : m.parts) {
-            double w = ps.part == faygolover.rpmedicine.core.BodyPart.HEAD || ps.part == faygolover.rpmedicine.core.BodyPart.CHEST ? 2 : 1;
+            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
             sum += ps.integrity() * w;
             weight += w;
         }
@@ -64,7 +72,7 @@ public final class ExamService {
     public static double overallMax(MedicalState m, MedicalSettings s) {
         double sum = 0, weight = 0;
         for (BodyPartState ps : m.parts) {
-            double w = ps.part == faygolover.rpmedicine.core.BodyPart.HEAD || ps.part == faygolover.rpmedicine.core.BodyPart.CHEST ? 2 : 1;
+            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
             sum += (ps.missing ? 100 : ps.maxIntegrity()) * w;
             weight += w;
         }
@@ -76,7 +84,7 @@ public final class ExamService {
             PANELS.remove(viewer.getUUID());
             return;
         }
-        LivingEntity target = resolve(viewer, targetId, faygolover.rpmedicine.config.ServerConfig.CLOSE_DISTANCE.get() + 0.3);
+        LivingEntity target = resolve(viewer, targetId, ServerConfig.CLOSE_DISTANCE.get() + 0.3);
         if (target == null) return;
         Sub sub = new Sub();
         sub.targetId = target == viewer ? -1 : target.getId();
@@ -103,20 +111,20 @@ public final class ExamService {
         int level = Medical.medicineLevel(viewer);
         Examination.View view = Examination.examine(m, level, self, s);
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
-        if (target instanceof net.minecraft.world.entity.player.Player tp) {
+        if (target instanceof Player tp) {
             // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
-            var extra = faygolover.rpcore.api.StatusLines.collect(tp, self ? faygolover.rpcore.api.StatusLines.Viewer.SELF
-                    : faygolover.rpcore.api.StatusLines.Viewer.OTHER, self ? Math.min(level, s.selfViewMaxLevel) : level);
+            var extra = StatusLines.collect(tp, self ? StatusLines.Viewer.SELF
+                    : StatusLines.Viewer.OTHER, self ? Math.min(level, s.selfViewMaxLevel) : level);
             if (!extra.isEmpty()) {
-                java.util.List<Examination.Line> general = new java.util.ArrayList<>(view.general());
+                List<Examination.Line> general = new ArrayList<>(view.general());
                 for (var l : extra) general.add(new Examination.Line("@" + l.key(), l.args()));
                 view = new Examination.View(view.parts(), general, view.level());
             }
             // Диетолог (RP Perks) по тем же жалобам понимает, чего у пациента мало или много.
-            if (!self && faygolover.rpcore.api.RpCoreAPI.hasTrait(viewer, faygolover.rpcore.api.RpIds.DIETITIAN)) {
-                java.util.List<Examination.Line> diet = Examination.dietitian(m, s);
+            if (!self && RpCoreAPI.hasTrait(viewer, RpIds.DIETITIAN)) {
+                List<Examination.Line> diet = Examination.dietitian(m, s);
                 if (!diet.isEmpty()) {
-                    java.util.List<Examination.Line> general = new java.util.ArrayList<>(view.general());
+                    List<Examination.Line> general = new ArrayList<>(view.general());
                     general.addAll(diet);
                     view = new Examination.View(view.parts(), general, view.level());
                 }
@@ -131,7 +139,7 @@ public final class ExamService {
             if (ps.occlusive) b |= 8;
             // Вправить вывих (второй этап): кнопка — тем, кто умеет (уровень 2+).
             if (ps.dislocated && level >= 2) b |= 16;
-            if (ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE) b |= 32;
+            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) b |= 32;
             removable[ps.part.ordinal()] = (byte) b;
         }
         // Заглушка — всегда лежачее тело (её можно обыскать, даже если обморок прошёл).
@@ -145,8 +153,8 @@ public final class ExamService {
             double integ = ps.integrity();
             bars[ps.part.ordinal()] = (byte) (Math.round(integ / 5.0) * 5);
             maxBars[ps.part.ordinal()] = (byte) Math.min(100, Math.max(bars[ps.part.ordinal()], Math.round(ps.maxIntegrity())));
-            scarMarks[ps.part.ordinal()] = (byte) faygolover.rpmedicine.core.Scars.mark(ps, s);
-            double w = ps.part == faygolover.rpmedicine.core.BodyPart.HEAD || ps.part == faygolover.rpmedicine.core.BodyPart.CHEST ? 2 : 1;
+            scarMarks[ps.part.ordinal()] = (byte) Scars.mark(ps, s);
+            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
             sum += integ * w;
             weight += w;
         }
@@ -162,7 +170,7 @@ public final class ExamService {
         if (m.intubated) gen |= 1;
         if (m.airway) gen |= 2;
         // Стол с фиксацией: 4 — можно зафиксировать, 8 — зафиксирован.
-        if (!self && faygolover.rpmedicine.hospital.HospitalService.onRestraintTable(target)) gen |= 4;
+        if (!self && HospitalService.onRestraintTable(target)) gen |= 4;
         if (m.restrained) gen |= 8;
         return new ExamResultPacket(self ? -1 : target.getId(), self, target.getDisplayName(), view, removable, down,
                 bars, (byte) Math.round(overall), numbers, kd, gen,
@@ -241,7 +249,7 @@ public final class ExamService {
             }
             Sub sub = e.getValue();
             if (panel) {
-                LivingEntity target = resolve(viewer, sub.targetId, faygolover.rpmedicine.config.ServerConfig.CLOSE_DISTANCE.get() + 0.5);
+                LivingEntity target = resolve(viewer, sub.targetId, ServerConfig.CLOSE_DISTANCE.get() + 0.5);
                 if (target == null) {
                     it.remove();
                     continue;
@@ -257,7 +265,7 @@ public final class ExamService {
     public static void refreshFor(ServerPlayer viewer) {
         Sub sub = PANELS.get(viewer.getUUID());
         if (sub == null) return;
-        LivingEntity target = resolve(viewer, sub.targetId, faygolover.rpmedicine.config.ServerConfig.CLOSE_DISTANCE.get() + 0.5);
+        LivingEntity target = resolve(viewer, sub.targetId, ServerConfig.CLOSE_DISTANCE.get() + 0.5);
         if (target != null) sendExam(viewer, target, sub);
     }
 

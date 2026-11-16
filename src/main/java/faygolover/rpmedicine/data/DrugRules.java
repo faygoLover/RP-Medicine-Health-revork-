@@ -19,6 +19,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import faygolover.rpmedicine.core.DrugLevels;
+import faygolover.rpmedicine.core.Substance;
+import faygolover.rpmedicine.integration.IvNutrition;
+import java.util.Collections;
 
 /**
  * Датапак {@code rpmedicine/drugs} (ТЗ второго этапа, п. 6): препараты и их предметы.
@@ -44,7 +48,7 @@ public final class DrugRules {
         protected void apply(Map<ResourceLocation, JsonElement> map, ResourceManager rm, ProfilerFiller profiler) {
             Map<ResourceLocation, Entry> items = new HashMap<>();
             Map<String, Drug> drugs = new HashMap<>();
-            faygolover.rpmedicine.integration.IvNutrition.beginReload();
+            IvNutrition.beginReload();
             for (Map.Entry<ResourceLocation, JsonElement> e : map.entrySet()) {
                 try {
                     JsonObject o = e.getValue().getAsJsonObject();
@@ -52,7 +56,7 @@ public final class DrugRules {
                     double seconds = GsonHelper.getAsDouble(o, "seconds", defaultSeconds(d.form()));
                     Entry entry = new Entry(d, seconds, GsonHelper.getAsInt(o, "min_level", 0));
                     drugs.put(d.id(), d);
-                    faygolover.rpmedicine.integration.IvNutrition.read(d.id(), o);
+                    IvNutrition.read(d.id(), o);
                     for (JsonElement it : GsonHelper.getAsJsonArray(o, "items")) {
                         ResourceLocation rl = ResourceLocation.tryParse(it.getAsString());
                         if (rl != null) items.put(rl, entry);
@@ -61,10 +65,10 @@ public final class DrugRules {
                     RpMedicine.LOGGER.error("RP Medicine: ошибка в drugs {}: {}", e.getKey(), ex.getMessage());
                 }
             }
-            faygolover.rpmedicine.integration.IvNutrition.endReload();
+            IvNutrition.endReload();
             byItem = Map.copyOf(items);
             byId = Map.copyOf(drugs);
-            faygolover.rpmedicine.core.DrugLevels.resolver = id -> byId.get(id);
+            DrugLevels.resolver = id -> byId.get(id);
             RpMedicine.LOGGER.info("RP Medicine: загружено препаратов: {}", drugs.size());
         }
     };
@@ -101,12 +105,12 @@ public final class DrugRules {
         String sp = GsonHelper.getAsString(o, "special", "none");
         Drug.Special special = Drug.Special.byId(sp).orElseThrow(() -> new IllegalArgumentException("неизвестное действие " + sp));
         boolean opioid = GsonHelper.getAsBoolean(o, "opioid", false);
-        faygolover.rpmedicine.core.Substance sub = opioid ? faygolover.rpmedicine.core.Substance.OPIOID : null;
+        Substance sub = opioid ? Substance.OPIOID : null;
         double subAmount = opioid ? 1.0 : 0;
         if (o.has("substance")) {
             JsonObject so = GsonHelper.getAsJsonObject(o, "substance");
             String sid = GsonHelper.getAsString(so, "id");
-            sub = faygolover.rpmedicine.core.Substance.byId(sid).orElseThrow(() -> new IllegalArgumentException("неизвестное вещество " + sid));
+            sub = Substance.byId(sid).orElseThrow(() -> new IllegalArgumentException("неизвестное вещество " + sid));
             subAmount = GsonHelper.getAsDouble(so, "amount", 1.0);
         }
         // Препарат в крови (решения, п. 1.16).
@@ -139,7 +143,7 @@ public final class DrugRules {
     /** Все id препаратов по алфавиту (для панели ГМа). */
     public static List<String> ids() {
         List<String> out = new ArrayList<>(byId.keySet());
-        java.util.Collections.sort(out);
+        Collections.sort(out);
         return out;
     }
 

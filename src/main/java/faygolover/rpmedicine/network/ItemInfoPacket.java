@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ItemTooltips;
 
 /**
  * Сервер → клиент: свойства медицинских предметов из датапака сервера (время, уровень, препарат) — для
@@ -100,7 +101,7 @@ public record ItemInfoPacket(List<Info> items) {
     }
 
     public static void handle(ItemInfoPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ItemTooltips.set(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ItemTooltips.set(p)));
         ctx.get().setPacketHandled(true);
     }
 }

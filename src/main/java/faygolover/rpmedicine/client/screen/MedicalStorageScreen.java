@@ -6,12 +6,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import faygolover.rpmedicine.RpMedicine;
 
 /** Хранилище госпиталя: окно как у сундука (ванильная текстура). */
 public class MedicalStorageScreen extends AbstractContainerScreen<MedicalStorageMenu> {
     private static final ResourceLocation CHEST = new ResourceLocation("textures/gui/container/generic_54.png");
     /** Окно термостата из Health & Disease (TubeScreen). */
-    private static final ResourceLocation THERMOSTAT = new ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "textures/gui/thermostat.png");
+    private static final ResourceLocation THERMOSTAT = new ResourceLocation(RpMedicine.MODID, "textures/gui/thermostat.png");
     private final int rows;
     private final boolean thermostat;
     private final boolean sterilizer;

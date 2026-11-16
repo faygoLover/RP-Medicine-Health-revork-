@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.server.RpClock;
 
 /**
  * Экспресс-тест группы крови (Ж15, решение Алекса 03.11): тест в одной руке, пробирка крови в другой, ПКМ — около
@@ -58,7 +59,7 @@ public class BloodTypeTestItem extends Item {
             sp.displayClientMessage(Component.translatable("rpmedicine.blood_test.need_sample").withStyle(ChatFormatting.YELLOW), true);
             return InteractionResultHolder.consume(test);
         }
-        if (BloodSampleItem.spoiled(sample, faygolover.rpmedicine.server.RpClock.now(level))) {
+        if (BloodSampleItem.spoiled(sample, RpClock.now(level))) {
             sp.displayClientMessage(Component.translatable("rpmedicine.lab.spoiled").withStyle(ChatFormatting.YELLOW), true);
             return InteractionResultHolder.consume(test);
         }

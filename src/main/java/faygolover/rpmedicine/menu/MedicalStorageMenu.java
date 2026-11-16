@@ -10,6 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import faygolover.rpmedicine.hospital.HospitalStorageBlockEntity;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
 
 /**
  * Хранилище госпиталя (решения, п. 1.16): аптечный шкаф и ящик — только медицина, термостат — только пробирки
@@ -25,13 +28,13 @@ public class MedicalStorageMenu extends AbstractContainerMenu {
     private final int rows;
     private final byte filter;
     /** Стерилизатор: цикл, есть ли работа, длина цикла (см. HospitalStorageBlockEntity.sterilizerData). */
-    private final net.minecraft.world.inventory.ContainerData data;
+    private final ContainerData data;
 
     public MedicalStorageMenu(int id, Inventory inv, Container container, int rows, byte filter) {
-        this(id, inv, container, rows, filter, new net.minecraft.world.inventory.SimpleContainerData(3));
+        this(id, inv, container, rows, filter, new SimpleContainerData(3));
     }
 
-    public MedicalStorageMenu(int id, Inventory inv, Container container, int rows, byte filter, net.minecraft.world.inventory.ContainerData data) {
+    public MedicalStorageMenu(int id, Inventory inv, Container container, int rows, byte filter, ContainerData data) {
         super(ModMenus.MEDICAL_STORAGE.get(), id);
         this.container = container;
         this.rows = rows;
@@ -83,11 +86,11 @@ public class MedicalStorageMenu extends AbstractContainerMenu {
     public static boolean allowed(ItemStack st, byte filter) {
         if (st.isEmpty()) return true;
         if (filter == BLOOD_SAMPLES) return st.is(ModItems.BLOOD_SAMPLE.get());
-        if (filter == STERILIZE) return faygolover.rpmedicine.hospital.HospitalStorageBlockEntity.sterilizable(st);
+        if (filter == STERILIZE) return HospitalStorageBlockEntity.sterilizable(st);
         return st.is(MedicalContainerMenu.MEDICAL_ITEMS);
     }
 
-    public net.minecraft.world.inventory.ContainerData data() {
+    public ContainerData data() {
         return data;
     }
 

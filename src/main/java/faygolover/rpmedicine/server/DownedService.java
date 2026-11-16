@@ -28,6 +28,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpcore.api.event.RpHarmEvent;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.medcard.MedcardService;
+import faygolover.rpmedicine.registry.ModSounds;
+import faygolover.rpmedicine.stats.StatsService;
+import java.util.Locale;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.common.MinecraftForge;
 
 /**
  * Лежачий, клиническая смерть, смерть (п. 5 ТЗ): переходы состояний, поза, кнопки лежачего,
@@ -62,17 +70,17 @@ public final class DownedService {
                 && VanillaEffects.tryTotem(sp, m)) return;
         if (r.has(StepResult.Event.WENT_DOWN)) onWentDown(sp, m);
         if ((r.has(StepResult.Event.WENT_DOWN) && m.down == MedicalState.Down.KNOCKDOWN) || r.has(StepResult.Event.FAINT_TO_KNOCKDOWN))
-            harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.KNOCKDOWN);
+            harmed(sp, RpHarmEvent.Stage.KNOCKDOWN);
         if (r.has(StepResult.Event.CLINICAL_DEATH)) {
-            harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
+            harmed(sp, RpHarmEvent.Stage.LETHAL);
             onWentDown(sp, m);
             MedcardHooks.clinicalDeath(sp);
-            faygolover.rpmedicine.stats.StatsService.event(sp, "clinical", "");
+            StatsService.event(sp, "clinical", "");
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.clinical_death").withStyle(ChatFormatting.DARK_RED), true);
         }
         if (r.has(StepResult.Event.RESCUED_FROM_CLINICAL)) {
             broadcastDowned(sp, true);
-            faygolover.rpmedicine.stats.StatsService.event(sp, "rescue", "");
+            StatsService.event(sp, "rescue", "");
         }
         if (r.has(StepResult.Event.WOKE_UP)) onWokeUp(sp);
         if (r.has(StepResult.Event.DRESSING_REOPENED))
@@ -85,33 +93,33 @@ public final class DownedService {
     private static final int HARM_WINDOW_TICKS = 1200;
 
     /** Человека довёл другой игрок: сказать психике ударившего. Смерть считается один раз. */
-    private static void harmed(ServerPlayer victim, faygolover.rpcore.api.event.RpHarmEvent.Stage stage) {
+    private static void harmed(ServerPlayer victim, RpHarmEvent.Stage stage) {
         var d = Medical.data(victim);
         if (d == null || d.lastHitBy == null || victim.server.getTickCount() - d.lastHitTick > HARM_WINDOW_TICKS) return;
         ServerPlayer by = victim.server.getPlayerList().getPlayer(d.lastHitBy);
-        if (stage == faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL) d.lastHitBy = null;
-        if (by != null) net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.RpHarmEvent(by, victim, stage));
+        if (stage == RpHarmEvent.Stage.LETHAL) d.lastHitBy = null;
+        if (by != null) MinecraftForge.EVENT_BUS.post(new RpHarmEvent(by, victim, stage));
     }
 
     /** Упал: прервать всё, что делал, сообщить окружающим (для позы). */
     public static void onWentDown(ServerPlayer sp, MedicalState m) {
         // Без громкого удара о землю (замечание 13): только тихий выдох.
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
-                faygolover.rpmedicine.registry.ModSounds.GASP, faygolover.rpmedicine.registry.ModSounds.GASP_F), net.minecraft.sounds.SoundSource.VOICE, 0.3f, 1f);
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
+                ModSounds.GASP, ModSounds.GASP_F), SoundSource.VOICE, 0.3f, 1f);
         sp.stopUsingItem();
         if (sp.containerMenu != sp.inventoryMenu) sp.closeContainer();
         ActionManager.cancel(sp, "rpmedicine.action.interrupted");
         CarryService.dropCarried(sp);
         // В кресле и на каталке остаётся (оттуда снимают, как тело).
-        if (sp.isPassenger() && !CarryService.isCarried(sp) && !(sp.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity)) sp.stopRiding();
+        if (sp.isPassenger() && !CarryService.isCarried(sp) && !(sp.getVehicle() instanceof MedCartEntity)) sp.stopRiding();
         sp.setSprinting(false);
         broadcastDowned(sp, true);
         Medical.changed(sp);
     }
 
     public static void onWokeUp(ServerPlayer sp) {
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
-                faygolover.rpmedicine.registry.ModSounds.WAKE_UP, faygolover.rpmedicine.registry.ModSounds.WAKE_UP_F), net.minecraft.sounds.SoundSource.VOICE, 0.3f, 1f);
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
+                ModSounds.WAKE_UP, ModSounds.WAKE_UP_F), SoundSource.VOICE, 0.3f, 1f);
         CarryService.dropIfCarried(sp);
         broadcastDowned(sp, false);
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.woke_up"), true);
@@ -160,12 +168,12 @@ public final class DownedService {
      */
     public static void kill(ServerPlayer sp, ResourceKey<DamageType> type, @Nullable Entity killer) {
         if (sp.isDeadOrDying() || sp.isRemoved()) return;
-        harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
+        harmed(sp, RpHarmEvent.Stage.LETHAL);
         ActionManager.cancel(sp, null);
         CarryService.dropCarried(sp);
         CarryService.dropIfCarried(sp);
         DamageSource src = source(sp.serverLevel(), type, killer);
-        faygolover.rpmedicine.stats.StatsService.event(sp, "death", type.location().getPath());
+        StatsService.event(sp, "death", type.location().getPath());
         sp.invulnerableTime = 0;
         sp.hurt(src, Float.MAX_VALUE);
         if (!sp.isDeadOrDying()) {
@@ -193,7 +201,7 @@ public final class DownedService {
             Physiology.enterClinical(m);
             Medical.changed(target);
             if (target instanceof ServerPlayer sp) {
-                harmed(sp, faygolover.rpcore.api.event.RpHarmEvent.Stage.LETHAL);
+                harmed(sp, RpHarmEvent.Stage.LETHAL);
                 onWentDown(sp, m);
                 sp.displayClientMessage(Component.translatable("rpmedicine.msg.clinical_death").withStyle(ChatFormatting.DARK_RED), true);
             }
@@ -232,7 +240,7 @@ public final class DownedService {
             return;
         }
         d.lastAdminCall = now;
-        String tp = String.format(java.util.Locale.ROOT, "/execute in %s run tp @s %.1f %.1f %.1f", sp.level().dimension().location(), sp.getX(), sp.getY(), sp.getZ());
+        String tp = String.format(Locale.ROOT, "/execute in %s run tp @s %.1f %.1f %.1f", sp.level().dimension().location(), sp.getX(), sp.getY(), sp.getZ());
         Component msg = Component.translatable("rpmedicine.msg.admin_call", sp.getDisplayName(),
                         sp.level().dimension().location().toString(), (int) sp.getX(), (int) sp.getY(), (int) sp.getZ())
                 .withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, tp)));

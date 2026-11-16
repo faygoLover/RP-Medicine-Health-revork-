@@ -6,6 +6,10 @@ import faygolover.rpmedicine.core.MedicalState.Heart;
 import faygolover.rpmedicine.core.MedicalState.Pneumo;
 
 import java.util.random.RandomGenerator;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Лечение: проверка «лечение нужно» (предмет не тратится, игрок видит причину), выбор части тела
@@ -93,7 +97,7 @@ public final class Treatments {
     public record ActionDose(double dose) implements Extra {}
 
     /** Действия, для которых медик со шприцем выбирает дозу. */
-    public static final java.util.Set<TreatmentAction> DOSE_ACTIONS = java.util.EnumSet.of(TreatmentAction.MORPHINE,
+    public static final Set<TreatmentAction> DOSE_ACTIONS = EnumSet.of(TreatmentAction.MORPHINE,
             TreatmentAction.ADRENALINE, TreatmentAction.TXA);
 
     /** Действующая доза с поправкой на вес: стандартная рассчитана на 70 кг. */
@@ -345,7 +349,7 @@ public final class Treatments {
      * тратится, эффекта нет или он вредит. Остальные отказы жёсткие: не та часть тела, пациент в
      * сознании не даётся, нет нужного инструмента.
      */
-    public static final java.util.Set<String> FORCEABLE = java.util.Set.of(
+    public static final Set<String> FORCEABLE = Set.of(
             "nothing_to_dress", "no_heavy_bleeding", "tourniquet_not_needed", "no_fracture", "no_chest_wound", "no_tension",
             "already_active", "no_pain", "no_bleeding", "no_internal", "volume_ok", "saline_limit", "no_shockable",
             "no_dislocation", "no_foreign_body", "nothing_to_suture", "ammonia_threat", "occlusive_already", "splint_already",
@@ -644,7 +648,7 @@ public final class Treatments {
                 if (error) return Result.reading("unclear");
                 String type = m.bloodType != null ? "blood_" + m.bloodType.id : "blood_unknown";
                 // Перепил воды — низкий натрий; нехватка белка видна по белку крови (0.7.0).
-                java.util.List<String> w = new java.util.ArrayList<>(java.util.List.of(type, Diagnostics.hemoglobinWord(m, s), Diagnostics.infectionWord(m)));
+                List<String> w = new ArrayList<>(List.of(type, Diagnostics.hemoglobinWord(m, s), Diagnostics.infectionWord(m)));
                 if (m.cond[NutritionConditions.OVERHYDRATION] > 0) w.add(m.cond[NutritionConditions.OVERHYDRATION] >= 0.5 ? "sodium_very_low" : "sodium_low");
                 if (m.cond[NutritionConditions.PROTEIN] > 0) w.add("protein_low");
                 return Result.reading("hemoanalyzer", w.toArray(new String[0]));

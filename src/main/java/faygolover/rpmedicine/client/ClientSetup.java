@@ -19,6 +19,34 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
+import faygolover.rpmedicine.client.geo.GeoLibrary;
+import faygolover.rpmedicine.client.render.HospitalGeoRenderer;
+import faygolover.rpmedicine.client.render.IvStandRenderer;
+import faygolover.rpmedicine.client.render.MedCartRenderer;
+import faygolover.rpmedicine.client.render.StethoscopeLayer;
+import faygolover.rpmedicine.client.render.VomitRenderer;
+import faygolover.rpmedicine.client.screen.ClientSettingsScreen;
+import faygolover.rpmedicine.client.screen.MedicalStorageScreen;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import faygolover.rpmedicine.integration.CuriosClient;
+import faygolover.rpmedicine.integration.Integrations;
+import faygolover.rpmedicine.item.BloodBagItem;
+import faygolover.rpmedicine.item.DeviceScreen;
+import faygolover.rpmedicine.item.OrganItem;
+import faygolover.rpmedicine.item.SeveredLimbItem;
+import faygolover.rpmedicine.item.Wear;
+import faygolover.rpmedicine.registry.ModBlocks;
+import faygolover.rpmedicine.registry.ModItems;
+import faygolover.rpmedicine.server.RpClock;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 
 /** Регистрация клиентского: клавиши, слои HUD, экраны меню, отрисовка заглушки. */
 @Mod.EventBusSubscriber(modid = RpMedicine.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -48,19 +76,19 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
-    public static void onReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) {
-        e.registerReloadListener(faygolover.rpmedicine.client.geo.GeoLibrary.INSTANCE);
+    public static void onReloadListeners(RegisterClientReloadListenersEvent e) {
+        e.registerReloadListener(GeoLibrary.INSTANCE);
         e.registerReloadListener(HoldPoses.INSTANCE);
     }
 
     @SubscribeEvent
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.BODY_STUB.get(), BodyStubRenderer::new);
-        e.registerEntityRenderer(ModEntities.VOMIT.get(), faygolover.rpmedicine.client.render.VomitRenderer::new);
-        e.registerEntityRenderer(ModEntities.WHEELCHAIR.get(), faygolover.rpmedicine.client.render.MedCartRenderer::new);
-        e.registerEntityRenderer(ModEntities.STRETCHER.get(), faygolover.rpmedicine.client.render.MedCartRenderer::new);
-        e.registerBlockEntityRenderer(faygolover.rpmedicine.registry.ModBlocks.IV_STAND_BE.get(), faygolover.rpmedicine.client.render.IvStandRenderer::new);
-        e.registerBlockEntityRenderer(faygolover.rpmedicine.registry.ModBlocks.HOSPITAL_STORAGE_BE.get(), faygolover.rpmedicine.client.render.HospitalGeoRenderer::new);
+        e.registerEntityRenderer(ModEntities.VOMIT.get(), VomitRenderer::new);
+        e.registerEntityRenderer(ModEntities.WHEELCHAIR.get(), MedCartRenderer::new);
+        e.registerEntityRenderer(ModEntities.STRETCHER.get(), MedCartRenderer::new);
+        e.registerBlockEntityRenderer(ModBlocks.IV_STAND_BE.get(), IvStandRenderer::new);
+        e.registerBlockEntityRenderer(ModBlocks.HOSPITAL_STORAGE_BE.get(), HospitalGeoRenderer::new);
     }
 
     /** Стетоскоп в руке: трубки от ушей к руке. */
@@ -69,61 +97,61 @@ public final class ClientSetup {
     public static void onLayers(EntityRenderersEvent.AddLayers e) {
         for (String skin : e.getSkins()) {
             var r = e.getSkin(skin);
-            if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr)
-                pr.addLayer(new faygolover.rpmedicine.client.render.StethoscopeLayer(pr));
+            if (r instanceof PlayerRenderer pr)
+                pr.addLayer(new StethoscopeLayer(pr));
         }
     }
 
     /** Пакеты на стойке капельницы — отдельные модели (рисует IvStandRenderer). */
     @SubscribeEvent
-    public static void onModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) {
-        faygolover.rpmedicine.client.render.IvStandRenderer.allModels().forEach(e::register);
-        faygolover.rpmedicine.client.render.MedCartRenderer.allModels().forEach(e::register);
+    public static void onModels(ModelEvent.RegisterAdditional e) {
+        IvStandRenderer.allModels().forEach(e::register);
+        MedCartRenderer.allModels().forEach(e::register);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent e) {
-        faygolover.rpmedicine.entity.MedCartEntity.clientTick = CartSound::tick;
+        MedCartEntity.clientTick = CartSound::tick;
         // Какими руками свой игрок толкает ободы кресла (Ж11); чужие сидящие у нас не ведут кресло.
-        faygolover.rpmedicine.entity.MedCartEntity.armsFree = p -> p != net.minecraft.client.Minecraft.getInstance().player ? 3
+        MedCartEntity.armsFree = p -> p != Minecraft.getInstance().player ? 3
                 : (ClientState.self.leftArmOut ? 0 : 1) | (ClientState.self.rightArmOut ? 0 : 2);
         e.enqueueWork(() -> {
             MedicalHud.registerCore();
             MenuScreens.register(ModMenus.MEDICAL_CONTAINER.get(), MedicalContainerScreen::new);
             MenuScreens.register(ModMenus.SEARCH.get(), SearchScreen::new);
-            MenuScreens.register(ModMenus.MEDICAL_STORAGE.get(), faygolover.rpmedicine.client.screen.MedicalStorageScreen::new);
+            MenuScreens.register(ModMenus.MEDICAL_STORAGE.get(), MedicalStorageScreen::new);
             // Варианты иконок по NBT: какой орган (испорченный — отдельно) и какая конечность.
-            net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.ORGAN.get(),
-                    new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "organ"), (st, level, entity, seed) -> {
-                        var o = faygolover.rpmedicine.item.OrganItem.organ(st);
+            ItemProperties.register(ModItems.ORGAN.get(),
+                    new ResourceLocation(RpMedicine.MODID, "organ"), (st, level, entity, seed) -> {
+                        var o = OrganItem.organ(st);
                         if (o == null) return 0f;
-                        var lvl = net.minecraft.client.Minecraft.getInstance().level;
-                        if (lvl != null && faygolover.rpmedicine.item.OrganItem.spoiled(st, faygolover.rpmedicine.server.RpClock.now(lvl))) return 0.9f;
+                        var lvl = Minecraft.getInstance().level;
+                        if (lvl != null && OrganItem.spoiled(st, RpClock.now(lvl))) return 0.9f;
                         return (o.ordinal() + 1) / 10f;
                     });
             // Грязные перчатки и отсыревшая маска — своя иконка (замечание 09.10, И38).
-            for (var it : java.util.List.of(faygolover.rpmedicine.registry.ModItems.SURGICAL_GLOVES.get(),
-                    faygolover.rpmedicine.registry.ModItems.SURGICAL_MASK.get()))
-                net.minecraft.client.renderer.item.ItemProperties.register(it, new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "dirty"),
-                        (st, level, entity, seed) -> faygolover.rpmedicine.item.Wear.dirty(st) ? 1f : 0f);
+            for (var it : List.of(ModItems.SURGICAL_GLOVES.get(),
+                    ModItems.SURGICAL_MASK.get()))
+                ItemProperties.register(it, new ResourceLocation(RpMedicine.MODID, "dirty"),
+                        (st, level, entity, seed) -> Wear.dirty(st) ? 1f : 0f);
             // Перчатки на руках (Curios, слот «руки»).
-            if (faygolover.rpmedicine.integration.Integrations.curios()) faygolover.rpmedicine.integration.CuriosClient.register();
+            if (Integrations.curios()) CuriosClient.register();
             // Экран глюкометра и термометра: «-.-» или результат замера (Г7, Т2).
-            for (var it : java.util.List.of(faygolover.rpmedicine.registry.ModItems.GLUCOMETER.get(), faygolover.rpmedicine.registry.ModItems.THERMOMETER.get()))
-                net.minecraft.client.renderer.item.ItemProperties.register(it, new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "reading"),
+            for (var it : List.of(ModItems.GLUCOMETER.get(), ModItems.THERMOMETER.get()))
+                ItemProperties.register(it, new ResourceLocation(RpMedicine.MODID, "reading"),
                         (st, level, entity, seed) -> {
-                            var lvl = net.minecraft.client.Minecraft.getInstance().level;
-                            return lvl == null ? 0f : faygolover.rpmedicine.item.DeviceScreen.display(st, lvl.getGameTime());
+                            var lvl = Minecraft.getInstance().level;
+                            return lvl == null ? 0f : DeviceScreen.display(st, lvl.getGameTime());
                         });
             // Испорченная кровь — своя иконка.
-            net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.BLOOD_BAG.get(),
-                    new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "spoiled"), (st, level, entity, seed) -> {
-                        var lvl = net.minecraft.client.Minecraft.getInstance().level;
-                        return lvl != null && faygolover.rpmedicine.item.BloodBagItem.isSpoiled(st, faygolover.rpmedicine.server.RpClock.now(lvl)) ? 1f : 0f;
+            ItemProperties.register(ModItems.BLOOD_BAG.get(),
+                    new ResourceLocation(RpMedicine.MODID, "spoiled"), (st, level, entity, seed) -> {
+                        var lvl = Minecraft.getInstance().level;
+                        return lvl != null && BloodBagItem.isSpoiled(st, RpClock.now(lvl)) ? 1f : 0f;
                     });
-            net.minecraft.client.renderer.item.ItemProperties.register(faygolover.rpmedicine.registry.ModItems.SEVERED_LIMB.get(),
-                    new net.minecraft.resources.ResourceLocation(RpMedicine.MODID, "part"), (st, level, entity, seed) -> {
-                        var p = faygolover.rpmedicine.item.SeveredLimbItem.part(st);
+            ItemProperties.register(ModItems.SEVERED_LIMB.get(),
+                    new ResourceLocation(RpMedicine.MODID, "part"), (st, level, entity, seed) -> {
+                        var p = SeveredLimbItem.part(st);
                         if (p == null) return 0f;
                         return switch (p.kind) {
                             case ARM -> 0.1f;
@@ -134,8 +162,8 @@ public final class ClientSetup {
                     });
         });
         // Кнопка «Настройки» в списке модов.
-        net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
-                        (mc, parent) -> new faygolover.rpmedicine.client.screen.ClientSettingsScreen(parent)));
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory(
+                        (mc, parent) -> new ClientSettingsScreen(parent)));
     }
 }

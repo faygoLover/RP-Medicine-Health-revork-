@@ -16,6 +16,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Objects;
 import java.util.UUID;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.integration.CoreCompat;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Применяет последствия травм к игроку (п. 2.4, 4.4, 9 ТЗ) через атрибуты: скорость, удар,
@@ -46,10 +52,10 @@ public final class EffectsApplier {
     public static void apply(ServerPlayer sp, MedicalData d, MedicalState m, GameplayEffects.Mods mods) {
         MedicalSettings s = MedicalSettings.get();
         // Руки отказали или заработали — RP Inventory сразу заморозит/отпустит хотбар (остальное — сам раз в секунду).
-        if (d.lastMods == null || d.lastMods.armsDisabled != mods.armsDisabled) faygolover.rpcore.api.RpCoreAPI.inventoryChanged(sp);
+        if (d.lastMods == null || d.lastMods.armsDisabled != mods.armsDisabled) RpCoreAPI.inventoryChanged(sp);
         d.lastMods = mods;
-        d.carryStrength = faygolover.rpmedicine.integration.CoreCompat.strengthFactor(sp);
-        m.strength = faygolover.rpmedicine.integration.CoreCompat.strength(sp);
+        d.carryStrength = CoreCompat.strengthFactor(sp);
+        m.strength = CoreCompat.strength(sp);
         double speed = speedFactor(d, mods, s);
         // Стрельба поверх оружейного навыка: раны рук, боль, тремор (характеристики Tacz Attribute Add, если стоит).
         double spread = 1, reload = 1;
@@ -76,18 +82,18 @@ public final class EffectsApplier {
         if ((mods.noSprint || d.carrying || m.isDown()) && sp.isSprinting()) sp.setSprinting(false);
         DownedService.updatePose(sp, m, mods);
         // Нет руки (и нет крюка) — в ней ничего не удержать: предмет в рюкзак или на землю (замечание 83).
-        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
-            boolean right = (hand == net.minecraft.world.InteractionHand.MAIN_HAND) == (sp.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
-            var arm = m.part(right ? faygolover.rpmedicine.core.BodyPart.RIGHT_ARM : faygolover.rpmedicine.core.BodyPart.LEFT_ARM);
-            if (!arm.missing || arm.prosthesis == faygolover.rpmedicine.core.BodyPartState.Prosthesis.HOOK) continue;
+        for (InteractionHand hand : InteractionHand.values()) {
+            boolean right = (hand == InteractionHand.MAIN_HAND) == (sp.getMainArm() == HumanoidArm.RIGHT);
+            var arm = m.part(right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM);
+            if (!arm.missing || arm.prosthesis == BodyPartState.Prosthesis.HOOK) continue;
             var held = sp.getItemInHand(hand);
             if (held.isEmpty()) continue;
-            sp.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+            sp.setItemInHand(hand, ItemStack.EMPTY);
             var inv = sp.getInventory();
             boolean stored = false;
             for (int i = 9; i < 36 && !held.isEmpty(); i++) {
                 // Только открытые незамороженные ячейки (RP Inventory через Core; без него — все).
-                if (inv.getItem(i).isEmpty() && faygolover.rpcore.api.RpCoreAPI.slotUsable(sp, i)) {
+                if (inv.getItem(i).isEmpty() && RpCoreAPI.slotUsable(sp, i)) {
                     inv.setItem(i, held);
                     stored = true;
                     break;

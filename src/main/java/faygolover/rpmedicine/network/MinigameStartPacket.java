@@ -7,6 +7,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /**
  * Сервер → клиент: задание мини-игры (ТЗ второго этапа, п. 9).
@@ -43,7 +44,7 @@ public record MinigameStartPacket(int session, Minigames.Type type, long seed, f
     }
 
     public static void handle(MinigameStartPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onMinigame(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onMinigame(p)));
         ctx.get().setPacketHandled(true);
     }
 }

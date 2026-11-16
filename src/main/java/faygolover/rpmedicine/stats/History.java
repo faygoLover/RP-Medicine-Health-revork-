@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Locale;
+import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * История состояния пациента за последние 30 минут (ТЗ второго этапа, п. 11.1): снимок раз в 10 секунд —
@@ -33,7 +35,7 @@ public final class History {
     private static final Map<UUID, ArrayDeque<float[]>> BUFFERS = new HashMap<>();
 
     private static Path file(MinecraftServer server, UUID uuid) {
-        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rpmedicine").resolve("history").resolve(uuid + ".bin");
+        return server.getWorldPath(LevelResource.ROOT).resolve("rpmedicine").resolve("history").resolve(uuid + ".bin");
     }
 
     /** Запись раз в {@link #PERIOD_TICKS}. Буфера нет (игрок вышел, пишет его тело) — сначала дочитать файл. */
@@ -124,11 +126,11 @@ public final class History {
                 float x = (v - ranges[f][0]) / (ranges[f][1] - ranges[f][0]);
                 sb.append(BARS[Math.max(0, Math.min(BARS.length - 1, Math.round(x * (BARS.length - 1))))]);
             }
-            String last = String.format(java.util.Locale.ROOT, "%.0f", rows.get(rows.size() - 1)[f]);
-            if (f == 6) last = String.format(java.util.Locale.ROOT, "%.1f", rows.get(rows.size() - 1)[f]);
+            String last = String.format(Locale.ROOT, "%.0f", rows.get(rows.size() - 1)[f]);
+            if (f == 6) last = String.format(Locale.ROOT, "%.1f", rows.get(rows.size() - 1)[f]);
             out.add(Component.translatable("rpmedicine.stats.metric_" + keys[f]).withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(" " + sb + " ").withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(String.format(java.util.Locale.ROOT, "%.0f–%.0f, сейчас %s", min, max, last)).withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(String.format(Locale.ROOT, "%.0f–%.0f, сейчас %s", min, max, last)).withStyle(ChatFormatting.GRAY)));
         }
         return out;
     }

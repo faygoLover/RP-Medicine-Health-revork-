@@ -16,6 +16,16 @@ import net.minecraft.world.entity.Entity;
 
 import java.util.UUID;
 import java.util.function.Consumer;
+import faygolover.rpcore.api.BodyNorms;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.event.RpPostureWakeEvent;
+import faygolover.rpcore.api.event.RpSleepCountEvent;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.hospital.BedPose;
+import faygolover.rpmedicine.integration.CoreCompat;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Время RP ({@code /rptime} RP Core, итоговый дизайн §6.2) — вместо прежних {@code /rpmedicine time add} и
@@ -44,48 +54,48 @@ public final class RpTimeService {
      * сознания (обморок, нокдаун, наркоз) держит ночь — иначе его время до подъёма пролетит почти мгновенно;
      * на больничной койке — спит.
      */
-    public static void onSleepCount(faygolover.rpcore.api.event.RpSleepCountEvent e) {
+    public static void onSleepCount(RpSleepCountEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         MedicalState m = Medical.state(sp);
-        if (m != null && m.down == MedicalState.Down.CLINICAL) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.IGNORED);
-        else if (m != null && m.isUnconscious()) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.BLOCKS);
-        else if (faygolover.rpmedicine.hospital.BedPose.onBed(sp)) e.setCount(faygolover.rpcore.api.event.RpSleepCountEvent.Count.SLEEPING);
+        if (m != null && m.down == MedicalState.Down.CLINICAL) e.setCount(RpSleepCountEvent.Count.IGNORED);
+        else if (m != null && m.isUnconscious()) e.setCount(RpSleepCountEvent.Count.BLOCKS);
+        else if (BedPose.onBed(sp)) e.setCount(RpSleepCountEvent.Count.SLEEPING);
     }
 
     /**
      * Проснулся после сна сидя или лёжа (RP Core {@code /sleep}): иногда «отлежал» — лёгкая боль в мышцах шеи и спины,
      * руки или ноги (ступень «боль в мышцах»), проходит за {@code numbMinutes} или от обезболивающего. Уже болит — не трогаем.
      */
-    public static void onPostureWake(faygolover.rpcore.api.event.RpPostureWakeEvent e) {
+    public static void onPostureWake(RpPostureWakeEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         MedicalSettings s = MedicalSettings.get();
-        if (e.posture() == faygolover.rpcore.api.RpCoreAPI.Posture.HOSPITAL_BED) return;
-        if (faygolover.rpcore.api.RpCoreAPI.hasTrait(sp, new net.minecraft.resources.ResourceLocation("rpneeds", "unfussy"))) return;
+        if (e.posture() == RpCoreAPI.Posture.HOSPITAL_BED) return;
+        if (RpCoreAPI.hasTrait(sp, new ResourceLocation("rpneeds", "unfussy"))) return;
         if (e.seconds() < s.numbMinSleepSeconds || sp.getRandom().nextDouble() >= s.numbChance) return;
         MedicalState m = Medical.state(sp);
         if (m == null) return;
-        faygolover.rpmedicine.core.BodyPart[] parts = {faygolover.rpmedicine.core.BodyPart.CHEST, faygolover.rpmedicine.core.BodyPart.CHEST,
-                faygolover.rpmedicine.core.BodyPart.RIGHT_ARM, faygolover.rpmedicine.core.BodyPart.LEFT_ARM,
-                faygolover.rpmedicine.core.BodyPart.RIGHT_LEG, faygolover.rpmedicine.core.BodyPart.LEFT_LEG};
-        faygolover.rpmedicine.core.BodyPartState ps = m.part(parts[sp.getRandom().nextInt(parts.length)]);
-        if (ps.missing || ps.prosthesis != faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE || ps.muscle > 0) return;
+        BodyPart[] parts = {BodyPart.CHEST, BodyPart.CHEST,
+                BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM,
+                BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG};
+        BodyPartState ps = m.part(parts[sp.getRandom().nextInt(parts.length)]);
+        if (ps.missing || ps.prosthesis != BodyPartState.Prosthesis.NONE || ps.muscle > 0) return;
         ps.muscle = 1;
         // Треть полного сна в кровати: доля RP-суток (1/36 — при сутках 3 ч 5 минут).
-        ps.muscleSeconds = Math.max(30, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds() * s.numbDayShare);
+        ps.muscleSeconds = Math.max(30, RpCoreAPI.dayLengthSeconds() * s.numbDayShare);
         Medical.changed(sp);
-        String where = ps.part.kind == faygolover.rpmedicine.core.BodyPart.Kind.ARM ? "arm"
-                : ps.part.kind == faygolover.rpmedicine.core.BodyPart.Kind.LEG ? "leg" : "back";
-        var body = faygolover.rpcore.api.RpCoreAPI.body();
+        String where = ps.part.kind == BodyPart.Kind.ARM ? "arm"
+                : ps.part.kind == BodyPart.Kind.LEG ? "leg" : "back";
+        var body = RpCoreAPI.body();
         if (body == null || !body.sensation(sp, "rpmedicine.sense.numb_" + where))
-            sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.sense.numb_" + where), true);
+            sp.displayClientMessage(Component.translatable("rpmedicine.sense.numb_" + where), true);
     }
 
     /** Заживление за прокрутку: где лежит и спит ли (как в шаге), перки и возраст. Тела вышедших — без бонусов. */
     private static double skipHealFactor(ServerPlayer sp, MedicalSettings s, boolean sleeping) {
         var d = Medical.data(sp);
-        double k = faygolover.rpmedicine.integration.CoreCompat.healingFactor(sp, s);
-        var prof = faygolover.rpcore.api.RpCoreAPI.profile(sp);
-        if (prof.filled()) k *= faygolover.rpcore.api.BodyNorms.ageHealing(prof.age());
+        double k = CoreCompat.healingFactor(sp, s);
+        var prof = RpCoreAPI.profile(sp);
+        if (prof.filled()) k *= BodyNorms.ageHealing(prof.age());
         if (d == null) return k;
         if (d.bedPos != null) k *= s.bedHealFactor;
         return k * SurvivalService.restFactor(sp, d, s, sleeping);
@@ -93,7 +103,7 @@ public final class RpTimeService {
 
     /** RP-секунд в реальной секунде прокрутки: события несут реальные секунды, пересчитанные по длине суток (без скорости). */
     private static double skipRpPerReal() {
-        return 86400.0 / faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds();
+        return 86400.0 / RpCoreAPI.dayLengthSeconds();
     }
 
     public static void onSkipOffline(RpTimeSkipOfflineEvent e) {

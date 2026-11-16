@@ -16,12 +16,14 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.stats.StatsService;
+import net.minecraft.world.item.Item;
 
 /**
  * Капсула с цианидом (замечание 9): зажать ПКМ — раскусить. Через полминуты судороги, через минуту настоящая
  * смерть; реанимация не спасает, противоядия нет (решение брата 13.10.2026). Счёт — {@code Physiology}.
  */
-public class CyanideCapsuleItem extends net.minecraft.world.item.Item {
+public class CyanideCapsuleItem extends Item {
     public CyanideCapsuleItem(Properties props) {
         super(props);
     }
@@ -51,7 +53,7 @@ public class CyanideCapsuleItem extends net.minecraft.world.item.Item {
         if (m == null || m.cyanideSeconds >= 0) return stack;
         m.cyanideSeconds = 0;
         Medical.changed(sp);
-        faygolover.rpmedicine.stats.StatsService.event(sp, "cyanide", "");
+        StatsService.event(sp, "cyanide", "");
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.cyanide_bitten").withStyle(ChatFormatting.DARK_RED), true);
         if (!sp.getAbilities().instabuild) stack.shrink(1);
         return stack;

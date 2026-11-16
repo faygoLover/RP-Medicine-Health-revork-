@@ -14,6 +14,23 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import faygolover.rpmedicine.client.screen.DoseScreen;
+import faygolover.rpmedicine.client.screen.DrawScreen;
+import faygolover.rpmedicine.client.screen.GmPanelScreen;
+import faygolover.rpmedicine.client.screen.LabResultScreen;
+import faygolover.rpmedicine.client.screen.MedcardScreen;
+import faygolover.rpmedicine.client.screen.MinigameScreen;
+import faygolover.rpmedicine.client.screen.OrganChoiceScreen;
+import faygolover.rpmedicine.client.screen.SurgeryMinigameScreen;
+import faygolover.rpmedicine.network.DosePacket;
+import faygolover.rpmedicine.network.DrawPacket;
+import faygolover.rpmedicine.network.GmPanelPacket;
+import faygolover.rpmedicine.network.GmReportPacket;
+import faygolover.rpmedicine.network.LabResultPacket;
+import faygolover.rpmedicine.network.MedcardDataPacket;
+import faygolover.rpmedicine.network.MinigameStartPacket;
+import faygolover.rpmedicine.network.OrganChoicePacket;
+import faygolover.rpmedicine.server.RpClock;
 
 /** Обработка пакетов на клиенте. Вызывается только на физическом клиенте. */
 public final class ClientHandlers {
@@ -43,45 +60,45 @@ public final class ClientHandlers {
         ClientState.hoverLines = p.lines();
     }
 
-    public static void onGmPanel(faygolover.rpmedicine.network.GmPanelPacket p) {
+    public static void onGmPanel(GmPanelPacket p) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof faygolover.rpmedicine.client.screen.GmPanelScreen s) s.update(p);
-        else mc.setScreen(new faygolover.rpmedicine.client.screen.GmPanelScreen(p));
+        if (mc.screen instanceof GmPanelScreen s) s.update(p);
+        else mc.setScreen(new GmPanelScreen(p));
     }
 
-    public static void onGmReport(faygolover.rpmedicine.network.GmReportPacket p) {
-        if (Minecraft.getInstance().screen instanceof faygolover.rpmedicine.client.screen.GmPanelScreen s) s.report(p);
+    public static void onGmReport(GmReportPacket p) {
+        if (Minecraft.getInstance().screen instanceof GmPanelScreen s) s.report(p);
     }
 
-    public static void onOrganChoice(faygolover.rpmedicine.network.OrganChoicePacket.Request p) {
+    public static void onOrganChoice(OrganChoicePacket.Request p) {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new faygolover.rpmedicine.client.screen.OrganChoiceScreen(p, mc.screen));
+        mc.setScreen(new OrganChoiceScreen(p, mc.screen));
     }
 
-    public static void onDoseRequest(faygolover.rpmedicine.network.DosePacket.Request p) {
+    public static void onDoseRequest(DosePacket.Request p) {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new faygolover.rpmedicine.client.screen.DoseScreen(p, mc.screen));
+        mc.setScreen(new DoseScreen(p, mc.screen));
     }
 
-    public static void onMedcard(faygolover.rpmedicine.network.MedcardDataPacket p) {
+    public static void onMedcard(MedcardDataPacket p) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof faygolover.rpmedicine.client.screen.MedcardScreen ms && ms.uuid().equals(p.uuid())) ms.update(p);
-        else mc.setScreen(new faygolover.rpmedicine.client.screen.MedcardScreen(p));
+        if (mc.screen instanceof MedcardScreen ms && ms.uuid().equals(p.uuid())) ms.update(p);
+        else mc.setScreen(new MedcardScreen(p));
     }
 
-    public static void onMinigame(faygolover.rpmedicine.network.MinigameStartPacket p) {
+    public static void onMinigame(MinigameStartPacket p) {
         Minecraft mc = Minecraft.getInstance();
-        Screen back = mc.screen instanceof faygolover.rpmedicine.client.screen.MinigameScreen
-                || mc.screen instanceof faygolover.rpmedicine.client.screen.SurgeryMinigameScreen ? null : mc.screen;
-        if (p.type().isSurgical()) mc.setScreen(new faygolover.rpmedicine.client.screen.SurgeryMinigameScreen(p, back));
-        else mc.setScreen(new faygolover.rpmedicine.client.screen.MinigameScreen(p, back));
+        Screen back = mc.screen instanceof MinigameScreen
+                || mc.screen instanceof SurgeryMinigameScreen ? null : mc.screen;
+        if (p.type().isSurgical()) mc.setScreen(new SurgeryMinigameScreen(p, back));
+        else mc.setScreen(new MinigameScreen(p, back));
     }
 
     public static void onProgress(ProgressPacket p) {
         // Сервер остановил действие, пока шла мини-игра (урон, ушли от пациента) — закрыть её.
-        if (p.totalTicks() == 0 && Minecraft.getInstance().screen instanceof faygolover.rpmedicine.client.screen.MinigameScreen ms)
+        if (p.totalTicks() == 0 && Minecraft.getInstance().screen instanceof MinigameScreen ms)
             ms.cancelledByServer();
-        if (p.totalTicks() == 0 && Minecraft.getInstance().screen instanceof faygolover.rpmedicine.client.screen.SurgeryMinigameScreen ss)
+        if (p.totalTicks() == 0 && Minecraft.getInstance().screen instanceof SurgeryMinigameScreen ss)
             ss.cancelledByServer();
         if (p.incoming()) {
             ClientState.incomingLabel = p.labelKey();
@@ -104,7 +121,7 @@ public final class ClientHandlers {
     /** Часы времени RP (сроки годности): запомнить с текущим временем мира клиента. */
     public static void rpClock(long stopped, boolean running) {
         var level = Minecraft.getInstance().level;
-        faygolover.rpmedicine.server.RpClock.onClientSync(stopped, running, level == null ? 0 : level.getGameTime());
+        RpClock.onClientSync(stopped, running, level == null ? 0 : level.getGameTime());
     }
 
     public static void onEntityDowned(EntityDownedPacket p) {
@@ -146,12 +163,12 @@ public final class ClientHandlers {
     }
 
     /** Набор шприцем из флакона. */
-    public static void onDrawRequest(faygolover.rpmedicine.network.DrawPacket.Request p) {
-        Minecraft.getInstance().setScreen(new faygolover.rpmedicine.client.screen.DrawScreen(p));
+    public static void onDrawRequest(DrawPacket.Request p) {
+        Minecraft.getInstance().setScreen(new DrawScreen(p));
     }
 
     /** Бланк анализа крови. */
-    public static void openLab(faygolover.rpmedicine.network.LabResultPacket p) {
-        net.minecraft.client.Minecraft.getInstance().setScreen(new faygolover.rpmedicine.client.screen.LabResultScreen(p));
+    public static void openLab(LabResultPacket p) {
+        Minecraft.getInstance().setScreen(new LabResultScreen(p));
     }
 }

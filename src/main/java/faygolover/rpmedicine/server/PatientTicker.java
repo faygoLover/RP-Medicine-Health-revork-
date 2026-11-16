@@ -13,6 +13,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 
 import java.util.SplittableRandom;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.core.Substances;
+import faygolover.rpmedicine.integration.Integrations;
+import faygolover.rpmedicine.integration.IvNutrition;
+import faygolover.rpmedicine.medcard.MedcardService;
+import faygolover.rpmedicine.network.LimbsVisualPacket;
+import faygolover.rpmedicine.network.Network;
+import faygolover.rpmedicine.registry.ModSounds;
+import faygolover.rpmedicine.stats.History;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraftforge.network.PacketDistributor;
 
 /**
  * Пересчёт физиологии раз в {@code stepTicks} тиков. Игроки распределены по тикам (сдвиг по id),
@@ -25,19 +39,19 @@ public final class PatientTicker {
 
     /** Каждый тик игрока на сервере. */
     /** Маска невидимых конечностей: часть отсутствует и протеза нет. */
-    public static int limbMask(faygolover.rpmedicine.core.MedicalState m) {
+    public static int limbMask(MedicalState m) {
         int mask = 0;
-        for (var ps : m.parts) if (ps.missing && ps.prosthesis == faygolover.rpmedicine.core.BodyPartState.Prosthesis.NONE) mask |= 1 << ps.part.ordinal();
+        for (var ps : m.parts) if (ps.missing && ps.prosthesis == BodyPartState.Prosthesis.NONE) mask |= 1 << ps.part.ordinal();
         return mask;
     }
 
     /** Разослать видимость конечностей, если изменилась. */
-    static void syncLimbs(ServerPlayer sp, faygolover.rpmedicine.capability.MedicalData d) {
+    static void syncLimbs(ServerPlayer sp, MedicalData d) {
         int mask = limbMask(d.state);
         if (mask == d.sentLimbMask) return;
         d.sentLimbMask = mask;
-        faygolover.rpmedicine.network.Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
-                new faygolover.rpmedicine.network.LimbsVisualPacket(sp.getId(), mask));
+        Network.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
+                new LimbsVisualPacket(sp.getId(), mask));
     }
 
     public static void tickPlayer(ServerPlayer sp) {
@@ -64,7 +78,7 @@ public final class PatientTicker {
         int step = Math.max(1, s.stepTicks);
         int t = ++d.ticks + sp.getId();
         // История состояния для ГМа: снимок раз в 10 секунд (второй этап, п. 11.1).
-        if (t % faygolover.rpmedicine.stats.History.PERIOD_TICKS == 0) faygolover.rpmedicine.stats.History.record(sp.server, sp.getUUID(), m);
+        if (t % History.PERIOD_TICKS == 0) History.record(sp.server, sp.getUUID(), m);
         if (t % 600 == 0) SurgeryService.tickMask(sp);
         if (t % step != 0) return;
 
@@ -72,31 +86,31 @@ public final class PatientTicker {
         StepInput in = new StepInput(step / 20.0);
         in.traits = Medical.traits(sp);
         in.online = true;
-        in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
-        in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
-        in.pauseRpScale = 86400.0 / Math.max(60, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds());
+        in.rpTime = RpCoreAPI.timeRunning();
+        in.rpScale = RpCoreAPI.rpPerReal();
+        in.pauseRpScale = 86400.0 / Math.max(60, RpCoreAPI.dayLengthSeconds());
         in.sprintSeconds = d.sprintTicks / 20.0;
         in.jumps = d.jumps;
         in.distance = d.distance;
         in.suffocating = sp.getAirSupply() <= 0 && (sp.isEyeInFluid(FluidTags.WATER) || sp.isInWall() && !Medical.placedByOthers(sp));
         in.still = d.distance < 0.05 * step || m.isDown();
-        in.withering = sp.hasEffect(net.minecraft.world.effect.MobEffects.WITHER);
+        in.withering = sp.hasEffect(MobEffects.WITHER);
         HospitalService.applyConditions(d, in, s);
         // Голод, жажда, среда (второй этап, п. 12): своя жажда убывает и у здорового.
         SurvivalService.prepareStep(sp, d, in, in.sprintSeconds);
         VanillaEffects.prepareStep(sp, m, in.dt);
-        faygolover.rpmedicine.core.Substances.applyPerks(m, in.traits, in.rpTime, s);
+        Substances.applyPerks(m, in.traits, in.rpTime, s);
         SubstanceService.tick(sp, m);
         TraitService.step(sp, d, m, in.traits, in.dt, s);
         // Стимуляторы и адреналин — силы появляются (через розетку выносливости Core).
         if (m.pendingStamina > 0) {
-            faygolover.rpmedicine.integration.Integrations.addStamina(sp, (float) m.pendingStamina);
+            Integrations.addStamina(sp, (float) m.pendingStamina);
             m.pendingStamina = 0;
         }
         if (t % 600 < step) TraitService.amputeeReminder(sp, d, m, in.traits);
         // «Лицо со шрамом»: стартовые следы — сразу, и здоровому (П11).
         if (in.traits.scarred && !m.scarredApplied) {
-            faygolover.rpmedicine.core.Scars.applyScarredStart(m, s);
+            Scars.applyScarredStart(m, s);
             Medical.changed(sp);
         }
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
@@ -107,15 +121,15 @@ public final class PatientTicker {
             StepResult r = Physiology.step(m, in, s);
             // Влитое капельницей поит (RP Culinary).
             double infused = dripBefore - (m.salineDripRemaining + m.bloodDripRemaining);
-            if (infused > 0) faygolover.rpmedicine.integration.IvNutrition.water(sp, infused);
+            if (infused > 0) IvNutrition.water(sp, infused);
             // Кашель курильщика — примерно раз в час в сети.
             if (in.traits.smoker && in.random.nextDouble() < s.smokerCoughsPerHour * in.dt / 3600.0)
-                sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
-                        faygolover.rpmedicine.registry.ModSounds.COUGH, faygolover.rpmedicine.registry.ModSounds.COUGH_F), net.minecraft.sounds.SoundSource.VOICE, 0.8f, 1f);
+                sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
+                        ModSounds.COUGH, ModSounds.COUGH_F), SoundSource.VOICE, 0.8f, 1f);
             // Приступ астмы слышно рядом (признаки для других, 06.11).
             if (m.asthmaAttackSeconds > 0 && in.random.nextDouble() < s.asthmaWheezePerMinute * in.dt / 60.0)
-                sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp,
-                        faygolover.rpmedicine.registry.ModSounds.GASP, faygolover.rpmedicine.registry.ModSounds.GASP_F), net.minecraft.sounds.SoundSource.VOICE, 0.7f, 0.9f);
+                sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
+                        ModSounds.GASP, ModSounds.GASP_F), SoundSource.VOICE, 0.7f, 0.9f);
             DownedService.onStep(sp, m, r);
             d.markDirty();
             Profiler.record(System.nanoTime() - t0);
@@ -135,8 +149,8 @@ public final class PatientTicker {
     /** Каждый тик заглушки на сервере: физиология без заживления и восстановления. */
     public static void tickStub(BodyStubEntity stub) {
         MedicalSettings s = MedicalSettings.get();
-        if ((stub.tickCount + stub.getId()) % faygolover.rpmedicine.stats.History.PERIOD_TICKS == 0)
-            faygolover.rpmedicine.stats.History.record(stub.getServer(), stub.ownerId(), stub.state());
+        if ((stub.tickCount + stub.getId()) % History.PERIOD_TICKS == 0)
+            History.record(stub.getServer(), stub.ownerId(), stub.state());
         int step = Math.max(1, s.stepTicks);
         if ((stub.tickCount + stub.getId()) % step != 0) return;
         MedicalState m = stub.state();
@@ -145,9 +159,9 @@ public final class PatientTicker {
         StepInput in = new StepInput(step / 20.0);
         in.traits = stub.traits();
         in.online = false;
-        in.rpTime = faygolover.rpcore.api.RpCoreAPI.timeRunning();
-        in.rpScale = faygolover.rpcore.api.RpCoreAPI.rpPerReal();
-        in.pauseRpScale = 86400.0 / Math.max(60, faygolover.rpcore.api.RpCoreAPI.dayLengthSeconds());
+        in.rpTime = RpCoreAPI.timeRunning();
+        in.rpScale = RpCoreAPI.rpPerReal();
+        in.pauseRpScale = 86400.0 / Math.max(60, RpCoreAPI.dayLengthSeconds());
         in.still = true;
         in.random = RANDOM.split();
         // Заглушка на койке: заживление у неё не идёт и так (online = false), множители не нужны.

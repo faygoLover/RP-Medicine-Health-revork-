@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import faygolover.rpmedicine.entity.MedCartEntity;
 
 /**
  * Бытовые падения (docs/16_falls.md), всё на сервере.
@@ -231,7 +232,7 @@ public final class FallService {
         if (Medical.isDown(p) || Medical.placedByOthers(p) || Integrations.cuffed(p)) return false;
         if (!p.getMainHandItem().isEmpty() || !p.getOffhandItem().isEmpty()) return false;
         if (CarryService.isCarrying(p) || CarryOnCompat.carrying(p)) return false;
-        if (faygolover.rpmedicine.entity.MedCartEntity.pushedBy(p) != null) return false;
+        if (MedCartEntity.pushedBy(p) != null) return false;
         double dx = p.getX() - faller.getX();
         double dz = p.getZ() - faller.getZ();
         if (dx * dx + dz * dz > s.fallCatchRadius * s.fallCatchRadius || Math.abs(p.getY() - faller.getY()) > 1.0) return false;

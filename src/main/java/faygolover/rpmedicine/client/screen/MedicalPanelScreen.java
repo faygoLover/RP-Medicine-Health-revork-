@@ -22,6 +22,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import faygolover.rpmedicine.client.MedicalHud;
+import faygolover.rpmedicine.config.ClientConfig;
+import faygolover.rpmedicine.item.MedicalContainerItem;
+import net.minecraft.nbt.Tag;
 
 /**
  * Панель осмотра (п. 7.1 ТЗ): силуэт из девяти частей и полоски их состояния (цифры — с уровня
@@ -253,7 +257,7 @@ public class MedicalPanelScreen extends Screen {
         if (ClientState.progressActive() || ClientState.incomingActive()) {
             g.pose().pushPose();
             g.pose().translate(generalX(), Math.max(t + 162, by + 2), 0);
-            faygolover.rpmedicine.client.MedicalHud.drawElement(g, font, faygolover.rpmedicine.config.ClientConfig.HudElement.PROGRESS, ClientState.self, false);
+            MedicalHud.drawElement(g, font, ClientConfig.HudElement.PROGRESS, ClientState.self, false);
             g.pose().popPose();
         }
         super.render(g, mx, my, pt);
@@ -338,10 +342,10 @@ public class MedicalPanelScreen extends Screen {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) continue;
-            if (s.getItem() instanceof faygolover.rpmedicine.item.MedicalContainerItem) {
+            if (s.getItem() instanceof MedicalContainerItem) {
                 var tag = s.getTag();
                 if (tag != null && tag.contains("Inventory")) {
-                    var items = tag.getCompound("Inventory").getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                    var items = tag.getCompound("Inventory").getList("Items", Tag.TAG_COMPOUND);
                     for (int k = 0; k < items.size(); k++) {
                         var it = items.getCompound(k);
                         ItemStack inner = ItemStack.of(it);

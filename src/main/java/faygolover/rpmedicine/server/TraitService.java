@@ -15,6 +15,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
 
 /**
  * Особенности RP Perks 2.0, которым нужен мир (0.7.0):
@@ -44,8 +46,8 @@ public final class TraitService {
 
     private static boolean inSun(ServerPlayer sp) {
         var level = sp.level();
-        return level.isDay() && !level.isRaining() && sp.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()
-                && level.canSeeSky(net.minecraft.core.BlockPos.containing(sp.getEyePosition()));
+        return level.isDay() && !level.isRaining() && sp.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                && level.canSeeSky(BlockPos.containing(sp.getEyePosition()));
     }
 
     /** Паникует ли сейчас (для скорости лечения и мини-игр). */

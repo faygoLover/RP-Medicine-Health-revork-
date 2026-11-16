@@ -8,6 +8,8 @@ import faygolover.rpmedicine.core.MedicalState.Pneumo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Что видно при осмотре (п. 6.3 и 7 ТЗ). Цифр нет: только строки-ключи перевода с детализацией по
@@ -25,12 +27,12 @@ public final class Examination {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Line l && l.key.equals(key) && java.util.Arrays.equals(l.args, args);
+            return o instanceof Line l && l.key.equals(key) && Arrays.equals(l.args, args);
         }
 
         @Override
         public int hashCode() {
-            return key.hashCode() * 31 + java.util.Arrays.hashCode(args);
+            return key.hashCode() * 31 + Arrays.hashCode(args);
         }
     }
 
@@ -115,7 +117,7 @@ public final class Examination {
         // Операция — первой строкой, следующий шаг сразу под ней: в конце длинного списка его не находили (замечание живого теста 20).
         if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
             String stage = ps.part == BodyPart.HEAD && ps.surgery == BodyPartState.SurgeryStage.RETRACTED ? "skull_open"
-                    : ps.surgery.name().toLowerCase(java.util.Locale.ROOT);
+                    : ps.surgery.name().toLowerCase(Locale.ROOT);
             out.add(new Line("surgery_" + stage, new int[]{(int) (ps.surgeryOpenSeconds / 60)}));
             // Опытный медик видит, какой шаг операции следующий (замечание 74).
             if (lvl >= 6) out.add(new Line("next_step_" + nextSurgeryStep(m, ps)));
@@ -123,7 +125,7 @@ public final class Examination {
         if (ps.missing) {
             out.add(new Line(Limbs.stumpHealed(ps) ? "stump_healed" : "stump"));
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
-                out.add(new Line("prosthesis_" + ps.prosthesis.name().toLowerCase(java.util.Locale.ROOT)));
+                out.add(new Line("prosthesis_" + ps.prosthesis.name().toLowerCase(Locale.ROOT)));
         }
         if (ps.necrosis > 0 && !ps.missing) {
             if (lvl >= 4) out.add(new Line(Limbs.irreversible(ps, s) ? "necrosis_irreversible" : "necrosis_reversible", new int[]{(int) ps.necrosis}));
@@ -181,7 +183,7 @@ public final class Examination {
         if (ps.ischemia > 20 && lvl >= 1) out.add(new Line("ischemia"));
         // Вывих видно с уровня 4; ниже — просто «сустав деформирован».
         if (ps.dislocated) {
-            if (lvl >= 4) out.add(new Line("dislocation_" + ps.part.kind.name().toLowerCase(java.util.Locale.ROOT)));
+            if (lvl >= 4) out.add(new Line("dislocation_" + ps.part.kind.name().toLowerCase(Locale.ROOT)));
             else if (lvl >= 1) out.add(new Line("joint_deformed"));
             else out.add(new Line("broken"));
         }

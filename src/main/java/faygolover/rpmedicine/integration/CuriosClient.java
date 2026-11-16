@@ -27,6 +27,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
+import faygolover.rpcore.api.Worn;
+import net.minecraft.client.model.EntityModel;
 
 /**
  * Хирургические перчатки на руках (замечание 09.10, И37; модель — Ф31): слот Curios «руки». Своя модель — только кисть
@@ -103,7 +105,7 @@ public final class CuriosClient {
 
     static final class Gloves implements ICurioRenderer {
         @Override
-        public <T extends LivingEntity, M extends net.minecraft.client.model.EntityModel<T>> void render(ItemStack stack, SlotContext ctx,
+        public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext ctx,
                 PoseStack pose, RenderLayerParent<T, M> parent, MultiBufferSource buffers, int light, float limbSwing, float limbSwingAmount,
                 float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if (!(parent.getModel() instanceof HumanoidModel<?> body)) return;
@@ -121,7 +123,7 @@ public final class CuriosClient {
      *  нарисовал другой мод (китель Zero Contact), рисуем только перчатку поверх. */
     private static void onRenderArm(RenderArmEvent e) {
         AbstractClientPlayer p = e.getPlayer();
-        if (faygolover.rpcore.api.Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get())).isEmpty()) return;
+        if (Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get())).isEmpty()) return;
         boolean right = e.getArm() == HumanoidArm.RIGHT, thin = thin(p);
         String side = right ? "right" : "left";
         PoseStack pose = e.getPoseStack();

@@ -21,6 +21,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.SplittableRandom;
+import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.item.BloodSampleItem;
+import faygolover.rpmedicine.item.LabReportItem;
+import faygolover.rpmedicine.item.Perishable;
+import faygolover.rpmedicine.network.LabResultPacket;
+import faygolover.rpmedicine.network.Network;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Пробирка крови и лабораторный стол (ТЗ второго этапа, п. 3): шприц для забора набирает пробирку,
@@ -40,9 +49,9 @@ public final class LabService {
         ItemStack tube = new ItemStack(ModItems.BLOOD_SAMPLE.get());
         CompoundTag t = tube.getOrCreateTag();
         t.putString("Patient", patient.getName().getString());
-        t.putUUID("PatientId", patient instanceof faygolover.rpmedicine.entity.BodyStubEntity stub ? stub.ownerId() : patient.getUUID());
+        t.putUUID("PatientId", patient instanceof BodyStubEntity stub ? stub.ownerId() : patient.getUUID());
         // Проба портится в тепле, в термостате — нет (решения, п. 1.16).
-        faygolover.rpmedicine.item.Perishable.start(tube, faygolover.rpmedicine.server.RpClock.now(medic.level()));
+        Perishable.start(tube, RpClock.now(medic.level()));
         t.put("Medical", MedicalNbt.write(m));
         if (!medic.getInventory().add(tube)) medic.drop(tube, false);
     }
@@ -60,7 +69,7 @@ public final class LabService {
             sp.displayClientMessage(Component.translatable("rpmedicine.lab.need_level", MedicalSettings.get().labMinLevel).withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
-        if (faygolover.rpmedicine.item.BloodSampleItem.spoiled(sp.getMainHandItem(), faygolover.rpmedicine.server.RpClock.now(sp.level()))) {
+        if (BloodSampleItem.spoiled(sp.getMainHandItem(), RpClock.now(sp.level()))) {
             sp.displayClientMessage(Component.translatable("rpmedicine.lab.spoiled").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
@@ -135,16 +144,16 @@ public final class LabService {
             Diagnostics.Lab lab = Diagnostics.lab(m, s);
             // Бланк в окне и предметом — перечитать; в медкарту — только если вложить (замечание 06.10).
             var form = form(original, lab, actor.getOffhandItem());
-            faygolover.rpmedicine.network.Network.send(actor, form);
+            Network.send(actor, form);
             var t = original.getTag();
-            ItemStack report = faygolover.rpmedicine.item.LabReportItem.of(form, t != null && t.hasUUID("PatientId") ? t.getUUID("PatientId") : null,
+            ItemStack report = LabReportItem.of(form, t != null && t.hasUUID("PatientId") ? t.getUUID("PatientId") : null,
                     System.currentTimeMillis());
             if (!actor.getInventory().add(report)) actor.drop(report, false);
         }
     }
 
     /** Бланк анализа для окна на клиенте. */
-    public static faygolover.rpmedicine.network.LabResultPacket form(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand) {
+    public static LabResultPacket form(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand) {
         String name = patientName(tube);
         byte compat = -1;
         String bagLabel = "";
@@ -157,19 +166,19 @@ public final class LabService {
                 bagLabel = bag.label;
             }
         }
-        return new faygolover.rpmedicine.network.LabResultPacket(name != null ? name : "", lab.bloodType() != null ? lab.bloodType().label : "",
+        return new LabResultPacket(name != null ? name : "", lab.bloodType() != null ? lab.bloodType().label : "",
                 new double[]{lab.hemoglobin(), lab.leukocytes(), lab.alt(), lab.creatinine(), lab.troponin(), lab.albumin(),
                         lab.triglycerides(), lab.glucose(), lab.b12()}, lab.sepsis(), compat, bagLabel);
     }
 
     /** Строки результата анализа. */
-    public static java.util.List<Component> report(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand) {
-        java.util.List<Component> out = new java.util.ArrayList<>();
+    public static List<Component> report(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand) {
+        List<Component> out = new ArrayList<>();
         String name = patientName(tube);
         out.add(Component.translatable("rpmedicine.lab.title", name != null ? name : "?").withStyle(ChatFormatting.GOLD));
         out.add(Component.translatable("rpmedicine.lab.blood_type", lab.bloodType() != null ? lab.bloodType().label : "?"));
         out.add(Component.translatable("rpmedicine.lab.hemoglobin", (int) lab.hemoglobin()));
-        out.add(Component.translatable("rpmedicine.lab.leukocytes", String.format(java.util.Locale.ROOT, "%.1f", lab.leukocytes())));
+        out.add(Component.translatable("rpmedicine.lab.leukocytes", String.format(Locale.ROOT, "%.1f", lab.leukocytes())));
         out.add(Component.translatable(lab.sepsis() ? "rpmedicine.lab.sepsis_yes" : "rpmedicine.lab.sepsis_no")
                 .withStyle(lab.sepsis() ? ChatFormatting.RED : ChatFormatting.WHITE));
         // Органы (третий этап): выше нормы — красным.
@@ -181,9 +190,9 @@ public final class LabService {
         // Питание — только анализом.
         out.add(Component.translatable("rpmedicine.lab.albumin", (int) lab.albumin())
                 .withStyle(lab.albumin() < 35 ? ChatFormatting.RED : lab.albumin() > 50 ? ChatFormatting.GOLD : ChatFormatting.WHITE));
-        out.add(Component.translatable("rpmedicine.lab.triglycerides", String.format(java.util.Locale.ROOT, "%.1f", lab.triglycerides()))
+        out.add(Component.translatable("rpmedicine.lab.triglycerides", String.format(Locale.ROOT, "%.1f", lab.triglycerides()))
                 .withStyle(lab.triglycerides() < 0.5 ? ChatFormatting.RED : lab.triglycerides() > 1.7 ? ChatFormatting.GOLD : ChatFormatting.WHITE));
-        out.add(Component.translatable("rpmedicine.lab.glucose", String.format(java.util.Locale.ROOT, "%.1f", lab.glucose()))
+        out.add(Component.translatable("rpmedicine.lab.glucose", String.format(Locale.ROOT, "%.1f", lab.glucose()))
                 .withStyle(lab.glucose() < 3.9 ? ChatFormatting.RED : lab.glucose() > 6.1 ? ChatFormatting.GOLD : ChatFormatting.WHITE));
         out.add(Component.translatable("rpmedicine.lab.b12", (int) lab.b12())
                 .withStyle(lab.b12() < 200 ? ChatFormatting.RED : ChatFormatting.WHITE));

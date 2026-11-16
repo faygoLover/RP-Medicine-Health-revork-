@@ -8,6 +8,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.OptionalInt;
+import faygolover.rpmedicine.core.MedicalSettings;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Навыки и черты через RP Core (обязательная зависимость). Кто их ведёт — Core знает сам: с RP Perks
@@ -16,10 +18,10 @@ import java.util.OptionalInt;
  */
 public final class CoreCompat {
     /** Твёрдость руки в мини-играх от стресса и недосыпа, доля. */
-    public static double steadiness(net.minecraft.world.entity.player.Player p, faygolover.rpmedicine.core.MedicalSettings s) {
-        double t = (faygolover.rpcore.api.RpCoreAPI.stress(p) - s.stressSteadyFrom) / Math.max(1, 100 - s.stressSteadyFrom);
+    public static double steadiness(Player p, MedicalSettings s) {
+        double t = (RpCoreAPI.stress(p) - s.stressSteadyFrom) / Math.max(1, 100 - s.stressSteadyFrom);
         double k = 1 - s.stressSteadyLoss * Math.max(0, Math.min(1, t));
-        int stage = faygolover.rpcore.api.RpCoreAPI.sleepStage(p);
+        int stage = RpCoreAPI.sleepStage(p);
         if (stage == 2) k *= 1 - s.sleepSteadyStage2;
         else if (stage >= 3) k *= 1 - s.sleepSteadyStage3;
         return k;
@@ -72,19 +74,19 @@ public final class CoreCompat {
     }
 
     /** Удачливый: черта без константы в Core 0.12 (RP Perks 2.8.1). */
-    private static final net.minecraft.resources.ResourceLocation LUCKY = new net.minecraft.resources.ResourceLocation("rpcore", "lucky");
+    private static final ResourceLocation LUCKY = new ResourceLocation("rpcore", "lucky");
     /** «Лицо со шрамом» (RP Perks 2.11.0, П11): своя константа — Core для неё пересобирать не нужно. */
-    public static final net.minecraft.resources.ResourceLocation SCARRED = new net.minecraft.resources.ResourceLocation("rpcore", "scarred");
+    public static final ResourceLocation SCARRED = new ResourceLocation("rpcore", "scarred");
 
     /** Время медицинских действий: Расторопный быстрее, Медлительный медленнее. */
-    public static double workFactor(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+    public static double workFactor(Player player, MedicalSettings s) {
         if (has(player, RpIds.QUICK_WORKER)) return s.quickWorkerFactor;
         if (has(player, RpIds.SLOW_WORKER)) return s.slowWorkerFactor;
         return 1.0;
     }
 
     /** Мини-игры: Ловкий легче, Плохая координация труднее (как в RP Sports). */
-    public static double minigameEase(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+    public static double minigameEase(Player player, MedicalSettings s) {
         double k = 1.0;
         if (has(player, RpIds.AGILE)) k *= s.agileMinigameEase;
         if (has(player, RpIds.CLUMSY)) k *= s.clumsyMinigameEase;
@@ -92,7 +94,7 @@ public final class CoreCompat {
     }
 
     /** Множитель заживления от черт: быстрое и медленное заживление. */
-    public static double healingFactor(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+    public static double healingFactor(Player player, MedicalSettings s) {
         double f = 1.0;
         if (has(player, RpIds.FAST_HEALING)) f *= s.fastHealingFactor;
         if (has(player, RpIds.SLOW_HEALING)) f *= s.slowHealingFactor;
@@ -100,14 +102,14 @@ public final class CoreCompat {
     }
 
     /** Множитель иммунитета от черт. */
-    public static double immunityFactor(Player player, faygolover.rpmedicine.core.MedicalSettings s) {
+    public static double immunityFactor(Player player, MedicalSettings s) {
         double f = 1.0;
         if (has(player, RpIds.STRONG_IMMUNITY)) f *= s.strongImmunityFactor;
         if (has(player, RpIds.WEAK_IMMUNITY)) f *= s.weakImmunityFactor;
         return f;
     }
 
-    private static boolean has(Player p, net.minecraft.resources.ResourceLocation trait) {
+    private static boolean has(Player p, ResourceLocation trait) {
         return RpCoreAPI.hasTrait(p, trait);
     }
 }

@@ -19,6 +19,15 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import com.mojang.math.Axis;
+import faygolover.rpmedicine.client.HoldPoses;
+import faygolover.rpmedicine.client.ItemPoses;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Quaternionf;
 
 /**
  * Вид от первого лица для моделей LR Tactical (как в TaCZ, замечание 06.10): модель ставится от своей кости
@@ -40,7 +49,7 @@ public final class FirstPersonGeo {
         GeoLibrary.Entry entry = entry(main);
         if (entry == null) {
             // Крупные вещи — двумя руками, как карту (замечание 06.10).
-            if (faygolover.rpmedicine.client.ItemPoses.twoHanded(main)) {
+            if (ItemPoses.twoHanded(main)) {
                 e.setCanceled(true);
                 if (e.getHand() == InteractionHand.MAIN_HAND)
                     twoHands(main, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getEquipProgress(), e.getSwingProgress(), mc);
@@ -56,39 +65,39 @@ public final class FirstPersonGeo {
     /** Обе руки держат предмет перед собой (по образцу ванильной карты в двух руках). */
     private static void twoHands(ItemStack st, PoseStack pose, MultiBufferSource buffers, int light, float equip, float swing, Minecraft mc) {
         var player = mc.player;
-        var renderer = (net.minecraft.client.renderer.entity.player.PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
-        float sq = net.minecraft.util.Mth.sqrt(swing);
+        var renderer = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
+        float sq = Mth.sqrt(swing);
         pose.pushPose();
-        pose.translate(0, 0.2f * net.minecraft.util.Mth.sin(swing * (float) Math.PI) / 2f, -0.4f * net.minecraft.util.Mth.sin(sq * (float) Math.PI));
+        pose.translate(0, 0.2f * Mth.sin(swing * (float) Math.PI) / 2f, -0.4f * Mth.sin(sq * (float) Math.PI));
         float tilt = mapTilt(player.getXRot());
         pose.translate(0, 0.04f + equip * -1.2f + tilt * -0.5f, -0.72f);
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(tilt * -85f));
+        pose.mulPose(Axis.XP.rotationDegrees(tilt * -85f));
         if (!player.isInvisible()) {
             pose.pushPose();
-            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90f));
+            pose.mulPose(Axis.YP.rotationDegrees(90f));
             hand(pose, buffers, light, renderer, player, true);
             hand(pose, buffers, light, renderer, player, false);
             pose.popPose();
         }
         // Предмет — между руками, лицом к игроку (сдвиг, поворот и размер — из hold.json, галерея).
-        var h = faygolover.rpmedicine.client.HoldPoses.of(st);
-        if (h == null) h = faygolover.rpmedicine.client.HoldPoses.Hold.DEFAULT;
+        var h = HoldPoses.of(st);
+        if (h == null) h = HoldPoses.Hold.DEFAULT;
         pose.translate(h.translation()[0] / 16f, h.translation()[1] / 16f, h.translation()[2] / 16f);
-        pose.mulPose(new org.joml.Quaternionf().rotationXYZ((float) Math.toRadians(h.rotation()[0]),
+        pose.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(h.rotation()[0]),
                 (float) Math.toRadians(h.rotation()[1]), (float) Math.toRadians(h.rotation()[2])));
         pose.scale(h.scale()[0], h.scale()[1], h.scale()[2]);
-        mc.getItemRenderer().renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+        mc.getItemRenderer().renderStatic(st, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                 player.level(), player.getId());
         pose.popPose();
     }
 
-    private static void hand(PoseStack pose, MultiBufferSource buffers, int light, net.minecraft.client.renderer.entity.player.PlayerRenderer r,
+    private static void hand(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderer r,
                              AbstractClientPlayer player, boolean right) {
         float f = right ? 1f : -1f;
         pose.pushPose();
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(92f));
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(45f));
-        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(f * -41f));
+        pose.mulPose(Axis.YP.rotationDegrees(92f));
+        pose.mulPose(Axis.XP.rotationDegrees(45f));
+        pose.mulPose(Axis.ZP.rotationDegrees(f * -41f));
         pose.translate(f * 0.3f, -1.1f, 0.45f);
         if (right) r.renderRightHand(pose, buffers, light, player);
         else r.renderLeftHand(pose, buffers, light, player);
@@ -97,8 +106,8 @@ public final class FirstPersonGeo {
 
     private static float mapTilt(float xRot) {
         float f = 1f - xRot / 45f + 0.1f;
-        f = net.minecraft.util.Mth.clamp(f, 0f, 1f);
-        return -net.minecraft.util.Mth.cos(f * (float) Math.PI) * 0.5f + 0.5f;
+        f = Mth.clamp(f, 0f, 1f);
+        return -Mth.cos(f * (float) Math.PI) * 0.5f + 0.5f;
     }
 
     /** Модель LR (есть камера и места под руки), иначе null. */
@@ -143,7 +152,7 @@ public final class FirstPersonGeo {
         ResourceLocation skin = player.getSkinTextureLocation();
         boolean slim = "slim".equals(player.getModelName());
         // Два прохода: буферы разных текстур нельзя заполнять вперемешку — сначала модель (запомнить, где руки), потом руки.
-        java.util.List<Object[]> arms = new java.util.ArrayList<>();
+        List<Object[]> arms = new ArrayList<>();
         GeoItemRenderer.renderWithArms(e, clip, t, pose, buffers.getBuffer(RenderType.entityTranslucent(e.texture())), light,
                 OverlayTexture.NO_OVERLAY, (bone, ps, lt) -> arms.add(new Object[]{bone, new Matrix4f(ps.last().pose()),
                         new Matrix3f(ps.last().normal())}));

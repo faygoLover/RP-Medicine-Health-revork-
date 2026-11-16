@@ -26,6 +26,10 @@ import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
 import java.util.List;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.MedicalSettings;
+import java.util.ArrayList;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Стойка капельницы: пакеты на крючках (модели Industrial Hellscape, перекрашены: физраствор, кровь,
@@ -43,7 +47,7 @@ public class IvStandRenderer implements BlockEntityRenderer<IvStandBlockEntity> 
     }
 
     public static List<ResourceLocation> allModels() {
-        List<ResourceLocation> out = new java.util.ArrayList<>();
+        List<ResourceLocation> out = new ArrayList<>();
         for (int i = 0; i < IvStandBlockEntity.HOOKS; i++)
             for (int k = 1; k < KINDS.length; k++) out.add(model(i, KINDS[k]));
         return out;
@@ -86,10 +90,10 @@ public class IvStandRenderer implements BlockEntityRenderer<IvStandBlockEntity> 
     /** Где катетер: кисть нужной руки (у лежачего — у тела). */
     private static Vec3 armPos(LivingEntity p, int arm, float pt) {
         Vec3 base = p.getPosition(pt);
-        boolean left = arm == faygolover.rpmedicine.core.BodyPart.LEFT_ARM.ordinal();
+        boolean left = arm == BodyPart.LEFT_ARM.ordinal();
         double side = left ? 0.36 : -0.36;
         // Лежачий и на койке: тело лежит вдоль взгляда, руки вдоль тела — кисть у бедра, сбоку.
-        if (p instanceof net.minecraft.world.entity.player.Player pl && DownedPose.isDowned(pl)) {
+        if (p instanceof Player pl && DownedPose.isDowned(pl)) {
             float yaw = DownedPose.lyingYaw(pl) * Mth.DEG_TO_RAD;
             return base.add(Mth.cos(yaw) * side, 0.32, Mth.sin(yaw) * side);
         }
@@ -99,7 +103,7 @@ public class IvStandRenderer implements BlockEntityRenderer<IvStandBlockEntity> 
 
     /** Шланг: провисающая трубка между точками, как поводок (две перекрещенные ленты). */
     private static void hose(PoseStack pose, MultiBufferSource buffers, BlockPos origin, Vec3 a, Vec3 b, boolean blood) {
-        double len = faygolover.rpmedicine.core.MedicalSettings.get().ivHoseLength;
+        double len = MedicalSettings.get().ivHoseLength;
         double dist = a.distanceTo(b);
         double sag = Math.min(0.45, Math.max(0.05, (len - dist) * 0.15));
         Matrix4f mat = pose.last().pose();

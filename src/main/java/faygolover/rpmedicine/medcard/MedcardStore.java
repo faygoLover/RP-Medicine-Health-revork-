@@ -19,6 +19,9 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Файлы медкарт: {@code world/rpmedicine/cards/<uuid>.json}. Загрузка — по требованию, запись — в
@@ -29,7 +32,7 @@ public final class MedcardStore {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     /** Потокобезопасная: выгрузку делает поток записи (см. {@link #forgetOffline}). */
-    private static final Map<UUID, Medcard> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Medcard> CACHE = new ConcurrentHashMap<>();
     private static ExecutorService writer;
 
     private static Path dir(MinecraftServer server) {
@@ -70,7 +73,7 @@ public final class MedcardStore {
      * сразу записывается, поэтому кэш можно сбросить — но только после записей, которые ещё в очереди.
      */
     public static synchronized void forgetOffline(MinecraftServer server, UUID leaving) {
-        java.util.List<UUID> gone = new java.util.ArrayList<>();
+        List<UUID> gone = new ArrayList<>();
         for (UUID u : CACHE.keySet()) if (u.equals(leaving) || server.getPlayerList().getPlayer(u) == null) gone.add(u);
         if (gone.isEmpty()) return;
         if (writer == null) {

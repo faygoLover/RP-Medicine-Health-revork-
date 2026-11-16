@@ -18,6 +18,17 @@ import org.joml.Quaternionf;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import faygolover.rpmedicine.entity.MedCartEntity;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.client.event.RenderNameTagEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import org.joml.Vector3f;
 
 /**
  * Живой лежачий (обморок, нокдаун, клиническая смерть, наркоз) на всех клиентах лежит на спине, как тело
@@ -39,8 +50,8 @@ public final class DownedPose {
     private static final double HALF_BODY = 0.9;
     /** На каталке игрок стоит у изголовья (камера у головы): тело сдвигаем к ногам на всю длину. */
     private static double bodyShift(Player p) {
-        return vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()
-                ? HALF_BODY + faygolover.rpmedicine.entity.MedCartEntity.HEAD_OFFSET : HALF_BODY;
+        return vehicle(p) instanceof MedCartEntity c && c.lying()
+                ? HALF_BODY + MedCartEntity.HEAD_OFFSET : HALF_BODY;
     }
     /** Подъём над землёй, чтобы спина не уходила в блок. */
     private static final double LIFT = 0.14;
@@ -67,20 +78,20 @@ public final class DownedPose {
     /** Сдвиг и поворот, которые применили к модели (для ника — снять их обратно). */
     private static final Map<Integer, Object[]> APPLIED = new HashMap<>();
     /** Каталка, спрятанная на время отрисовки (см. {@link #hideVehicle}). */
-    private static final Map<Integer, net.minecraft.world.entity.Entity> HIDDEN_VEHICLE = new HashMap<>();
+    private static final Map<Integer, Entity> HIDDEN_VEHICLE = new HashMap<>();
     /** Был ли игрок «на земле» до отрисовки на каталке (на время отрисовки — на земле, без шага). */
     private static final Map<Integer, float[]> HIDDEN_GROUND = new HashMap<>();
 
     /** Лежит ли игрок на этом клиенте: лежачий или на койке (на койке — вдоль неё). */
     public static boolean isDowned(Player p) {
         // В кресле сидит (и лежачий), на каталке лежит (и в сознании).
-        if (vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity c) return c.lying();
+        if (vehicle(p) instanceof MedCartEntity c) return c.lying();
         return ClientState.DOWNED.contains(p.getId()) || BedPose.CLIENT_ON_BED.contains(p.getId());
     }
 
     /** Транспорт игрока, даже если на время отрисовки его спрятали ({@link #hideVehicle}). */
-    private static net.minecraft.world.entity.Entity vehicle(Player p) {
-        net.minecraft.world.entity.Entity v = p.getVehicle();
+    private static Entity vehicle(Player p) {
+        Entity v = p.getVehicle();
         return v != null ? v : HIDDEN_VEHICLE.get(p.getId());
     }
 
@@ -94,7 +105,7 @@ public final class DownedPose {
             HIDDEN_GROUND.clear();
             return;
         }
-        for (Integer id : new java.util.ArrayList<>(HIDDEN_VEHICLE.keySet()))
+        for (Integer id : new ArrayList<>(HIDDEN_VEHICLE.keySet()))
             if (mc.level.getEntity(id) instanceof Player hp) restoreVehicle(hp);
             else HIDDEN_VEHICLE.remove(id);
         HIDDEN_GROUND.clear();
@@ -116,14 +127,14 @@ public final class DownedPose {
         if (mc.level == null) return;
         // Отрисовку отменили после нашего Pre (Post не пришёл) — каталку вернуть.
         if (!HIDDEN_VEHICLE.isEmpty())
-            for (Integer id : new java.util.ArrayList<>(HIDDEN_VEHICLE.keySet()))
+            for (Integer id : new ArrayList<>(HIDDEN_VEHICLE.keySet()))
                 if (mc.level.getEntity(id) instanceof Player hp) restoreVehicle(hp);
                 else HIDDEN_VEHICLE.remove(id);
         long now = System.currentTimeMillis();
         for (Player p : mc.level.players()) {
             boolean d = isDowned(p);
             // Лежит, а размер остался «стоя» (глаза наверху): пересчитать.
-            if (d && vehicle(p) instanceof faygolover.rpmedicine.entity.MedCartEntity && p.getBbHeight() > 0.7f) p.refreshDimensions();
+            if (d && vehicle(p) instanceof MedCartEntity && p.getBbHeight() > 0.7f) p.refreshDimensions();
             State s = STATES.get(p.getId());
             if (d && (s == null || !s.down)) {
                 State n = new State();
@@ -133,7 +144,7 @@ public final class DownedPose {
                 n.startMs = now;
                 STATES.put(p.getId(), n);
                 // Лёг на каталку — смотрит в потолок, вдоль неё.
-                if (p == mc.player && p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c && c.lying()) {
+                if (p == mc.player && p.getVehicle() instanceof MedCartEntity c && c.lying()) {
                     p.setYRot(c.getYRot());
                     p.yRotO = p.getYRot();
                     p.setXRot(-90f);
@@ -194,7 +205,7 @@ public final class DownedPose {
         // Сдвиг — до того, как каталку спрячем: без неё тело сдвигалось на полтела, и голова свешивалась с края.
         double shift = bodyShift(p);
         // На каталке — вдоль неё.
-        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity c) {
+        if (p.getVehicle() instanceof MedCartEntity c) {
             s.yaw = c.getViewYRot(e.getPartialTick());
             if (c.lying()) hideVehicle(p);
         }
@@ -217,7 +228,7 @@ public final class DownedPose {
         // Поворот вокруг оси «влево-вправо» тела на −90°: верх тела уходит назад.
         Quaternionf q = new Quaternionf().rotationAxis((float) Math.toRadians(-90.0 * pr), (float) Math.cos(y), 0f, (float) Math.sin(y));
         ps.mulPose(q);
-        APPLIED.put(p.getId(), new Object[]{new org.joml.Vector3f(tx, ty, tz), q, pr, shift});
+        APPLIED.put(p.getId(), new Object[]{new Vector3f(tx, ty, tz), q, pr, shift});
     }
 
     /**
@@ -225,18 +236,18 @@ public final class DownedPose {
      * Рисуем сами: снимаем наш поворот и ставим ник низко над телом, лицом к камере.
      */
     @SubscribeEvent
-    public static void onNameTag(net.minecraftforge.client.event.RenderNameTagEvent e) {
+    public static void onNameTag(RenderNameTagEvent e) {
         if (!(e.getEntity() instanceof Player p)) return;
         Object[] ap = APPLIED.get(p.getId());
         if (ap == null) return;
-        e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+        e.setResult(Event.Result.DENY);
         Minecraft mc = Minecraft.getInstance();
         if (p == mc.player || p.isInvisible() || mc.options.hideGui) return;
         if (mc.getEntityRenderDispatcher().distanceToSqr(p) > 32 * 32) return;
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         Quaternionf q = (Quaternionf) ap[1];
-        org.joml.Vector3f t = (org.joml.Vector3f) ap[0];
+        Vector3f t = (Vector3f) ap[0];
         ps.mulPose(new Quaternionf(q).conjugate());
         ps.translate(-t.x, -t.y, -t.z);
         // Над серединой лежащего тела, чуть выше груди.
@@ -247,13 +258,13 @@ public final class DownedPose {
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         ps.scale(-0.025f, -0.025f, 0.025f);
         var font = mc.font;
-        net.minecraft.network.chat.Component name = e.getContent();
+        Component name = e.getContent();
         float x = -font.width(name) / 2f;
         int bg = (int) (mc.options.getBackgroundOpacity(0.25f) * 255f) << 24;
         var mat = ps.last().pose();
         font.drawInBatch(name, x, 0, 0x20FFFFFF, false, mat, e.getMultiBufferSource(),
-                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, bg, e.getPackedLight());
-        font.drawInBatch(name, x, 0, -1, false, mat, e.getMultiBufferSource(), net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0, e.getPackedLight());
+                Font.DisplayMode.SEE_THROUGH, bg, e.getPackedLight());
+        font.drawInBatch(name, x, 0, -1, false, mat, e.getMultiBufferSource(), Font.DisplayMode.NORMAL, 0, e.getPackedLight());
         ps.popPose();
     }
 
@@ -273,7 +284,7 @@ public final class DownedPose {
         e.getPoseStack().popPose();
     }
 
-    private static java.lang.reflect.Field vehicleField;
+    private static Field vehicleField;
     private static boolean vehicleFailed;
 
     /**
@@ -284,8 +295,8 @@ public final class DownedPose {
         if (vehicleFailed) return;
         try {
             if (vehicleField == null)
-                vehicleField = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.Entity.class, "f_19824_");
-            net.minecraft.world.entity.Entity v = (net.minecraft.world.entity.Entity) vehicleField.get(p);
+                vehicleField = ObfuscationReflectionHelper.findField(Entity.class, "f_19824_");
+            Entity v = (Entity) vehicleField.get(p);
             if (v == null) return;
             HIDDEN_VEHICLE.put(p.getId(), v);
             vehicleField.set(p, null);
@@ -300,7 +311,7 @@ public final class DownedPose {
     }
 
     private static void restoreVehicle(Player p) {
-        net.minecraft.world.entity.Entity v = HIDDEN_VEHICLE.remove(p.getId());
+        Entity v = HIDDEN_VEHICLE.remove(p.getId());
         if (v == null) return;
         float[] g = HIDDEN_GROUND.remove(p.getId());
         if (g != null) {
@@ -314,7 +325,7 @@ public final class DownedPose {
         }
     }
 
-    private static java.lang.reflect.Field swimAmount, swimAmountO;
+    private static Field swimAmount, swimAmountO;
     private static boolean swimFailed;
 
     /** Ванильный наклон плавания (LivingEntity.swimAmount) — в ноль: иначе модель наклоняется ещё и ванилью. */
@@ -322,8 +333,8 @@ public final class DownedPose {
         if (swimFailed) return;
         try {
             if (swimAmount == null) {
-                swimAmount = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.LivingEntity.class, "f_20931_");
-                swimAmountO = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.LivingEntity.class, "f_20932_");
+                swimAmount = ObfuscationReflectionHelper.findField(LivingEntity.class, "f_20931_");
+                swimAmountO = ObfuscationReflectionHelper.findField(LivingEntity.class, "f_20932_");
             }
             swimAmount.setFloat(p, 0f);
             swimAmountO.setFloat(p, 0f);

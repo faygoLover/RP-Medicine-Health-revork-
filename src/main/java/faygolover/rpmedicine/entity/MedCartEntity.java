@@ -38,6 +38,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
+import net.minecraft.world.damagesource.DamageSource;
 
 /**
  * Инвалидное кресло и каталка (27.10.2026). Модели — блоки Doomsday Decoration, рисуются целиком
@@ -62,9 +65,9 @@ public class MedCartEntity extends Entity {
     /** Пассажира снимает сам мод (лежачий сам слезть не может). */
     private static boolean releasing;
     /** Клиент: звук колёс (ставит ClientSetup). */
-    public static java.util.function.Consumer<MedCartEntity> clientTick = c -> {};
+    public static Consumer<MedCartEntity> clientTick = c -> {};
     /** Клиент: какими руками сидящий толкает ободы — бит 1 левая, бит 2 правая (ставит ClientSetup; Ж11). */
-    public static java.util.function.ToIntFunction<Player> armsFree = p -> 3;
+    public static ToIntFunction<Player> armsFree = p -> 3;
 
     // Сам седок катит кресло толчками рук по ободам, как кресло Superb Warfare без мотора (Ж9, docs/13_wheelchair_vs_sbw.md).
     /** Тиков между толчками (держит W — толкает сам в этом ритме). */
@@ -516,7 +519,7 @@ public class MedCartEntity extends Entity {
     }
 
     @Override
-    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 

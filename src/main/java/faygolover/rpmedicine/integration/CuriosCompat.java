@@ -12,6 +12,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 /**
  * Curios: слоты для обыска и перенос в заглушку. Загружается только при наличии мода.
@@ -46,7 +47,7 @@ public final class CuriosCompat {
      * списком — вызывающий кладёт это в инвентарь или бросает рядом.
      */
     public static List<ItemStack> restoreFromStub(LivingEntity player, List<BodyStubEntity.CurioEntry> entries) {
-        java.util.ArrayList<ItemStack> leftover = new java.util.ArrayList<>();
+        ArrayList<ItemStack> leftover = new ArrayList<>();
         ICuriosItemHandler h = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
         for (BodyStubEntity.CurioEntry c : entries) {
             if (c.stack().isEmpty()) continue;

@@ -22,6 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.Level;
 
 /**
  * Хирургическая лампа (27.10.2026): висит под потолком, ПКМ — включить или выключить, включённая светит на 15.
@@ -67,7 +68,7 @@ public class SurgicalLampBlock extends Block {
 
     @Override
     @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player p, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player p, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean on = !state.getValue(LIT);
             level.setBlock(pos, state.setValue(LIT, on), Block.UPDATE_ALL);

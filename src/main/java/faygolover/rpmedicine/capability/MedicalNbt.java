@@ -12,6 +12,16 @@ import faygolover.rpmedicine.core.WoundType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.core.DrugLevels;
+import faygolover.rpmedicine.core.Metabolism;
+import faygolover.rpmedicine.core.NutritionConditions;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.core.Substance;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.nbt.FloatTag;
 
 /** Компактное сохранение {@link MedicalState} в NBT: здоровые части и нулевые таймеры не пишутся. */
 public final class MedicalNbt {
@@ -54,9 +64,9 @@ public final class MedicalNbt {
         if (m.painShock) t.putBoolean("painShock", true);
         if (m.amputeeDone) t.putBoolean("amputeeDone", true);
         if (!m.amputeePart.isEmpty()) t.putString("amputeePart", m.amputeePart);
-        net.minecraft.nbt.CompoundTag cond = new net.minecraft.nbt.CompoundTag();
-        for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
-            if (m.cond[i] > 0) cond.putDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i], m.cond[i]);
+        CompoundTag cond = new CompoundTag();
+        for (int i = 0; i < NutritionConditions.COUNT; i++)
+            if (m.cond[i] > 0) cond.putDouble(NutritionConditions.NAMES[i], m.cond[i]);
         if (!cond.isEmpty()) t.put("cond", cond);
         if (m.hematuriaSeconds > 0) t.putDouble("hematuria", m.hematuriaSeconds);
         putIf(t, "pain", m.pain);
@@ -93,11 +103,11 @@ public final class MedicalNbt {
         putIf(t, "opioid", m.opioidSeconds);
         putIf(t, "pFoodH", m.pendingFoodHours);
         // Органы (третий этап): только если что-то повреждено или изъято.
-        boolean anyOrgan = m.organsMissing != 0 || m.organRejection != 0 || Math.abs(m.bloodSugar - faygolover.rpmedicine.core.Metabolism.NORMAL_SUGAR) > 0.01;
+        boolean anyOrgan = m.organsMissing != 0 || m.organRejection != 0 || Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01;
         for (double v : m.organs) anyOrgan |= v > 0;
         if (anyOrgan) {
             ListTag ol = new ListTag();
-            for (double v : m.organs) ol.add(net.minecraft.nbt.FloatTag.valueOf((float) v));
+            for (double v : m.organs) ol.add(FloatTag.valueOf((float) v));
             t.put("organs", ol);
         }
         if (m.organsMissing != 0) t.putByte("orgMiss", (byte) m.organsMissing);
@@ -105,8 +115,8 @@ public final class MedicalNbt {
         boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.stimulantSeconds > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
         for (double v : m.tolerance) if (v > 0) anySub = true;
         if (anySub) {
-            net.minecraft.nbt.CompoundTag sub = new net.minecraft.nbt.CompoundTag();
-            for (var x : faygolover.rpmedicine.core.Substance.VALUES) {
+            CompoundTag sub = new CompoundTag();
+            for (var x : Substance.VALUES) {
                 putIf(sub, "tol_" + x.id, m.tolerance[x.ordinal()]);
                 putIf(sub, "rp_since_" + x.id, m.sinceDose[x.ordinal()]);
             }
@@ -118,9 +128,9 @@ public final class MedicalNbt {
             putIf(sub, "seiz", m.seizureSeconds);
             t.put("subst", sub);
         }
-        if (Math.abs(m.bloodSugar - faygolover.rpmedicine.core.Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
+        if (Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
         if (m.cyanideSeconds >= 0) t.putFloat("cyanide", (float) m.cyanideSeconds);
-        if (m.neckTourniquet != faygolover.rpmedicine.core.BodyPartState.Tourniquet.NONE) {
+        if (m.neckTourniquet != BodyPartState.Tourniquet.NONE) {
             t.putByte("neckTq", (byte) m.neckTourniquet.ordinal());
             t.putFloat("neckTqSec", (float) m.neckTourniquetSeconds);
         }
@@ -128,7 +138,7 @@ public final class MedicalNbt {
             CompoundTag doses = new CompoundTag();
             for (var e : m.doses.entrySet()) {
                 ListTag l = new ListTag();
-                for (double v : e.getValue()) l.add(net.minecraft.nbt.FloatTag.valueOf((float) v));
+                for (double v : e.getValue()) l.add(FloatTag.valueOf((float) v));
                 doses.put(e.getKey(), l);
             }
             t.put("doses", doses);
@@ -274,9 +284,9 @@ public final class MedicalNbt {
         m.painShock = t.getBoolean("painShock");
         m.amputeeDone = t.getBoolean("amputeeDone");
         m.amputeePart = t.getString("amputeePart");
-        net.minecraft.nbt.CompoundTag cond = t.getCompound("cond");
-        for (int i = 0; i < faygolover.rpmedicine.core.NutritionConditions.COUNT; i++)
-            m.cond[i] = cond.getDouble(faygolover.rpmedicine.core.NutritionConditions.NAMES[i]);
+        CompoundTag cond = t.getCompound("cond");
+        for (int i = 0; i < NutritionConditions.COUNT; i++)
+            m.cond[i] = cond.getDouble(NutritionConditions.NAMES[i]);
         m.hematuriaSeconds = t.getDouble("hematuria");
         m.pain = t.getFloat("pain");
         m.rawPain = t.getFloat("rawPain");
@@ -309,17 +319,17 @@ public final class MedicalNbt {
         m.opioidSeconds = t.getFloat("opioid");
         // Вода и нутриенты с 0.3.0 живут в RP Culinary — здесь только копия, не сохраняется.
         m.pendingFoodHours = t.getFloat("pFoodH");
-        java.util.Arrays.fill(m.organs, 0);
+        Arrays.fill(m.organs, 0);
         ListTag ol = t.getList("organs", Tag.TAG_FLOAT);
-        for (int i = 0; i < Math.min(ol.size(), faygolover.rpmedicine.core.Organ.COUNT); i++) m.organs[i] = ol.getFloat(i);
+        for (int i = 0; i < Math.min(ol.size(), Organ.COUNT); i++) m.organs[i] = ol.getFloat(i);
         m.organsMissing = t.getByte("orgMiss") & 0xFF;
         m.organRejection = t.getByte("orgRej") & 0xFF;
         if (t.contains("subst")) {
             var sub = t.getCompound("subst");
-            for (var x : faygolover.rpmedicine.core.Substance.VALUES) {
+            for (var x : Substance.VALUES) {
                 m.tolerance[x.ordinal()] = sub.getFloat("tol_" + x.id);
                 // До 0.10.0 — реальные секунды в сети: в RP при 3-часовых сутках (×8).
-                m.sinceDose[x.ordinal()] = sub.contains("rp_since_" + x.id) ? sub.getFloat("rp_since_" + x.id) : sub.getFloat("since_" + x.id) * faygolover.rpcore.api.RpCoreAPI.rpPerReal();
+                m.sinceDose[x.ordinal()] = sub.contains("rp_since_" + x.id) ? sub.getFloat("rp_since_" + x.id) : sub.getFloat("since_" + x.id) * RpCoreAPI.rpPerReal();
             }
             m.dependence = sub.getInt("dep");
             m.substancePerk = sub.getInt("perk");
@@ -330,19 +340,19 @@ public final class MedicalNbt {
         }
         if (t.contains("sugar")) m.bloodSugar = t.getFloat("sugar");
         m.cyanideSeconds = t.contains("cyanide") ? t.getFloat("cyanide") : -1;
-        m.neckTourniquet = faygolover.rpmedicine.core.BodyPartState.Tourniquet.byOrdinal(t.getByte("neckTq"));
+        m.neckTourniquet = BodyPartState.Tourniquet.byOrdinal(t.getByte("neckTq"));
         m.neckTourniquetSeconds = t.getFloat("neckTqSec");
         CompoundTag doses = t.getCompound("doses");
         for (String k : doses.getAllKeys()) {
             ListTag l = doses.getList(k, Tag.TAG_FLOAT);
-            java.util.List<Double> list = new java.util.ArrayList<>();
+            List<Double> list = new ArrayList<>();
             for (int i = 0; i < l.size(); i++) list.add((double) l.getFloat(i));
             if (!list.isEmpty()) m.doses.put(k, list);
         }
         ListTag lv = t.getList("levels", Tag.TAG_COMPOUND);
         for (int i = 0; i < lv.size(); i++) {
             CompoundTag lt = lv.getCompound(i);
-            var l = new faygolover.rpmedicine.core.DrugLevels.Level(lt.getString("id"));
+            var l = new DrugLevels.Level(lt.getString("id"));
             l.plasma = lt.getFloat("p");
             l.depot = lt.getFloat("d");
             l.absorbSeconds = lt.getFloat("a");

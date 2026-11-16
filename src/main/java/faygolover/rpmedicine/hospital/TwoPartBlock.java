@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.shapes.Shapes;
 
 /**
  * Двухблочная мебель госпиталя (модели Industrial Hellscape, YellowUboat, MIT): койка и операционный стол
@@ -82,7 +83,7 @@ public class TwoPartBlock extends HorizontalDirectionalBlock {
     /** Форма задана для FACING=north — повернуть. */
     public static VoxelShape rotate(VoxelShape s, Direction f) {
         if (f == Direction.NORTH) return s;
-        VoxelShape[] out = {net.minecraft.world.phys.shapes.Shapes.empty()};
+        VoxelShape[] out = {Shapes.empty()};
         int turns = switch (f) {
             case EAST -> 1;
             case SOUTH -> 2;
@@ -98,7 +99,7 @@ public class TwoPartBlock extends HorizontalDirectionalBlock {
                 ax2 = nx2;
                 az2 = nz2;
             }
-            out[0] = net.minecraft.world.phys.shapes.Shapes.or(out[0], net.minecraft.world.phys.shapes.Shapes.box(ax1, y1, az1, ax2, y2, az2));
+            out[0] = Shapes.or(out[0], Shapes.box(ax1, y1, az1, ax2, y2, az2));
         });
         return out[0];
     }

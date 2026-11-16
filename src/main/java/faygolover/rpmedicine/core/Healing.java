@@ -3,6 +3,9 @@ package faygolover.rpmedicine.core;
 import faygolover.rpmedicine.core.BodyPartState.Fracture;
 
 import java.util.Iterator;
+import java.util.Random;
+import java.util.SplittableRandom;
+import java.util.random.RandomGenerator;
 
 /** Заживление по времени игрока в сети (п. 6.4 ТЗ). Используется шагом физиологии и прокруткой {@code /rptime}. */
 public final class Healing {
@@ -38,11 +41,11 @@ public final class Healing {
 
     /** Продвигает заживление на {@code seconds} секунд в сети. */
     public static void advance(MedicalState m, double seconds, MedicalSettings s) {
-        advance(m, seconds, new java.util.SplittableRandom(), s);
+        advance(m, seconds, new SplittableRandom(), s);
     }
 
     /** То же со своим генератором (неправильное срастание перелома — бросок). */
-    public static void advance(MedicalState m, double seconds, java.util.random.RandomGenerator rnd, MedicalSettings s) {
+    public static void advance(MedicalState m, double seconds, RandomGenerator rnd, MedicalSettings s) {
         double speed = s.healSpeedMultiplier * (m.healBoostSeconds > 0 ? 1.5 : 1.0);
         double dt = seconds * speed;
         for (BodyPartState ps : m.parts) {
@@ -119,7 +122,7 @@ public final class Healing {
             if (m.down == MedicalState.Down.NONE && m.brain < 100)
                 m.brain = Math.min(100, m.brain + 100.0 / (s.brainRecoveryHours * 3600.0) * dt);
             m.postClinicalSeconds = Math.max(0, m.postClinicalSeconds - dt);
-            Physiology.tickDrugTimers(m, dt, dt * StepInput.REFERENCE_RP_SCALE, s, new java.util.Random());
+            Physiology.tickDrugTimers(m, dt, dt * StepInput.REFERENCE_RP_SCALE, s, new Random());
             StepInput in = new StepInput(dt);
             Infections.tick(m, in, s, new StepResult());
             Limbs.tickNecrosis(m, in, s);

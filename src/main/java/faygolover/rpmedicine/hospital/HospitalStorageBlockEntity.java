@@ -15,22 +15,29 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.item.SurgicalInstrumentItem;
+import faygolover.rpmedicine.registry.ModItems;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.inventory.ContainerData;
 
 /**
  * Блок госпиталя с 3D-моделью Health & Disease (JEDIGD, MIT): шкаф, ящик, стерилизатор, стол-лаборатория,
  * термостат. У хранилищ — инвентарь с фильтром; анимация открытия — когда кто-то смотрит внутрь.
  */
-public class HospitalStorageBlockEntity extends BlockEntity implements Container, net.minecraft.world.MenuProvider {
+public class HospitalStorageBlockEntity extends BlockEntity implements Container, MenuProvider {
     private NonNullList<ItemStack> items;
     private int viewers;
     /** Стерилизатор: тиков текущего цикла (0 — не идёт) и сколько ещё «горячий» после цикла (пар при открытии). */
     private int cycle, hot;
     /** Длительность цикла в тиках (настройка sterilizeSeconds). */
     public static int sterilizeTicks() {
-        return faygolover.rpmedicine.core.MedicalSettings.get().sterilizeSeconds * 20;
+        return MedicalSettings.get().sterilizeSeconds * 20;
     }
     /** Для окна: [0] — тиков цикла, [1] — есть что стерилизовать (1), [2] — длина цикла. */
-    public final net.minecraft.world.inventory.ContainerData sterilizerData = new net.minecraft.world.inventory.ContainerData() {
+    public final ContainerData sterilizerData = new ContainerData() {
         @Override
         public int get(int i) {
             return switch (i) {
@@ -149,16 +156,16 @@ public class HospitalStorageBlockEntity extends BlockEntity implements Container
     }
 
     public static boolean needsSterilizing(ItemStack st) {
-        if (st.is(faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get()) || st.is(faygolover.rpmedicine.registry.ModItems.DIRTY_TEST_TUBE.get()))
+        if (st.is(ModItems.DIRTY_SYRINGE.get()) || st.is(ModItems.DIRTY_TEST_TUBE.get()))
             return true;
-        return st.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem && !faygolover.rpmedicine.item.SurgicalInstrumentItem.isSterile(st);
+        return st.getItem() instanceof SurgicalInstrumentItem && !SurgicalInstrumentItem.isSterile(st);
     }
 
     /** Что можно положить в стерилизатор: шприцы и пробирки (грязные и чистые), хирургические инструменты. */
     public static boolean sterilizable(ItemStack st) {
-        return needsSterilizing(st) || st.is(faygolover.rpmedicine.registry.ModItems.SYRINGE.get())
-                || st.is(faygolover.rpmedicine.registry.ModItems.TEST_TUBE.get())
-                || st.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem;
+        return needsSterilizing(st) || st.is(ModItems.SYRINGE.get())
+                || st.is(ModItems.TEST_TUBE.get())
+                || st.getItem() instanceof SurgicalInstrumentItem;
     }
 
     /** Сервер, каждый тик: крышка закрыта и есть работа — идёт цикл; в конце всё чистое и стерильное. */
@@ -169,18 +176,18 @@ public class HospitalStorageBlockEntity extends BlockEntity implements Container
             return;
         }
         cycle++;
-        if (cycle % 40 == 0 && level instanceof net.minecraft.server.level.ServerLevel sl)
-            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+        if (cycle % 40 == 0 && level instanceof ServerLevel sl)
+            sl.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
                     worldPosition.getZ() + 0.5, 1, 0.15, 0.05, 0.15, 0.005);
         if (cycle < sterilizeTicks()) return;
         for (int i = 0; i < items.size(); i++) {
             ItemStack st = items.get(i);
-            if (st.is(faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get()))
-                items.set(i, new ItemStack(faygolover.rpmedicine.registry.ModItems.SYRINGE.get(), st.getCount()));
-            else if (st.is(faygolover.rpmedicine.registry.ModItems.DIRTY_TEST_TUBE.get()))
-                items.set(i, new ItemStack(faygolover.rpmedicine.registry.ModItems.TEST_TUBE.get(), st.getCount()));
-            else if (st.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem)
-                faygolover.rpmedicine.item.SurgicalInstrumentItem.setSterile(st, true);
+            if (st.is(ModItems.DIRTY_SYRINGE.get()))
+                items.set(i, new ItemStack(ModItems.SYRINGE.get(), st.getCount()));
+            else if (st.is(ModItems.DIRTY_TEST_TUBE.get()))
+                items.set(i, new ItemStack(ModItems.TEST_TUBE.get(), st.getCount()));
+            else if (st.getItem() instanceof SurgicalInstrumentItem)
+                SurgicalInstrumentItem.setSterile(st, true);
         }
         cycle = 0;
         hot = 20 * 60;

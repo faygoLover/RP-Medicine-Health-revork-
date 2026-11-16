@@ -21,6 +21,7 @@ import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.SplittableRandom;
+import faygolover.rpmedicine.item.Perishable;
 
 /**
  * Кровь (ТЗ второго этапа, п. 4): группа при первом входе, пакеты в холодильнике, полный пакет после
@@ -45,7 +46,7 @@ public final class BloodService {
      */
     public static void onContainerClose(PlayerContainerEvent.Close e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        long now = faygolover.rpmedicine.server.RpClock.now(sp.level());
+        long now = RpClock.now(sp.level());
         Set<Container> seen = new HashSet<>();
         for (Slot slot : e.getContainer().slots) {
             Container c = slot.container;
@@ -54,7 +55,7 @@ public final class BloodService {
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
                 if (st.getItem() instanceof BloodBagItem) BloodBagItem.setCold(st, fridge, now);
-                if (st.getItem() instanceof faygolover.rpmedicine.item.Perishable.Item) faygolover.rpmedicine.item.Perishable.setCold(st, fridge, now);
+                if (st.getItem() instanceof Perishable.Item) Perishable.setCold(st, fridge, now);
             }
         }
     }

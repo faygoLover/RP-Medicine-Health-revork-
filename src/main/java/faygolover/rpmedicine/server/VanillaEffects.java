@@ -26,6 +26,18 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpcore.api.RpIds;
+import faygolover.rpmedicine.core.DrugEffect;
+import faygolover.rpmedicine.core.Metabolism;
+import faygolover.rpmedicine.integration.CoreNutrition;
+import faygolover.rpmedicine.integration.StaminaCompat;
+import faygolover.rpmedicine.medcard.MedcardService;
+import faygolover.rpmedicine.registry.ModEntities;
+import faygolover.rpmedicine.stats.StatsService;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
 
 /**
  * Ванильные эффекты по решениям п. 1.8 (ТЗ второго этапа, п. 13): отравление — тошнота и рвота без
@@ -106,9 +118,9 @@ public final class VanillaEffects {
     /** Рвота от кружения: обычная рвота (вода — своя), плюс немного выносливости и сытости; выпитое и яд выходят. */
     static void spinVomit(ServerPlayer sp, MedicalState m, MedicalSettings s) {
         vomit(sp, m, s, s.spinVomitThirstLoss, s.spinVomitLsoThirstLoss);
-        faygolover.rpmedicine.integration.StaminaCompat.spendFraction(sp, (float) s.spinVomitStaminaFraction);
-        var food = faygolover.rpmedicine.integration.CoreNutrition.provider();
-        if (food != null && food.handles(faygolover.rpcore.api.RpIds.FOOD_HUNGER)) food.burnKcal(sp, s.spinVomitKcal);
+        StaminaCompat.spendFraction(sp, (float) s.spinVomitStaminaFraction);
+        var food = CoreNutrition.provider();
+        if (food != null && food.handles(RpIds.FOOD_HUNGER)) food.burnKcal(sp, s.spinVomitKcal);
         else sp.causeFoodExhaustion((float) s.spinVomitExhaustion);
         sp.removeEffect(MobEffects.POISON);
         m.intoxication = Math.max(0, m.intoxication - s.spinVomitIntoxicationCut);
@@ -116,14 +128,14 @@ public final class VanillaEffects {
         spinAchievement(sp);
     }
 
-    private static final net.minecraft.resources.ResourceLocation SPINNING = new net.minecraft.resources.ResourceLocation("s5", "spinning");
+    private static final ResourceLocation SPINNING = new ResourceLocation("s5", "spinning");
 
     /**
      * Достижение «Kept you spinning, huh?» — выдаётся по id через RP Core, кто бы его ни объявил (сейчас — мод
      * S5 Achievements). Нет такого достижения на сервере — ничего не происходит.
      */
     private static void spinAchievement(ServerPlayer sp) {
-        faygolover.rpcore.api.RpCoreAPI.grantAdvancement(sp, SPINNING);
+        RpCoreAPI.grantAdvancement(sp, SPINNING);
     }
 
     /** Рвота: минус вода, будит спящего, звук и брызги. */
@@ -133,22 +145,22 @@ public final class VanillaEffects {
 
     private static void vomit(ServerPlayer sp, MedicalState m, MedicalSettings s, double thirstLoss, double lsoThirstLoss) {
         // Желудок пустеет, вода уходит (RP Culinary); без него — только вода LSO.
-        if (!faygolover.rpmedicine.integration.CoreNutrition.vomit(sp, thirstLoss) && Integrations.lso())
+        if (!CoreNutrition.vomit(sp, thirstLoss) && Integrations.lso())
             LsoCompat.loseThirst(sp, lsoThirstLoss);
         if (sp.isSleeping()) sp.stopSleepInBed(true, true);
         var look = sp.getLookAngle();
         // Брызги зелёно-жёлтого цвета и лужа, которая пару минут лежит на земле.
-        var color = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.62f, 0.66f, 0.18f), 1.4f);
+        var color = new DustParticleOptions(new Vector3f(0.62f, 0.66f, 0.18f), 1.4f);
         sp.serverLevel().sendParticles(color, sp.getX() + look.x * 0.5, sp.getEyeY() - 0.25, sp.getZ() + look.z * 0.5,
                 24, 0.12, 0.08, 0.12, 0.02);
         sp.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, sp.getX() + look.x * 0.5, sp.getEyeY() - 0.25, sp.getZ() + look.z * 0.5,
                 8, 0.1, 0.1, 0.1, 0.05);
-        var puddle = faygolover.rpmedicine.registry.ModEntities.VOMIT.get().create(sp.serverLevel());
+        var puddle = ModEntities.VOMIT.get().create(sp.serverLevel());
         if (puddle != null) {
             puddle.moveTo(sp.getX() + look.x * 0.8, sp.getEyeY() - 0.4, sp.getZ() + look.z * 0.8, 0, 0);
             sp.serverLevel().addFreshEntity(puddle);
         }
-        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), faygolover.rpmedicine.medcard.MedcardService.voice(sp, ModSounds.VOMIT, ModSounds.VOMIT_F),
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp, ModSounds.VOMIT, ModSounds.VOMIT_F),
                 SoundSource.VOICE, 0.9f, 1f);
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.vomit").withStyle(ChatFormatting.DARK_GREEN), true);
         Medical.changed(sp);
@@ -163,8 +175,8 @@ public final class VanillaEffects {
         // Диабет: сахар поднимают углеводы съеденного — с RP Culinary по его событию (CoreNutrition.onEaten),
         // без него — по ванильной сытости.
         var food = used.getFoodProperties(sp);
-        if (food != null && faygolover.rpmedicine.integration.CoreNutrition.provider() == null && Medical.traits(sp).diabetic) {
-            faygolover.rpmedicine.core.Metabolism.eat(m, food.getNutrition(), MedicalSettings.get());
+        if (food != null && CoreNutrition.provider() == null && Medical.traits(sp).diabetic) {
+            Metabolism.eat(m, food.getNutrition(), MedicalSettings.get());
             Medical.changed(sp);
         }
         if (!used.is(Items.GOLDEN_APPLE) && !used.is(Items.ENCHANTED_GOLDEN_APPLE)) return;
@@ -174,7 +186,7 @@ public final class VanillaEffects {
         sp.removeEffect(MobEffects.ABSORPTION);
         sp.removeEffect(MobEffects.REGENERATION);
         m.adrenalineSeconds = Math.max(m.adrenalineSeconds, s.goldenAppleAdrenalineSeconds * (ench ? 2 : 1));
-        m.addEffect(faygolover.rpmedicine.core.DrugEffect.ANALGESIA, s.goldenAppleAnalgesia * (ench ? 2 : 1), 0,
+        m.addEffect(DrugEffect.ANALGESIA, s.goldenAppleAnalgesia * (ench ? 2 : 1), 0,
                 s.goldenAppleAnalgesiaSeconds * (ench ? 2 : 1));
         Integrations.addStamina(sp, 200f * (ench ? 2 : 1));
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.golden_apple").withStyle(ChatFormatting.GOLD), true);
@@ -221,7 +233,7 @@ public final class VanillaEffects {
         CriteriaTriggers.USED_TOTEM.trigger(sp, used);
         // Ванильная анимация и звук тотема у всех, кто видит.
         sp.level().broadcastEntityEvent(sp, (byte) 35);
-        faygolover.rpmedicine.stats.StatsService.event(sp, "totem", "");
+        StatsService.event(sp, "totem", "");
         Medical.changed(sp);
         if (wasDown) DownedService.onWokeUp(sp);
         return true;

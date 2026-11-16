@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.ChatFormatting;
 
 /** ГМ-сканер: показывает всё цифрами, без проверок (п. 6.2 ТЗ). Работает только у операторов. */
 public class GmScannerItem extends Item {
@@ -42,6 +43,6 @@ public class GmScannerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.rpmedicine.gm_scanner.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.rpmedicine.gm_scanner.desc").withStyle(ChatFormatting.GRAY));
     }
 }

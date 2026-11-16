@@ -42,6 +42,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.BiConsumer;
+import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.core.Scars;
+import faygolover.rpmedicine.core.Substance;
+import faygolover.rpmedicine.core.Wound;
+import faygolover.rpmedicine.data.DamageRules;
+import faygolover.rpmedicine.hospital.HospitalBlocks;
+import faygolover.rpmedicine.hospital.HospitalService;
+import faygolover.rpmedicine.integration.CoreNutrition;
+import faygolover.rpmedicine.medcard.MedcardService;
+import faygolover.rpmedicine.server.GmPanelService;
+import faygolover.rpmedicine.server.TraitService;
+import faygolover.rpmedicine.stats.History;
+import faygolover.rpmedicine.stats.StatsService;
+import java.util.stream.Stream;
+import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.resources.ResourceLocation;
 
 /** Команды ГМа {@code /rpmedicine …} (п. 10 ТЗ). Уровень оператора 2. Общий список команд — {@link #describe}. */
 public final class MedCommand {
@@ -53,19 +73,19 @@ public final class MedCommand {
         private static final SuggestionProvider<CommandSourceStack> PARTS = (c, b) -> SharedSuggestionProvider.suggest(
             Arrays.stream(BodyPart.VALUES).map(p -> p.id), b);
     private static final SuggestionProvider<CommandSourceStack> PARTS_ALL = (c, b) -> SharedSuggestionProvider.suggest(
-            java.util.stream.Stream.concat(Arrays.stream(BodyPart.VALUES).map(p -> p.id), java.util.stream.Stream.of("all")), b);
+            Stream.concat(Arrays.stream(BodyPart.VALUES).map(p -> p.id), Stream.of("all")), b);
     /** Что лечить в части по отдельности: номер раны или вид повреждения (Ж14). */
-    private static final java.util.List<String> HEAL_KINDS = java.util.List.of("fracture", "dislocation", "arterial", "internal",
+    private static final List<String> HEAL_KINDS = List.of("fracture", "dislocation", "arterial", "internal",
             "bullets", "fragments", "infection", "necrosis", "ischemia");
     private static final SuggestionProvider<CommandSourceStack> HEAL_WHAT = (c, b) -> SharedSuggestionProvider.suggest(
-            java.util.stream.Stream.concat(java.util.stream.Stream.of("1", "2", "3"), HEAL_KINDS.stream()), b);
+            Stream.concat(Stream.of("1", "2", "3"), HEAL_KINDS.stream()), b);
     private static final SimpleCommandExceptionType BAD_WHAT = new SimpleCommandExceptionType(Component.translatable("rpmedicine.cmd.bad_heal_what"));
     private static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> SharedSuggestionProvider.suggest(
             Arrays.stream(WoundType.VALUES).map(t -> t.id), b);
 
     /** Команды мода в общий список RP Core ({@code /rpcore commands}); один раз, в FMLCommonSetupEvent. */
     public static void describe() {
-        String m = faygolover.rpmedicine.RpMedicine.MODID;
+        String m = RpMedicine.MODID;
         RpCoreAPI.registerCommand(m, "/rpmedicine reload", "rpmedicine.help.reload", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine profile", "rpmedicine.help.profile", 2, true);
         RpCoreAPI.registerCommand(m, "/rpmedicine inspect <цель> [full]", "rpmedicine.help.inspect", 2, false);
@@ -90,13 +110,13 @@ public final class MedCommand {
         LiteralArgumentBuilder<CommandSourceStack> amputee = Commands.literal("amputee");
         for (BodyPart p : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
             amputee.then(Commands.literal(p.id).executes(c -> {
-                net.minecraft.server.level.ServerPlayer sp = c.getSource().getPlayerOrException();
-                if (!faygolover.rpmedicine.server.TraitService.chooseAmputation(sp, p)) {
-                    c.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("rpmedicine.amputee.cannot"));
+                ServerPlayer sp = c.getSource().getPlayerOrException();
+                if (!TraitService.chooseAmputation(sp, p)) {
+                    c.getSource().sendFailure(Component.translatable("rpmedicine.amputee.cannot"));
                     return 0;
                 }
-                c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("rpmedicine.amputee.done",
-                        net.minecraft.network.chat.Component.translatable("rpmedicine.part." + p.id)), false);
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.amputee.done",
+                        Component.translatable("rpmedicine.part." + p.id)), false);
                 return 1;
             }));
         }
@@ -178,23 +198,23 @@ public final class MedCommand {
         // Уровень «Медицины» — /rpcore skill <игрок> rpcore:medicine (ревью 11.10, п. 6).
         // Статистика и история (второй этап, п. 11.1).
         root.then(op("stats")
-                .then(Commands.literal("history").then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
+                .then(Commands.literal("history").then(Commands.argument("player", GameProfileArgument.gameProfile())
                         .executes(MedCommand::statsHistory)))
-                .then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
+                .then(Commands.argument("player", GameProfileArgument.gameProfile())
                         .executes(c -> stats(c, 24))
                         .then(Commands.argument("hours", DoubleArgumentType.doubleArg(0.1, 24 * 90)).executes(c -> stats(c, DoubleArgumentType.getDouble(c, "hours"))))));
         // Уложить на койку (ГМ и проверка позы).
         root.then(op("bed").then(Commands.argument("targets", EntityArgument.entities())
-                .then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(c -> {
-                    var pos = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(c, "pos");
-                    if (!faygolover.rpmedicine.hospital.HospitalBlocks.isBed(c.getSource().getLevel().getBlockState(pos))) {
+                .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+                    var pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
+                    if (!HospitalBlocks.isBed(c.getSource().getLevel().getBlockState(pos))) {
                         c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.not_bed"));
                         return 0;
                     }
                     int n = 0;
                     for (Entity t : EntityArgument.getEntities(c, "targets")) {
                         if (t instanceof LivingEntity le && Medical.isPatient(le)) {
-                            faygolover.rpmedicine.hospital.HospitalService.placeOnBed(le, pos);
+                            HospitalService.placeOnBed(le, pos);
                             n++;
                         }
                     }
@@ -202,22 +222,22 @@ public final class MedCommand {
                 }))));
         // Панель ГМа (второй этап, п. 11.3).
         root.then(op("panel").executes(c -> {
-            faygolover.rpmedicine.server.GmPanelService.open(c.getSource().getPlayerOrException());
+            GmPanelService.open(c.getSource().getPlayerOrException());
             return 1;
         }));
         // Медкарта (второй этап, п. 10): рост, вес, группа, аллергии, хронические состояния.
-        root.then(op("card").then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
+        root.then(op("card").then(Commands.argument("player", GameProfileArgument.gameProfile())
                 .then(Commands.argument("field", StringArgumentType.word())
-                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                java.util.List.of("height", "weight", "blood_type", "full_name", "callsign", "birth_date", "service_date", "gender", "department", "allergies", "chronic", "medications", "implants", "disability", "comment"), b))
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                List.of("height", "weight", "blood_type", "full_name", "callsign", "birth_date", "service_date", "gender", "department", "allergies", "chronic", "medications", "implants", "disability", "comment"), b))
                         .then(Commands.argument("value", StringArgumentType.greedyString()).executes(MedCommand::card)))));
         d.register(root);
     }
 
     private static int stats(CommandContext<CommandSourceStack> c, double hours) throws CommandSyntaxException {
         int n = 0;
-        for (var gp : net.minecraft.commands.arguments.GameProfileArgument.getGameProfiles(c, "player")) {
-            for (Component line : faygolover.rpmedicine.stats.StatsService.summary(c.getSource().getServer(), gp.getId(), gp.getName(), hours))
+        for (var gp : GameProfileArgument.getGameProfiles(c, "player")) {
+            for (Component line : StatsService.summary(c.getSource().getServer(), gp.getId(), gp.getName(), hours))
                 c.getSource().sendSuccess(() -> line, false);
             n++;
         }
@@ -226,9 +246,9 @@ public final class MedCommand {
 
     private static int statsHistory(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         int n = 0;
-        for (var gp : net.minecraft.commands.arguments.GameProfileArgument.getGameProfiles(c, "player")) {
-            faygolover.rpmedicine.stats.History.load(c.getSource().getServer(), gp.getId());
-            for (Component line : faygolover.rpmedicine.stats.History.graph(gp.getId(), gp.getName())) c.getSource().sendSuccess(() -> line, false);
+        for (var gp : GameProfileArgument.getGameProfiles(c, "player")) {
+            History.load(c.getSource().getServer(), gp.getId());
+            for (Component line : History.graph(gp.getId(), gp.getName())) c.getSource().sendSuccess(() -> line, false);
             n++;
         }
         return n;
@@ -238,7 +258,7 @@ public final class MedCommand {
         int n = 0;
         for (Entity e : EntityArgument.getEntities(c, "targets")) {
             if (!(e instanceof ServerPlayer sp)) continue;
-            Component msg = faygolover.rpmedicine.medcard.MedcardService.gmSet(c.getSource().getServer(), sp.getUUID(),
+            Component msg = MedcardService.gmSet(c.getSource().getServer(), sp.getUUID(),
                     sp.getGameProfile().getName(), "gender", value);
             c.getSource().sendSuccess(() -> msg, true);
             n++;
@@ -248,13 +268,13 @@ public final class MedCommand {
     }
 
     private static int card(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        var profiles = net.minecraft.commands.arguments.GameProfileArgument.getGameProfiles(c, "player");
+        var profiles = GameProfileArgument.getGameProfiles(c, "player");
         String field = StringArgumentType.getString(c, "field");
         String value = StringArgumentType.getString(c, "value");
         int n = 0;
         for (var gp : profiles) {
             try {
-                Component msg = faygolover.rpmedicine.medcard.MedcardService.gmSet(c.getSource().getServer(), gp.getId(), gp.getName(), field, value);
+                Component msg = MedcardService.gmSet(c.getSource().getServer(), gp.getId(), gp.getName(), field, value);
                 c.getSource().sendSuccess(() -> msg, true);
                 n++;
             } catch (IllegalArgumentException e) {
@@ -266,7 +286,7 @@ public final class MedCommand {
 
     /** Данные питания: с модом питания (RP Culinary) их ведёт он — тогда ветки нет, чтобы не было двух команд. */
     private static LiteralArgumentBuilder<CommandSourceStack> nutrition(LiteralArgumentBuilder<CommandSourceStack> branch) {
-        return branch.requires(src -> faygolover.rpmedicine.integration.CoreNutrition.provider() == null);
+        return branch.requires(src -> CoreNutrition.provider() == null);
     }
 
     /** {@code scars <цели>}: следы травм по частям. */
@@ -275,7 +295,7 @@ public final class MedCommand {
         for (LivingEntity t : patients(c)) {
             MedicalState m = Medical.state(t);
             StringBuilder sb = new StringBuilder();
-            for (faygolover.rpmedicine.core.BodyPartState ps : m.parts) {
+            for (BodyPartState ps : m.parts) {
                 if (!ps.hasHistory()) continue;
                 if (sb.length() > 0) sb.append(", ");
                 sb.append(ps.part.id).append(' ').append(Math.round(ps.trauma));
@@ -303,8 +323,8 @@ public final class MedCommand {
                 var ps = m.part(p);
                 switch (mode) {
                     case "clear" -> ps.clearHistory();
-                    case "reduce" -> faygolover.rpmedicine.core.Scars.reduce(ps, value);
-                    default -> faygolover.rpmedicine.core.Scars.set(ps, value);
+                    case "reduce" -> Scars.reduce(ps, value);
+                    default -> Scars.set(ps, value);
                 }
             }
             Medical.changed(t);
@@ -375,8 +395,8 @@ public final class MedCommand {
     }
 
     private static InjuryProfile profileForType(WoundType type) {
-        InjuryProfile p = faygolover.rpmedicine.data.DamageRules.INSTANCE.byId(
-                new net.minecraft.resources.ResourceLocation("rpmedicine", "command/" + type.id));
+        InjuryProfile p = DamageRules.INSTANCE.byId(
+                new ResourceLocation("rpmedicine", "command/" + type.id));
         return p;
     }
 
@@ -427,7 +447,7 @@ public final class MedCommand {
         int n = 0;
         for (LivingEntity t : patients(c)) {
             MedicalState m = Medical.state(t);
-            faygolover.rpmedicine.core.BodyPartState ps = m.part(part);
+            BodyPartState ps = m.part(part);
             boolean done;
             if (num != null) {
                 done = num >= 1 && num <= ps.wounds.size();
@@ -447,11 +467,11 @@ public final class MedCommand {
     }
 
     /** Убрать из части один вид повреждения; false — его не было. */
-    private static boolean healKind(faygolover.rpmedicine.core.BodyPartState ps, String what) {
+    private static boolean healKind(BodyPartState ps, String what) {
         switch (what) {
             case "fracture" -> {
                 boolean had = ps.hasFracture();
-                ps.fracture = faygolover.rpmedicine.core.BodyPartState.Fracture.NONE;
+                ps.fracture = BodyPartState.Fracture.NONE;
                 ps.splint = false;
                 ps.fractureHeal = 0;
                 return had;
@@ -481,11 +501,11 @@ public final class MedCommand {
             }
             case "infection" -> {
                 boolean had = false;
-                for (faygolover.rpmedicine.core.Wound w : ps.wounds) {
+                for (Wound w : ps.wounds) {
                     had |= w.isInfected() || w.infection > 0;
                     w.infection = 0;
                     w.infectionTimer = 0;
-                    w.infectionStage = faygolover.rpmedicine.core.Wound.Infection.CLEAN;
+                    w.infectionStage = Wound.Infection.CLEAN;
                 }
                 return had;
             }
@@ -553,7 +573,7 @@ public final class MedCommand {
     /** {@code set <цели> tolerance <вещество> <0–100>}: 0 снимает и зависимость (третий этап, п. 11). */
     private static LiteralArgumentBuilder<CommandSourceStack> tolerance() {
         LiteralArgumentBuilder<CommandSourceStack> lit = Commands.literal("tolerance");
-        for (faygolover.rpmedicine.core.Substance x : faygolover.rpmedicine.core.Substance.VALUES) {
+        for (Substance x : Substance.VALUES) {
             lit.then(Commands.literal(x.id).then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 100)).executes(c -> {
                 double v = DoubleArgumentType.getDouble(c, "value");
                 int n = 0;
@@ -575,7 +595,7 @@ public final class MedCommand {
     /** {@code set <цели> organ <орган> <0–100>} (третий этап). */
     private static LiteralArgumentBuilder<CommandSourceStack> organ() {
         LiteralArgumentBuilder<CommandSourceStack> lit = Commands.literal("organ");
-        for (faygolover.rpmedicine.core.Organ o : faygolover.rpmedicine.core.Organ.VALUES) {
+        for (Organ o : Organ.VALUES) {
             lit.then(Commands.literal(o.id).then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 100)).executes(c -> {
                 double v = DoubleArgumentType.getDouble(c, "value");
                 int n = 0;
@@ -601,7 +621,7 @@ public final class MedCommand {
         for (LivingEntity t : patients(c)) {
             MedicalState m = Medical.state(t);
             if (amputate) {
-                faygolover.rpmedicine.core.Limbs.removePart(m, part);
+                Limbs.removePart(m, part);
             } else {
                 // Новая часть — своя история: следов травм нет (П11).
                 m.part(part).clear();

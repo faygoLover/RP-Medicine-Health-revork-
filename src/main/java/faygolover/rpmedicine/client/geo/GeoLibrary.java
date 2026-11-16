@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ArrayList;
 
 /**
  * 3D-модели предметов: {@code assets/rpmedicine/rpgeo/items.json} связывает предмет с моделью, текстурой
@@ -75,7 +76,7 @@ public final class GeoLibrary extends SimplePreparableReloadListener<Map<Resourc
                     // Кости, нужные только в анимации от 1-го лица (шприц в правой руке у AI-2): в слоте, на земле
                     // и от 3-го лица скрыты, и в границах вписывания их нет.
                     List<String> hideStatic = o.has("hide_static") ? o.getAsJsonArray("hide_static").asList().stream().map(JsonElement::getAsString).toList() : List.of();
-                    List<String> hideAll = new java.util.ArrayList<>(hide);
+                    List<String> hideAll = new ArrayList<>(hide);
                     hideAll.addAll(hideStatic);
                     out.put(new ResourceLocation(e.getKey()), new Entry(model, anim, new ResourceLocation(o.get("texture").getAsString()),
                             o.has("use") ? o.get("use").getAsString() : null, o.has("idle") ? o.get("idle").getAsString() : null,

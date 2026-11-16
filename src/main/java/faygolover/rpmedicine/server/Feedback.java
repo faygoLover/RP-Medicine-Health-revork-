@@ -6,12 +6,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import faygolover.rpmedicine.medcard.MedcardService;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /** Что игрок чувствует сразу при ранении: хруст кости, удар в голову. Без цифр. */
 public final class Feedback {
     private Feedback() {}
 
-    private static final java.util.Map<java.util.UUID, Long> LAST_GROAN = new java.util.HashMap<>();
+    private static final Map<UUID, Long> LAST_GROAN = new HashMap<>();
 
     /** Выход игрока: забыть его записи. */
     public static void forget(ServerPlayer sp) {
@@ -25,8 +29,8 @@ public final class Feedback {
         Long last = LAST_GROAN.get(sp.getUUID());
         if (last != null && now - last < 60) return;
         LAST_GROAN.put(sp.getUUID(), now);
-        var ev = rep.totalSeverity >= 25 ? faygolover.rpmedicine.medcard.MedcardService.voice(sp, ModSounds.PAIN_GROAN, ModSounds.PAIN_GROAN_F)
-                : faygolover.rpmedicine.medcard.MedcardService.voice(sp, ModSounds.PAIN_MOAN, ModSounds.PAIN_MOAN_F);
+        var ev = rep.totalSeverity >= 25 ? MedcardService.voice(sp, ModSounds.PAIN_GROAN, ModSounds.PAIN_GROAN_F)
+                : MedcardService.voice(sp, ModSounds.PAIN_MOAN, ModSounds.PAIN_MOAN_F);
         sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ev, SoundSource.VOICE, 0.9f, 0.95f + sp.getRandom().nextFloat() * 0.1f);
     }
 

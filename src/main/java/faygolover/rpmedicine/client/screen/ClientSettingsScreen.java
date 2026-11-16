@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.ForgeConfigSpec;
+import faygolover.rpcore.client.hud.HudEditorScreen;
+import faygolover.rpmedicine.client.ClientEvents;
 
 /**
  * Настройки мода в игре (кнопка «Настройки» в списке модов): эффекты экрана и звука, громкость звуков
@@ -65,7 +67,7 @@ public class ClientSettingsScreen extends Screen {
                         tg.value().set(on);
                         ClientConfig.SPEC.save();
                         if (tg.value() == ClientConfig.LEAVE_BODY || tg.value() == ClientConfig.NO_MINIGAMES)
-                            faygolover.rpmedicine.client.ClientEvents.sendPrefs();
+                            ClientEvents.sendPrefs();
                     }));
         }
         int vy = y + ((toggles.length + 1) / 2) * 22 + 6;
@@ -91,7 +93,7 @@ public class ClientSettingsScreen extends Screen {
             });
         }
         int by = vy + ((volumes.length + 1) / 2) * 22 + 10;
-        addRenderableWidget(Button.builder(Component.translatable("rpmedicine.settings.hud_editor"), b -> minecraft.setScreen(new faygolover.rpcore.client.hud.HudEditorScreen()))
+        addRenderableWidget(Button.builder(Component.translatable("rpmedicine.settings.hud_editor"), b -> minecraft.setScreen(new HudEditorScreen()))
                 .bounds(x0, by, colW, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x1, by, colW, 20).build());
     }

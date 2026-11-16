@@ -8,6 +8,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.List;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → клиент: краткая сводка по игроку под прицелом (п. 7.3 ТЗ). Пустой список — сводки нет. */
 public record HoverInfoPacket(int targetId, List<Examination.Line> lines) {
@@ -21,7 +22,7 @@ public record HoverInfoPacket(int targetId, List<Examination.Line> lines) {
     }
 
     public static void handle(HoverInfoPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onHover(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onHover(p)));
         ctx.get().setPacketHandled(true);
     }
 }

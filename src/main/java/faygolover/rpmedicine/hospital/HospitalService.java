@@ -31,6 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.registry.ModBlocks;
+import java.util.ArrayList;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
  * Госпиталь (ТЗ второго этапа, п. 2): больничная койка, монитор показателей, стойка капельницы.
@@ -53,7 +56,7 @@ public final class HospitalService {
         double x = pos.getX() + 0.5 + ox, z = pos.getZ() + 0.5 + oz;
         // Своя койка: на 1/16 к ногам, иначе лежит слишком далеко (тест 03.11). FACING — к изголовью.
         BlockState st0 = level.getBlockState(pos);
-        if (st0.is(faygolover.rpmedicine.registry.ModBlocks.HOSPITAL_BED.get())) {
+        if (st0.is(ModBlocks.HOSPITAL_BED.get())) {
             Direction feet = st0.getValue(TwoPartBlock.FACING).getOpposite();
             x += feet.getStepX() / 16.0;
             z += feet.getStepZ() / 16.0;
@@ -383,7 +386,7 @@ public final class HospitalService {
 
     /** Клетки койки: сама и вторая половина (у двухблочных койки чужих модов — соседний такой же блок). */
     static List<BlockPos> bedCells(Level level, BlockPos bed) {
-        List<BlockPos> out = new java.util.ArrayList<>(2);
+        List<BlockPos> out = new ArrayList<>(2);
         out.add(bed);
         BlockState st = level.getBlockState(bed);
         if (st.getBlock() instanceof TwoPartBlock tp) {
@@ -403,7 +406,7 @@ public final class HospitalService {
     @Nullable
     private static Direction screenRight(BlockState st) {
         for (var prop : st.getProperties()) {
-            if (prop instanceof net.minecraft.world.level.block.state.properties.DirectionProperty dp && dp.getName().equals("facing")) {
+            if (prop instanceof DirectionProperty dp && dp.getName().equals("facing")) {
                 Direction f = st.getValue(dp);
                 if (f.getAxis().isHorizontal()) return f.getOpposite().getClockWise();
             }

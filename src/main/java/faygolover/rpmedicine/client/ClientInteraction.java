@@ -4,12 +4,16 @@ import faygolover.rpmedicine.network.SelfView;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import faygolover.rpmedicine.entity.BodyStubEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /** Клиентская половина ограничений рук: те же множители, что на сервере, чтобы не было рассинхрона. */
 public final class ClientInteraction {
     private ClientInteraction() {}
 
-    private static boolean isSelf(net.minecraft.world.entity.Entity e) {
+    private static boolean isSelf(Entity e) {
         return e == Minecraft.getInstance().player;
     }
 
@@ -33,7 +37,7 @@ public final class ClientInteraction {
     }
 
     /** Замедление использования своей рукой (для откатов тиков в {@code InteractionHandler.onUseTick}). */
-    public static double useTimeFactor(net.minecraft.world.entity.player.Player p) {
+    public static double useTimeFactor(Player p) {
         return isSelf(p) ? Math.max(1.0, ClientState.self.useTimePct / 100.0) : 1.0;
     }
 
@@ -42,23 +46,23 @@ public final class ClientInteraction {
      * Запрет прыжка: если прыжок всё-таки случился (автопрыжок, лестница, рывок спринта), гасим и подъём,
      * и толчок вперёд — иначе со сломанной ногой оставался «микрорывок».
      */
-    public static void onJump(net.minecraft.world.entity.player.Player p) {
+    public static void onJump(Player p) {
         if (!isSelf(p) || !ClientState.self.noJump) return;
         var v = p.getDeltaMovement();
         double x = v.x;
         double z = v.z;
         if (p.isSprinting()) {
             float yaw = p.getYRot() * ((float) Math.PI / 180F);
-            x += net.minecraft.util.Mth.sin(yaw) * 0.2F;
-            z -= net.minecraft.util.Mth.cos(yaw) * 0.2F;
+            x += Mth.sin(yaw) * 0.2F;
+            z -= Mth.cos(yaw) * 0.2F;
         }
         p.setDeltaMovement(x, Math.min(0, v.y), z);
         p.setSprinting(false);
     }
 
     /** Лежачий ли (для СЛР пустой рукой на клиенте). */
-    public static boolean isDowned(net.minecraft.world.entity.Entity e) {
-        return e instanceof faygolover.rpmedicine.entity.BodyStubEntity || ClientState.DOWNED.contains(e.getId());
+    public static boolean isDowned(Entity e) {
+        return e instanceof BodyStubEntity || ClientState.DOWNED.contains(e.getId());
     }
 
     public static boolean armsDisabled() {

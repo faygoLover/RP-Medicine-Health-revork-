@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import faygolover.rpmedicine.server.RpClock;
 
 /**
  * Пакет крови (ТЗ второго этапа, п. 4.2). В NBT — группа донора, когда взята кровь и сколько пакет
@@ -93,7 +94,7 @@ public class BloodBagItem extends MedicalItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         // Вынули из холодильника в инвентарь — с этого момента пакет снова «тёплый».
-        if (!level.isClientSide && stack.hasTag() && stack.getTag().getBoolean(COLD)) setCold(stack, false, faygolover.rpmedicine.server.RpClock.now(level));
+        if (!level.isClientSide && stack.hasTag() && stack.getTag().getBoolean(COLD)) setCold(stack, false, RpClock.now(level));
     }
 
     @Override
@@ -102,12 +103,12 @@ public class BloodBagItem extends MedicalItem {
         if (!stack.hasTag() || !stack.getTag().contains(COLLECTED)) return;
         BloodType type = type(stack);
         tooltip.add(Component.translatable("rpmedicine.tooltip.blood_type", type != null ? type.label : "?").withStyle(ChatFormatting.RED));
-        if (level != null && isSpoiled(stack, faygolover.rpmedicine.server.RpClock.now(level))) {
+        if (level != null && isSpoiled(stack, RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.blood_spoiled").withStyle(ChatFormatting.DARK_RED));
         } else if (level != null) {
             // Срок хранения и холод (замечание 37).
             MedicalSettings s = MedicalSettings.get();
-            long now = faygolover.rpmedicine.server.RpClock.now(level);
+            long now = RpClock.now(level);
             tooltip.add(Perishable.shelfLine(stack.getTag().getBoolean(COLD), warmTicks(stack, now), now - stack.getTag().getLong(COLLECTED),
                     s.bloodSpoilWarmHours, Perishable.NO_LIMIT));
         }

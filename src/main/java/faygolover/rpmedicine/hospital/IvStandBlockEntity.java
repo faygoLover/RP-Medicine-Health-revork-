@@ -30,6 +30,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import faygolover.rpmedicine.integration.IvNutrition;
+import faygolover.rpmedicine.server.RpClock;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Стойка капельницы: пакеты на крючках и шланг к пациенту. Пока шланг подключён к катетеру, из первого
@@ -167,12 +171,12 @@ public class IvStandBlockEntity extends BlockEntity {
 
     /** Пациент на шланге: игрок или тело-заглушка офлайн-игрока (решения, п. 1.16). */
     @Nullable
-    private net.minecraft.world.entity.LivingEntity patientEntity() {
-        if (patient == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return null;
-        return sl.getEntity(patient) instanceof net.minecraft.world.entity.LivingEntity le ? le : null;
+    private LivingEntity patientEntity() {
+        if (patient == null || !(level instanceof ServerLevel sl)) return null;
+        return sl.getEntity(patient) instanceof LivingEntity le ? le : null;
     }
 
-    public void link(net.minecraft.world.entity.LivingEntity target, int armPart) {
+    public void link(LivingEntity target, int armPart) {
         patient = target.getUUID();
         arm = armPart;
         active = -1;
@@ -182,13 +186,13 @@ public class IvStandBlockEntity extends BlockEntity {
     /** Отсоединить шланг: недокапавшее вернуть в пакет, капельницу пациента остановить. */
     public void detach() {
         if (patient != null && level != null && level.getServer() != null) {
-            net.minecraft.world.entity.LivingEntity p = patientEntity();
+            LivingEntity p = patientEntity();
             if (p != null && active >= 0) {
                 MedicalState m = Medical.state(p);
                 if (m != null) {
                     boolean blood = bags[active].is(ModItems.BLOOD_BAG.get());
                     setVolume(active, Math.max(0, blood ? m.bloodDripRemaining : m.salineDripRemaining));
-                    if (blood) BloodBagItem.setCold(bags[active], false, faygolover.rpmedicine.server.RpClock.now(level));
+                    if (blood) BloodBagItem.setCold(bags[active], false, RpClock.now(level));
                     stopDrip(m, blood);
                     Medical.changed(p);
                 }
@@ -202,7 +206,7 @@ public class IvStandBlockEntity extends BlockEntity {
 
     private void restartActive() {
         if (patient == null || level == null || level.getServer() == null || active < 0) return;
-        net.minecraft.world.entity.LivingEntity p = patientEntity();
+        LivingEntity p = patientEntity();
         MedicalState m = p != null ? Medical.state(p) : null;
         if (m == null) return;
         if (!bags[active].is(ModItems.BLOOD_BAG.get())) m.salineDripRate = rateFor(bags[active]);
@@ -247,7 +251,7 @@ public class IvStandBlockEntity extends BlockEntity {
 
     public void serverTick() {
         if (patient == null || level == null || level.getServer() == null || ++ticks % 10 != 0) return;
-        net.minecraft.world.entity.LivingEntity p = patientEntity();
+        LivingEntity p = patientEntity();
         MedicalState m = p != null && p.level() == level ? Medical.state(p) : null;
         if (m == null || m.catheterPart < 0 || m.catheterPart != arm) {
             detach();
@@ -277,7 +281,7 @@ public class IvStandBlockEntity extends BlockEntity {
                     double doses = additiveDoses(bags[active]) * (before - left) / before;
                     if (d != null && doses > 0) DrugLevels.give(m, d, doses, DrugLevels.Route.DRIP, s);
                     // Питательная добавка — моду питания (RP Culinary) мимо желудка.
-                    if (doses > 0) faygolover.rpmedicine.integration.IvNutrition.deliver(p, m, add, doses);
+                    if (doses > 0) IvNutrition.deliver(p, m, add, doses);
                 }
                 boolean wasFull = before > 0.5;
                 setVolume(active, left);
@@ -296,9 +300,9 @@ public class IvStandBlockEntity extends BlockEntity {
         for (int i = 0; i < HOOKS; i++) {
             if (bags[i].isEmpty() || volume[i] <= 0.5) continue;
             if (bags[i].is(ModItems.BLOOD_BAG.get())) {
-                var bag = BloodBagItem.bag(bags[i], faygolover.rpmedicine.server.RpClock.now(level));
+                var bag = BloodBagItem.bag(bags[i], RpClock.now(level));
                 // Пока кровь течёт пациенту — не портится.
-                BloodBagItem.setCold(bags[i], true, faygolover.rpmedicine.server.RpClock.now(level));
+                BloodBagItem.setCold(bags[i], true, RpClock.now(level));
                 m.bloodDripRemaining = volume[i];
                 m.bloodDripRate = s.bloodBagVolume / Math.max(1, s.transfusionSeconds);
                 m.bloodDripType = bag.type();
@@ -417,7 +421,7 @@ public class IvStandBlockEntity extends BlockEntity {
         t.put("Info", info);
         int id = -1;
         if (patient != null && level != null && level.getServer() != null) {
-            net.minecraft.world.entity.LivingEntity p = patientEntity();
+            LivingEntity p = patientEntity();
             if (p != null) id = p.getId();
         }
         t.putInt("PatientId", id);

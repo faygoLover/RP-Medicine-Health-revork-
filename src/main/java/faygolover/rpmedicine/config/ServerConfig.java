@@ -9,6 +9,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
 import java.util.Locale;
+import com.electronwill.nightconfig.core.file.FileConfig;
+import net.minecraftforge.fml.config.ModConfig;
 
 /**
  * Серверный конфиг (п. 11 ТЗ). Числа медицины лежат в {@link MedicalSettings}; здесь каждое поле
@@ -859,13 +861,13 @@ public final class ServerConfig {
     }
 
     /** Загруженный файл конфига (для перечитывания командой reload). */
-    public static net.minecraftforge.fml.config.ModConfig loaded;
+    public static ModConfig loaded;
 
     private ServerConfig() {}
 
     /** Перечитать файл с диска (команда {@code /rpmedicine reload}) и применить. */
     public static void reloadFromDisk() {
-        if (loaded != null && loaded.getConfigData() instanceof com.electronwill.nightconfig.core.file.FileConfig fc) {
+        if (loaded != null && loaded.getConfigData() instanceof FileConfig fc) {
             fc.load();
             SPEC.afterReload();
         }

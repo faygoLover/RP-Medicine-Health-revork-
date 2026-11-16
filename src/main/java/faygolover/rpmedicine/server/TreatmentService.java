@@ -24,6 +24,40 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.UUID;
+import faygolover.rpmedicine.core.Body;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Drug;
+import faygolover.rpmedicine.core.DrugLevels;
+import faygolover.rpmedicine.core.Drugs;
+import faygolover.rpmedicine.core.Examination;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.core.Physiology;
+import faygolover.rpmedicine.core.Surgery;
+import faygolover.rpmedicine.data.UseTimes;
+import faygolover.rpmedicine.integration.CoreCompat;
+import faygolover.rpmedicine.item.BloodBagItem;
+import faygolover.rpmedicine.item.DeviceScreen;
+import faygolover.rpmedicine.item.FilledSyringeItem;
+import faygolover.rpmedicine.item.OrganItem;
+import faygolover.rpmedicine.item.ProstheticItem;
+import faygolover.rpmedicine.item.SeveredLimbItem;
+import faygolover.rpmedicine.item.SurgicalInstrumentItem;
+import faygolover.rpmedicine.network.DosePacket;
+import faygolover.rpmedicine.network.Network;
+import faygolover.rpmedicine.network.OrganChoicePacket;
+import faygolover.rpmedicine.network.ProgressPacket;
+import faygolover.rpmedicine.registry.ModItems;
+import faygolover.rpmedicine.stats.StatsService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Лечение (п. 6 ТЗ): быстрый способ (ПКМ по себе или игроку — часть выбирается сама), перетаскивание
@@ -51,14 +85,14 @@ public final class TreatmentService {
     }
 
     /** Выбранный медиком орган для изъятия (до конца действия). */
-    private static final java.util.Map<java.util.UUID, faygolover.rpmedicine.core.Organ> ORGAN_PICKS = new java.util.HashMap<>();
+    private static final Map<UUID, Organ> ORGAN_PICKS = new HashMap<>();
 
     /** Ответ на выбор органа: пусто — отмена. */
     public static void onOrganChoice(ServerPlayer actor, int targetId, int slot, BodyPart part, String organ) {
-        var o = faygolover.rpmedicine.core.Organ.byId(organ).orElse(null);
+        var o = Organ.byId(organ).orElse(null);
         ORGAN_PICKS.remove(actor.getUUID());
         if (o == null || o.part != part || slot < 0 || slot >= actor.getInventory().getContainerSize()) return;
-        net.minecraft.world.entity.Entity e = targetId < 0 ? actor : actor.level().getEntity(targetId);
+        Entity e = targetId < 0 ? actor : actor.level().getEntity(targetId);
         if (!(e instanceof LivingEntity target) || !Medical.isPatient(target)) return;
         ORGAN_PICKS.put(actor.getUUID(), o);
         startWithItem(actor, target, slot, part, null);
@@ -72,10 +106,10 @@ public final class TreatmentService {
     public static void onDoseChoice(ServerPlayer actor, int targetId, int slot, @Nullable BodyPart part, float dose) {
         PendingDose pd = PENDING_DOSE.remove(actor.getUUID());
         if (dose <= 0 || slot < 0 || slot >= actor.getInventory().getContainerSize()) return;
-        net.minecraft.world.entity.Entity e = targetId < 0 ? actor : actor.level().getEntity(targetId);
+        Entity e = targetId < 0 ? actor : actor.level().getEntity(targetId);
         if (!(e instanceof LivingEntity target) || !Medical.isPatient(target)) return;
         ItemStack st = actor.getInventory().getItem(slot);
-        double max = faygolover.rpmedicine.registry.ModItems.isPen(st) ? faygolover.rpmedicine.registry.ModItems.remainingDoses(st) : 3;
+        double max = ModItems.isPen(st) ? ModItems.remainingDoses(st) : 3;
         double d = Math.max(0.1, Math.min(max, Math.round(dose * 10) / 10.0));
         boolean same = pd != null && pd.targetId == targetId && pd.slot == slot && actor.level().getGameTime() - pd.tick < 20 * 60;
         startWithItem(actor, target, slot, same ? pd.part : part, d, same ? pd.forced : null);
@@ -107,15 +141,15 @@ public final class TreatmentService {
         }
         TreatmentAction action = spec.action();
         // Флакон сам не применяется: шприц в руку, флакон во вторую — набрать (решения, п. 1.16).
-        if (faygolover.rpmedicine.registry.ModItems.isVial(stack)) {
+        if (ModItems.isVial(stack)) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.vial_use_syringe").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
         Treatments.Extra extra = extraFor(stack, actor, target, action);
-        boolean pen = faygolover.rpmedicine.registry.ModItems.isPen(stack);
-        boolean filled = stack.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem;
+        boolean pen = ModItems.isPen(stack);
+        boolean filled = stack.getItem() instanceof FilledSyringeItem;
         // Набранный шприц: доза уже выбрана при наборе, вводится в вену.
-        if (filled) dose = faygolover.rpmedicine.item.FilledSyringeItem.ml(stack);
+        if (filled) dose = FilledSyringeItem.ml(stack);
         extra = withDose(extra, action, dose, filled);
         if (action.target == TreatmentAction.Target.HOLD) {
             hold(actor, target, action, spec.minLevel());
@@ -134,8 +168,8 @@ public final class TreatmentService {
         // Скальпель ПКМ сам выбирает часть: если что-то уже вскрыто, новую часть молча не режем — назвать вскрытую
         // и отправить в панель, где часть выбирают явно (замечание живого теста 14).
         if (action == TreatmentAction.INCISE && p == null) {
-            for (faygolover.rpmedicine.core.BodyPartState ps : m.parts) {
-                if (ps.surgery == faygolover.rpmedicine.core.BodyPartState.SurgeryStage.NONE) continue;
+            for (BodyPartState ps : m.parts) {
+                if (ps.surgery == BodyPartState.SurgeryStage.NONE) continue;
                 actor.displayClientMessage(Component.translatable("rpmedicine.refuse.incise_other",
                         Component.translatable(ps.part.translationKey())).withStyle(ChatFormatting.YELLOW), true);
                 return true;
@@ -147,15 +181,15 @@ public final class TreatmentService {
         if (action == TreatmentAction.ORGAN_REMOVE && !(extra instanceof Treatments.OrganPick)) {
             BodyPart cand = p != null ? p : Treatments.bestPart(m, action, s, extra);
             if (cand != null) {
-                java.util.List<String> present = new java.util.ArrayList<>();
-                for (var o : faygolover.rpmedicine.core.Organ.VALUES) if (o.part == cand && m.hasOrgan(o)) present.add(o.id);
+                List<String> present = new ArrayList<>();
+                for (var o : Organ.VALUES) if (o.part == cand && m.hasOrgan(o)) present.add(o.id);
                 if (present.size() > 1) {
-                    faygolover.rpmedicine.network.Network.send(actor, new faygolover.rpmedicine.network.OrganChoicePacket.Request(
+                    Network.send(actor, new OrganChoicePacket.Request(
                             target == actor ? -1 : target.getId(), slot, cand.ordinal(), present));
                     return true;
                 }
                 if (present.size() == 1) {
-                    ORGAN_PICKS.put(actor.getUUID(), faygolover.rpmedicine.core.Organ.byId(present.get(0)).orElseThrow());
+                    ORGAN_PICKS.put(actor.getUUID(), Organ.byId(present.get(0)).orElseThrow());
                     extra = extraFor(stack, actor, target, action);
                 }
             }
@@ -189,16 +223,16 @@ public final class TreatmentService {
             }
         }
         if (action == TreatmentAction.INTUBATE && !actor.getAbilities().instabuild
-                && !actor.getInventory().contains(new ItemStack(faygolover.rpmedicine.registry.ModItems.LARYNGOSCOPE.get()))) {
+                && !actor.getInventory().contains(new ItemStack(ModItems.LARYNGOSCOPE.get()))) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_laryngoscope").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
         // Изъятие органа: связки и сосуды режет скальпель, контейнер только принимает орган (замечание 86).
-        if (action == TreatmentAction.ORGAN_REMOVE && !hasItem(actor, faygolover.rpmedicine.registry.ModItems.SCALPEL.get())) {
+        if (action == TreatmentAction.ORGAN_REMOVE && !hasItem(actor, ModItems.SCALPEL.get())) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_scalpel").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
-        if (action == TreatmentAction.BLOOD_SAMPLE && !hasItem(actor, faygolover.rpmedicine.registry.ModItems.TEST_TUBE.get())) {
+        if (action == TreatmentAction.BLOOD_SAMPLE && !hasItem(actor, ModItems.TEST_TUBE.get())) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_test_tube").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
@@ -209,14 +243,14 @@ public final class TreatmentService {
         // Доза шприц-ручкой — после проверки «нужно ли» (решения, п. 1.16): опытный выбирает колёсиком,
         // неопытный не умеет — колет случайно 0,75–1,25 дозы.
         if (pen && dose == null && (Treatments.drugOf(extra) != null || Treatments.DOSE_ACTIONS.contains(action))) {
-            double left = faygolover.rpmedicine.registry.ModItems.remainingDoses(stack);
+            double left = ModItems.remainingDoses(stack);
             if (Medical.medicineLevel(actor) >= s.dosingMinLevel) {
                 PENDING_DOSE.put(actor.getUUID(), new PendingDose(target == actor ? -1 : target.getId(), slot, part == null ? null : p, forced,
                         actor.level().getGameTime()));
                 double hint = 1.0;
                 if (Treatments.drugOf(extra) != null)
-                    hint = 1.0 / Math.max(0.1, faygolover.rpmedicine.core.Drugs.effectiveDose(m, Treatments.drugOf(extra), 1.0, s));
-                faygolover.rpmedicine.network.Network.send(actor, new faygolover.rpmedicine.network.DosePacket.Request(
+                    hint = 1.0 / Math.max(0.1, Drugs.effectiveDose(m, Treatments.drugOf(extra), 1.0, s));
+                Network.send(actor, new DosePacket.Request(
                         target == actor ? -1 : target.getId(), slot, part == null ? -1 : p.ordinal(), stack.getHoverName(), (int) Math.round(m.weightKg),
                         (float) left, (float) Math.min(left, Math.round(hint * 10) / 10.0)));
                 return true;
@@ -230,8 +264,8 @@ public final class TreatmentService {
         // Не быстрее, чем отыгрывает анимация предмета в руке.
         // Гемофоб в панике лечит медленнее; Расторопный быстрее, Медлительный медленнее.
         double seconds = Math.max(Skill.applySeconds(spec.seconds(), level, self, mods.useTimeFactor, s),
-                faygolover.rpmedicine.data.UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0)
-                * faygolover.rpmedicine.integration.CoreCompat.workFactor(actor, s);
+                UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0)
+                * CoreCompat.workFactor(actor, s);
         boolean fromHand = part == null;
         // Вне боя — мини-игра (второй этап, п. 9); в бою и без мини-игры — прогресс-бар.
         // Операция — всегда мини-игрой на сцене тела (решения, п. 1.14), даже в бою.
@@ -239,7 +273,7 @@ public final class TreatmentService {
         // Набранный шприц при стоящем катетере — в порт, без мини-игры вены.
         boolean port = filled && m.catheterPart >= 0;
         Minigames.Type mg = port ? null : surgical != null ? (s.minigamesEnabled && !MinigameService.prefersBar(actor) ? surgical : null) : MinigameService.minigameFor(actor, target, m,
-                Minigames.typeFor(action, extra instanceof faygolover.rpmedicine.core.Drug d ? d : null));
+                Minigames.typeFor(action, extra instanceof Drug d ? d : null));
         // Продавленное «не нужно» — без мини-игры, кроме укола: шприц-ручку колют всегда одинаково (замечание 09.10, М4).
         if (forced && mg != Minigames.Type.INJECTION) mg = null;
         if (neck) mg = null;
@@ -248,7 +282,7 @@ public final class TreatmentService {
         if (extra instanceof Treatments.OrganPick op) scene = scene.withOrgan(op.organ());
         // Тонометр: тоны — по настоящему давлению (верхнее и нижнее — в полях сцены).
         if (mg == Minigames.Type.BP_CUFF) {
-            int sys = m.heart == faygolover.rpmedicine.core.MedicalState.Heart.NORMAL ? (int) Math.round(m.pressure) : 0;
+            int sys = m.heart == MedicalState.Heart.NORMAL ? (int) Math.round(m.pressure) : 0;
             scene = new Minigames.Scene(-1, 0, 0, 0, sys, (int) Math.round(sys * 0.65), (int) Math.round(m.heartRate));
         }
         if (extra instanceof Treatments.DonorOrgan dn) scene = scene.withOrgan(dn.organ());
@@ -262,7 +296,7 @@ public final class TreatmentService {
                 // Забор крови: игла в вене — дальше кровь набирается сама, стоять на месте (замечание 38).
                 int after = action == TreatmentAction.BLOOD_COLLECT ? (int) Math.round(seconds * 20) : 1;
                 // После мини-игры — всегда короткое введение под анимацию предмета в руке (одинаково у всех).
-                after = Math.max(after, (int) Math.round(faygolover.rpmedicine.data.UseTimes.min(copy) * 20));
+                after = Math.max(after, (int) Math.round(UseTimes.min(copy) * 20));
                 // Продавленное «не нужно» переживает мини-игру (замечание 10.10, Ф40: иначе повторная проверка отказывала).
                 if (q >= 0) return new TreatmentTimedAction(actor, target, part0, spec, slot, copy, after, level, fromHand).withQuality(q).withDose(dose0)
                         .withForced(forced0);
@@ -280,8 +314,8 @@ public final class TreatmentService {
     /** Обернуть препарат дозой и путём: набранный шприц — в вену, ручка — в мышцу. */
     static Treatments.Extra withDose(Treatments.Extra extra, TreatmentAction action, @Nullable Double dose, boolean intravenous) {
         if (dose == null) return extra;
-        if (extra instanceof faygolover.rpmedicine.core.Drug drug)
-            return new Treatments.Dosed(drug, dose, intravenous ? faygolover.rpmedicine.core.DrugLevels.Route.IV : faygolover.rpmedicine.core.DrugLevels.routeOf(drug));
+        if (extra instanceof Drug drug)
+            return new Treatments.Dosed(drug, dose, intravenous ? DrugLevels.Route.IV : DrugLevels.routeOf(drug));
         if (Treatments.DOSE_ACTIONS.contains(action)) return new Treatments.ActionDose(dose);
         return extra;
     }
@@ -303,22 +337,22 @@ public final class TreatmentService {
 
     /** Гемоанализатор берёт каплю крови ланцетом — ланцет нужен в инвентаре. */
     static boolean hasLancet(ServerPlayer actor) {
-        return actor.getAbilities().instabuild || actor.getInventory().contains(new ItemStack(faygolover.rpmedicine.registry.ModItems.LANCET.get()));
+        return actor.getAbilities().instabuild || actor.getInventory().contains(new ItemStack(ModItems.LANCET.get()));
     }
 
-    static boolean hasItem(ServerPlayer actor, net.minecraft.world.item.Item item) {
+    static boolean hasItem(ServerPlayer actor, Item item) {
         return actor.getAbilities().instabuild || actor.getInventory().contains(new ItemStack(item));
     }
 
     /** Потратить один предмет из инвентаря (в творческом — не тратится). */
     /** Отдать использованный предмет (грязный шприц, пробирку) — в инвентарь или под ноги. */
-    static void giveWaste(ServerPlayer actor, net.minecraft.world.item.Item item) {
+    static void giveWaste(ServerPlayer actor, Item item) {
         if (actor.getAbilities().instabuild) return;
         ItemStack st = new ItemStack(item);
         if (!actor.getInventory().add(st)) actor.drop(st, false);
     }
 
-    static boolean consumeItem(ServerPlayer actor, net.minecraft.world.item.Item item) {
+    static boolean consumeItem(ServerPlayer actor, Item item) {
         if (actor.getAbilities().instabuild) return true;
         var inv = actor.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -334,7 +368,7 @@ public final class TreatmentService {
         if (actor.getAbilities().instabuild) return true;
         var inv = actor.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (inv.getItem(i).is(faygolover.rpmedicine.registry.ModItems.LANCET.get())) {
+            if (inv.getItem(i).is(ModItems.LANCET.get())) {
                 inv.getItem(i).shrink(1);
                 return true;
             }
@@ -353,30 +387,30 @@ public final class TreatmentService {
                 return o != null ? new Treatments.OrganPick(o) : null;
             }
             case TRANSPLANT -> {
-                return faygolover.rpmedicine.item.OrganItem.donorOrgan(stack, now);
+                return OrganItem.donorOrgan(stack, now);
             }
             case REATTACH -> {
-                BodyPart lp = faygolover.rpmedicine.item.SeveredLimbItem.part(stack);
-                return lp != null ? new Treatments.Limb(lp, !faygolover.rpmedicine.item.SeveredLimbItem.spoiled(stack, now)) : null;
+                BodyPart lp = SeveredLimbItem.part(stack);
+                return lp != null ? new Treatments.Limb(lp, !SeveredLimbItem.spoiled(stack, now)) : null;
             }
             default -> { }
         }
-        if (faygolover.rpmedicine.core.Surgery.isSurgical(a)) return SurgeryService.context(actor, target, stack);
+        if (Surgery.isSurgical(a)) return SurgeryService.context(actor, target, stack);
         return extraFor(stack, actor);
     }
 
     /** Шанс ошибки с учётом места операции: множитель успеха уменьшает шанс сделать всё правильно. */
     static double surgeryError(double chance, Treatments.Extra extra) {
-        if (!(extra instanceof faygolover.rpmedicine.core.Surgery.Context c)) return chance;
+        if (!(extra instanceof Surgery.Context c)) return chance;
         return 1 - (1 - Math.min(1, chance)) * c.successFactor();
     }
 
     static Treatments.Extra extraFor(ItemStack stack, ServerPlayer actor) {
-        if (stack.getItem() instanceof faygolover.rpmedicine.item.BloodBagItem)
-            return faygolover.rpmedicine.item.BloodBagItem.bag(stack, faygolover.rpmedicine.server.RpClock.now(actor.level()));
-        if (stack.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem)
-            return new Treatments.Instrument(faygolover.rpmedicine.item.SurgicalInstrumentItem.isSterile(stack));
-        if (stack.getItem() instanceof faygolover.rpmedicine.item.ProstheticItem pi) return new Treatments.Prosthetic(pi.type);
+        if (stack.getItem() instanceof BloodBagItem)
+            return BloodBagItem.bag(stack, RpClock.now(actor.level()));
+        if (stack.getItem() instanceof SurgicalInstrumentItem)
+            return new Treatments.Instrument(SurgicalInstrumentItem.isSterile(stack));
+        if (stack.getItem() instanceof ProstheticItem pi) return new Treatments.Prosthetic(pi.type);
         return ItemRules.drugFor(stack);
     }
 
@@ -495,7 +529,7 @@ public final class TreatmentService {
                     : RANDOM.nextDouble() < Math.min(s.maxErrorChance, Skill.errorChance(level, minLevel, s) * errorFactor);
             Treatments.Result r = Treatments.apply(m, part, action, error, RANDOM.split(), s, null, quality >= 0 ? quality : 1.0);
             if (r.applied) MedicineXp.award(actor, target, action, minLevel, level, error);
-            faygolover.rpmedicine.stats.StatsService.treatment(actor, target, "hand", action.id, part, r.key, error);
+            StatsService.treatment(actor, target, "hand", action.id, part, r.key, error);
             Medical.changed(target);
             if (action == TreatmentAction.REDUCE && r.key.equals("reduction_fracture"))
                 target.level().playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.BONE_BREAK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -513,7 +547,7 @@ public final class TreatmentService {
         private final int level;
         private final boolean fromHand;
         /** Где стоял пациент в начале (забор крови и капельница — стоять на месте). */
-        private final net.minecraft.world.phys.Vec3 startPos;
+        private final Vec3 startPos;
 
         /** Качество мини-игры (−1 — прогресс-бар) и множитель ошибки (отказ от мини-игры). */
         private double quality = -1;
@@ -564,7 +598,7 @@ public final class TreatmentService {
             this.fromHand = fromHand;
             this.startPos = target.position();
             var drug = ItemRules.drugFor(original);
-            this.still = spec.action().requiresStill() || (drug != null && drug.form() == faygolover.rpmedicine.core.Drug.Form.DRIP);
+            this.still = spec.action().requiresStill() || (drug != null && drug.form() == Drug.Form.DRIP);
         }
 
         /** Пациент должен стоять на месте всё действие. */
@@ -619,11 +653,11 @@ public final class TreatmentService {
             // Повторная проверка: за время применения состояние могло измениться.
             Treatments.Extra extra = extraFor(actor.getInventory().getItem(slot), actor, target, spec.action());
             // Набранный шприц — в вену (в порт катетера), ручка — в мышцу (решения, п. 1.16).
-            extra = TreatmentService.withDose(extra, spec.action(), dose, original.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem);
+            extra = TreatmentService.withDose(extra, spec.action(), dose, original.getItem() instanceof FilledSyringeItem);
             String why = Treatments.check(m, part, spec.action(), s, extra);
             if (forced && why != null && Treatments.FORCEABLE.contains(why)) {
                 Treatments.Result fr = Treatments.applyForced(m, part, spec.action(), RANDOM.split(), s, extra);
-                faygolover.rpmedicine.stats.StatsService.treatment(actor, target, String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(original.getItem())),
+                StatsService.treatment(actor, target, String.valueOf(ForgeRegistries.ITEMS.getKey(original.getItem())),
                         spec.action().id, part, fr.key, true);
                 if (fr.consumed && spec.consume()) consume();
                 Medical.changed(target);
@@ -651,41 +685,41 @@ public final class TreatmentService {
             }
             // Остеосинтез тратит набор (пластины и винты) из инвентаря хирурга.
             // На голове дрель — трепанация и возврат кости: набор для остеосинтеза не нужен (замечание 18).
-            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && part != BodyPart.HEAD && !hasItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get())) {
+            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && part != BodyPart.HEAD && !hasItem(actor, ModItems.OSTEOSYNTHESIS_KIT.get())) {
                 actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_osteosynthesis_kit").withStyle(ChatFormatting.YELLOW), true);
                 return;
             }
             // Изъятие: повреждение органа до того, как он покинет тело.
-            faygolover.rpmedicine.core.Organ taken = spec.action() == TreatmentAction.ORGAN_REMOVE
-                    ? (extra instanceof Treatments.OrganPick op ? op.organ() : faygolover.rpmedicine.core.Surgery.firstOrgan(m, part)) : null;
+            Organ taken = spec.action() == TreatmentAction.ORGAN_REMOVE
+                    ? (extra instanceof Treatments.OrganPick op ? op.organ() : Surgery.firstOrgan(m, part)) : null;
             double takenDamage = taken != null ? m.organ(taken) : 0;
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
-            if (faygolover.rpmedicine.core.Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
+            if (Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
             // Опыт «Медицины» (рост навыков в RP Perks): удачное и нужное лечение.
             if (r.applied && !forced) MedicineXp.award(actor, target, spec.action(), spec.minLevel(), level, error);
             if (spec.action() == TreatmentAction.ORGAN_REMOVE) ORGAN_PICKS.remove(actor.getUUID());
             if (r.applied && r.key.equals("organ_removed") && taken != null) {
-                ItemStack organ = faygolover.rpmedicine.item.OrganItem.create(faygolover.rpmedicine.registry.ModItems.ORGAN.get(), taken, takenDamage,
-                        m.bloodType, target.getName().getString(), faygolover.rpmedicine.server.RpClock.now(actor.level()));
+                ItemStack organ = OrganItem.create(ModItems.ORGAN.get(), taken, takenDamage,
+                        m.bloodType, target.getName().getString(), RpClock.now(actor.level()));
                 if (!actor.getInventory().add(organ)) actor.drop(organ, false);
             }
             if (r.applied && spec.action() == TreatmentAction.TRANSPLANT) {
-                ItemStack empty = new ItemStack(faygolover.rpmedicine.registry.ModItems.ORGAN_CONTAINER.get());
+                ItemStack empty = new ItemStack(ModItems.ORGAN_CONTAINER.get());
                 if (!actor.getInventory().add(empty)) actor.drop(empty, false);
             }
-            faygolover.rpmedicine.stats.StatsService.treatment(actor, target, String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(original.getItem())),
+            StatsService.treatment(actor, target, String.valueOf(ForgeRegistries.ITEMS.getKey(original.getItem())),
                     spec.action().id, part, r.key, error);
             if (r.consumed && spec.consume()) {
                 consume();
                 // Шприц для забора после укола — грязный, а не исчезает.
-                if (original.is(faygolover.rpmedicine.registry.ModItems.BLOOD_DRAW_SYRINGE.get())
-                        || original.is(faygolover.rpmedicine.registry.ModItems.SYRINGE.get()))
-                    giveWaste(actor, faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get());
+                if (original.is(ModItems.BLOOD_DRAW_SYRINGE.get())
+                        || original.is(ModItems.SYRINGE.get()))
+                    giveWaste(actor, ModItems.DIRTY_SYRINGE.get());
             }
             if (spec.action() == TreatmentAction.BLOOD_COLLECT && r.applied) BloodService.giveFilledBag(actor, target);
             if (spec.action() == TreatmentAction.BLOOD_SAMPLE && r.applied) {
                 // Пустая пробирка становится пробиркой с кровью.
-                if (!consumeItem(actor, faygolover.rpmedicine.registry.ModItems.TEST_TUBE.get())) {
+                if (!consumeItem(actor, ModItems.TEST_TUBE.get())) {
                     actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_test_tube").withStyle(ChatFormatting.YELLOW), true);
                     return;
                 }
@@ -701,28 +735,28 @@ public final class TreatmentService {
             if (spec.action() == TreatmentAction.INTUBATE && r.applied) MedcardHooks.intubation(actor, target);
             // Инструмент побывал в ране — больше не стерилен.
             ItemStack used = actor.getInventory().getItem(slot);
-            if (used.getItem() instanceof faygolover.rpmedicine.item.SurgicalInstrumentItem
-                    && (spec.action() == TreatmentAction.TWEEZERS || faygolover.rpmedicine.core.Surgery.isSurgical(spec.action())))
-                faygolover.rpmedicine.item.SurgicalInstrumentItem.setSterile(used, false);
-            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied && part != BodyPart.HEAD) consumeItem(actor, faygolover.rpmedicine.registry.ModItems.OSTEOSYNTHESIS_KIT.get());
+            if (used.getItem() instanceof SurgicalInstrumentItem
+                    && (spec.action() == TreatmentAction.TWEEZERS || Surgery.isSurgical(spec.action())))
+                SurgicalInstrumentItem.setSterile(used, false);
+            if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied && part != BodyPart.HEAD) consumeItem(actor, ModItems.OSTEOSYNTHESIS_KIT.get());
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
             if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, part);
             // Глюкометр и термометр: результат 30 с на экране прибора (Г7, Т2).
             if (r.applied && r.args.length > 0) {
-                if (spec.action() == TreatmentAction.GLUCOMETER && used.is(faygolover.rpmedicine.registry.ModItems.GLUCOMETER.get()))
-                    faygolover.rpmedicine.item.DeviceScreen.show(used, faygolover.rpmedicine.item.DeviceScreen.glucose(r.args[0]), actor.level().getGameTime());
-                if (spec.action() == TreatmentAction.THERMOMETER && used.is(faygolover.rpmedicine.registry.ModItems.THERMOMETER.get()))
-                    faygolover.rpmedicine.item.DeviceScreen.show(used, faygolover.rpmedicine.item.DeviceScreen.temperature(r.args[0]), actor.level().getGameTime());
+                if (spec.action() == TreatmentAction.GLUCOMETER && used.is(ModItems.GLUCOMETER.get()))
+                    DeviceScreen.show(used, DeviceScreen.glucose(r.args[0]), actor.level().getGameTime());
+                if (spec.action() == TreatmentAction.THERMOMETER && used.is(ModItems.THERMOMETER.get()))
+                    DeviceScreen.show(used, DeviceScreen.temperature(r.args[0]), actor.level().getGameTime());
             }
             Medical.changed(target);
             sound(spec.action());
             Component msg = resultMessage(r, part);
             // Опытный хирург (6+) сразу видит следующий шаг операции (замечание живого теста 20).
             var ops = m.part(part);
-            if (r.applied && faygolover.rpmedicine.core.Surgery.isSurgical(spec.action()) && level >= 6
-                    && ops.surgery != faygolover.rpmedicine.core.BodyPartState.SurgeryStage.NONE) {
+            if (r.applied && Surgery.isSurgical(spec.action()) && level >= 6
+                    && ops.surgery != BodyPartState.SurgeryStage.NONE) {
                 msg = msg.copy().append(Component.literal(" ·").withStyle(ChatFormatting.GRAY)).append(Component.translatable(
-                        "rpmedicine.exam.next_step_" + faygolover.rpmedicine.core.Examination.nextSurgeryStep(m, ops)).withStyle(ChatFormatting.AQUA));
+                        "rpmedicine.exam.next_step_" + Examination.nextSurgeryStep(m, ops)).withStyle(ChatFormatting.AQUA));
             }
             // Показания приборов длинные — в чат, остальное — над панелью.
             actor.displayClientMessage(msg, !spec.action().isDiagnostic());
@@ -734,25 +768,25 @@ public final class TreatmentService {
         private void consume() {
             ItemStack stack = actor.getInventory().getItem(slot);
             if (actor.getAbilities().instabuild) return;
-            if (stack.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem) {
+            if (stack.getItem() instanceof FilledSyringeItem) {
                 // Шприц после укола — использованный (многоразовый: стерилизатор вернёт чистым).
                 stack.shrink(1);
-                giveWaste(actor, faygolover.rpmedicine.registry.ModItems.DIRTY_SYRINGE.get());
+                giveWaste(actor, ModItems.DIRTY_SYRINGE.get());
                 return;
             }
             if (stack.isDamageableItem()) {
                 // Ручки считают десятые доли дозы (1 мл = 1 доза).
-                boolean dosed = faygolover.rpmedicine.registry.ModItems.isPen(stack);
+                boolean dosed = ModItems.isPen(stack);
                 int units = dosed ? Math.max(1, (int) Math.round((dose != null ? dose : 1.0) * 10)) : 1;
-                boolean pen = faygolover.rpmedicine.registry.ModItems.isPen(stack);
+                boolean pen = ModItems.isPen(stack);
                 stack.hurtAndBreak(units, actor, p -> {
-                    if (pen) giveWaste(actor, faygolover.rpmedicine.registry.ModItems.USED_PEN.get());
+                    if (pen) giveWaste(actor, ModItems.USED_PEN.get());
                 });
             } else {
                 // Регенератин — одноразовая ручка: после укола остаётся пустая (П11).
-                boolean regen = stack.is(faygolover.rpmedicine.registry.ModItems.REGENERINE.get());
+                boolean regen = stack.is(ModItems.REGENERINE.get());
                 stack.shrink(1);
-                if (regen) giveWaste(actor, faygolover.rpmedicine.registry.ModItems.USED_PEN.get());
+                if (regen) giveWaste(actor, ModItems.USED_PEN.get());
             }
         }
 
@@ -765,7 +799,7 @@ public final class TreatmentService {
                 case MORPHINE, ADRENALINE, TXA, NEEDLE, SALINE, BLOOD_BAG, BLOOD_COLLECT, CATHETER -> ModSounds.INJECTION.get();
                 case DRUG -> {
                     var d = ItemRules.drugFor(original);
-                    yield d != null && d.form() == faygolover.rpmedicine.core.Drug.Form.PILL ? ModSounds.PILLS.get() : ModSounds.INJECTION.get();
+                    yield d != null && d.form() == Drug.Form.PILL ? ModSounds.PILLS.get() : ModSounds.INJECTION.get();
                 }
                 case DRUG_TOPICAL -> ModSounds.BANDAGE.get();
                 case SUTURE -> ModSounds.SURGERY_STITCH.get();
@@ -795,10 +829,10 @@ public final class TreatmentService {
         for (int i = 0; i < r.args.length; i++) {
             double v = r.args[i];
             // Целые — без дробной части; термометр и т.п. — с одним знаком.
-            args[i + 1] = Math.abs(v - Math.rint(v)) < 1e-9 ? (Object) (int) Math.rint(v) : String.format(java.util.Locale.ROOT, "%.1f", v);
+            args[i + 1] = Math.abs(v - Math.rint(v)) < 1e-9 ? (Object) (int) Math.rint(v) : String.format(Locale.ROOT, "%.1f", v);
         }
         ChatFormatting color = r.applied ? ChatFormatting.GREEN : ChatFormatting.RED;
-        net.minecraft.network.chat.MutableComponent msg = Component.translatable("rpmedicine.treat." + r.key, args).withStyle(color);
+        MutableComponent msg = Component.translatable("rpmedicine.treat." + r.key, args).withStyle(color);
         // Показания приборов словами: «Стетоскоп: дыхание чистое; тоны ритмичные».
         for (int i = 0; i < r.words.length; i++) {
             msg.append(Component.literal(i == 0 ? " " : "; ").withStyle(ChatFormatting.GRAY));
@@ -835,7 +869,7 @@ public final class TreatmentService {
         if (last == null || now - last > 10) {
             String label = action == TreatmentAction.CPR ? "rpmedicine.action.cpr" : "rpmedicine.action.ambu";
             // В «сделано» — уровень медицины: от него ширина окна попадания в ритм.
-            faygolover.rpmedicine.network.Network.send(actor, new faygolover.rpmedicine.network.ProgressPacket(label, -1, Medical.medicineLevel(actor)));
+            Network.send(actor, new ProgressPacket(label, -1, Medical.medicineLevel(actor)));
         }
     }
 
@@ -861,21 +895,21 @@ public final class TreatmentService {
         double q = Math.max(0, Math.min(1, quality));
         if (RANDOM.nextDouble() < Skill.errorChance(Medical.medicineLevel(actor), info.minLevel(), s)) q *= 0.5;
         // Компрессии: сильному проще продавить грудную клетку, полного пациента — тяжелее.
-        if (!ambu) q = Math.min(1, q * Math.max(0.6, faygolover.rpmedicine.integration.CoreCompat.strengthFactor(actor))
-                * (faygolover.rpmedicine.core.Body.obese(m) ? 0.85 : 1.0));
+        if (!ambu) q = Math.min(1, q * Math.max(0.6, CoreCompat.strengthFactor(actor))
+                * (Body.obese(m) ? 0.85 : 1.0));
         if (ambu) m.ambuSeconds = Math.max(m.ambuSeconds, 1.5 + 3.5 * q);
         else {
             m.cprSeconds = Math.max(m.cprSeconds, 0.35 + 0.9 * q);
             m.cprRecentSeconds = s.defibAfterCprSeconds;
             // Сердце не заведётся, пока есть причина: подсказать медику, что мешает (замечание 11).
-            String blocker = m.heart != MedicalState.Heart.NORMAL ? faygolover.rpmedicine.core.Physiology.restartBlocker(m, s) : null;
+            String blocker = m.heart != MedicalState.Heart.NORMAL ? Physiology.restartBlocker(m, s) : null;
             long now = actor.serverLevel().getGameTime();
             if (blocker != null && now - LAST_HINT.getOrDefault(actor.getUUID(), 0L) > 120) {
                 LAST_HINT.put(actor.getUUID(), now);
                 actor.displayClientMessage(Component.translatable("rpmedicine.hint.restart_" + blocker).withStyle(ChatFormatting.GOLD), true);
             }
             // Компрессия видна: рука опускается только на нажатие пробела (замечание 16).
-            actor.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            actor.swing(InteractionHand.MAIN_HAND, true);
         }
         Medical.changed(info.target());
     }
@@ -892,13 +926,13 @@ public final class TreatmentService {
     }
 
     /** Каждый тик: удержание, которое не продлевали, закончилось. */
-    public static void tickHolds(net.minecraft.server.MinecraftServer server) {
+    public static void tickHolds(MinecraftServer server) {
         if (HOLDS.isEmpty()) return;
         long now = server.overworld().getGameTime();
         HOLDS.entrySet().removeIf(e -> {
             if (now - e.getValue() <= 10) return false;
             ServerPlayer sp = server.getPlayerList().getPlayer(e.getKey());
-            if (sp != null && !ActionManager.isBusy(sp)) faygolover.rpmedicine.network.Network.send(sp, faygolover.rpmedicine.network.ProgressPacket.stop());
+            if (sp != null && !ActionManager.isBusy(sp)) Network.send(sp, ProgressPacket.stop());
             HOLD_INFO.remove(e.getKey());
             return true;
         });

@@ -24,6 +24,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import faygolover.rpmedicine.RpMedicine;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Мини-игры операции (решения, п. 1.14): одна сцена тела, шаги продолжают друг друга. Разрез, точки
@@ -426,16 +428,16 @@ public class SurgeryMinigameScreen extends Screen {
     // ------------------------------------------------------------------ сцена
 
     // Текстуры сцены — из Body Control (замечание 80).
-    private static final net.minecraft.resources.ResourceLocation T_DRAPE = tex("drape"), T_SKIN = tex("skin"),
+    private static final ResourceLocation T_DRAPE = tex("drape"), T_SKIN = tex("skin"),
             T_CAVITY = tex("cavity"), T_MUSCLE = tex("muscle"), T_BONE = tex("bone"), T_FAT = tex("fat"),
             T_ORGANS = tex("organs"), T_TOOLS = tex("tools");
 
-    private static net.minecraft.resources.ResourceLocation tex(String n) {
-        return new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "textures/gui/surgery/" + n + ".png");
+    private static ResourceLocation tex(String n) {
+        return new ResourceLocation(RpMedicine.MODID, "textures/gui/surgery/" + n + ".png");
     }
 
     /** Заливка прямоугольника плиткой 64×64. */
-    private static void tiled(GuiGraphics g, net.minecraft.resources.ResourceLocation tex, int x0, int y0, int x1, int y1) {
+    private static void tiled(GuiGraphics g, ResourceLocation tex, int x0, int y0, int x1, int y1) {
         for (int y = y0; y < y1; y += 64 - Math.floorMod(y, 64) == 0 ? 64 : 64 - Math.floorMod(y, 64)) {
             int v = Math.floorMod(y, 64);
             int h = Math.min(64 - v, y1 - y);
@@ -637,7 +639,7 @@ public class SurgeryMinigameScreen extends Screen {
     }
 
     /** Столбец шириной 1 пиксель из плитки 64×64 (для полости, обрезанной по краям раны). */
-    private static void columnTex(GuiGraphics g, net.minecraft.resources.ResourceLocation tex, int x, int y0, int y1) {
+    private static void columnTex(GuiGraphics g, ResourceLocation tex, int x, int y0, int y1) {
         int u = Math.floorMod(x, 64);
         for (int y = y0; y < y1; ) {
             int v = Math.floorMod(y, 64);
@@ -648,7 +650,7 @@ public class SurgeryMinigameScreen extends Screen {
     }
 
     /** Текстура, обрезанная по раскрытой ране. */
-    private void maskedTex(GuiGraphics g, int l, int t, int x0, int y0, int x1, int y1, net.minecraft.resources.ResourceLocation tex, double top, double bottom) {
+    private void maskedTex(GuiGraphics g, int l, int t, int x0, int y0, int x1, int y1, ResourceLocation tex, double top, double bottom) {
         for (int x = Math.max(x0, X0); x < Math.min(x1, X1); x++) {
             double f = halfOpen(x, 1);
             if (f <= 0) continue;
@@ -707,7 +709,7 @@ public class SurgeryMinigameScreen extends Screen {
     // ------------------------------------------------------------------ разрез
 
     /** След скальпеля: где на самом деле прошёл разрез. */
-    private final java.util.List<double[]> cutTrail = new java.util.ArrayList<>();
+    private final List<double[]> cutTrail = new ArrayList<>();
 
     private void incision(GuiGraphics g, int l, int t, double tx, double ty, double speed) {
         double[] s0 = path[0];

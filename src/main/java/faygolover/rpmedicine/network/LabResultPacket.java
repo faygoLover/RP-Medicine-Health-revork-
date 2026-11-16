@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /**
  * Сервер → клиент: бланк анализа крови (замечание 06.10: результаты в окне, а не в чате).
@@ -38,7 +39,7 @@ public record LabResultPacket(String patient, String bloodType, double[] values,
     }
 
     public static void handle(LabResultPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.openLab(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.openLab(p)));
         ctx.get().setPacketHandled(true);
     }
 }

@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import faygolover.rpmedicine.entity.BodyStubEntity;
 
 /**
  * Медкарта (ТЗ второго этапа, п. 10). Пустая: ПКМ по игроку — привязать к нему, ПКМ в воздух — к себе.
@@ -72,7 +73,7 @@ public class MedcardItem extends Item {
         if (uuid == null) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
         if (owner(stack) == null) {
-            String name = target instanceof faygolover.rpmedicine.entity.BodyStubEntity stub ? stub.ownerName() : target.getName().getString();
+            String name = target instanceof BodyStubEntity stub ? stub.ownerName() : target.getName().getString();
             bind(player, hand, stack, uuid, name);
         } else if (player instanceof ServerPlayer sp) {
             MedcardService.open(sp, owner(stack));

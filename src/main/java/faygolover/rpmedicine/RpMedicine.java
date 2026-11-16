@@ -15,6 +15,12 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
+import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.command.MedCommand;
+import faygolover.rpmedicine.integration.CoreBody;
+import faygolover.rpmedicine.integration.CoreInventory;
+import faygolover.rpmedicine.server.ChatHandler;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * RP Medicine: детальная система здоровья и медицины для ролевого сервера.
@@ -43,17 +49,17 @@ public final class RpMedicine {
         event.enqueueWork(() -> {
             Network.register();
             ModSetup.commonSetup();
-            faygolover.rpcore.api.RpCoreAPI.registerModule(MODID, "медицина: травмы, лечение, госпиталь, хирургия");
+            RpCoreAPI.registerModule(MODID, "медицина: травмы, лечение, госпиталь, хирургия");
             // Тело ведёт RP Medicine: перки RP Perks переводят свои механики на неё (здоровье, кофеин, вывих).
-            faygolover.rpcore.api.RpCoreAPI.registerBody(new faygolover.rpmedicine.integration.CoreBody());
+            RpCoreAPI.registerBody(new CoreBody());
             // Тело → инвентарь (RP Inventory, Core 0.7.0): ампутации, переломы, нокдаун закрывают или замораживают ячейки.
-            faygolover.rpcore.api.RpCoreAPI.registerInventoryModifier(
-                    new net.minecraft.resources.ResourceLocation(MODID, "body"), new faygolover.rpmedicine.integration.CoreInventory());
+            RpCoreAPI.registerInventoryModifier(
+                    new ResourceLocation(MODID, "body"), new CoreInventory());
             // Пьяная речь — фильтром речи Core (0.7.1): RP PDA перехватывает чат по исходному тексту, и подмена сообщения
             // в ChatHandler до речи рядом не доходила.
-            faygolover.rpcore.api.RpCoreAPI.registerSpeechFilter(
-                    new net.minecraft.resources.ResourceLocation(MODID, "intoxication"), faygolover.rpmedicine.server.ChatHandler::filterSpeech);
-            faygolover.rpmedicine.command.MedCommand.describe();
+            RpCoreAPI.registerSpeechFilter(
+                    new ResourceLocation(MODID, "intoxication"), ChatHandler::filterSpeech);
+            MedCommand.describe();
         });
     }
 

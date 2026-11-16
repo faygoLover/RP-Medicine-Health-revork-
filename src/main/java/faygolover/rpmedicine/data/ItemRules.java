@@ -17,6 +17,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import faygolover.rpmedicine.core.Drug;
+import faygolover.rpmedicine.item.FilledSyringeItem;
+import faygolover.rpmedicine.network.ItemInfoPacket;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Датапаки {@code rpmedicine/items} (свойства наших предметов: время, действие, минимальный уровень)
@@ -83,11 +88,11 @@ public final class ItemRules {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (id == null) return null;
         // Набранный шприц: препарат в NBT, время и уровень — как у флакона этого препарата.
-        if (stack.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem) {
-            faygolover.rpmedicine.core.Drug d = faygolover.rpmedicine.item.FilledSyringeItem.drugOf(stack);
+        if (stack.getItem() instanceof FilledSyringeItem) {
+            Drug d = FilledSyringeItem.drugOf(stack);
             if (d == null) return null;
             DrugRules.Entry e = DrugRules.forItem(ResourceLocation.tryParse(d.id()));
-            return new Spec(id, d.form() == faygolover.rpmedicine.core.Drug.Form.TOPICAL ? TreatmentAction.DRUG_TOPICAL : TreatmentAction.DRUG,
+            return new Spec(id, d.form() == Drug.Form.TOPICAL ? TreatmentAction.DRUG_TOPICAL : TreatmentAction.DRUG,
                     e != null ? e.seconds() : 3, e != null ? e.minLevel() : 0, true);
         }
         Spec s = specs.get(id);
@@ -98,7 +103,7 @@ public final class ItemRules {
         DrugRules.Entry d = DrugRules.forItem(id);
         if (d == null && alias != null) d = DrugRules.forItem(alias);
         if (d != null) {
-            TreatmentAction a = d.drug().form() == faygolover.rpmedicine.core.Drug.Form.TOPICAL ? TreatmentAction.DRUG_TOPICAL : TreatmentAction.DRUG;
+            TreatmentAction a = d.drug().form() == Drug.Form.TOPICAL ? TreatmentAction.DRUG_TOPICAL : TreatmentAction.DRUG;
             return new Spec(id, a, d.seconds(), d.minLevel(), true);
         }
         return null;
@@ -106,9 +111,9 @@ public final class ItemRules {
 
     /** Препарат предмета (с учётом аналогов) или null. */
     @Nullable
-    public static faygolover.rpmedicine.core.Drug drugFor(ItemStack stack) {
+    public static Drug drugFor(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        if (stack.getItem() instanceof faygolover.rpmedicine.item.FilledSyringeItem) return faygolover.rpmedicine.item.FilledSyringeItem.drugOf(stack);
+        if (stack.getItem() instanceof FilledSyringeItem) return FilledSyringeItem.drugOf(stack);
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         DrugRules.Entry d = DrugRules.forItem(id);
         if (d == null && id != null && aliases.get(id) != null) d = DrugRules.forItem(aliases.get(id));
@@ -124,17 +129,17 @@ public final class ItemRules {
     }
 
     /** Сведения обо всех медицинских предметах (свои и аналоги) — для подсказок на клиенте. */
-    public static faygolover.rpmedicine.network.ItemInfoPacket infoPacket() {
-        java.util.List<faygolover.rpmedicine.network.ItemInfoPacket.Info> out = new java.util.ArrayList<>();
+    public static ItemInfoPacket infoPacket() {
+        List<ItemInfoPacket.Info> out = new ArrayList<>();
         for (var e : ForgeRegistries.ITEMS.getEntries()) {
             ItemStack st = new ItemStack(e.getValue());
             Spec s = specFor(st);
             if (s == null) continue;
             ResourceLocation id = e.getKey().location();
             ResourceLocation analog = aliases.get(id);
-            out.add(new faygolover.rpmedicine.network.ItemInfoPacket.Info(id, s.action().id, s.seconds(), s.minLevel(), s.consume(),
+            out.add(new ItemInfoPacket.Info(id, s.action().id, s.seconds(), s.minLevel(), s.consume(),
                     analog, drugFor(st)));
         }
-        return new faygolover.rpmedicine.network.ItemInfoPacket(out);
+        return new ItemInfoPacket(out);
     }
 }

@@ -14,6 +14,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import faygolover.rpcore.api.Worn;
+import faygolover.rpmedicine.item.Wear;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 /**
  * Обстановка операции (ТЗ третьего этапа, п. 4.2–4.3): где лежит пациент, стерилен ли инструмент,
@@ -45,7 +49,7 @@ public final class SurgeryService {
         ItemStack gloves = gloves(surgeon);
         if (gloves.isEmpty()) {
             infection *= s.surgeryNoGlovesFactor;
-        } else if (faygolover.rpmedicine.item.Wear.dirtyFor(gloves, patient.getUUID())) {
+        } else if (Wear.dirtyFor(gloves, patient.getUUID())) {
             // Грязные перчатки (другой пациент, долгая операция) — хуже, чем без них (замечание 09.10, И38).
             infection *= s.surgeryNoGlovesFactor * s.dirtyGlovesFactor;
         }
@@ -77,12 +81,12 @@ public final class SurgeryService {
     /** Маска надета (слот головы) и не отсырела. */
     public static boolean hasMask(ServerPlayer p) {
         ItemStack head = p.getItemBySlot(EquipmentSlot.HEAD);
-        return head.is(ModItems.SURGICAL_MASK.get()) && !faygolover.rpmedicine.item.Wear.dirty(head);
+        return head.is(ModItems.SURGICAL_MASK.get()) && !Wear.dirty(head);
     }
 
     /** Перчатки на хирурге: слот Curios «руки», без Curios — в инвентаре. Пусто — перчаток нет. */
     public static ItemStack gloves(ServerPlayer p) {
-        ItemStack c = faygolover.rpcore.api.Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get()));
+        ItemStack c = Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get()));
         if (!c.isEmpty()) return c;
         for (ItemStack st : p.getInventory().items) if (st.is(ModItems.SURGICAL_GLOVES.get())) return st;
         ItemStack off = p.getOffhandItem();
@@ -92,25 +96,25 @@ public final class SurgeryService {
     /** Чистые перчатки на хирурге. */
     public static boolean hasGloves(ServerPlayer p) {
         ItemStack g = gloves(p);
-        return !g.isEmpty() && !faygolover.rpmedicine.item.Wear.dirty(g);
+        return !g.isEmpty() && !Wear.dirty(g);
     }
 
     /** Шаг операции выполнен: перчатки изнашиваются (контекст считается каждый тик и предмет не меняет). */
     public static void stepDone(ServerPlayer surgeon, LivingEntity patient) {
         ItemStack g = gloves(surgeon);
         if (g.isEmpty()) return;
-        boolean was = faygolover.rpmedicine.item.Wear.dirty(g);
-        if (faygolover.rpmedicine.item.Wear.useGloves(g, patient.getUUID(), MedicalSettings.get().gloveUses) || was)
-            surgeon.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.gloves_dirty")
-                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        boolean was = Wear.dirty(g);
+        if (Wear.useGloves(g, patient.getUUID(), MedicalSettings.get().gloveUses) || was)
+            surgeon.displayClientMessage(Component.translatable("rpmedicine.msg.gloves_dirty")
+                    .withStyle(ChatFormatting.GOLD), true);
     }
 
     /** Раз в 30 секунд: маска на лице отсыревает. */
     public static void tickMask(ServerPlayer p) {
         ItemStack head = p.getItemBySlot(EquipmentSlot.HEAD);
         if (head.is(ModItems.SURGICAL_MASK.get())
-                && faygolover.rpmedicine.item.Wear.wearMask(head, 30, faygolover.rpmedicine.core.MedicalSettings.get().maskWearMinutes * 60))
-            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpmedicine.msg.mask_dirty")
-                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                && Wear.wearMask(head, 30, MedicalSettings.get().maskWearMinutes * 60))
+            p.displayClientMessage(Component.translatable("rpmedicine.msg.mask_dirty")
+                    .withStyle(ChatFormatting.GOLD), true);
     }
 }

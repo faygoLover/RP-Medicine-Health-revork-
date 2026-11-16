@@ -9,6 +9,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import faygolover.rpmedicine.hospital.BedPose;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /** Что клиент знает о медицине: только присланное сервером. */
 public final class ClientState {
@@ -29,26 +35,26 @@ public final class ClientState {
     public static int progressTotal;
     public static int progressDone;
     public static long progressStart;
-    public static net.minecraft.world.item.ItemStack progressIcon = net.minecraft.world.item.ItemStack.EMPTY;
-    public static net.minecraft.network.chat.Component progressSubtitle = net.minecraft.network.chat.Component.empty();
+    public static ItemStack progressIcon = ItemStack.EMPTY;
+    public static Component progressSubtitle = Component.empty();
     // Лечение, которое применяют к самому игроку (видно и лежачему, и под наркозом).
     public static String incomingLabel = "";
     public static int incomingTotal;
     public static long incomingStart;
-    public static net.minecraft.world.item.ItemStack incomingIcon = net.minecraft.world.item.ItemStack.EMPTY;
-    public static net.minecraft.network.chat.Component incomingSubtitle = net.minecraft.network.chat.Component.empty();
+    public static ItemStack incomingIcon = ItemStack.EMPTY;
+    public static Component incomingSubtitle = Component.empty();
     /** Последнее сообщение над панелью быстрого доступа: дублируется в окнах мода, которые его закрывают. */
-    public static net.minecraft.network.chat.Component lastOverlay;
+    public static Component lastOverlay;
     public static long lastOverlayTime;
 
     /** Лежачие игроки рядом (id сущностей) — для позы на этом клиенте. */
     public static final Set<Integer> DOWNED = new HashSet<>();
     /** Каких конечностей не видно у игроков (третий этап, п. 12): id сущности → биты частей. */
-    public static final java.util.Map<Integer, Integer> MISSING_LIMBS = new java.util.HashMap<>();
+    public static final Map<Integer, Integer> MISSING_LIMBS = new HashMap<>();
     /** Игроки рядом, которые ползут (сломаны или отняты ноги). */
-    public static final java.util.Set<Integer> CRAWLING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static final Set<Integer> CRAWLING = ConcurrentHashMap.newKeySet();
     /** Кто кого тащит волоком: id медика → id тела (замечание 24). */
-    public static final java.util.Map<Integer, Integer> CARRYING = new java.util.concurrent.ConcurrentHashMap<>();
+    public static final Map<Integer, Integer> CARRYING = new ConcurrentHashMap<>();
 
     /** Последний ответ монитора, на который смотрит игрок. */
     @Nullable
@@ -67,8 +73,8 @@ public final class ClientState {
         CRAWLING.clear();
         CARRYING.clear();
         MISSING_LIMBS.clear();
-        faygolover.rpmedicine.hospital.BedPose.CLIENT_ON_BED.clear();
-        faygolover.rpmedicine.hospital.BedPose.CLIENT_BED_YAW.clear();
+        BedPose.CLIENT_ON_BED.clear();
+        BedPose.CLIENT_BED_YAW.clear();
         monitor = null;
     }
 
@@ -90,7 +96,7 @@ public final class ClientState {
 
     /** Свежее сообщение над панелью (до 4 секунд). */
     @Nullable
-    public static net.minecraft.network.chat.Component recentOverlay() {
+    public static Component recentOverlay() {
         return lastOverlay != null && System.currentTimeMillis() - lastOverlayTime < 4000 ? lastOverlay : null;
     }
 }

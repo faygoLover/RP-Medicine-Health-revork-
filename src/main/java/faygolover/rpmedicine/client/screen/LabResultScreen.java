@@ -7,6 +7,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * Бланк анализа крови: показатель, результат, единицы, норма; вне нормы — красным со стрелкой
@@ -22,7 +24,7 @@ public class LabResultScreen extends Screen {
     private static final int LINE = 0xFFD6CFBE;
 
     private final LabResultPacket r;
-    private final String date = new java.text.SimpleDateFormat("dd.MM.yy HH:mm").format(new java.util.Date());
+    private final String date = new SimpleDateFormat("dd.MM.yy HH:mm").format(new Date());
 
     public LabResultScreen(LabResultPacket r) {
         super(Component.translatable("rpmedicine.labform.title"));

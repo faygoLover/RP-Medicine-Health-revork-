@@ -19,6 +19,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.sounds.SoundEvents;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Мини-игры лечения (ТЗ второго этапа, п. 9; переделаны по итогам проверки в духе BodyControl).
@@ -70,7 +74,7 @@ public class MinigameScreen extends Screen {
     private int pathIndex;
     private boolean carrying;
     /** След иглы в вене: пройденные точки (замечание 36). */
-    private final java.util.List<double[]> trail = new java.util.ArrayList<>();
+    private final List<double[]> trail = new ArrayList<>();
     // Перевязка
     private double angleSum;
     private double lastAngle = Double.NaN;
@@ -269,7 +273,7 @@ public class MinigameScreen extends Screen {
         beatTimer += dt;
         if (beatTimer >= 60.0 / hr) {
             beatTimer = 0;
-            if (tones && phase == 1) sound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASEDRUM.get(), 1.4f);
+            if (tones && phase == 1) sound(SoundEvents.NOTE_BLOCK_BASEDRUM.get(), 1.4f);
         }
         // Манометр: корпус, шкала 0–260 с делениями и цифрами, стрелка. Справа — груша и шланг.
         int cx = l + W / 2 - 30, cy = t + 100, r = 50;
@@ -377,7 +381,7 @@ public class MinigameScreen extends Screen {
         long now = System.currentTimeMillis();
         if (now - lastErrorSound > 500) {
             lastErrorSound = now;
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.get(), 0.6f, 0.25f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.get(), 0.6f, 0.25f));
         }
     }
 
@@ -1017,7 +1021,7 @@ public class MinigameScreen extends Screen {
             if (delta > 0 && phase == 0) {
                 cuff = Math.min(260, cuff + 12);
                 lastPump = System.currentTimeMillis();
-                sound(net.minecraft.sounds.SoundEvents.WOOL_PLACE, 1.6f);
+                sound(SoundEvents.WOOL_PLACE, 1.6f);
                 if (cuff >= Math.max(140, task.scene().bullets() + 20)) phase = 1;
             }
             return true;
@@ -1048,7 +1052,7 @@ public class MinigameScreen extends Screen {
             markTone();
             return true;
         }
-        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && !sent && task.type() == Minigames.Type.REDUCE) {
+        if (key == GLFW.GLFW_KEY_SPACE && !sent && task.type() == Minigames.Type.REDUCE) {
             jerk();
             return true;
         }

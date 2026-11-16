@@ -10,6 +10,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /**
  * Сервер → клиент: что показывает монитор (п. 2.3 ТЗ второго этапа). Цифры только тому, кто смотрит
@@ -67,7 +68,7 @@ public record MonitorPacket(BlockPos pos, byte state, short hr, short sys, short
     }
 
     public static void handle(MonitorPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onMonitor(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onMonitor(p)));
         ctx.get().setPacketHandled(true);
     }
 }

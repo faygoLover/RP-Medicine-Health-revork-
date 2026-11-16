@@ -10,6 +10,7 @@ import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.SoundPacketEvent;
 import de.maxhenkel.voicechat.api.events.StaticSoundPacketEvent;
 import faygolover.rpmedicine.RpMedicine;
+import java.util.UUID;
 
 /**
  * Плагин Simple Voice Chat (п. 8 ТЗ). Загружается самим Simple Voice Chat, только если он установлен.
@@ -33,7 +34,7 @@ public class MedicalVoicePlugin implements VoicechatPlugin {
     private void onMicrophone(MicrophonePacketEvent e) {
         VoicechatConnection sender = e.getSenderConnection();
         if (sender == null) return;
-        java.util.UUID id = sender.getPlayer().getUuid();
+        UUID id = sender.getPlayer().getUuid();
         // Лежачий молчит; при одышке — обрывы (второй этап).
         if (VoiceState.micMuted(id) || VoiceState.dropBreathless(id)) e.cancel();
     }

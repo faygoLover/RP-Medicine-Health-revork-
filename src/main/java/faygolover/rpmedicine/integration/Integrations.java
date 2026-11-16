@@ -7,6 +7,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModList;
+import faygolover.rpmedicine.integration.tacz.GunHits;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Мягкие интеграции (п. 9 ТЗ): код для каждого мода в отдельных классах, которые загружаются
@@ -34,7 +36,7 @@ public final class Integrations {
         voicechat = ml.isLoaded("voicechat");
         lso = ml.isLoaded("legendarysurvivaloverhaul");
         cuffed = ml.isLoaded("cuffed");
-        if (tacz) MinecraftForge.EVENT_BUS.register(faygolover.rpmedicine.integration.tacz.GunHits.class);
+        if (tacz) MinecraftForge.EVENT_BUS.register(GunHits.class);
         RpMedicine.LOGGER.info("RP Medicine: интеграции — TaCZ {}, Zero Contact {}, RP Stamina {}, Curios {}, Carry On {}, Simple Voice Chat {}, LSO {}, Cuffed {}",
                 tacz, zeroContact, stamina, curios, carryOn, voicechat, lso, cuffed);
     }
@@ -82,21 +84,21 @@ public final class Integrations {
     }
 
     /** Связан ли игрок модом Cuffed (наручники, верёвки). */
-    public static boolean cuffed(net.minecraft.world.entity.LivingEntity e) {
-        return cuffed && e instanceof net.minecraft.world.entity.player.Player p && CuffedCompat.restrained(p);
+    public static boolean cuffed(LivingEntity e) {
+        return cuffed && e instanceof Player p && CuffedCompat.restrained(p);
     }
 
     /** Урон от пули TaCZ по пациенту — обрабатывает интеграция. */
     public static boolean handleGunDamage(LivingEntity target, DamageSource src, float amount) {
-        return tacz && faygolover.rpmedicine.integration.tacz.GunHits.onDamage(target, src, amount);
+        return tacz && GunHits.onDamage(target, src, amount);
     }
 
     public static void endServerTick() {
-        if (tacz) faygolover.rpmedicine.integration.tacz.GunHits.flush();
+        if (tacz) GunHits.flush();
     }
 
     public static void serverStopped() {
-        if (tacz) faygolover.rpmedicine.integration.tacz.GunHits.clear();
+        if (tacz) GunHits.clear();
     }
 
     /** Расход выносливости (переноска тела) — через розетку RP Core. */

@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import faygolover.rpmedicine.client.geo.GeoItemRenderer;
 
 /**
  * Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать
@@ -56,7 +57,7 @@ public final class ItemPoses {
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
         @Override
         public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return faygolover.rpmedicine.client.geo.GeoItemRenderer.get();
+            return GeoItemRenderer.get();
         }
 
         @Override

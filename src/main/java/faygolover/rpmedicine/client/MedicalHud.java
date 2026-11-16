@@ -15,6 +15,22 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.mojang.blaze3d.systems.RenderSystem;
+import faygolover.rpcore.client.hud.Anchor;
+import faygolover.rpcore.client.hud.HudRegistry;
+import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.hospital.IvStandBlock;
+import faygolover.rpmedicine.hospital.IvStandBlockEntity;
+import faygolover.rpmedicine.item.FilledSyringeItem;
+import faygolover.rpmedicine.registry.ModBlocks;
+import faygolover.rpmedicine.registry.ModItems;
+import java.util.Locale;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * HUD (п. 7.4 ТЗ): мини-силуэт, значки состояний, прогресс-бар действия, таймер нокдауна, сводка при
@@ -54,15 +70,15 @@ public final class MedicalHud {
      */
     public static final class CoreElement implements faygolover.rpcore.client.hud.HudElement {
         private final HudElement e;
-        private final net.minecraft.resources.ResourceLocation id;
+        private final ResourceLocation id;
 
         public CoreElement(HudElement e) {
             this.e = e;
-            this.id = new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, e.id);
+            this.id = new ResourceLocation(RpMedicine.MODID, e.id);
         }
 
         @Override
-        public net.minecraft.resources.ResourceLocation id() {
+        public ResourceLocation id() {
             return id;
         }
 
@@ -82,8 +98,8 @@ public final class MedicalHud {
         }
 
         @Override
-        public faygolover.rpcore.client.hud.Anchor defaultAnchor() {
-            return faygolover.rpcore.client.hud.Anchor.parse(ClientConfig.hud(e).anchor.get().name(), faygolover.rpcore.client.hud.Anchor.TOP_LEFT);
+        public Anchor defaultAnchor() {
+            return Anchor.parse(ClientConfig.hud(e).anchor.get().name(), Anchor.TOP_LEFT);
         }
 
         @Override
@@ -120,11 +136,11 @@ public final class MedicalHud {
      * над хотбаром (низ экрана −62).
      */
     public static final class SensationsElement implements faygolover.rpcore.client.hud.HudElement {
-        private static final net.minecraft.resources.ResourceLocation ID =
-                new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "sensations");
+        private static final ResourceLocation ID =
+                new ResourceLocation(RpMedicine.MODID, "sensations");
 
         @Override
-        public net.minecraft.resources.ResourceLocation id() {
+        public ResourceLocation id() {
             return ID;
         }
 
@@ -144,8 +160,8 @@ public final class MedicalHud {
         }
 
         @Override
-        public faygolover.rpcore.client.hud.Anchor defaultAnchor() {
-            return faygolover.rpcore.client.hud.Anchor.BOTTOM_CENTER;
+        public Anchor defaultAnchor() {
+            return Anchor.BOTTOM_CENTER;
         }
 
         @Override
@@ -178,8 +194,8 @@ public final class MedicalHud {
 
     /** Зарегистрировать элементы в общем HUD RP Core. */
     public static void registerCore() {
-        for (HudElement e : HudElement.values()) faygolover.rpcore.client.hud.HudRegistry.register(new CoreElement(e));
-        faygolover.rpcore.client.hud.HudRegistry.register(new SensationsElement());
+        for (HudElement e : HudElement.values()) HudRegistry.register(new CoreElement(e));
+        HudRegistry.register(new SensationsElement());
     }
 
     /** Рисует элемент в локальных координатах (0,0 — левый верхний угол). {@code preview} — для редактора. */
@@ -212,8 +228,8 @@ public final class MedicalHud {
     /** Значки состояний 18×18 (текстуры textures/gui/status) — в ряд по {@link #ICONS_PER_ROW}. */
     public static final int ICONS_PER_ROW = 5;
 
-    private static net.minecraft.resources.ResourceLocation icon(String name) {
-        return new net.minecraft.resources.ResourceLocation(faygolover.rpmedicine.RpMedicine.MODID, "textures/gui/status/" + name + ".png");
+    private static ResourceLocation icon(String name) {
+        return new ResourceLocation(RpMedicine.MODID, "textures/gui/status/" + name + ".png");
     }
 
     /** Значок и подпись поверх (минуты жгута и т.п.). */
@@ -241,7 +257,7 @@ public final class MedicalHud {
 
     /** Общее состояние полоской (как в панели тела) и запас от поглощения — золотом поверх (замечания 60, 61). */
     private static void drawHealth(GuiGraphics g, SelfView v, boolean preview) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
+        var mc = Minecraft.getInstance();
         if (mc.player == null || (!preview && (mc.player.isCreative() || mc.player.isSpectator()))) return;
         int overall = preview ? 80 : Math.max(0, Math.min(100, v.overall));
         int overallMax = preview ? 90 : Math.max(1, Math.min(100, v.overallMax));
@@ -266,9 +282,9 @@ public final class MedicalHud {
             int x = (i % ICONS_PER_ROW) * 20;
             int y = (i / ICONS_PER_ROW) * 20;
             g.fill(x - 1, y - 1, x + 19, y + 19, 0x50000000);
-            if (ic.blink() && blinkOff) com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 0.6f, 0.6f, 1f);
+            if (ic.blink() && blinkOff) RenderSystem.setShaderColor(1f, 0.6f, 0.6f, 1f);
             g.blit(icon(ic.name()), x, y, 0, 0, 18, 18, 18, 18);
-            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
             if (!ic.label().isEmpty()) {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 10);
@@ -290,12 +306,12 @@ public final class MedicalHud {
         float frac;
         Component label;
         Component sub;
-        net.minecraft.world.item.ItemStack icon;
+        ItemStack icon;
         if (preview) {
             frac = 0.6f;
             label = Component.translatable("rpmedicine.hud.progress_preview");
             sub = Component.translatable("rpmedicine.progress.self");
-            icon = new net.minecraft.world.item.ItemStack(faygolover.rpmedicine.registry.ModItems.BANDAGE.get());
+            icon = new ItemStack(ModItems.BANDAGE.get());
         } else if (own) {
             label = Component.translatable(ClientState.progressLabel);
             sub = ClientState.progressSubtitle;
@@ -343,7 +359,7 @@ public final class MedicalHud {
     /** Цифры монитора, на который смотрит игрок (второй этап, п. 2.3). */
     private static void drawMonitor(GuiGraphics g, Font font, boolean preview) {
         if (!preview && drawStand(g, font)) return;
-        MonitorPacket p = preview ? new MonitorPacket(net.minecraft.core.BlockPos.ZERO, (byte) 0, (short) 88, (short) 118, (short) 77,
+        MonitorPacket p = preview ? new MonitorPacket(BlockPos.ZERO, (byte) 0, (short) 88, (short) 118, (short) 77,
                 (short) 97, (short) 16, (byte) 0) : ClientState.monitor;
         if (p == null || (!preview && !ClientState.monitorActive())) return;
         g.fill(-3, -3, 108, p.state() == 0 ? 84 : 22, 0xB0000000);
@@ -368,7 +384,7 @@ public final class MedicalHud {
 
     /** Бегущая кривая ЭКГ 100×20 с центром на y0: вид зависит от ритма. */
     private static void drawEcg(GuiGraphics g, byte rhythm, int hr, int x0, int y0, int color) {
-        double now = net.minecraft.Util.getMillis() / 1000.0;
+        double now = Util.getMillis() / 1000.0;
         int prev = Integer.MIN_VALUE;
         for (int i = 0; i < 100; i++) {
             double t = now - (100 - i) * 0.025; // 2,5 с на ширину
@@ -410,24 +426,24 @@ public final class MedicalHud {
 
     /** Стойка капельницы под прицелом: что висит, сколько осталось, что капает (решения, п. 1.16). */
     private static boolean drawStand(GuiGraphics g, Font font) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr)
-                || bhr.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || !(mc.hitResult instanceof BlockHitResult bhr)
+                || bhr.getType() != HitResult.Type.BLOCK) return false;
         var pos = bhr.getBlockPos();
         var st = mc.level.getBlockState(pos);
-        if (!st.is(faygolover.rpmedicine.registry.ModBlocks.IV_STAND.get())) return false;
-        if (st.getValue(faygolover.rpmedicine.hospital.IvStandBlock.UPPER)) pos = pos.below();
-        if (!(mc.level.getBlockEntity(pos) instanceof faygolover.rpmedicine.hospital.IvStandBlockEntity be)) return false;
-        java.util.List<Component> lines = new java.util.ArrayList<>();
-        for (int i = 0; i < faygolover.rpmedicine.hospital.IvStandBlockEntity.HOOKS; i++) {
+        if (!st.is(ModBlocks.IV_STAND.get())) return false;
+        if (st.getValue(IvStandBlock.UPPER)) pos = pos.below();
+        if (!(mc.level.getBlockEntity(pos) instanceof IvStandBlockEntity be)) return false;
+        List<Component> lines = new ArrayList<>();
+        for (int i = 0; i < IvStandBlockEntity.HOOKS; i++) {
             byte k = be.clientKinds[i];
             if (k == 0) continue;
-            boolean blood = k == faygolover.rpmedicine.hospital.IvStandBlockEntity.BLOOD || k == faygolover.rpmedicine.hospital.IvStandBlockEntity.EMPTY_BLOOD;
+            boolean blood = k == IvStandBlockEntity.BLOOD || k == IvStandBlockEntity.EMPTY_BLOOD;
             var line = Component.translatable(blood ? "rpmedicine.stand.blood" : "rpmedicine.stand.saline",
                     Math.round(be.clientVolume[i]), Math.round(be.clientMax[i]));
             if (!be.clientAdd[i].isEmpty())
-                line.append(Component.translatable("rpmedicine.stand.with", faygolover.rpmedicine.item.FilledSyringeItem.drugName(be.clientAdd[i]),
-                        String.format(java.util.Locale.ROOT, "%.1f", be.clientAddDoses[i]).replace('.', ',')));
+                line.append(Component.translatable("rpmedicine.stand.with", FilledSyringeItem.drugName(be.clientAdd[i]),
+                        String.format(Locale.ROOT, "%.1f", be.clientAddDoses[i]).replace('.', ',')));
             ChatFormatting c = be.clientVolume[i] <= 0.5 ? ChatFormatting.DARK_GRAY : i == be.clientActive ? ChatFormatting.GREEN : ChatFormatting.WHITE;
             lines.add((i == be.clientActive ? Component.literal("▶ ") : Component.literal("  ")).append(line).withStyle(c));
         }

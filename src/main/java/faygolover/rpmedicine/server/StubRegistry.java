@@ -15,6 +15,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Где лежат заглушки офлайн-игроков. Хранит и снимок состояния: если при входе чанк с телом ещё не
@@ -45,7 +47,7 @@ public final class StubRegistry extends SavedData {
     @Nullable
     /** Все тела (для панели ГМа). */
     public Map<UUID, Record> all() {
-        return java.util.Collections.unmodifiableMap(records);
+        return Collections.unmodifiableMap(records);
     }
 
     public Record get(UUID owner) {
@@ -69,8 +71,8 @@ public final class StubRegistry extends SavedData {
         return r != null && r.entityId.equals(entityId);
     }
 
-    public java.util.List<UUID> owners() {
-        return java.util.List.copyOf(records.keySet());
+    public List<UUID> owners() {
+        return List.copyOf(records.keySet());
     }
 
     public int size() {

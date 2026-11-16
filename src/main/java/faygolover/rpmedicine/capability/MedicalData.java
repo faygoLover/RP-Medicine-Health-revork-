@@ -6,6 +6,7 @@ import faygolover.rpmedicine.core.MedicalState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
+import java.util.UUID;
 
 /**
  * Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не
@@ -48,8 +49,8 @@ public final class MedicalData {
     /** Несёт тело (замедление, без бега и стрельбы). */
     public boolean carrying;
     /** Кто из игроков ударил последним и в каком тике сервера: для психики ударившего. Не сохраняется. */
-    @org.jetbrains.annotations.Nullable
-    public java.util.UUID lastHitBy;
+    @Nullable
+    public UUID lastHitBy;
     public int lastHitTick;
     /** Сила того, кто тащит (множитель от RP Perks; 1 — средняя): меньше замедление при переноске. */
     public double carryStrength = 1.0;

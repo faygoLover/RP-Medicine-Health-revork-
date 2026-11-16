@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Действия с прогресс-баром (лечение, обыск, добивание). У игрока одно действие за раз.
@@ -48,13 +50,13 @@ public final class ActionManager {
         }
 
         /** Предмет для иконки в окне прогресса. */
-        public net.minecraft.world.item.ItemStack icon() {
-            return net.minecraft.world.item.ItemStack.EMPTY;
+        public ItemStack icon() {
+            return ItemStack.EMPTY;
         }
 
         /** Пациент (или цель) действия; null — без цели. Пациенту показывается прогресс лечения. */
         @Nullable
-        public net.minecraft.world.entity.LivingEntity patient() {
+        public LivingEntity patient() {
             return null;
         }
 

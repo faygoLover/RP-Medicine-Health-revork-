@@ -6,6 +6,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import faygolover.rpmedicine.client.ClientHandlers;
 
 /** Сервер → клиенты рядом: игрок лежит или встал, лежит ли на койке (для позы на чужих клиентах). Только факт, без причин. */
 public record EntityDownedPacket(int entityId, boolean down, boolean onBed, byte bedQuarter, boolean crawl) {
@@ -29,7 +30,7 @@ public record EntityDownedPacket(int entityId, boolean down, boolean onBed, byte
     }
 
     public static void handle(EntityDownedPacket p, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpmedicine.client.ClientHandlers.onEntityDowned(p)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandlers.onEntityDowned(p)));
         ctx.get().setPacketHandled(true);
     }
 }

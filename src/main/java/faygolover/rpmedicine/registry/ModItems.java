@@ -17,6 +17,29 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Organ;
+import faygolover.rpmedicine.item.BloodBagItem;
+import faygolover.rpmedicine.item.BloodSampleItem;
+import faygolover.rpmedicine.item.BloodTypeTestItem;
+import faygolover.rpmedicine.item.ChlorhexidineItem;
+import faygolover.rpmedicine.item.CyanideCapsuleItem;
+import faygolover.rpmedicine.item.FilledSyringeItem;
+import faygolover.rpmedicine.item.GeoBlockItem;
+import faygolover.rpmedicine.item.LabReportItem;
+import faygolover.rpmedicine.item.MedCartItem;
+import faygolover.rpmedicine.item.MedcardItem;
+import faygolover.rpmedicine.item.OrganItem;
+import faygolover.rpmedicine.item.ProstheticItem;
+import faygolover.rpmedicine.item.SeveredLimbItem;
+import faygolover.rpmedicine.item.SurgicalInstrumentItem;
+import faygolover.rpmedicine.item.SurgicalMaskItem;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 
 /** Предметы первого этапа (п. 6.2 ТЗ). Пока только из креатива. */
 public final class ModItems {
@@ -54,9 +77,9 @@ public final class ModItems {
     public static final RegistryObject<Item> LR_IBUPROFEN = medical("lr_ibuprofen", 16);
     public static final RegistryObject<Item> LR_AMOXYCILLIN = medical("lr_amoxycillin", 16);
     /** Капсула с цианидом (замечание 9): раскусить — настоящая смерть через минуту. */
-    public static final RegistryObject<Item> CYANIDE_CAPSULE = tool("cyanide_capsule", () -> new faygolover.rpmedicine.item.CyanideCapsuleItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> CYANIDE_CAPSULE = tool("cyanide_capsule", () -> new CyanideCapsuleItem(new Item.Properties().stacksTo(16)));
     /** Бланк анализа крови (замечание 06.10). */
-    public static final RegistryObject<Item> LAB_REPORT = tool("lab_report", () -> new faygolover.rpmedicine.item.LabReportItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> LAB_REPORT = tool("lab_report", () -> new LabReportItem(new Item.Properties().stacksTo(1)));
     // Мебель госпиталя — свои блоки (решения, п. 1.16).
     public static final RegistryObject<Item> HOSPITAL_BED = block("hospital_bed", ModBlocks.HOSPITAL_BED, false);
     public static final RegistryObject<Item> OPERATING_TABLE = block("operating_table", ModBlocks.OPERATING_TABLE, false);
@@ -68,18 +91,18 @@ public final class ModItems {
     public static final RegistryObject<Item> THERMOSTAT = block("thermostat", ModBlocks.THERMOSTAT, false);
     public static final RegistryObject<Item> OXYGEN_TANK = block("oxygen_tank", ModBlocks.OXYGEN_TANK, false);
 
-    private static RegistryObject<Item> block(String name, RegistryObject<net.minecraft.world.level.block.Block> b, boolean geo) {
-        return tool(name, () -> geo ? new faygolover.rpmedicine.item.GeoBlockItem(b.get(), new Item.Properties())
-                : new net.minecraft.world.item.BlockItem(b.get(), new Item.Properties()));
+    private static RegistryObject<Item> block(String name, RegistryObject<Block> b, boolean geo) {
+        return tool(name, () -> geo ? new GeoBlockItem(b.get(), new Item.Properties())
+                : new BlockItem(b.get(), new Item.Properties()));
     }
 
     /** Хирургическая лампа (потолок) и кресло с каталкой (сущности, 27.10.2026). */
     public static final RegistryObject<Item> SURGICAL_LAMP = block("surgical_lamp", ModBlocks.SURGICAL_LAMP, false);
-    public static final RegistryObject<Item> WHEELCHAIR = tool("wheelchair", () -> new faygolover.rpmedicine.item.MedCartItem(new Item.Properties().stacksTo(1), ModEntities.WHEELCHAIR));
-    public static final RegistryObject<Item> STRETCHER = tool("stretcher", () -> new faygolover.rpmedicine.item.MedCartItem(new Item.Properties().stacksTo(1), ModEntities.STRETCHER));
+    public static final RegistryObject<Item> WHEELCHAIR = tool("wheelchair", () -> new MedCartItem(new Item.Properties().stacksTo(1), ModEntities.WHEELCHAIR));
+    public static final RegistryObject<Item> STRETCHER = tool("stretcher", () -> new MedCartItem(new Item.Properties().stacksTo(1), ModEntities.STRETCHER));
 
     /** Стойка капельницы — свой блок. */
-    public static final RegistryObject<Item> IV_STAND = tool("iv_stand", () -> new net.minecraft.world.item.BlockItem(ModBlocks.IV_STAND.get(), new Item.Properties()));
+    public static final RegistryObject<Item> IV_STAND = tool("iv_stand", () -> new BlockItem(ModBlocks.IV_STAND.get(), new Item.Properties()));
     public static final RegistryObject<Item> AMMONIA = medical("ammonia", 16);
     public static final RegistryObject<Item> AIRWAY = medical("airway", 8);
     public static final RegistryObject<Item> AMBU_BAG = tool("ambu_bag", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
@@ -90,7 +113,7 @@ public final class ModItems {
     public static final RegistryObject<Item> FIRST_AID_KIT = tool("first_aid_kit", () -> new MedicalContainerItem(new Item.Properties().stacksTo(1), 12, true));
     // Второй этап
     public static final RegistryObject<Item> EMPTY_BLOOD_BAG = medical("empty_blood_bag", 16);
-    public static final RegistryObject<Item> BLOOD_BAG = tool("blood_bag", () -> new faygolover.rpmedicine.item.BloodBagItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BLOOD_BAG = tool("blood_bag", () -> new BloodBagItem(new Item.Properties().stacksTo(1)));
     // Препараты (датапак drugs)
     public static final RegistryObject<Item> PARACETAMOL = pills("paracetamol");
     public static final RegistryObject<Item> IBUPROFEN = pills("ibuprofen");
@@ -106,12 +129,12 @@ public final class ModItems {
     public static final RegistryObject<Item> ATROPINE = pen("atropine");
     public static final RegistryObject<Item> ANTISEPTIC = tool("antiseptic", () -> new MedicalItem(new Item.Properties().durability(20)));
     /** Хлоргексидин 0,2 % (руки), 0,5 % (кожа), концентрат 20 % (замечание 09.10, И9); 0,05 % — ANTISEPTIC. */
-    public static final RegistryObject<Item> CHLORHEXIDINE_HANDS = tool("chlorhexidine_hands", () -> new faygolover.rpmedicine.item.ChlorhexidineItem(
-            new Item.Properties().durability(20), faygolover.rpmedicine.item.ChlorhexidineItem.Kind.HANDS));
-    public static final RegistryObject<Item> CHLORHEXIDINE_SKIN = tool("chlorhexidine_skin", () -> new faygolover.rpmedicine.item.ChlorhexidineItem(
-            new Item.Properties().durability(20), faygolover.rpmedicine.item.ChlorhexidineItem.Kind.SKIN));
-    public static final RegistryObject<Item> CHLORHEXIDINE_CONCENTRATE = tool("chlorhexidine_concentrate", () -> new faygolover.rpmedicine.item.ChlorhexidineItem(
-            new Item.Properties().stacksTo(16), faygolover.rpmedicine.item.ChlorhexidineItem.Kind.CONCENTRATE));
+    public static final RegistryObject<Item> CHLORHEXIDINE_HANDS = tool("chlorhexidine_hands", () -> new ChlorhexidineItem(
+            new Item.Properties().durability(20), ChlorhexidineItem.Kind.HANDS));
+    public static final RegistryObject<Item> CHLORHEXIDINE_SKIN = tool("chlorhexidine_skin", () -> new ChlorhexidineItem(
+            new Item.Properties().durability(20), ChlorhexidineItem.Kind.SKIN));
+    public static final RegistryObject<Item> CHLORHEXIDINE_CONCENTRATE = tool("chlorhexidine_concentrate", () -> new ChlorhexidineItem(
+            new Item.Properties().stacksTo(16), ChlorhexidineItem.Kind.CONCENTRATE));
     public static final RegistryObject<Item> ANTIBIOTIC_OINTMENT = tool("antibiotic_ointment", () -> new MedicalItem(new Item.Properties().durability(10)));
     // Диагностика
     public static final RegistryObject<Item> STETHOSCOPE = tool("stethoscope", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
@@ -132,32 +155,32 @@ public final class ModItems {
     public static final RegistryObject<Item> REGENERINE = medical("regenerine", 1);
     /** Шприц, набранный из флакона: препарат и мл в NBT (решения, п. 1.16). */
     public static final RegistryObject<Item> FILLED_SYRINGE = tool("filled_syringe",
-            () -> new faygolover.rpmedicine.item.FilledSyringeItem(new Item.Properties().stacksTo(1)));
+            () -> new FilledSyringeItem(new Item.Properties().stacksTo(1)));
 
     /** Шприц-ручки и флаконы (решение 06.10): ручка колет сама, флакон — через многоразовый шприц. */
-    public static final java.util.Set<String> PEN_IDS = java.util.Set.of("adrenaline", "morphine", "txa", "ketorolac", "naloxone", "diazepam", "atropine", "insulin", "cyclosporine");
-    public static final java.util.Set<String> VIAL_IDS = java.util.Set.of("ceftriaxone", "propofol", "norepinephrine", "lidocaine", "ketamine",
+    public static final Set<String> PEN_IDS = Set.of("adrenaline", "morphine", "txa", "ketorolac", "naloxone", "diazepam", "atropine", "insulin", "cyclosporine");
+    public static final Set<String> VIAL_IDS = Set.of("ceftriaxone", "propofol", "norepinephrine", "lidocaine", "ketamine",
             "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins");
 
-    public static boolean isPen(net.minecraft.world.item.ItemStack st) {
-        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem());
-        return id != null && id.getNamespace().equals(faygolover.rpmedicine.RpMedicine.MODID) && PEN_IDS.contains(id.getPath());
+    public static boolean isPen(ItemStack st) {
+        var id = ForgeRegistries.ITEMS.getKey(st.getItem());
+        return id != null && id.getNamespace().equals(RpMedicine.MODID) && PEN_IDS.contains(id.getPath());
     }
 
     /** Сколько доз (= мл) осталось в ручке или флаконе. */
-    public static double remainingDoses(net.minecraft.world.item.ItemStack st) {
+    public static double remainingDoses(ItemStack st) {
         return st.isDamageableItem() ? (st.getMaxDamage() - st.getDamageValue()) / 10.0 : 0;
     }
 
-    public static boolean isVial(net.minecraft.world.item.ItemStack st) {
-        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem());
-        return id != null && id.getNamespace().equals(faygolover.rpmedicine.RpMedicine.MODID) && VIAL_IDS.contains(id.getPath());
+    public static boolean isVial(ItemStack st) {
+        var id = ForgeRegistries.ITEMS.getKey(st.getItem());
+        return id != null && id.getNamespace().equals(RpMedicine.MODID) && VIAL_IDS.contains(id.getPath());
     }
-    public static final RegistryObject<Item> BLOOD_SAMPLE = tool("blood_sample", () -> new faygolover.rpmedicine.item.BloodSampleItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BLOOD_SAMPLE = tool("blood_sample", () -> new BloodSampleItem(new Item.Properties().stacksTo(1)));
     // Экспресс-тест группы крови (Ж15, 03.11).
-    public static final RegistryObject<Item> BLOOD_TYPE_TEST = tool("blood_type_test", () -> new faygolover.rpmedicine.item.BloodTypeTestItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> BLOOD_TYPE_TEST = tool("blood_type_test", () -> new BloodTypeTestItem(new Item.Properties().stacksTo(16)));
     // Пули, швы (второй этап, п. 8)
-    public static final RegistryObject<Item> SURGICAL_TWEEZERS = tool("surgical_tweezers", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SURGICAL_TWEEZERS = tool("surgical_tweezers", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SUTURE_KIT = tool("suture_kit", () -> new MedicalItem(new Item.Properties().durability(5)));
     public static final RegistryObject<Item> SCISSORS = tool("scissors", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
     // Третий этап: анестезия (п. 3)
@@ -170,36 +193,36 @@ public final class ModItems {
     public static final RegistryObject<Item> IV_LIPIDS = vial("iv_lipids");
     public static final RegistryObject<Item> IV_VITAMINS = vial("iv_vitamins");
     // Хирургия (третий этап, п. 4.4)
-    public static final RegistryObject<Item> SCALPEL = tool("scalpel", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> HEMOSTAT = tool("hemostat", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> RETRACTOR = tool("retractor", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> SURGICAL_DRILL = tool("surgical_drill", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SCALPEL = tool("scalpel", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HEMOSTAT = tool("hemostat", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RETRACTOR = tool("retractor", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SURGICAL_DRILL = tool("surgical_drill", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> OSTEOSYNTHESIS_KIT = medical("osteosynthesis_kit", 8);
     public static final RegistryObject<Item> VASCULAR_SUTURE = medical("vascular_suture", 16);
     public static final RegistryObject<Item> CHEST_DRAIN = medical("chest_drain", 8);
-    public static final RegistryObject<Item> SURGICAL_MASK = tool("surgical_mask", () -> new faygolover.rpmedicine.item.SurgicalMaskItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SURGICAL_MASK = tool("surgical_mask", () -> new SurgicalMaskItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SURGICAL_GLOVES = medical("surgical_gloves", 1);
     // Ампутация и протезы (третий этап, п. 6)
-    public static final RegistryObject<Item> BONE_SAW = tool("bone_saw", () -> new faygolover.rpmedicine.item.SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PROSTHETIC_FOOT = tool("prosthetic_foot", () -> new faygolover.rpmedicine.item.ProstheticItem(
-            faygolover.rpmedicine.core.BodyPartState.Prosthesis.FOOT, new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PEG_LEG = tool("peg_leg", () -> new faygolover.rpmedicine.item.ProstheticItem(
-            faygolover.rpmedicine.core.BodyPartState.Prosthesis.PEG_LEG, new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PROSTHETIC_HOOK = tool("prosthetic_hook", () -> new faygolover.rpmedicine.item.ProstheticItem(
-            faygolover.rpmedicine.core.BodyPartState.Prosthesis.HOOK, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BONE_SAW = tool("bone_saw", () -> new SurgicalInstrumentItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PROSTHETIC_FOOT = tool("prosthetic_foot", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.FOOT, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PEG_LEG = tool("peg_leg", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.PEG_LEG, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PROSTHETIC_HOOK = tool("prosthetic_hook", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.HOOK, new Item.Properties().stacksTo(1)));
     // Органы вне тела (п. 7)
     public static final RegistryObject<Item> ORGAN_CONTAINER = medical("organ_container", 4);
-    public static final RegistryObject<Item> ORGAN = tool("organ", () -> new faygolover.rpmedicine.item.OrganItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ORGAN = tool("organ", () -> new OrganItem(new Item.Properties().stacksTo(1)));
     /** Циклоспорин — укол шприц-ручкой (замечание 09.10, И25; был в таблетках). */
     public static final RegistryObject<Item> CYCLOSPORINE = pen("cyclosporine");
     // Диабет (п. 8)
     public static final RegistryObject<Item> INSULIN = pen("insulin");
     public static final RegistryObject<Item> GLUCOSE_TABLETS = pills("glucose_tablets");
-    public static final RegistryObject<Item> GLUCOMETER = tool("glucometer", () -> new faygolover.rpmedicine.item.MedicalItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> SEVERED_LIMB = tool("severed_limb", () -> new faygolover.rpmedicine.item.SeveredLimbItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> GLUCOMETER = tool("glucometer", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SEVERED_LIMB = tool("severed_limb", () -> new SeveredLimbItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> LARYNGOSCOPE = tool("laryngoscope", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ENDOTRACHEAL_TUBE = medical("endotracheal_tube", 8);
-    public static final RegistryObject<Item> MEDCARD = tool("medcard", () -> new faygolover.rpmedicine.item.MedcardItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> MEDCARD = tool("medcard", () -> new MedcardItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> GM_SCANNER = tool("gm_scanner", () -> new GmScannerItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -207,18 +230,18 @@ public final class ModItems {
             .icon(() -> new ItemStack(BANDAGE.get()))
             .displayItems((params, out) -> {
                 // По смыслу, в порядке оказания помощи; не попавшее в список — в конце.
-                java.util.Set<String> shown = new java.util.HashSet<>();
+                Set<String> shown = new HashSet<>();
                 for (String id : ModItems.TAB_ORDER) {
                     // Органы и конечности — каждый вид отдельно (замечание 10 второй проверки).
                     if (id.equals("organ") && shown.add(id)) {
-                        for (var o : faygolover.rpmedicine.core.Organ.VALUES) out.accept(unstarted(
-                                faygolover.rpmedicine.item.OrganItem.create(ORGAN.get(), o, 0, null, "", 0)));
+                        for (var o : Organ.VALUES) out.accept(unstarted(
+                                OrganItem.create(ORGAN.get(), o, 0, null, "", 0)));
                         continue;
                     }
                     if (id.equals("severed_limb") && shown.add(id)) {
-                        for (var p : new faygolover.rpmedicine.core.BodyPart[]{faygolover.rpmedicine.core.BodyPart.LEFT_ARM,
-                                faygolover.rpmedicine.core.BodyPart.LEFT_LEG, faygolover.rpmedicine.core.BodyPart.LEFT_FOOT})
-                            out.accept(unstarted(faygolover.rpmedicine.item.SeveredLimbItem.create(SEVERED_LIMB.get(), p, new java.util.UUID(0, 0), "", 0)));
+                        for (var p : new BodyPart[]{BodyPart.LEFT_ARM,
+                                BodyPart.LEFT_LEG, BodyPart.LEFT_FOOT})
+                            out.accept(unstarted(SeveredLimbItem.create(SEVERED_LIMB.get(), p, new UUID(0, 0), "", 0)));
                         continue;
                     }
                     for (RegistryObject<? extends Item> ro : ALL) {
@@ -232,7 +255,7 @@ public final class ModItems {
             .build());
 
     /** Предмет из вкладки: срок хранения пойдёт, когда возьмут в инвентарь. */
-    private static net.minecraft.world.item.ItemStack unstarted(net.minecraft.world.item.ItemStack st) {
+    private static ItemStack unstarted(ItemStack st) {
         if (st.getTag() != null) st.getTag().remove("Taken");
         return st;
     }

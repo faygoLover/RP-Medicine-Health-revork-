@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import faygolover.rpcore.api.Worn;
 
 /**
  * Противогаз на пациенте (docs/11_anomalies.md): список предметов из конфига, слот головы и слоты Curios.
@@ -34,6 +35,6 @@ public final class GasMasks {
         if (m.isEmpty()) return false;
         ItemStack head = e.getItemBySlot(EquipmentSlot.HEAD);
         if (!head.isEmpty() && m.matches(head.getItemHolder())) return true;
-        return faygolover.rpcore.api.Worn.anyIn(e, ServerConfig.GAS_MASK_CURIOS_SLOTS.get(), s -> m.matches(s.getItemHolder()));
+        return Worn.anyIn(e, ServerConfig.GAS_MASK_CURIOS_SLOTS.get(), s -> m.matches(s.getItemHolder()));
     }
 }
