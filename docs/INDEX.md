@@ -1,29 +1,29 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.12.3-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.12.4-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 257 файлов, 40116 строк Java.
+Всего: 256 файлов, 39956 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpmedicine` | 2 | 390 |
-| `faygolover.rpmedicine.capability` | 3 | 593 |
+| `faygolover.rpmedicine` | 2 | 383 |
+| `faygolover.rpmedicine.capability` | 3 | 584 |
 | `faygolover.rpmedicine.client` | 18 | 2609 |
 | `faygolover.rpmedicine.client.geo` | 6 | 932 |
 | `faygolover.rpmedicine.client.render` | 9 | 971 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4839 |
 | `faygolover.rpmedicine.command` | 1 | 656 |
-| `faygolover.rpmedicine.config` | 2 | 1158 |
-| `faygolover.rpmedicine.core` | 42 | 8615 |
-| `faygolover.rpmedicine.data` | 7 | 750 |
+| `faygolover.rpmedicine.config` | 2 | 1085 |
+| `faygolover.rpmedicine.core` | 42 | 8616 |
+| `faygolover.rpmedicine.data` | 6 | 691 |
 | `faygolover.rpmedicine.entity` | 3 | 943 |
-| `faygolover.rpmedicine.gametest` | 8 | 2274 |
+| `faygolover.rpmedicine.gametest` | 8 | 2285 |
 | `faygolover.rpmedicine.hospital` | 12 | 2055 |
-| `faygolover.rpmedicine.integration` | 12 | 1157 |
+| `faygolover.rpmedicine.integration` | 12 | 1138 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 55 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 199 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 111 |
@@ -33,17 +33,17 @@
 | `faygolover.rpmedicine.menu` | 3 | 433 |
 | `faygolover.rpmedicine.network` | 33 | 1736 |
 | `faygolover.rpmedicine.registry` | 6 | 527 |
-| `faygolover.rpmedicine.server` | 42 | 6668 |
+| `faygolover.rpmedicine.server` | 42 | 6663 |
 | `faygolover.rpmedicine.stats` | 3 | 368 |
 
 ## 2. Классы
 
 ### `faygolover.rpmedicine`
-- `ModSetup`, 318 — Подписка на события игровой шины Forge.
-- `RpMedicine`, 72 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
+- `ModSetup`, 312 — Подписка на события игровой шины Forge.
+- `RpMedicine`, 71 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
 
 ### `faygolover.rpmedicine.capability`
-- `MedicalCapability`, 56 — Привязка MedicalData к игроку и сохранение вместе с его данными.
+- `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
 - `MedicalData`, 117 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
 - `MedicalNbt`, 420 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
@@ -109,7 +109,7 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 997 — Серверный конфиг (п.
+- `ServerConfig`, 924 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
@@ -145,7 +145,7 @@
 - `Scars`, 214 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
-- `StepInput`, 74 — Что слой Minecraft сообщает физиологии за шаг пересчёта.
+- `StepInput`, 75 — Что слой Minecraft сообщает физиологии за шаг пересчёта.
 - `StepResult`, 43 — События шага физиологии, на которые реагирует слой Minecraft.
 - `Substance` (enum), 45 — Вещества с толерантностью, зависимостью и ломкой (ТЗ третьего этапа, п.
 - `Substances`, 241 — Толерантность, зависимость, ломка и опьянение (ТЗ третьего этапа, п.
@@ -156,11 +156,10 @@
 - `WoundType` (enum), 50 — Типы ран (п.
 
 ### `faygolover.rpmedicine.data`
-- `DamageRules`, 200 — Датапак data/ /rpmedicine/damage_sources/*.json: тип урона → тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела (п.
+- `DamageRules`, 201 — Датапак data/ /rpmedicine/damage_sources/*.json: тип урона → тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела (п.
 - `DrugRules`, 151 — Датапак rpmedicine/drugs (ТЗ второго этапа, п.
 - `ItemRules`, 141 — Датапаки rpmedicine/items (свойства наших предметов: время, действие, минимальный уровень) и rpmedicine/item_aliases (чужой предмет → наш предмет).
-- `Matcher`, 61 — Список id и тегов (#namespace:path) для сопоставления с объектом реестра.
-- `MobRules`, 57 — Датапак rpmedicine/mobs: каким мобам включены упрощённые травмы (п.
+- `MobRules`, 58 — Датапак rpmedicine/mobs: каким мобам включены упрощённые травмы (п.
 - `SubstanceRules`, 85 — Датапак rpmedicine/substances (ТЗ третьего этапа, п.
 - `UseTimes`, 55 — Минимальное время применения предмета, секунды — длина анимации его 3D-модели: действие не может кончиться раньше, чем отыграет анимация.
 
@@ -173,7 +172,7 @@
 - `CartGameTests`, 185 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `HospitalGameTests`, 783 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 146 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
-- `MedicalEdgeTests`, 175 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
+- `MedicalEdgeTests`, 186 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
 - `MedicalGameTests`, 425 — Серверные сценарии из п.
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `OperatingGameTests`, 249 — Сценарии третьего этапа «Операционная» (п.
@@ -201,7 +200,7 @@
 - `CoreNutrition`, 92 — Питание из мода питания (RP Culinary) через RP Core.
 - `CuffedCompat`, 42 — Cuffed (наручники, верёвки): связан ли игрок.
 - `CuriosClient`, 146 — Хирургические перчатки на руках (замечание 09.10, И37; модель — Ф31): слот Curios «руки».
-- `CuriosCompat`, 85 — Curios: слоты для обыска и перенос в заглушку.
+- `CuriosCompat`, 66 — Curios: слоты для обыска и перенос в заглушку.
 - `EmoteCompat`, 58 — Emotecraft (Ж6, 02.11): кого тащат волоком, кто в кресле, на каталке, на койке или столе — без эмоций.
 - `Integrations`, 112 — Мягкие интеграции (п.
 - `IvNutrition`, 73 — Внутривенное питание (замечания 37 и 41 живого теста).
@@ -309,7 +308,7 @@
 - `FallService`, 258 — Бытовые падения (docs/16_falls.md), всё на сервере.
 - `Feedback`, 47 — Что игрок чувствует сразу при ранении: хруст кости, удар в голову.
 - `FinishService`, 104 — Добивание лежачего (п.
-- `GasMasks`, 43 — Противогаз на пациенте (docs/11_anomalies.md): список предметов из конфига, слот головы и слоты Curios.
+- `GasMasks`, 40 — Противогаз на пациенте (docs/11_anomalies.md): список предметов из конфига, слот головы и слоты Curios.
 - `GmPanelService`, 177 — Панель ГМа (ТЗ второго этапа, п.
 - `GuideBook`, 80 — Справочник медика — книга Patchouli (необязательна: без Patchouli книги нет).
 - `HitResolver`, 149 — Точка удара → часть тела (п.
@@ -333,7 +332,7 @@
 - `StubRegistry`, 120 — Где лежат заглушки офлайн-игроков.
 - `StubService`, 211 — Заглушка — тело офлайн-игрока (п.
 - `SubstanceService`, 108 — Дозы веществ от чужих модов (ТЗ третьего этапа, п.
-- `SurgeryService`, 119 — Обстановка операции (ТЗ третьего этапа, п.
+- `SurgeryService`, 117 — Обстановка операции (ТЗ третьего этапа, п.
 - `SurvivalService`, 113 — Голод, жажда, температура среды.
 - `TraitService`, 109 — Особенности RP Perks 2.0, которым нужен мир (0.7.0): «Гемофоб» — видит кровь (своё кровотечение или кровоточащего рядом) — паника: руки трясутся, сердце колотится, лечит медленнее, мини-игры труднее; «Ампутант» — старт без конечно…
 - `TreatmentService`, 907 — Лечение (п.
@@ -345,14 +344,13 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 133 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 257.
+Классов без описания: 0 из 256.
 
 ## 3. Подписки на события
 
 | Событие | Кто слушает |
 |---|---|
 | `AddReloadListenerEvent` | `ModSetup.onReloadListeners` |
-| `AttachCapabilitiesEvent` | `MedicalCapability.attach` |
 | `AttackEntityEvent` | `InteractionHandler.onAttack` |
 | `ClientChatReceivedEvent` | `ClientEvents.onChatReceived` |
 | `ClientPlayerNetworkEvent.LoggingIn` | `ClientEvents.onLogin` |
@@ -391,17 +389,14 @@
 | `PlaySoundEvent` | `ClientEvents.onSound` |
 | `PlayerContainerEvent.Close` | `BloodService.onContainerClose` |
 | `PlayerEvent.BreakSpeed` | `ClientInteraction.onBreakSpeed`, `InteractionHandler.onBreakSpeed` |
-| `PlayerEvent.Clone` | `ModSetup.onClone` |
 | `PlayerEvent.PlayerLoggedInEvent` | `ModSetup.onLogin` |
 | `PlayerEvent.PlayerLoggedOutEvent` | `ModSetup.onLogout` |
-| `PlayerEvent.PlayerRespawnEvent` | `ModSetup.onRespawn` |
 | `PlayerEvent.StartTracking` | `ModSetup.onStartTracking` |
 | `PlayerInteractEvent.EntityInteract` | `InteractionHandler.cancel`, `InteractionHandler.onEntityInteract` |
 | `PlayerInteractEvent.EntityInteractSpecific` | `InteractionHandler.onEntityInteractSpecific` |
 | `PlayerInteractEvent.LeftClickBlock` | `InteractionHandler.onLeftClickBlock` |
 | `PlayerInteractEvent.RightClickBlock` | `InteractionHandler.onRightClickBlock` |
 | `PlayerInteractEvent.RightClickItem` | `InteractionHandler.onRightClickItem`, `SubstanceService.onRightClick` |
-| `RegisterCapabilitiesEvent` | `MedicalCapability.register` |
 | `RegisterCommandsEvent` | `ModSetup.onCommands` |
 | `RegisterGuiOverlaysEvent` | `ClientSetup.onOverlays` |
 | `RegisterKeyMappingsEvent` | `ClientSetup.onKeys` |
@@ -466,12 +461,12 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 42, привязок по имени поля 623
+- server: `ServerConfig`, вызовов define 36, привязок по имени поля 627
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 
@@ -491,7 +486,7 @@
 - `EmoteCompat` → `dev.kosmx.playerAnim.core.util.Pair`
 - `VanillaEffects` → `faygolover.s5adv.S5Advancements`
 
-Пакеты других модов семейства в коде: `rpcore` — 28 файлов; `s5adv` — 1 файлов.
+Пакеты других модов семейства в коде: `rpcore` — 37 файлов; `s5adv` — 1 файлов.
 
 ## 10. Зарегистрированные id
 

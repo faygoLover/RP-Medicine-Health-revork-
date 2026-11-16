@@ -1,17 +1,14 @@
 package faygolover.rpmedicine.config;
 
+import faygolover.rpcore.api.config.SettingsBinder;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.HitLocator;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.WoundType;
 import net.minecraftforge.common.ForgeConfigSpec;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
 
 /**
  * Серверный конфиг (п. 11 ТЗ). Числа медицины лежат в {@link MedicalSettings}; здесь каждое поле
@@ -21,8 +18,12 @@ public final class ServerConfig {
     private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
 
-    private static final MedicalSettings DEFAULTS = new MedicalSettings();
-    private static final List<Consumer<MedicalSettings>> APPLIERS = new ArrayList<>();
+    /**
+     * Привязка полей {@link MedicalSettings} к конфигу (RP Core) — в том же файле, что и параметры слоя Minecraft.
+     * Границы по умолчанию: числа 0…1e9, целые 0…1 000 000 — как было всегда; менять нельзя (файлы на серверах).
+     */
+    private static final SettingsBinder<MedicalSettings> S = SettingsBinder.of(MedicalSettings.class, MedicalSettings::new, B)
+            .doubleRange(0.0, 1.0e9).intRange(0, 1_000_000);
 
     // --- Параметры слоя Minecraft ---
     public static final ForgeConfigSpec.DoubleValue SEARCH_SECONDS;
@@ -854,7 +855,7 @@ public final class ServerConfig {
         bind("externalSensationSeconds", "Ощущение от другого мода семейства (Culinary, Sports) держится столько секунд.");
         B.pop();
 
-        SPEC = B.build();
+        SPEC = S.build();
     }
 
     /** Загруженный файл конфига (для перечитывания командой reload). */
@@ -874,9 +875,7 @@ public final class ServerConfig {
     /** Перечитывает конфиг в новый {@link MedicalSettings} и подменяет текущий. */
     public static void apply() {
         if (!SPEC.isLoaded()) return;
-        MedicalSettings s = new MedicalSettings();
-        for (Consumer<MedicalSettings> a : APPLIERS) a.accept(s);
-        MedicalSettings.set(s);
+        MedicalSettings.set(S.bake());
         HitLocator.feetTop = FEET_TOP.get();
         HitLocator.legsTop = LEGS_TOP.get();
         HitLocator.abdomenTop = ABDOMEN_TOP.get();
@@ -887,106 +886,34 @@ public final class ServerConfig {
 
     // ------------------------------------------------------------------ связывание полей
 
-    private static Field field(String name) {
-        try {
-            return MedicalSettings.class.getField(name);
-        } catch (NoSuchFieldException e) {
-            throw new IllegalStateException("Нет поля настроек " + name, e);
-        }
-    }
+    // Привязку ведёт SettingsBinder RP Core; эти четыре обёртки оставлены, чтобы сотни строк выше читались как раньше.
 
     static String snake(String camel) {
-        StringBuilder sb = new StringBuilder();
-        for (char c : camel.toCharArray()) {
-            if (Character.isUpperCase(c)) sb.append('_').append(Character.toLowerCase(c));
-            else sb.append(c);
-        }
-        return sb.toString();
+        return SettingsBinder.snake(camel);
     }
 
     private static void bind(String name, String comment) {
-        Field f = field(name);
-        try {
-            if (f.getType() == double.class) {
-                ForgeConfigSpec.DoubleValue v = B.comment(comment).defineInRange(snake(name), f.getDouble(DEFAULTS), 0.0, 1.0e9);
-                APPLIERS.add(s -> set(f, s, v.get()));
-            } else if (f.getType() == boolean.class) {
-                ForgeConfigSpec.BooleanValue v = B.comment(comment).define(snake(name), f.getBoolean(DEFAULTS));
-                APPLIERS.add(s -> set(f, s, v.get()));
-            } else if (f.getType() == int.class) {
-                ForgeConfigSpec.IntValue v = B.comment(comment).defineInRange(snake(name), f.getInt(DEFAULTS), 0, 1_000_000);
-                APPLIERS.add(s -> set(f, s, v.get()));
-            } else {
-                throw new IllegalStateException("Неподдерживаемый тип " + name);
-            }
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
+        S.bind(name, comment);
     }
 
     private static void bindInt(String name, String comment, int min, int max) {
-        Field f = field(name);
-        try {
-            ForgeConfigSpec.IntValue v = B.comment(comment).defineInRange(snake(name), f.getInt(DEFAULTS), min, max);
-            APPLIERS.add(s -> set(f, s, v.get()));
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
+        S.bindInt(name, comment, min, max);
     }
 
-    @SuppressWarnings("unchecked")
+    /** Таблица по типам ран: раздел с именем поля, в нём ключ на каждый тип. */
     private static void bindMap(String name, String comment) {
-        Field f = field(name);
-        EnumMap<WoundType, Double> def;
-        try {
-            def = (EnumMap<WoundType, Double>) f.get(DEFAULTS);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
-        B.comment(comment + " — по типам ран.").push(snake(name));
-        for (WoundType t : WoundType.VALUES) {
-            ForgeConfigSpec.DoubleValue v = B.defineInRange(t.id, def.get(t), 0.0, 1.0e9);
-            APPLIERS.add(s -> {
-                try {
-                    ((EnumMap<WoundType, Double>) f.get(s)).put(t, v.get());
-                } catch (IllegalAccessException e) {
-                    throw new IllegalStateException(e);
-                }
-            });
-        }
-        B.pop();
+        S.bindMap(name, comment + " — по типам ран.", List.of(WoundType.VALUES), t -> t.id);
     }
 
+    /** Список чисел той же длины, что по умолчанию. */
     private static void bindArray(String name, String comment) {
-        Field f = field(name);
-        double[] def;
+        int length;
         try {
-            def = (double[]) f.get(DEFAULTS);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
+            length = ((double[]) MedicalSettings.class.getField(name).get(S.defaults())).length;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Нет поля настроек " + name, e);
         }
-        List<Double> defList = new ArrayList<>();
-        for (double d : def) defList.add(d);
-        ForgeConfigSpec.ConfigValue<List<? extends Double>> v = B.comment(comment + " Ровно " + def.length + " чисел.")
-                .defineList(snake(name), defList, o -> o instanceof Number);
-        APPLIERS.add(s -> {
-            List<? extends Number> list = v.get();
-            double[] arr = def.clone();
-            for (int i = 0; i < arr.length && i < list.size(); i++) arr[i] = list.get(i).doubleValue();
-            try {
-                f.set(s, arr);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
-        });
-    }
-
-    private static void set(Field f, MedicalSettings s, Object value) {
-        try {
-            f.set(s, value);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
+        S.bindArray(name, comment + " Ровно " + length + " чисел.");
     }
 
     public static boolean keepAfterDeath(String what) {
