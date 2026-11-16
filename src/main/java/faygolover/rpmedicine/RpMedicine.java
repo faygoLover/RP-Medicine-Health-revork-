@@ -50,6 +50,15 @@ public final class RpMedicine {
             Network.register();
             ModSetup.commonSetup();
             RpCoreAPI.registerModule(MODID, "медицина: травмы, лечение, госпиталь, хирургия");
+            // Необязательные интеграции — в общий отчёт RP Core (/rpcore compat).
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "tacz");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "zerocontact");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "curios");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "carryon");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "voicechat");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "legendarysurvivaloverhaul");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "cuffed");
+            faygolover.rpcore.api.RpCoreAPI.reportCompat(MODID, "patchouli");
             // Тело ведёт RP Medicine: перки RP Perks переводят свои механики на неё (здоровье, кофеин, вывих).
             RpCoreAPI.registerBody(new CoreBody());
             // Тело → инвентарь (RP Inventory, Core 0.7.0): ампутации, переломы, нокдаун закрывают или замораживают ячейки.

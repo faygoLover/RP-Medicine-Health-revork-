@@ -4,13 +4,13 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 256 файлов, 40848 строк Java.
+Всего: 256 файлов, 40857 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpmedicine` | 2 | 426 |
+| `faygolover.rpmedicine` | 2 | 435 |
 | `faygolover.rpmedicine.capability` | 3 | 625 |
 | `faygolover.rpmedicine.client` | 18 | 2705 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
@@ -40,7 +40,7 @@
 
 ### `faygolover.rpmedicine`
 - `ModSetup`, 349 — Подписка на события игровой шины Forge.
-- `RpMedicine`, 77 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
+- `RpMedicine`, 86 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
 
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
@@ -463,7 +463,7 @@
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 
