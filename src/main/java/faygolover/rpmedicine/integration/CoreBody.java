@@ -190,6 +190,68 @@ public final class CoreBody implements BodyProvider {
         return m == null ? 0 : m.intoxication;
     }
 
+    /**
+     * Насколько сущность лежит: игрок — по своему состоянию; тело вышедшего игрока лежит всегда (без состояния —
+     * как мёртвое, с состоянием — не выше «на ногах» → нокдаун).
+     */
+    @Override
+    public DownState down(net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof faygolover.rpmedicine.entity.BodyStubEntity stub) {
+            MedicalState m = stub.state();
+            if (m == null) return DownState.CLINICAL;
+            return m.down == MedicalState.Down.NONE ? DownState.KNOCKDOWN : DOWN[m.down.ordinal()];
+        }
+        MedicalState m = Medical.state(entity);
+        return m == null ? DownState.NONE : DOWN[m.down.ordinal()];
+    }
+
+    private static final DownState[] DOWN = DownState.values();
+
+    @Override
+    public boolean withdrawal(Player player) {
+        MedicalState m = Medical.state(player);
+        return m != null && faygolover.rpmedicine.core.Substances.anyWithdrawal(m, MedicalSettings.get());
+    }
+
+    /** Зависим, ломки нет, но тянет: за полсуток до ломки или после острой фазы. На паузе времени — нет. */
+    @Override
+    public boolean craving(Player player) {
+        MedicalState m = Medical.state(player);
+        if (m == null || m.timePaused) return false;
+        MedicalSettings ms = MedicalSettings.get();
+        for (faygolover.rpmedicine.core.Substance x : faygolover.rpmedicine.core.Substance.VALUES) {
+            if (faygolover.rpmedicine.core.Substances.dependent(m, x) && !faygolover.rpmedicine.core.Substances.withdrawal(m, x, ms)
+                    && (faygolover.rpmedicine.core.Substances.craving(m, x, ms)
+                    || m.sinceDose[x.ordinal()] >= faygolover.rpmedicine.core.Substances.onsetSeconds(x, ms) / 2)) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public String formerAddiction(Player player) {
+        MedicalState m = Medical.state(player);
+        if (m == null || m.timePaused) return null;
+        for (faygolover.rpmedicine.core.Substance x : faygolover.rpmedicine.core.Substance.VALUES)
+            if (faygolover.rpmedicine.core.Substances.formerAddict(m, x)) return x.id;
+        return null;
+    }
+
+    @Override
+    public double antipsychotic(Player player) {
+        MedicalState m = Medical.state(player);
+        return m == null ? 0 : m.effect(faygolover.rpmedicine.core.DrugEffect.ANTIPSYCHOTIC);
+    }
+
+    /** Заражение крови от еды (RP Culinary): сепсис не ниже заданного и его рост ещё {@code hours} часов. */
+    @Override
+    public boolean infect(Player player, double sepsis, double hours) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return false;
+        m.sepsis = Math.min(100, Math.max(m.sepsis, sepsis));
+        m.spoiledBloodSeconds = Math.max(m.spoiledBloodSeconds, hours * 3600);
+        return true;
+    }
+
     @Override
     public boolean stimulated(Player player) {
         MedicalState m = Medical.state(player);
