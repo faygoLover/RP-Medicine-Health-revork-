@@ -102,145 +102,10 @@ public final class MedicalNbt {
         putIf(t, "reaction", m.transfusionReactionSeconds);
         putIf(t, "opioid", m.opioidSeconds);
         putIf(t, "pFoodH", m.pendingFoodHours);
-        // Органы (третий этап): только если что-то повреждено или изъято.
-        boolean anyOrgan = m.organsMissing != 0 || m.organRejection != 0 || Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01;
-        for (double v : m.organs) anyOrgan |= v > 0;
-        if (anyOrgan) {
-            ListTag ol = new ListTag();
-            for (double v : m.organs) ol.add(FloatTag.valueOf((float) v));
-            t.put("organs", ol);
-        }
-        if (m.organsMissing != 0) t.putByte("orgMiss", (byte) m.organsMissing);
-        if (m.organRejection != 0) t.putByte("orgRej", (byte) m.organRejection);
-        boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.stimulantSeconds > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
-        for (double v : m.tolerance) if (v > 0) anySub = true;
-        if (anySub) {
-            CompoundTag sub = new CompoundTag();
-            for (var x : Substance.VALUES) {
-                putIf(sub, "tol_" + x.id, m.tolerance[x.ordinal()]);
-                putIf(sub, "rp_since_" + x.id, m.sinceDose[x.ordinal()]);
-            }
-            if (m.dependence != 0) sub.putInt("dep", m.dependence);
-            if (m.substancePerk != 0) sub.putInt("perk", m.substancePerk);
-            if (m.substanceTrace != 0) sub.putInt("trace", m.substanceTrace);
-            putIf(sub, "intox", m.intoxication);
-            putIf(sub, "stim", m.stimulantSeconds);
-            putIf(sub, "seiz", m.seizureSeconds);
-            t.put("subst", sub);
-        }
-        if (Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
-        if (m.cyanideSeconds >= 0) t.putFloat("cyanide", (float) m.cyanideSeconds);
-        if (m.neckTourniquet != BodyPartState.Tourniquet.NONE) {
-            t.putByte("neckTq", (byte) m.neckTourniquet.ordinal());
-            t.putFloat("neckTqSec", (float) m.neckTourniquetSeconds);
-        }
-        if (!m.doses.isEmpty()) {
-            CompoundTag doses = new CompoundTag();
-            for (var e : m.doses.entrySet()) {
-                ListTag l = new ListTag();
-                for (double v : e.getValue()) l.add(FloatTag.valueOf((float) v));
-                doses.put(e.getKey(), l);
-            }
-            t.put("doses", doses);
-        }
-        if (!m.effects.isEmpty()) {
-            ListTag effects = new ListTag();
-            for (var e : m.effects.entrySet()) {
-                CompoundTag et = new CompoundTag();
-                et.putByte("e", (byte) e.getKey().ordinal());
-                et.putFloat("s", (float) e.getValue().strength);
-                putIf(et, "d", e.getValue().delay);
-                et.putFloat("t", (float) e.getValue().seconds);
-                effects.add(et);
-            }
-            t.put("effects", effects);
-        }
+        writeOrgans(m, t);
+        writeSubstancesAndDrugs(m, t);
 
-        if (!m.drugLevels.isEmpty()) {
-            ListTag lv = new ListTag();
-            for (var l : m.drugLevels.values()) {
-                CompoundTag lt = new CompoundTag();
-                lt.putString("id", l.id);
-                lt.putFloat("p", (float) l.plasma);
-                putIf(lt, "d", l.depot);
-                putIf(lt, "a", l.absorbSeconds);
-                if (l.overdosed) lt.putBoolean("o", true);
-                lv.add(lt);
-            }
-            t.put("levels", lv);
-        }
-
-        ListTag parts = new ListTag();
-        for (BodyPartState ps : m.parts) {
-            if (ps.isHealthy() && !ps.hasHistory()) continue;
-            CompoundTag p = new CompoundTag();
-            p.putByte("p", (byte) ps.part.ordinal());
-            ListTag ws = new ListTag();
-            for (Wound w : ps.wounds) {
-                CompoundTag wt = new CompoundTag();
-                wt.putByte("t", (byte) w.type.ordinal());
-                wt.putFloat("s", (float) w.severity);
-                wt.putFloat("peak", (float) w.peakSeverity);
-                if (w.dressing != Dressing.NONE) {
-                    wt.putByte("d", (byte) w.dressing.ordinal());
-                    wt.putFloat("dq", (float) w.dressingQuality);
-                    wt.putFloat("da", (float) w.dressingAge);
-                }
-                putIf(wt, "clot", w.clot);
-                if (w.bandageBoost) wt.putBoolean("boost", true);
-                if (w.infectionStage != Wound.Infection.NEW) wt.putByte("inf", (byte) w.infectionStage.ordinal());
-                putIf(wt, "infT", w.infectionTimer);
-                putIf(wt, "infV", w.infection);
-                putIf(wt, "imm", w.immuneProgress);
-                if (w.infectionRisk != 1.0) wt.putFloat("risk", (float) w.infectionRisk);
-                if (w.sutured) wt.putFloat("sut", (float) w.sutureQuality);
-                if (w.surgical) wt.putBoolean("surg", true);
-                if (w.wasInfected) wt.putBoolean("wasInf", true);
-                ws.add(wt);
-            }
-            if (!ws.isEmpty()) p.put("w", ws);
-            if (ps.fracture != BodyPartState.Fracture.NONE) p.putByte("fr", (byte) ps.fracture.ordinal());
-            if (ps.splint) {
-                p.putBoolean("splint", true);
-                p.putFloat("splintQ", (float) ps.splintQuality);
-            }
-            putIf(p, "frHeal", ps.fractureHeal);
-            if (ps.bullets > 0) p.putByte("bullets", (byte) Math.min(127, ps.bullets));
-            if (ps.fragments > 0) p.putByte("frags", (byte) Math.min(127, ps.fragments));
-            putIf(p, "fbSec", ps.foreignBodySeconds);
-            if (ps.arterial) p.putBoolean("art", true);
-            putIf(p, "internal", ps.internalBleed);
-            if (ps.tourniquet != BodyPartState.Tourniquet.NONE) {
-                p.putByte("tq", (byte) ps.tourniquet.ordinal());
-                p.putFloat("tqSec", (float) ps.tourniquetSeconds);
-            }
-            putIf(p, "isch", ps.ischemia);
-            if (ps.occlusive) p.putBoolean("occl", true);
-            if (ps.dislocated) p.putBoolean("disl", true);
-            if (ps.muscle > 0) {
-                p.putInt("mus", ps.muscle);
-                p.putDouble("musT", ps.muscleSeconds);
-            }
-            if (ps.localAnesthesiaSeconds > 0) p.putFloat("local", (float) ps.localAnesthesiaSeconds);
-            if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
-                p.putByte("surg", (byte) ps.surgery.ordinal());
-                p.putFloat("surgSec", (float) ps.surgeryOpenSeconds);
-                p.putFloat("surgChk", (float) ps.surgeryCheckSeconds);
-                p.putFloat("surgDirt", (float) ps.surgeryContamination);
-                if (ps.skullClosed) p.putBoolean("skullShut", true);
-            }
-            if (ps.fixated) p.putBoolean("fix", true);
-            putIf(p, "necro", ps.necrosis);
-            if (ps.missing) p.putBoolean("miss", true);
-            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) p.putByte("prost", (byte) ps.prosthesis.ordinal());
-            // Следы травм (П11).
-            putIf(p, "trauma", ps.trauma);
-            if (ps.scars > 0) p.putInt("scars", ps.scars);
-            if (ps.fracturesHealed > 0) p.putInt("frHealed", ps.fracturesHealed);
-            if (ps.dislocations > 0) p.putInt("dislN", ps.dislocations);
-            parts.add(p);
-        }
-        if (!parts.isEmpty()) t.put("parts", parts);
+        writeParts(m, t);
         return t;
     }
 
@@ -319,11 +184,173 @@ public final class MedicalNbt {
         m.opioidSeconds = t.getFloat("opioid");
         // Вода и нутриенты с 0.3.0 живут в RP Culinary — здесь только копия, не сохраняется.
         m.pendingFoodHours = t.getFloat("pFoodH");
+        readOrgans(m, t);
+        readSubstancesAndDrugs(m, t, s);
+
+        readParts(m, t, s);
+    }
+
+    /** Органы: пишутся, только если что-то повреждено, изъято или сахар не в норме. */
+    private static void writeOrgans(MedicalState m, CompoundTag t) {
+        // Органы (третий этап): только если что-то повреждено или изъято.
+        boolean anyOrgan = m.organsMissing != 0 || m.organRejection != 0 || Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01;
+        for (double v : m.organs) anyOrgan |= v > 0;
+        if (anyOrgan) {
+            ListTag ol = new ListTag();
+            for (double v : m.organs) ol.add(FloatTag.valueOf((float) v));
+            t.put("organs", ol);
+        }
+        if (m.organsMissing != 0) t.putByte("orgMiss", (byte) m.organsMissing);
+        if (m.organRejection != 0) t.putByte("orgRej", (byte) m.organRejection);
+    }
+
+    /** Вещества (толерантность, зависимость, опьянение) и лекарства в крови (дозы, уровни, действующие эффекты). */
+    private static void writeSubstancesAndDrugs(MedicalState m, CompoundTag t) {
+        boolean anySub = m.dependence != 0 || m.intoxication > 0 || m.stimulantSeconds > 0 || m.substancePerk != 0 || m.substanceTrace != 0;
+        for (double v : m.tolerance) if (v > 0) anySub = true;
+        if (anySub) {
+            CompoundTag sub = new CompoundTag();
+            for (var x : Substance.VALUES) {
+                putIf(sub, "tol_" + x.id, m.tolerance[x.ordinal()]);
+                putIf(sub, "rp_since_" + x.id, m.sinceDose[x.ordinal()]);
+            }
+            if (m.dependence != 0) sub.putInt("dep", m.dependence);
+            if (m.substancePerk != 0) sub.putInt("perk", m.substancePerk);
+            if (m.substanceTrace != 0) sub.putInt("trace", m.substanceTrace);
+            putIf(sub, "intox", m.intoxication);
+            putIf(sub, "stim", m.stimulantSeconds);
+            putIf(sub, "seiz", m.seizureSeconds);
+            t.put("subst", sub);
+        }
+        if (Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
+        if (m.cyanideSeconds >= 0) t.putFloat("cyanide", (float) m.cyanideSeconds);
+        if (m.neckTourniquet != BodyPartState.Tourniquet.NONE) {
+            t.putByte("neckTq", (byte) m.neckTourniquet.ordinal());
+            t.putFloat("neckTqSec", (float) m.neckTourniquetSeconds);
+        }
+        if (!m.doses.isEmpty()) {
+            CompoundTag doses = new CompoundTag();
+            for (var e : m.doses.entrySet()) {
+                ListTag l = new ListTag();
+                for (double v : e.getValue()) l.add(FloatTag.valueOf((float) v));
+                doses.put(e.getKey(), l);
+            }
+            t.put("doses", doses);
+        }
+        if (!m.effects.isEmpty()) {
+            ListTag effects = new ListTag();
+            for (var e : m.effects.entrySet()) {
+                CompoundTag et = new CompoundTag();
+                et.putByte("e", (byte) e.getKey().ordinal());
+                et.putFloat("s", (float) e.getValue().strength);
+                putIf(et, "d", e.getValue().delay);
+                et.putFloat("t", (float) e.getValue().seconds);
+                effects.add(et);
+            }
+            t.put("effects", effects);
+        }
+
+        if (!m.drugLevels.isEmpty()) {
+            ListTag lv = new ListTag();
+            for (var l : m.drugLevels.values()) {
+                CompoundTag lt = new CompoundTag();
+                lt.putString("id", l.id);
+                lt.putFloat("p", (float) l.plasma);
+                putIf(lt, "d", l.depot);
+                putIf(lt, "a", l.absorbSeconds);
+                if (l.overdosed) lt.putBoolean("o", true);
+                lv.add(lt);
+            }
+            t.put("levels", lv);
+        }
+    }
+
+    /** Части тела: пишутся только нездоровые и те, у которых есть след травм. */
+    private static void writeParts(MedicalState m, CompoundTag t) {
+        ListTag parts = new ListTag();
+        for (BodyPartState ps : m.parts) {
+            if (ps.isHealthy() && !ps.hasHistory()) continue;
+            CompoundTag p = new CompoundTag();
+            p.putByte("p", (byte) ps.part.ordinal());
+            ListTag ws = new ListTag();
+            for (Wound w : ps.wounds) {
+                CompoundTag wt = new CompoundTag();
+                wt.putByte("t", (byte) w.type.ordinal());
+                wt.putFloat("s", (float) w.severity);
+                wt.putFloat("peak", (float) w.peakSeverity);
+                if (w.dressing != Dressing.NONE) {
+                    wt.putByte("d", (byte) w.dressing.ordinal());
+                    wt.putFloat("dq", (float) w.dressingQuality);
+                    wt.putFloat("da", (float) w.dressingAge);
+                }
+                putIf(wt, "clot", w.clot);
+                if (w.bandageBoost) wt.putBoolean("boost", true);
+                if (w.infectionStage != Wound.Infection.NEW) wt.putByte("inf", (byte) w.infectionStage.ordinal());
+                putIf(wt, "infT", w.infectionTimer);
+                putIf(wt, "infV", w.infection);
+                putIf(wt, "imm", w.immuneProgress);
+                if (w.infectionRisk != 1.0) wt.putFloat("risk", (float) w.infectionRisk);
+                if (w.sutured) wt.putFloat("sut", (float) w.sutureQuality);
+                if (w.surgical) wt.putBoolean("surg", true);
+                if (w.wasInfected) wt.putBoolean("wasInf", true);
+                ws.add(wt);
+            }
+            if (!ws.isEmpty()) p.put("w", ws);
+            if (ps.fracture != BodyPartState.Fracture.NONE) p.putByte("fr", (byte) ps.fracture.ordinal());
+            if (ps.splint) {
+                p.putBoolean("splint", true);
+                p.putFloat("splintQ", (float) ps.splintQuality);
+            }
+            putIf(p, "frHeal", ps.fractureHeal);
+            if (ps.bullets > 0) p.putByte("bullets", (byte) Math.min(127, ps.bullets));
+            if (ps.fragments > 0) p.putByte("frags", (byte) Math.min(127, ps.fragments));
+            putIf(p, "fbSec", ps.foreignBodySeconds);
+            if (ps.arterial) p.putBoolean("art", true);
+            putIf(p, "internal", ps.internalBleed);
+            if (ps.tourniquet != BodyPartState.Tourniquet.NONE) {
+                p.putByte("tq", (byte) ps.tourniquet.ordinal());
+                p.putFloat("tqSec", (float) ps.tourniquetSeconds);
+            }
+            putIf(p, "isch", ps.ischemia);
+            if (ps.occlusive) p.putBoolean("occl", true);
+            if (ps.dislocated) p.putBoolean("disl", true);
+            if (ps.muscle > 0) {
+                p.putInt("mus", ps.muscle);
+                p.putDouble("musT", ps.muscleSeconds);
+            }
+            if (ps.localAnesthesiaSeconds > 0) p.putFloat("local", (float) ps.localAnesthesiaSeconds);
+            if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
+                p.putByte("surg", (byte) ps.surgery.ordinal());
+                p.putFloat("surgSec", (float) ps.surgeryOpenSeconds);
+                p.putFloat("surgChk", (float) ps.surgeryCheckSeconds);
+                p.putFloat("surgDirt", (float) ps.surgeryContamination);
+                if (ps.skullClosed) p.putBoolean("skullShut", true);
+            }
+            if (ps.fixated) p.putBoolean("fix", true);
+            putIf(p, "necro", ps.necrosis);
+            if (ps.missing) p.putBoolean("miss", true);
+            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) p.putByte("prost", (byte) ps.prosthesis.ordinal());
+            // Следы травм (П11).
+            putIf(p, "trauma", ps.trauma);
+            if (ps.scars > 0) p.putInt("scars", ps.scars);
+            if (ps.fracturesHealed > 0) p.putInt("frHealed", ps.fracturesHealed);
+            if (ps.dislocations > 0) p.putInt("dislN", ps.dislocations);
+            parts.add(p);
+        }
+        if (!parts.isEmpty()) t.put("parts", parts);
+    }
+
+    /** Органы. */
+    private static void readOrgans(MedicalState m, CompoundTag t) {
         Arrays.fill(m.organs, 0);
         ListTag ol = t.getList("organs", Tag.TAG_FLOAT);
         for (int i = 0; i < Math.min(ol.size(), Organ.COUNT); i++) m.organs[i] = ol.getFloat(i);
         m.organsMissing = t.getByte("orgMiss") & 0xFF;
         m.organRejection = t.getByte("orgRej") & 0xFF;
+    }
+
+    /** Вещества и лекарства в крови; старый формат времени с последней дозы переводится в RP-время. */
+    private static void readSubstancesAndDrugs(MedicalState m, CompoundTag t, MedicalSettings s) {
         if (t.contains("subst")) {
             var sub = t.getCompound("subst");
             for (var x : Substance.VALUES) {
@@ -364,7 +391,10 @@ public final class MedicalNbt {
             CompoundTag et = effects.getCompound(i);
             m.effects.put(DrugEffect.byOrdinal(et.getByte("e")), new DrugEffect.Active(et.getFloat("s"), et.getFloat("d"), et.getFloat("t")));
         }
+    }
 
+    /** Части тела: раны, переломы, жгуты, протезы, следы травм. */
+    private static void readParts(MedicalState m, CompoundTag t, MedicalSettings s) {
         ListTag parts = t.getList("parts", Tag.TAG_COMPOUND);
         for (int i = 0; i < parts.size(); i++) {
             CompoundTag p = parts.getCompound(i);
