@@ -1,0 +1,184 @@
+# RP Medicine — карта
+
+Версия на момент написания: 0.12.6 (16.11.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
+
+## 1. Что делает и чего не делает
+
+Тело персонажа и медицина. Ванильное здоровье скрыто и всегда полное; урон превращается в **раны на девяти
+частях тела**, настоящая жизнь — мозг. Кровь и физиология (пульс, давление, дыхание, сатурация, боль,
+температура, инфекция и сепсис), нокдаун, обморок, клиническая смерть, тело вышедшего игрока; полевое лечение
+предметами (в бою — полоса прогресса, вне боя — мини-игры), лекарства и вещества (доза, толерантность,
+зависимость, ломка), госпиталь (койка, монитор, капельница, лаборатория), операции, ампутации и протезы,
+шрамы, падения, кресло и каталка, медкарта, панель и сканер ГМа. Игрок видит ощущения, цифры — у приборов,
+панели медика и ГМа. Для семейства — мод тела RP Core (`BodyProvider`).
+
+За этим — не сюда:
+- голод, жажда, вес (с RP Culinary их ведёт она; здесь только простая версия без неё — `server/SurvivalService`);
+- навык «Медицина» хранит и растит RP Perks (сюда `RpCoreAPI.skill`, опыт — `server/MedicineXp`);
+- стресс и рассудок — RP Psyche; сон — RP Needs; выносливость — RP Stamina (через розетки Core);
+- сталкерские аномалии, эпидемии, NPC — другие моды; здесь только правила «какой урон во что превращается».
+
+## 2. Как течёт работа
+
+**Урон → рана.** `LivingHurtEvent` → `server/DamageHandler` (перехват: ванильное здоровье не трогается) →
+`server/HitResolver` + `core/HitLocator` (точка удара → часть тела) → правило источника из датапака
+(`data/DamageRules` → `core/InjuryProfile`) → `core/Injuries` (тип раны, тяжесть, осложнения: перелом,
+кровотечение, органы) → `MedicalData.markDirty` → `server/Feedback` (что почувствовал) → при тяжёлом —
+`server/DownedService` (нокдаун, клиническая смерть, смерть).
+
+**Шаг физиологии.** `server/PatientTicker.tickPlayer`, раз в `stepTicks` тиков: собрать `core/StepInput` (движение,
+среда, время RP, черты — `core/PatientTraits`) → **ядро** `core/Physiology.step` (кровь, дыхание, боль, лекарства
+`DrugLevels`, инфекции `Infections`, органы `Organs`, вещества `Substances`, заживление `Healing`) →
+`core/StepResult` (события шага) → слой Minecraft: `DownedService`, `server/EffectsApplier`
+(`core/GameplayEffects` → атрибуты и ограничения), `VanillaEffects`, `SubstanceService`, `TraitService` →
+`server/SelfSync` (что игрок знает о себе → клиенту).
+
+**Лечение.** ПКМ предметом по себе или другому → `server/InteractionHandler` → предмет → действие
+(`data/ItemRules` из датапака `items`, `core/TreatmentAction`) → `server/TreatmentService`: `core/Treatments.check`
+(нужно ли; предмет не тратится зря) → в бою `server/ActionManager` (полоса), вне боя `server/MinigameService` →
+клиент `client/screen/MinigameScreen` или `SurgeryMinigameScreen` → результат → `Treatments.apply` → опыт.
+Лекарства: `core/Drugs` + `DrugLevels` (препараты — датапак `drugs`). Действия с панели осмотра — `server/PanelActions`.
+
+**Осмотр.** клавиша H → `server/ExamService` → `core/Examination` (что видно по уровню «Медицины») + строки
+других модов (`StatusLines` RP Core) → клиент `client/screen/…` панели. Приборы — `core/Diagnostics`. Цифры ГМу —
+`server/MedicalReports`, `GmPanelService`.
+
+**Лежачий.** `DownedService`: поза, чат шёпотом (`ChatHandler`, `core/Speech`), волок (`CarryService`), обыск
+(`SearchService`), добивание (`FinishService`). Вышел лежачим → `server/StubService` оставляет тело
+(`entity/BodyStubEntity`, состояние живёт в нём) → вошёл: тело возвращает состояние игроку.
+
+**Госпиталь и операции.** чужие блоки с функцией по датапаку `hospital_blocks` (`hospital/HospitalBlocks`), койка,
+монитор, капельница (`hospital/IvStandService`), лаборатория (`server/LabService`), операционный стол →
+`core/Surgery` (шаги) + `server/SurgeryService` (обстановка). Ампутации и протезы — `core/Limbs`.
+
+**Время.** заживление и долгие процессы — по RP-времени игрока: `StepInput.rpScale` из RP Core; прокрутка
+(`RpTimeSkipEvent`) → `server/RpTimeService` → `Healing.fastForward`. Сроки годности органов и крови —
+`server/RpClock` (время мира минус простой RP-времени).
+
+**Вход и выход.** `ModSetup.onLogin` (порядок важен: `StubService.onLogin` первым — тело возвращает состояние до
+первой отправки) и `onLogout` (кресло → заглушка → чистка таблиц). Данные игрока — `capability/MedicalCapability`
+→ `PlayerStore` RP Core: правило возрождения — `ModSetup.copyOnClone`, после возрождения — `ModSetup.afterRespawn`.
+
+**Настройки.** числа — поля `core/MedicalSettings`; `config/ServerConfig` привязывает их (`bind`, `bindInt`,
+`bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
+
+## 3. Карта пакетов
+
+| Пакет | За что отвечает | С чего начать читать |
+|---|---|---|
+| `rpmedicine` | вход мода и все подписки на события | `RpMedicine`, `ModSetup` |
+| `core` | **ядро без Minecraft** (42 класса, 2916 строк модульных тестов) | состояние — `MedicalState`, `BodyPartState`, `Wound`; шаг — `Physiology`; травмы — `Injuries`; лечение — `Treatments`, `Drugs`; числа — `MedicalSettings` |
+| `server` | слой Minecraft (42 класса): всё, что связывает ядро с игрой | `Medical` (единая точка доступа к состоянию), `PatientTicker`, `DamageHandler`, `TreatmentService`, `DownedService` |
+| `capability` | данные игрока и их запись | `MedicalData` (состояние + служебное), `MedicalNbt` (NBT по разделам), `MedicalCapability` |
+| `config` | серверный и клиентский конфиг | `ServerConfig`, `ClientConfig` |
+| `data` | правила из датапака | `DamageRules`, `ItemRules`, `MobRules` и др.; формат — `docs/datapack.md` |
+| `hospital` | функции чужих блоков, койка, монитор, капельница, стол | `HospitalBlocks`, `HospitalService` |
+| `entity` | тело вышедшего игрока, кресло и каталка | `BodyStubEntity`, `MedCartEntity` |
+| `item` | предметы мода (21 класс) | по имени предмета; действие предмета задаёт датапак, а не класс |
+| `medcard`, `stats` | медкарта и журнал ГМа (файлы в `world/rpmedicine/`) | `MedcardService`, `History` |
+| `menu` | контейнеры: обыск, лаборатория | `SearchMenu` |
+| `network` | 33 пакета | `Network` (канал и `PROTOCOL`) |
+| `integration` | соседи и чужие моды, мягко | `CoreBody` (мод тела для Core), `CoreCompat`, `CoreNutrition`, `Integrations` (что стоит), `CuriosCompat` (обыск и тело); `tacz/`, `zc/` (Zero Contact), `lso/`, `voice/` |
+| `client` | HUD, ввод лежачего, звуки, эффекты экрана | `ClientSetup`, `ClientEvents`, `ClientState` |
+| `client.screen` | панель осмотра, мини-игры, медкарта, панель ГМа | `MinigameScreen`, `SurgeryMinigameScreen` |
+| `client.render`, `client.geo` | отрисовка тела, кресла, конечностей; модели | по имени |
+| `command` | `/rpmedicine` | `MedCommand` |
+| `registry` | предметы, блоки, сущности, звуки, меню | `ModItems` |
+| `gametest` | игровые тесты (57) | `MedicalGameTests`, `MedicalEdgeTests`, `NbtCoverage` |
+
+## 4. Хочу добавить… — рецепты
+
+| Что | Где | Образец | Не забыть |
+|---|---|---|---|
+| число (настройку физиологии) | поле в `core/MedicalSettings` + строка `bind("имяПоля", "описание")` в нужном разделе `config/ServerConfig` | любое соседнее | ключ получится сам; целое со своими границами — `bindInt`; по типам ран — `bindMap`; массив — `bindArray` |
+| настройку слоя Minecraft (не физиология) | обычное поле `ForgeConfigSpec` в `ServerConfig` | `SEARCH_SECONDS` | — |
+| какой урон во что превращается | датапак `data/<ns>/rpmedicine/damage_sources/` | `docs/datapack.md`, `docs/11_anomalies.md` | кода не нужно; урон чужого мода — так же |
+| предмет чужого мода как лечебный | датапак `items`, `item_aliases` | `docs/datapack.md` | — |
+| новое лекарство | датапак `drugs` (`core/Drug`); новый вид действия — значение в `core/DrugEffect` и его учёт в `Physiology` | существующие препараты | модульный тест на эффект |
+| новое действие лечения | значение в `core/TreatmentAction` + ветки в `core/Treatments.check` и `apply` (по имени действия) + привязка предмета в датапаке `items` | `TOURNIQUET` | модульный тест `core`; мини-игра вне боя — `core/Minigames` |
+| новый тип раны | `core/WoundType` + числа по типам в `MedicalSettings` (`bindMap`) | `BURN` | id типа — в NBT и конфиге, не переименовывать |
+| новое поле состояния | `core/MedicalState` (или `BodyPartState`) + `reset` + запись и чтение в `capability/MedicalNbt` (метод своего раздела: органы / вещества и лекарства / части тела) | `sepsis` | что с ним при смерти — `ModSetup.copyOnClone`; тест `NbtCoverage` найдёт несохранённое; заглушка и лаборатория пишут тем же `MedicalNbt` |
+| то, что игрок чувствует | ключ ощущения + `server/Feedback` (сразу) или `SelfSync` (состояние) | — | цифр игроку не показывать |
+| строку в осмотре | своё — `core/Examination`; из другого мода — `StatusLines` RP Core (в том моде) | — | видимость зависит от уровня «Медицины» |
+| ответ другим модам о теле | метод с ответом по умолчанию в `BodyProvider` (RP Core) + реализация в `integration/CoreBody` | `infect`, `down` | имя не должно совпасть с методом поставщика |
+| последствие травм в игре (замедление, запрет бега) | `core/GameplayEffects` (расчёт) + `server/EffectsApplier` (применение) | — | клиентская половина ограничений рук — `client/ClientInteraction` |
+| блок госпиталя чужого мода | датапак `hospital_blocks` | — | — |
+| шаг операции | `core/Surgery` + мини-игра в `SurgeryMinigameScreen` | — | экран без автотестов |
+| пакет сети | класс в `network/` + регистрация в `Network` | `SelfStatePacket` | **поднять `Network.PROTOCOL`** |
+| команду | `command/MedCommand` | `inspect` | `RpCoreAPI.registerCommand` |
+| предмет или блок | `registry/` + `scripts/gen_data.py` (модели, датапак по умолчанию) + `scripts/gen_lang.py` | — | сгенерированное коммитится; JSON руками не править; чужие ассеты — в `docs/assets_credits.md` |
+
+## 5. Данные
+
+| Что | Где хранится | Ключ | Что при смерти | Как попадает клиенту |
+|---|---|---|---|---|
+| состояние тела игрока | у игрока, `PlayerStore` RP Core | `rpmedicine:medical` | здоровье чистое; остаются рост, вес, группа крови, зависимости и толерантность, шрамы и следы травм, ампутация по черте; по конфигу `keep_after_death` — мозг, кровь, переломы, раны; из Края — всё | `SelfSync` → своему клиенту только то, что он вправе знать |
+| состояние тела вышедшего | сущность `BodyStubEntity` + `StubRegistry` | — | — | наблюдателям — поза |
+| медкарта, журнал ГМа | файлы `world/rpmedicine/` | UUID | — | по запросу |
+| часы RP для сроков годности | мир (`RpClock`) | — | — | пакет при смене |
+| пробирки, органы, пакеты крови | NBT предмета (тем же `MedicalNbt`) | — | — | с предметом |
+
+Формат NBT — `MedicalNbt` (`VERSION = 2`): здоровые части не пишутся. 37 полей состояния не сохраняются
+(перечень — `docs/test_findings.md`), решения по ним нет. Ключи, имена полей, id типов ран не менять.
+
+## 6. Связи
+
+- Берёт из Core: `nutrition()` (`integration/CoreNutrition`), `stamina()`, `skill` и `grantXp`, `hasTrait`
+  (`core/PatientTraits`), `profile`, время (`bodyScale`, события прокрутки и сна), `Photos` (фото медкарты),
+  `StatusLines`, `Worn`, `Matcher`, `grantAdvancement`; `PlayerStore`, `SettingsBinder`; HUD — элементы общего HUD.
+- Даёт в Core: `BodyProvider` (`integration/CoreBody` — единственное место, где тело отвечает другим модам),
+  `InventoryModifier` (тело → ячейки), фильтр речи (пьяная речь); шлёт `RpHarmEvent`, `RpMoodEvent`.
+- Соседей по семейству не импортирует. RP Perks, Culinary, Stamina необязательны (без Perks «Медицина» у всех
+  максимальная, если ГМ не выставил свою).
+- Чужие (все мягко, `integration/`): TaCZ и Zero Contact (попадания, броня по зонам), Legendary Survival
+  Overhaul (температура), Simple Voice Chat (голос лежачего), Curios (обыск, заглушка), Carry On (запрет),
+  Patchouli (справочник). Их код не копируется (GPL) — только события и API.
+
+## 7. Конфиги
+
+- `serverconfig/rpmedicine-server.toml` — 704 ключа: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
+  значения слоя Minecraft. Перечитывается командой `/rpmedicine reload`. Заплатки сервера — в слое S5 Packs.
+- `config/rpmedicine-client.toml` — `ClientConfig`.
+- Датапак `data/<ns>/rpmedicine/{damage_sources, items, item_aliases, drugs, drinks, hospital_blocks, mobs}`.
+
+## 8. Сеть
+
+Канал и версия — `network/Network` (`PROTOCOL`, поднимать при любом изменении состава или формата). Клиенту уходят
+только изменения и только то, что ему положено видеть (`SelfSync`, панель осмотра). От клиента сервер
+перепроверяет всё: результат мини-игры, правки медкарты (право, расстояние, частота), дозы, действия панели.
+
+## 9. Ловушки
+
+- **Ядро `core/` не знает Minecraft и RP Core** — так оно проверяется модульными тестами. Не тянуть туда классы
+  игры; эталон времени тела у ядра свой (`StepInput.REFERENCE_RP_SCALE`), равенство с Core держит тест.
+- **Порядок в `ModSetup.onLogin` и `onLogout` менять нельзя** (тело вышедшего, кресло). Поэтому вход и выход —
+  подписки мода, а не `resync`/`forget` хранилища.
+- **Одно состояние пишут несколько мест:** игрок, заглушка, лаборатория, пробирка — все через `MedicalNbt`.
+  Меняя запись, проверять всех.
+- **`Treatments.apply` и `check` — разбор по действию** (37 веток): искать по имени `TreatmentAction`.
+- **Числа физиологии** покрыты модульными тестами: правка ядра не должна требовать правки ожиданий в тестах.
+- **`ServerChatEvent` — не из главного потока:** речь лежачего обрабатывается с переносом в поток сервера.
+- **Carry On** с точечным ПКМ поглощал клик на клиенте: волок берётся в `onEntityInteract` на сервере.
+- **Кэш ForgeGradle:** после пересборки соседа с той же версией удалить
+  `~/.gradle/caches/forge_gradle/deobf_dependencies/blank/<мод>/<версия>*`.
+- Игровые тесты, меняющие общие настройки (`MedicalSettings`), — в своей пачке (`batch`): тесты одной пачки идут параллельно.
+
+## 10. Тесты
+
+- Модульные, ядро без игры: `gradlew.bat test` (`src/test`). Меняешь `core/` — сначала они.
+- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 57 (`MedicalGameTests`,
+  `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
+- Руками в игре — `docs/testing_checklist.md` (то, что без клиента не проверить). Живой тест — `docs/CLAUDE_old.md`.
+
+## 11. Документы в docs/
+
+| Файл | Состояние |
+|---|---|
+| `MAP.md`, `INDEX.md`, `test_findings.md`, `datapack.md`, `dependencies.md`, `assets_credits.md` | действуют |
+| `10_design_final.md` | действует: итоговый дизайн, план и открытые вопросы |
+| `01_decisions.md` | действует: принятые решения (п. 1.8–1.12 главнее 1.1–1.7) |
+| `11_anomalies.md`, `13_wheelchair_vs_sbw.md`, `14_combat_stims.md`, `15_scars_and_wear.md`, `16_falls.md`, `12_plan_0.7.0.md` | действуют как описание своих подсистем («Как сделано») |
+| `testing_checklist.md`, `open_issues.md` | рабочие списки — сверять с кодом |
+| `HANDOVER.md`, `CLAUDE_old.md` | передача 07.10 и прежняя памятка: запуск сервера и клиентов, тестовая площадка — верно; описание состояния — устарело |
+| `05`, `07`, `08` (ТЗ этапов), `stage1–3_report.md`, `02–04_questions.md`, `06_cloud_task.md`, `09_future_plans.md`, `test_plan.md`, `test_review.md` | история |
+| `00_catalog.md`, `reference/` | справочник механик других игр и модов |
