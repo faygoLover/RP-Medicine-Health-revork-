@@ -1,50 +1,41 @@
 package faygolover.rpmedicine.capability;
 
+import faygolover.rpcore.api.data.PlayerStore;
+import faygolover.rpmedicine.ModSetup;
 import faygolover.rpmedicine.RpMedicine;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Привязка {@link MedicalData} к игроку и сохранение вместе с его данными. */
-public final class MedicalCapability implements ICapabilitySerializable<CompoundTag> {
+/**
+ * Медицинские данные игрока ({@link MedicalData}): capability и описание для RP Core. Хранение вместе с игроком и
+ * копию при возрождении ведёт RP Core ({@link PlayerStore}); имя ветки в сохранении — прежнее,
+ * {@code rpmedicine:medical}.
+ * <p>
+ * Вход и выход остаются подписками мода ({@code ModSetup.onLogin}, {@code onLogout}): там важен порядок — тело
+ * вышедшего игрока возвращает ему состояние до первой отправки клиенту, кресло отпускается до заглушки.
+ */
+public final class MedicalCapability {
+    private MedicalCapability() {}
+
     public static final Capability<MedicalData> MEDICAL = CapabilityManager.get(new CapabilityToken<>() {});
     private static final ResourceLocation KEY = new ResourceLocation(RpMedicine.MODID, "medical");
+    /** Заполняется в {@link #register()}. */
+    public static PlayerStore<MedicalData> STORE;
 
-    private final MedicalData data = new MedicalData();
-    private final LazyOptional<MedicalData> optional = LazyOptional.of(() -> data);
-
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        return MEDICAL.orEmpty(cap, optional);
-    }
-
-    @Override
-    public CompoundTag serializeNBT() {
-        return data.save();
-    }
-
-    @Override
-    public void deserializeNBT(CompoundTag nbt) {
-        data.load(nbt);
-    }
-
-    public static void register(RegisterCapabilitiesEvent event) {
-        event.register(MedicalData.class);
-    }
-
-    public static void attach(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof Player) event.addCapability(KEY, new MedicalCapability());
+    /** Описать данные для RP Core. Вызывается из конструктора мода. */
+    public static void register() {
+        STORE = PlayerStore.of(KEY, MedicalData.class, MEDICAL, MedicalData::new)
+                .save(MedicalData::save)
+                .load(MedicalData::load)
+                .clone(ModSetup::copyOnClone)
+                .resync((sp, why) -> {
+                    if (why == PlayerStore.Sync.RESPAWN) ModSetup.afterRespawn(sp);
+                })
+                .register();
     }
 
     /** Данные игрока или null (на клиенте у чужих игроков данных нет). */

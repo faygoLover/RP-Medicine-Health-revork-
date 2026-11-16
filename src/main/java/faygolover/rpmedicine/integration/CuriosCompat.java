@@ -13,7 +13,10 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 import java.util.List;
 import java.util.Map;
 
-/** Curios: слоты для обыска и перенос в заглушку. Загружается только при наличии мода. */
+/**
+ * Curios: слоты для обыска и перенос в заглушку. Загружается только при наличии мода.
+ * Просто «надето ли» — {@code faygolover.rpcore.api.Worn} (RP Core), не здесь.
+ */
 public final class CuriosCompat {
     private CuriosCompat() {}
 
@@ -21,28 +24,6 @@ public final class CuriosCompat {
     @Nullable
     public static IItemHandlerModifiable equipped(LivingEntity e) {
         return CuriosApi.getCuriosInventory(e).resolve().map(ICuriosItemHandler::getEquippedCurios).orElse(null);
-    }
-
-    /** Надетый в Curios предмет (первый найденный) или пусто. */
-    public static ItemStack find(LivingEntity e, net.minecraft.world.item.Item item) {
-        return CuriosApi.getCuriosInventory(e).resolve().flatMap(h -> h.findFirstCurio(item))
-                .map(top.theillusivec4.curios.api.SlotResult::stack).orElse(ItemStack.EMPTY);
-    }
-
-    /** Надет ли в одном из слотов {@code slots} предмет, подходящий под {@code test} (противогаз). */
-    public static boolean wornIn(LivingEntity e, List<? extends String> slots, java.util.function.Predicate<ItemStack> test) {
-        ICuriosItemHandler h = CuriosApi.getCuriosInventory(e).resolve().orElse(null);
-        if (h == null) return false;
-        for (String slot : slots) {
-            ICurioStacksHandler sh = h.getCurios().get(slot);
-            if (sh == null) continue;
-            IDynamicStackHandler stacks = sh.getStacks();
-            for (int i = 0; i < stacks.getSlots(); i++) {
-                ItemStack s = stacks.getStackInSlot(i);
-                if (!s.isEmpty() && test.test(s)) return true;
-            }
-        }
-        return false;
     }
 
     /** Переносит предметы Curios игрока в заглушку и очищает слоты игрока. */

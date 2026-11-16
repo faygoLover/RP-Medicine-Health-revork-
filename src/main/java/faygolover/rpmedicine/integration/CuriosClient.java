@@ -121,7 +121,7 @@ public final class CuriosClient {
      *  нарисовал другой мод (китель Zero Contact), рисуем только перчатку поверх. */
     private static void onRenderArm(RenderArmEvent e) {
         AbstractClientPlayer p = e.getPlayer();
-        if (CuriosCompat.find(p, ModItems.SURGICAL_GLOVES.get()).isEmpty()) return;
+        if (faygolover.rpcore.api.Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get())).isEmpty()) return;
         boolean right = e.getArm() == HumanoidArm.RIGHT, thin = thin(p);
         String side = right ? "right" : "left";
         PoseStack pose = e.getPoseStack();

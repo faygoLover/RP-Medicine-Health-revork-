@@ -82,10 +82,8 @@ public final class SurgeryService {
 
     /** Перчатки на хирурге: слот Curios «руки», без Curios — в инвентаре. Пусто — перчаток нет. */
     public static ItemStack gloves(ServerPlayer p) {
-        if (faygolover.rpmedicine.integration.Integrations.curios()) {
-            ItemStack c = faygolover.rpmedicine.integration.CuriosCompat.find(p, ModItems.SURGICAL_GLOVES.get());
-            if (!c.isEmpty()) return c;
-        }
+        ItemStack c = faygolover.rpcore.api.Worn.find(p, st -> st.is(ModItems.SURGICAL_GLOVES.get()));
+        if (!c.isEmpty()) return c;
         for (ItemStack st : p.getInventory().items) if (st.is(ModItems.SURGICAL_GLOVES.get())) return st;
         ItemStack off = p.getOffhandItem();
         return off.is(ModItems.SURGICAL_GLOVES.get()) ? off : ItemStack.EMPTY;

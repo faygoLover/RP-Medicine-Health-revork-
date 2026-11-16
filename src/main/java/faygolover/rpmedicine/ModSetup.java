@@ -64,8 +64,6 @@ public final class ModSetup {
         // Вход, выход, смерть, слежение
         bus.addListener(ModSetup::onLogin);
         bus.addListener(ModSetup::onLogout);
-        bus.addListener(ModSetup::onClone);
-        bus.addListener(ModSetup::onRespawn);
         bus.addListener(ModSetup::onStartTracking);
         bus.addListener(CarryService::onMount);
         bus.addListener(faygolover.rpmedicine.entity.MedCartEntity::onMount);
@@ -182,65 +180,61 @@ public final class ModSetup {
         faygolover.rpmedicine.integration.CoreBody.forget(sp);
     }
 
-    /** Смерть: после возрождения здоровье чистое; что сохранить — по конфигу (п. 5.6 ТЗ). */
-    private static void onClone(PlayerEvent.Clone e) {
-        Player oldP = e.getOriginal();
-        oldP.reviveCaps();
-        MedicalData oldD = MedicalCapability.get(oldP);
-        MedicalData newD = MedicalCapability.get(e.getEntity());
-        if (oldD != null && newD != null) {
-            // Настройки клиента приходят только при их смене, сам клиент их заново не пришлёт.
-            newD.leaveBody = oldD.leaveBody;
-            newD.noMinigames = oldD.noMinigames;
-            if (!e.isWasDeath()) {
-                newD.state.copyFrom(oldD.state);
-            } else {
-                MedicalSettings s = MedicalSettings.get();
-                MedicalState o = oldD.state;
-                MedicalState n = newD.state;
-                n.weightKg = o.weightKg;
-                n.heightCm = o.heightCm;
-                n.bloodType = o.bloodType;
-                n.reset(s);
-                // Зависимость, толерантность, след и отметка перка переживают смерть, как вес (слои 06.11): смерть не лечит.
-                System.arraycopy(o.tolerance, 0, n.tolerance, 0, n.tolerance.length);
-                System.arraycopy(o.sinceDose, 0, n.sinceDose, 0, n.sinceDose.length);
-                n.dependence = o.dependence;
-                n.substancePerk = o.substancePerk;
-                n.substanceTrace = o.substanceTrace;
-                // Шрамы и следы травм смерть не снимает (П11).
-                n.scarredApplied = o.scarredApplied;
-                for (int i = 0; i < n.parts.length; i++) {
-                    n.parts[i].trauma = o.parts[i].trauma;
-                    n.parts[i].scars = o.parts[i].scars;
-                    n.parts[i].fracturesHealed = o.parts[i].fracturesHealed;
-                    n.parts[i].dislocations = o.parts[i].dislocations;
-                }
-                if (ServerConfig.keepAfterDeath("brain")) n.brain = Math.max(1, o.brain);
-                if (ServerConfig.keepAfterDeath("blood")) n.bloodVolume = Math.max(n.normalBlood(s) * 0.6, o.bloodVolume);
-                if (ServerConfig.keepAfterDeath("post_clinical")) n.postClinicalSeconds = o.postClinicalSeconds;
-                for (int i = 0; i < n.parts.length; i++) {
-                    if (ServerConfig.keepAfterDeath("fractures")) {
-                        n.parts[i].fracture = o.parts[i].fracture;
-                        n.parts[i].fractureHeal = o.parts[i].fractureHeal;
-                    }
-                    if (ServerConfig.keepAfterDeath("wounds")) {
-                        for (var w : o.parts[i].wounds) n.parts[i].wounds.add(w.copy());
-                    }
-                }
-                faygolover.rpmedicine.core.Limbs.keepAmputee(o, n, faygolover.rpmedicine.server.Medical.traits(oldP).amputee);
+    /**
+     * Что переносится при возрождении (зовёт RP Core через {@code MedicalCapability.STORE}). Возврат из Края — всё;
+     * смерть — здоровье чистое, а что сохранить, решает конфиг (п. 5.6 ТЗ).
+     */
+    public static void copyOnClone(MedicalData oldD, MedicalData newD, faygolover.rpcore.api.data.PlayerStore.CloneContext ctx) {
+        Player oldP = ctx.oldPlayer();
+        // Настройки клиента приходят только при их смене, сам клиент их заново не пришлёт.
+        newD.leaveBody = oldD.leaveBody;
+        newD.noMinigames = oldD.noMinigames;
+        if (!ctx.wasDeath()) {
+            newD.state.copyFrom(oldD.state);
+        } else {
+            MedicalSettings s = MedicalSettings.get();
+            MedicalState o = oldD.state;
+            MedicalState n = newD.state;
+            n.weightKg = o.weightKg;
+            n.heightCm = o.heightCm;
+            n.bloodType = o.bloodType;
+            n.reset(s);
+            // Зависимость, толерантность, след и отметка перка переживают смерть, как вес (слои 06.11): смерть не лечит.
+            System.arraycopy(o.tolerance, 0, n.tolerance, 0, n.tolerance.length);
+            System.arraycopy(o.sinceDose, 0, n.sinceDose, 0, n.sinceDose.length);
+            n.dependence = o.dependence;
+            n.substancePerk = o.substancePerk;
+            n.substanceTrace = o.substanceTrace;
+            // Шрамы и следы травм смерть не снимает (П11).
+            n.scarredApplied = o.scarredApplied;
+            for (int i = 0; i < n.parts.length; i++) {
+                n.parts[i].trauma = o.parts[i].trauma;
+                n.parts[i].scars = o.parts[i].scars;
+                n.parts[i].fracturesHealed = o.parts[i].fracturesHealed;
+                n.parts[i].dislocations = o.parts[i].dislocations;
             }
-            newD.markDirty();
+            if (ServerConfig.keepAfterDeath("brain")) n.brain = Math.max(1, o.brain);
+            if (ServerConfig.keepAfterDeath("blood")) n.bloodVolume = Math.max(n.normalBlood(s) * 0.6, o.bloodVolume);
+            if (ServerConfig.keepAfterDeath("post_clinical")) n.postClinicalSeconds = o.postClinicalSeconds;
+            for (int i = 0; i < n.parts.length; i++) {
+                if (ServerConfig.keepAfterDeath("fractures")) {
+                    n.parts[i].fracture = o.parts[i].fracture;
+                    n.parts[i].fractureHeal = o.parts[i].fractureHeal;
+                }
+                if (ServerConfig.keepAfterDeath("wounds")) {
+                    for (var w : o.parts[i].wounds) n.parts[i].wounds.add(w.copy());
+                }
+            }
+            faygolover.rpmedicine.core.Limbs.keepAmputee(o, n, faygolover.rpmedicine.server.Medical.traits(oldP).amputee);
         }
-        oldP.invalidateCaps();
+        newD.markDirty();
     }
 
-    private static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
-        if (e.getEntity() instanceof ServerPlayer sp) {
-            sp.setForcedPose(null);
-            SelfSync.forceSync(sp);
-            faygolover.rpmedicine.server.DownedService.broadcastDowned(sp, false);
-        }
+    /** После возрождения (зовёт RP Core): снять позу лежачего и отправить состояние заново. */
+    public static void afterRespawn(ServerPlayer sp) {
+        sp.setForcedPose(null);
+        SelfSync.forceSync(sp);
+        faygolover.rpmedicine.server.DownedService.broadcastDowned(sp, false);
     }
 
     private static void onDeathCleanup(LivingDeathEvent e) {

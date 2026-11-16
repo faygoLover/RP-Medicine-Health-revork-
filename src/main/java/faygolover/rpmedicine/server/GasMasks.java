@@ -1,9 +1,7 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpcore.api.data.Matcher;
 import faygolover.rpmedicine.config.ServerConfig;
-import faygolover.rpmedicine.data.Matcher;
-import faygolover.rpmedicine.integration.CuriosCompat;
-import faygolover.rpmedicine.integration.Integrations;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,7 +34,6 @@ public final class GasMasks {
         if (m.isEmpty()) return false;
         ItemStack head = e.getItemBySlot(EquipmentSlot.HEAD);
         if (!head.isEmpty() && m.matches(head.getItemHolder())) return true;
-        return Integrations.curios()
-                && CuriosCompat.wornIn(e, ServerConfig.GAS_MASK_CURIOS_SLOTS.get(), s -> m.matches(s.getItemHolder()));
+        return faygolover.rpcore.api.Worn.anyIn(e, ServerConfig.GAS_MASK_CURIOS_SLOTS.get(), s -> m.matches(s.getItemHolder()));
     }
 }

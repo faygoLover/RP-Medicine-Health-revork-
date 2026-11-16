@@ -1,11 +1,11 @@
 package faygolover.rpmedicine.hospital;
 
+import faygolover.rpcore.api.data.Matcher;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import faygolover.rpmedicine.RpMedicine;
-import faygolover.rpmedicine.data.Matcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;

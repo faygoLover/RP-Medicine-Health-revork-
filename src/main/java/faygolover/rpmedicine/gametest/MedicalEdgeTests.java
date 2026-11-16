@@ -171,4 +171,15 @@ public final class MedicalEdgeTests {
         }
         h.succeed();
     }
+
+    /**
+     * Эталон времени тела в ядре ({@code StepInput.REFERENCE_RP_SCALE}) равен общему эталону RP Core. Ядро не зависит
+     * от RP Core и держит своё число; этот тест не даёт им разойтись.
+     */
+    @GameTest(template = T, batch = "med_edge_reference")
+    public static void bodyReferenceMatchesCore(GameTestHelper h) {
+        if (faygolover.rpmedicine.core.StepInput.REFERENCE_RP_SCALE != faygolover.rpcore.api.RpCoreAPI.BODY_REFERENCE)
+            h.fail("Эталон времени тела в Medicine и в RP Core разошёлся");
+        h.succeed();
+    }
 }

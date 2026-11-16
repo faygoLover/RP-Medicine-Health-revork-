@@ -31,12 +31,11 @@ public final class RpMedicine {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
         ModRegistries.register(modBus);
-        modBus.addListener(MedicalCapability::register);
+        MedicalCapability.register();
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::onConfig);
         modBus.addListener(this::onConfigReload);
 
-        MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.entity.Entity.class, MedicalCapability::attach);
         ModSetup.registerForgeListeners(MinecraftForge.EVENT_BUS);
     }
 
