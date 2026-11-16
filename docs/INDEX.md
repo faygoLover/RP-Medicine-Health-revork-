@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.12.5-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.12.6-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 256 файлов, 40018 строк Java.
+Всего: 256 файлов, 40017 строк Java.
 
 ## 1. Пакеты
 
@@ -33,7 +33,7 @@
 | `faygolover.rpmedicine.menu` | 3 | 433 |
 | `faygolover.rpmedicine.network` | 33 | 1736 |
 | `faygolover.rpmedicine.registry` | 6 | 527 |
-| `faygolover.rpmedicine.server` | 42 | 6663 |
+| `faygolover.rpmedicine.server` | 42 | 6662 |
 | `faygolover.rpmedicine.stats` | 3 | 368 |
 
 ## 2. Классы
@@ -336,7 +336,7 @@
 - `SurvivalService`, 113 — Голод, жажда, температура среды.
 - `TraitService`, 109 — Особенности RP Perks 2.0, которым нужен мир (0.7.0): «Гемофоб» — видит кровь (своё кровотечение или кровоточащего рядом) — паника: руки трясутся, сердце колотится, лечит медленнее, мини-игры труднее; «Ампутант» — старт без конечно…
 - `TreatmentService`, 907 — Лечение (п.
-- `VanillaEffects`, 231 — Ванильные эффекты по решениям п.
+- `VanillaEffects`, 230 — Ванильные эффекты по решениям п.
 - `VialService`, 94 — Набор шприцем из флакона (решения, п.
 
 ### `faygolover.rpmedicine.stats`
@@ -466,7 +466,7 @@
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 
@@ -474,7 +474,7 @@
 
 ## 9. Связи с другими модами
 
-Проверки `isLoaded`: `carryon` (Integrations); `cuffed` (Integrations); `curios` (Integrations); `emotecraft` (EmoteCompat); `legendarysurvivaloverhaul` (Integrations); `patchouli` (GuideBook); `rpstamina` (Integrations); `s5adv` (VanillaEffects); `tacz` (Integrations); `voicechat` (Integrations); `zerocontact` (Integrations).
+Проверки `isLoaded`: `carryon` (Integrations); `cuffed` (Integrations); `curios` (Integrations); `emotecraft` (EmoteCompat); `legendarysurvivaloverhaul` (Integrations); `patchouli` (GuideBook); `rpstamina` (Integrations); `tacz` (Integrations); `voicechat` (Integrations); `zerocontact` (Integrations).
 
 Отражение (`Class.forName`):
 - `CarryOnCompat` → `tschipp.carryon.common.carry.CarryOnDataManager`
@@ -484,9 +484,8 @@
 - `EmoteCompat` → `io.github.kosmx.emotes.api.events.server.ServerEmoteAPI`
 - `EmoteCompat` → `dev.kosmx.playerAnim.core.data.KeyframeAnimation`
 - `EmoteCompat` → `dev.kosmx.playerAnim.core.util.Pair`
-- `VanillaEffects` → `faygolover.s5adv.S5Advancements`
 
-Пакеты других модов семейства в коде: `rpcore` — 37 файлов; `s5adv` — 1 файлов.
+Пакеты других модов семейства в коде: `rpcore` — 37 файлов.
 
 ## 10. Зарегистрированные id
 

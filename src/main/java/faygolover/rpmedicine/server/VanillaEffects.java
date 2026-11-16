@@ -116,15 +116,14 @@ public final class VanillaEffects {
         spinAchievement(sp);
     }
 
-    /** Достижение «Kept you spinning, huh?» (мод S5 Achievements, если стоит; без зависимости — через отражение). */
+    private static final net.minecraft.resources.ResourceLocation SPINNING = new net.minecraft.resources.ResourceLocation("s5", "spinning");
+
+    /**
+     * Достижение «Kept you spinning, huh?» — выдаётся по id через RP Core, кто бы его ни объявил (сейчас — мод
+     * S5 Achievements). Нет такого достижения на сервере — ничего не происходит.
+     */
     private static void spinAchievement(ServerPlayer sp) {
-        if (!net.minecraftforge.fml.ModList.get().isLoaded("s5adv")) return;
-        try {
-            Class.forName("faygolover.s5adv.S5Advancements").getMethod("grant", ServerPlayer.class, String.class)
-                    .invoke(null, sp, "s5:spinning");
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            faygolover.rpmedicine.RpMedicine.LOGGER.debug("RP Medicine: достижение за кружение не выдано: {}", ex.toString());
-        }
+        faygolover.rpcore.api.RpCoreAPI.grantAdvancement(sp, SPINNING);
     }
 
     /** Рвота: минус вода, будит спящего, звук и брызги. */
