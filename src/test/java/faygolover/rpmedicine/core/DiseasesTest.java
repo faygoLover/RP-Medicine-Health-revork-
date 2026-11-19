@@ -21,6 +21,7 @@ class DiseasesTest {
     private static MedicalSettings settings() {
         MedicalSettings s = TestUtil.settings();
         s.diseaseNaturalEnabled = false;
+        s.diseaseCourseScale = 1.0;   // таблица курсов как в docs/18; по умолчанию в игре 0,25
         return s;
     }
 

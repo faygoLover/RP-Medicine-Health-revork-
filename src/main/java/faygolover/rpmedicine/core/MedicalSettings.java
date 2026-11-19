@@ -990,7 +990,7 @@ public final class MedicalSettings {
     /** Множитель шансов естественных триггеров. */
     public double diseaseNaturalScale = 1.0;
     /** Множитель длительности курса инфекций и очаговых (1 — как в таблице). */
-    public double diseaseCourseScale = 1.0;
+    public double diseaseCourseScale = 0.25;
     /** Алиментарные болезни от ГМа: за сколько RP-часов проходят без лечения. */
     public double diseaseAlimentaryHours = 6.0;
     /** Смертельные болезни на пике без лечения: потеря мозга, % в RP-час при полной тяжести. */
