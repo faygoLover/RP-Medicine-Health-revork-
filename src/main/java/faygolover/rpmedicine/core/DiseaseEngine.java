@@ -1,5 +1,7 @@
 package faygolover.rpmedicine.core;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
@@ -7,11 +9,14 @@ import java.util.random.RandomGenerator;
  * Движки болезней по группам (docs/18_diseases.md). Болезнь не пишет значения тела напрямую, а добавляет сдвиги
  * ({@link MedicalState#dsTemp} и др.) — физиология подтягивает остальные параметры к ним сама. Исключения —
  * одноразовые команды-псевдонимы (ALIAS) к уже существующим состояниям.
+ * <p>
+ * Время: медленные процессы (курсы, спад, исход) идут по времени тела ({@code in.bodyDt()}) и только когда оно
+ * идёт ({@code in.slow()}: игрок в сети, время RP не стоит); рост до заданной тяжести — по реальным секундам.
  */
 final class DiseaseEngine {
     private DiseaseEngine() {}
 
-    /** Курс инфекции: пик тяжести и часы RP на рост, пик и спад. */
+    /** Курс инфекции: пик тяжести и часы тела на рост, пик и спад. */
     record Spec(double peak, double growH, double plateauH, double declineH) {}
 
     static Spec spec(String id) {
@@ -24,6 +29,11 @@ final class DiseaseEngine {
             case "peritonitis" -> new Spec(100, 4, 0, 0);
             default -> new Spec(50, 8, 12, 16);
         };
+    }
+
+    /** Шаг времени тела для медленных процессов; 0, если оно стоит. */
+    private static double body(StepInput in) {
+        return in.slow() ? in.bodyDt() : 0;
     }
 
     // ------------------------------------------------------------------ псевдонимы (ALIAS)
@@ -43,7 +53,7 @@ final class DiseaseEngine {
         }
         switch (id) {
             case "sepsis" -> m.sepsis = level;
-            case "wound_infection" -> infectWorstWound(m, level, s);
+            case "wound_infection" -> infectWorstWound(m, level);
             case "cyanide" -> m.cyanideSeconds = Math.max(m.cyanideSeconds, 0);
             case "spoiled_blood" -> Infections.spoiledBlood(m, s);
             case "overdose" -> m.morphineOverdoseSeconds = Math.max(m.morphineOverdoseSeconds, 60 + 240 * l);
@@ -71,7 +81,7 @@ final class DiseaseEngine {
     }
 
     /** Заражение самой тяжёлой раны; без ран — небольшой порез на животе, иначе заражать нечего. */
-    private static void infectWorstWound(MedicalState m, double level, MedicalSettings s) {
+    private static void infectWorstWound(MedicalState m, double level) {
         Wound worst = null;
         for (BodyPartState ps : m.parts)
             for (Wound w : ps.wounds) if (worst == null || w.severity > worst.severity) worst = w;
@@ -82,6 +92,93 @@ final class DiseaseEngine {
         worst.infectionStage = Wound.Infection.INFECTED;
         worst.wasInfected = true;
         worst.infection = Math.max(worst.infection, level);
+    }
+
+    /** Идёт ли сейчас у человека состояние, которое ставит псевдоним, и насколько сильно (0–100); 0 — нет. */
+    static double activeLevel(MedicalState m, String id) {
+        if (id.startsWith("addiction_")) {
+            Optional<Substance> x = Substance.byId(id.substring("addiction_".length()));
+            return x.isPresent() && (m.dependence & x.get().bit()) != 0 ? Math.max(1, m.tolerance[x.get().ordinal()]) : 0;
+        }
+        return switch (id) {
+            case "sepsis" -> m.sepsis;
+            case "wound_infection" -> {
+                double v = 0;
+                for (BodyPartState ps : m.parts)
+                    for (Wound w : ps.wounds) if (w.infectionStage == Wound.Infection.INFECTED) v = Math.max(v, Math.max(1, w.infection));
+                yield v;
+            }
+            case "cyanide" -> m.cyanideSeconds >= 0 ? 100 : 0;
+            case "spoiled_blood" -> m.spoiledBloodSeconds > 0 ? 100 : 0;
+            case "overdose" -> m.morphineOverdoseSeconds > 0 ? 100 : 0;
+            case "intoxication" -> m.intoxication;
+            case "seizure" -> m.seizureSeconds > 0 ? 100 : 0;
+            case "asthma_attack" -> m.asthmaAttackSeconds > 0 ? 100 : 0;
+            case "kidney_colic" -> m.hematuriaSeconds > 0 ? 100 : 0;
+            case "transfusion_reaction" -> m.transfusionReactionSeconds > 0 ? 100 : 0;
+            case "fibrillation" -> m.heart == MedicalState.Heart.FIBRILLATION ? 100 : 0;
+            case "faint" -> m.faintSeconds > 0 || m.down == MedicalState.Down.FAINT ? 100 : 0;
+            case "concussion" -> m.concussion;
+            case "pain_shock" -> m.painShock ? 100 : 0;
+            default -> 0;
+        };
+    }
+
+    /** Снять состояние псевдонима: вернуть то, что оно держит. */
+    static void cure(MedicalState m, String id) {
+        if (id.startsWith("addiction_")) {
+            Optional<Substance> x = Substance.byId(id.substring("addiction_".length()));
+            if (x.isPresent()) {
+                m.dependence &= ~x.get().bit();
+                m.tolerance[x.get().ordinal()] = 0;
+                m.sinceDose[x.get().ordinal()] = 0;
+            }
+            return;
+        }
+        switch (id) {
+            case "sepsis" -> {
+                m.sepsis = 0;
+                m.spoiledBloodSeconds = 0;
+            }
+            case "wound_infection" -> {
+                for (BodyPartState ps : m.parts)
+                    for (Wound w : ps.wounds)
+                        if (w.infectionStage == Wound.Infection.INFECTED) {
+                            w.infectionStage = Wound.Infection.CLEAN;
+                            w.infection = 0;
+                        }
+            }
+            case "cyanide" -> m.cyanideSeconds = -1;
+            case "spoiled_blood" -> m.spoiledBloodSeconds = 0;
+            case "overdose" -> m.morphineOverdoseSeconds = 0;
+            case "intoxication" -> m.intoxication = 0;
+            case "seizure" -> m.seizureSeconds = 0;
+            case "asthma_attack" -> m.asthmaAttackSeconds = 0;
+            case "kidney_colic" -> m.hematuriaSeconds = 0;
+            case "transfusion_reaction" -> m.transfusionReactionSeconds = 0;
+            case "fibrillation" -> {
+                if (m.heart == MedicalState.Heart.FIBRILLATION) m.heart = MedicalState.Heart.NORMAL;
+                m.fibrillationSeconds = 0;
+            }
+            case "faint" -> m.faintSeconds = 0;
+            case "concussion" -> {
+                m.concussion = 0;
+                m.concussionKoSeconds = 0;
+            }
+            case "pain_shock" -> {
+                m.painShock = false;
+                m.acutePainSeconds = 0;
+            }
+            default -> { }
+        }
+    }
+
+    /** Состояния псевдонимов, которые идут сейчас: id → тяжесть. Для {@code disease list}. */
+    static List<String> activeAliases(MedicalState m) {
+        List<String> out = new ArrayList<>();
+        for (Diseases.Disease d : Diseases.all())
+            if (d.mode() == Diseases.Mode.ALIAS && activeLevel(m, d.id()) > 0) out.add(d.id());
+        return out;
     }
 
     /** Болезнь закончилась или снята: убрать то, что она держала в других полях. */
@@ -112,62 +209,63 @@ final class DiseaseEngine {
         };
     }
 
-    private static double hours(double seconds) {
-        return seconds / 3600.0;
-    }
-
     private static boolean has(MedicalState m, DrugEffect e) {
         return m.effect(e) > 0;
     }
 
     // ---- A, D (еда), G: рост до цели, затем держится и проходит
 
-    /** Часы RP, которые держится цель, прежде чем болезнь пойдёт на спад. */
-    private static double holdHours(String id, MedicalSettings s) {
+    /** Часы тела, которые держится цель, прежде чем болезнь пойдёт на спад (A и еда — спад сразу). */
+    private static double holdHours(String id) {
         return switch (id) {
             case "hypothermia", "heatstroke" -> 2;
             case "fever", "glycemia", "hypoglycemia" -> 1;
             case "hypoxia" -> 0.5;
-            case "food_poisoning" -> 0;
-            default -> 0; // A: спад сразу по diseaseAlimentaryHours
+            default -> 0;
         };
     }
 
     private static boolean stepRamp(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s, Diseases.Disease d) {
         if (c.rampSeconds > 0) {
-            c.rampSeconds = Math.max(0, c.rampSeconds - in.dt);
-            c.level = c.rampSeconds <= 0 ? c.target : Math.min(c.target, c.level + c.target * in.dt / (c.rampSeconds + in.dt));
+            // Рост — по реальным секундам, как и просил ГМ командой.
+            double left = c.rampSeconds;
+            c.rampSeconds = Math.max(0, left - in.dt);
+            c.level = c.rampSeconds <= 0 ? c.target : Math.min(c.target, c.level + (c.target - c.level) * in.dt / left);
         } else {
-            double dtRp = in.bodyDt();
+            double dtRp = body(in);
             c.elapsedSeconds += dtRp;
-            double hold = holdHours(c.id, s) * 3600.0;
-            if (c.elapsedSeconds > hold) c.level -= declinePerSecond(m, c, s) * dtRp;
+            if (c.elapsedSeconds > holdHours(c.id) * 3600.0) c.level -= declinePerSecond(m, c, s) * dtRp;
         }
         if (c.level <= 0) return false;
         effectsRamp(m, c, in, s);
         return true;
     }
 
-    /** Скорость спада, пунктов тяжести в RP-секунду. Лечение (кислород, капельница, кровь, антибиотик) ускоряет. */
+    /** Скорость спада, пунктов тяжести в секунду тела. Лечение (кислород, капельница, кровь, питьё, сахар) ускоряет в 4 раза. */
     private static double declinePerSecond(MedicalState m, Diseases.Case c, MedicalSettings s) {
-        double hours = switch (d(c.id)) {
+        // Пищевое отравление уходит выведением яда (clearance), общего спада у него нет.
+        if (c.id.equals("food_poisoning")) return 0;
+        double hours = switch (Diseases.find(c.id).group()) {
             case A -> s.diseaseAlimentaryHours;
-            case D -> 5;
             default -> 3;
         };
         double rate = c.target / (hours * 3600.0);
         boolean relief = switch (c.id) {
             case "hypoxia" -> m.onOxygen || m.intubated;
-            case "dehydration", "food_poisoning" -> m.salineDripRemaining > 0 || m.saline > 0;
+            case "dehydration" -> m.salineDripRemaining > 0 || m.thirst > 100 - c.target + 25;
             case "anemia" -> m.bloodDripRemaining > 0;
+            case "glycemia" -> m.effect(DrugEffect.INSULIN) > 0 || m.bloodSugar < sugarTarget(c) - 1.0;
+            case "hypoglycemia" -> m.bloodSugar > sugarTarget(c) + 1.0;
             default -> false;
         };
         return relief ? rate * 4 : rate;
     }
 
-    private static Diseases.Group d(String id) {
-        Diseases.Disease x = Diseases.find(id);
-        return x == null ? Diseases.Group.A : x.group();
+    /** Сахар, к которому тянет болезнь при текущей тяжести. */
+    private static double sugarTarget(Diseases.Case c) {
+        double l = c.level / 100.0;
+        return c.id.equals("glycemia") ? Metabolism.NORMAL_SUGAR + (35 - Metabolism.NORMAL_SUGAR) * l
+                : Metabolism.NORMAL_SUGAR - (Metabolism.NORMAL_SUGAR - 1.5) * l;
     }
 
     private static void effectsRamp(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s) {
@@ -176,8 +274,9 @@ final class DiseaseEngine {
         RandomGenerator rnd = in.random;
         int cond = NutritionConditions.index(c.id);
         if (cond >= 0) {
+            // Последствие питания держится не ниже тяжести болезни: мода питания пересчитывает его сам, но не ниже границы.
             m.condFloor[cond] = Math.max(m.condFloor[cond], l);
-            NutritionConditions.set(m, cond, Math.max(m.cond[cond], l), s);
+            NutritionConditions.set(m, cond, m.nutritionKnown ? m.cond[cond] : l, s);
             return;
         }
         switch (c.id) {
@@ -190,16 +289,18 @@ final class DiseaseEngine {
             case "dehydration" -> {
                 m.dsPressure -= 25 * l;
                 m.dsHr += 30 * l;
-                m.thirst = Math.min(m.thirst, 100 - c.level);
+                // Пока болезнь растёт, вода тела (RP Culinary) падает до глубины: потеряна по-настоящему и восполняется питьём.
+                if (c.rampSeconds > 0) m.thirst = Math.min(m.thirst, 100 - c.level);
                 if (l > 0.85 && rnd != null && rnd.nextDouble() < dt / 300.0) m.faintSeconds = Math.max(m.faintSeconds, 20);
             }
             case "food_poisoning" -> {
-                double cleared = clearance(m, s) * (m.salineDripRemaining > 0 || m.saline > 0 ? 2 : 1);
-                c.level -= 100.0 / (6 * 3600.0) * cleared * in.bodyDt();
+                double cleared = clearance(m) * (m.salineDripRemaining > 0 || m.saline > 0 ? 2 : 1);
+                c.level -= 100.0 / (6 * 3600.0) * cleared * body(in);
                 if (l > 0.1) m.nauseaSeconds = Math.max(m.nauseaSeconds, 10);
                 m.dsTemp += 0.8 * l;
-                m.thirst = Math.min(m.thirst, 100 - 60 * l);
                 m.dsPressure -= 8 * l;
+                // Рвота и понос: вода тела (RP Culinary) падает вместе с тяжестью, пока она растёт.
+                if (c.rampSeconds > 0) m.thirst = Math.min(m.thirst, 100 - 40 * l);
             }
             case "hypothermia" -> {
                 m.dsTemp -= 6 * l;
@@ -212,14 +313,14 @@ final class DiseaseEngine {
             }
             case "fever" -> m.dsTemp += 3 * l;
             case "hypoxia" -> m.dsSpo2Drop += 60 * l;
-            case "glycemia" -> m.bloodSugar = Math.max(m.bloodSugar, Metabolism.NORMAL_SUGAR + (35 - Metabolism.NORMAL_SUGAR) * l);
-            case "hypoglycemia" -> m.bloodSugar = Math.min(m.bloodSugar, Metabolism.NORMAL_SUGAR - (Metabolism.NORMAL_SUGAR - 1.5) * l);
+            case "glycemia" -> m.bloodSugar = Math.max(m.bloodSugar, sugarTarget(c));
+            case "hypoglycemia" -> m.bloodSugar = Math.min(m.bloodSugar, sugarTarget(c));
             default -> { }
         }
     }
 
     /** Как хорошо печень и почки выводят яд: 1 — здоровые, не меньше 0,1. */
-    private static double clearance(MedicalState m, MedicalSettings s) {
+    private static double clearance(MedicalState m) {
         double worst = Math.max(m.organ(Organ.LIVER), m.organ(Organ.KIDNEYS));
         return Math.max(0.1, 1 - worst / 100.0);
     }
@@ -228,16 +329,23 @@ final class DiseaseEngine {
 
     private static boolean stepInfection(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s) {
         Spec sp = spec(c.id);
+        double peak = c.target > 0 ? c.target : sp.peak();
         double scale = Math.max(0.01, s.diseaseCourseScale);
         boolean lethal = c.id.equals("tetanus");
         double antibiotic = m.effect(DrugEffect.ANTIBIOTIC);
         double growS = sp.growH() * 3600 * scale, plateauS = sp.plateauH() * 3600 * scale, declineS = sp.declineH() * 3600 * scale;
         double before = c.elapsedSeconds;
-        double speed = 1;
-        // Антибиотик ускоряет курс пневмонии и столбняка; при столбняке до пика (окно лечения) — сразу к спаду.
+        double speed = Math.max(0.25, Math.min(2.0, in.healFactor));
+        // Антибиотик ускоряет курс пневмонии и столбняка.
         if (c.id.equals("pneumonia") || lethal) speed += Math.min(3, antibiotic / 10.0);
-        if (lethal && antibiotic > 0 && before < growS) c.elapsedSeconds = growS + plateauS;
-        c.elapsedSeconds += in.bodyDt() * speed;
+        // Столбняк: лечение в окне (до выхода на пик) сразу ведёт к спаду от нынешней тяжести, без скачка.
+        if (lethal && antibiotic > 0 && before < growS && body(in) > 0) {
+            peak = Math.max(1, sp.peak() * before / growS);
+            c.target = peak;
+            c.elapsedSeconds = growS + plateauS;
+            before = c.elapsedSeconds;
+        }
+        c.elapsedSeconds += body(in) * speed;
         double t = c.elapsedSeconds;
         // Осложнение: на выходе на пик простуда и грипп могут перейти в пневмонию.
         if (before < growS && t >= growS && (c.id.equals("cold") || c.id.equals("flu")) && in.random != null
@@ -245,9 +353,9 @@ final class DiseaseEngine {
             m.diseases.put("pneumonia", newCourse("pneumonia", 0));
         }
         if (t >= growS + plateauS + declineS) return false;
-        if (t < growS) c.level = sp.peak() * t / growS;
-        else if (t < growS + plateauS) c.level = sp.peak();
-        else c.level = sp.peak() * (1 - (t - growS - plateauS) / declineS);
+        if (t < growS) c.level = peak * t / growS;
+        else if (t < growS + plateauS) c.level = peak;
+        else c.level = peak * (1 - (t - growS - plateauS) / declineS);
         double l = c.level / 100.0;
         switch (c.id) {
             case "cold" -> {
@@ -260,7 +368,7 @@ final class DiseaseEngine {
                 m.dsHeal *= 1 - 0.25 * l;
             }
             case "pneumonia" -> {
-                m.dsSpo2Drop += 18 * l;
+                m.dsSpo2Drop += 12 * l;
                 m.dsTemp += 2.0 * l;
                 m.dsRr += 10 * l;
                 m.dsHr += 20 * l;
@@ -268,12 +376,12 @@ final class DiseaseEngine {
             case "tetanus" -> {
                 m.dsRr += 4 * l;
                 m.dsTemp += 0.6 * l;
-                if (l > 0.5 && m.seizureSeconds <= 0 && in.random != null && in.random.nextDouble() < l * 6.0 * in.bodyDt() / 3600.0)
+                if (l > 0.5 && m.seizureSeconds <= 0 && in.random != null && in.random.nextDouble() < l * 6.0 * body(in) / 3600.0)
                     m.seizureSeconds = s.seizureSeconds;
                 // Окно лечения закрыто, на пике без лечения — мозг гибнет до смерти.
                 if (t >= growS && t < growS + plateauS) {
                     m.dsSpo2Drop += 20 * l;
-                    m.brain = Math.max(0, m.brain - l * s.diseaseLethalBrainPerHour * in.bodyDt() / 3600.0);
+                    m.brain = Math.max(0, m.brain - l * s.diseaseLethalBrainPerHour * body(in) / 3600.0);
                 }
             }
             default -> { }
@@ -299,8 +407,7 @@ final class DiseaseEngine {
         Spec sp = spec(c.id);
         double scale = Math.max(0.01, s.diseaseCourseScale);
         double slow = 1 + Math.min(3, m.effect(DrugEffect.ANTIBIOTIC) / 10.0);
-        double dtRp = in.bodyDt() / slow;
-        c.elapsedSeconds += dtRp;
+        c.elapsedSeconds += body(in) / slow;
         double growS = sp.growH() * 3600 * scale;
         c.level = Math.min(100, 100 * c.elapsedSeconds / growS);
         double l = c.level / 100.0;
@@ -317,7 +424,7 @@ final class DiseaseEngine {
     private static boolean stepPeritonitis(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s) {
         if (abdomenOperated(m)) return false;
         double scale = Math.max(0.01, s.diseaseCourseScale);
-        double dtRp = in.bodyDt();
+        double dtRp = body(in);
         c.elapsedSeconds += dtRp;
         c.level = Math.min(100, 100 * c.elapsedSeconds / (spec(c.id).growH() * 3600 * scale));
         double l = c.level / 100.0;
@@ -336,7 +443,7 @@ final class DiseaseEngine {
     private static boolean stepMigraine(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s) {
         double l = c.level / 100.0;
         double relief = has(m, DrugEffect.ANALGESIA) || m.painkillerSeconds > 0 ? 4 : 1;
-        c.level -= c.target / (3 * 3600.0 * Math.max(0.01, s.diseaseCourseScale)) * in.bodyDt() * relief;
+        c.level -= c.target / (3 * 3600.0 * Math.max(0.01, s.diseaseCourseScale)) * body(in) * relief;
         if (c.level <= 0) return false;
         m.painSpike(10 + 40 * l, 3);
         if (l > 0.5) m.nauseaSeconds = Math.max(m.nauseaSeconds, 5);
@@ -344,6 +451,7 @@ final class DiseaseEngine {
     }
 
     private static boolean stepAnaphylaxis(MedicalState m, Diseases.Case c, StepInput in, MedicalSettings s) {
+        // Анафилаксия идёт минутами по реальному времени: адреналин снимает за пару минут, без него растёт и убивает.
         boolean adrenaline = m.adrenalineSeconds > 0 || m.adrenalineInjectionSeconds > 0;
         if (adrenaline) c.level -= 100.0 / 120.0 * in.dt;
         else c.level = Math.min(100, c.level + 100.0 / 600.0 * in.dt);
@@ -356,14 +464,32 @@ final class DiseaseEngine {
         if (l > 0.7) m.faintSeconds = Math.max(m.faintSeconds, 5);
         if (c.level >= 100 && !adrenaline) {
             c.elapsedSeconds += in.dt;
-            if (c.elapsedSeconds > 300) m.brain = Math.max(0, m.brain - s.diseaseLethalBrainPerHour * in.dt / 3600.0 * 4);
+            // 5 минут на пике без адреналина — дальше мозг гибнет (≈15 минут до смерти).
+            if (c.elapsedSeconds > 300) m.brain = Math.max(0, m.brain - 100.0 / 900.0 * in.dt);
         }
         return true;
     }
 
+    // ------------------------------------------------------------------ предельная температура
+
+    /**
+     * Опасные эффекты жары и холода LSO выключены в сборке: последствия экстремальной температуры тела даёт Medicine.
+     * Ниже 30 °C сердце может встать (фибрилляция), выше 41 °C гибнет мозг. Работает для любого, не только больного.
+     */
+    static void thermalExtremes(MedicalState m, StepInput in, MedicalSettings s) {
+        double dt = body(in);
+        if (dt <= 0 || m.down == MedicalState.Down.CLINICAL) return;
+        if (m.bodyTemp < 30 && m.heart == MedicalState.Heart.NORMAL && in.random != null
+                && in.random.nextDouble() < s.hypothermiaHeartFailurePerHourPerDegree * (30 - m.bodyTemp) * dt / 3600.0) {
+            m.heart = MedicalState.Heart.FIBRILLATION;
+            m.fibrillationSeconds = 0;
+        }
+        if (m.bodyTemp > 41) m.brain = Math.max(0, m.brain - s.heatBrainPerHourPerDegree * (m.bodyTemp - 41) * dt / 3600.0);
+    }
+
     // ------------------------------------------------------------------ естественные триггеры
 
-    /** Редкие естественные начала болезней. Шансы — в настройках, на RP-часы; не больше одного запуска за шаг. */
+    /** Редкие естественные начала болезней. Шансы — в настройках, на часы тела; не больше одного запуска за шаг. */
     static void natural(MedicalState m, StepInput in, MedicalSettings s) {
         RandomGenerator r = in.random;
         if (r == null || m.down == MedicalState.Down.CLINICAL) return;
@@ -386,8 +512,7 @@ final class DiseaseEngine {
         }
         boolean stressed = m.stressHeartRate > 10 || m.cond[NutritionConditions.PRESSURE] > 0;
         if (stressed && !m.diseases.containsKey("migraine") && r.nextDouble() < s.naturalMigrainePerHour * k) {
-            Diseases.Case c = new Diseases.Case("migraine", 0, 60 + r.nextInt(40));
-            m.diseases.put("migraine", c);
+            m.diseases.put("migraine", new Diseases.Case("migraine", 0, 60 + r.nextInt(40)));
         }
     }
 

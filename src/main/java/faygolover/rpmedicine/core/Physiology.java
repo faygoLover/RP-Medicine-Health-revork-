@@ -31,6 +31,7 @@ public final class Physiology {
         m.satiety = in.satiety;
         Scars.tick(m, in, in.traits.scarred, s);
         Infections.tick(m, in, s, r);
+        Diseases.thermal(m, in, s);
         Surgery.tick(m, in, s);
         Limbs.tickNecrosis(m, in, s);
         Metabolism.tick(m, in, s);

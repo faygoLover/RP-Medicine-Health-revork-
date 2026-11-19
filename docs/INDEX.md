@@ -4,7 +4,7 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 259 файлов, 42442 строк Java.
+Всего: 259 файлов, 42625 строк Java.
 
 ## 1. Пакеты
 
@@ -16,9 +16,9 @@
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1071 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
-| `faygolover.rpmedicine.command` | 1 | 752 |
-| `faygolover.rpmedicine.config` | 2 | 1129 |
-| `faygolover.rpmedicine.core` | 44 | 9506 |
+| `faygolover.rpmedicine.command` | 1 | 759 |
+| `faygolover.rpmedicine.config` | 2 | 1131 |
+| `faygolover.rpmedicine.core` | 44 | 9680 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
 | `faygolover.rpmedicine.gametest` | 8 | 2580 |
@@ -105,11 +105,11 @@
 - `SurgeryMinigameScreen`, 1399 — Мини-игры операции (решения, п.
 
 ### `faygolover.rpmedicine.command`
-- `MedCommand`, 752 — Команды ГМа /rpmedicine …
+- `MedCommand`, 759 — Команды ГМа /rpmedicine …
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 968 — Серверный конфиг (п.
+- `ServerConfig`, 970 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
@@ -118,8 +118,8 @@
 - `BodyPartState`, 247 — Состояние одной части тела (п.
 - `Chance`, 29 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
-- `DiseaseEngine`, 404 — Движки болезней по группам (docs/18_diseases.md).
-- `Diseases`, 198 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
+- `DiseaseEngine`, 529 — Движки болезней по группам (docs/18_diseases.md).
+- `Diseases`, 238 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
 - `Dressing` (enum), 32 — Что наложено на рану.
 - `Drug` (record), 85 — Препарат из датапака drugs (ТЗ второго этапа, п.
 - `DrugEffect` (enum), 89 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
@@ -128,13 +128,13 @@
 - `Examination`, 380 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
 - `GameplayEffects`, 237 — Последствия травм в игре (п.
-- `Healing`, 132 — Заживление по времени игрока в сети (п.
+- `Healing`, 137 — Заживление по времени игрока в сети (п.
 - `HitLocator`, 58 — Определение части тела по точке удара (п.
 - `Infections`, 172 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
 - `Injuries`, 573 — Превращение урона в раны и осложнения (п.
 - `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1095 — Все числа медицины.
+- `MedicalSettings`, 1098 — Все числа медицины.
 - `MedicalState`, 668 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 197 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
@@ -143,7 +143,7 @@
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1105 — Шаг пересчёта физиологии (п.
+- `Physiology`, 1106 — Шаг пересчёта физиологии (п.
 - `Scars`, 214 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
@@ -461,7 +461,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 36, привязок по имени поля 666
+- server: `ServerConfig`, вызовов define 36, привязок по имени поля 668
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

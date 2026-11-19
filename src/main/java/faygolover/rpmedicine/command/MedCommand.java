@@ -293,8 +293,15 @@ public final class MedCommand {
         int n = 0;
         for (LivingEntity t : patients(c)) {
             MedicalState m = Medical.state(t);
-            if (m.diseases.isEmpty()) {
+            var aliases = Diseases.activeAliases(m);
+            if (m.diseases.isEmpty() && aliases.isEmpty()) {
                 c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.none", t.getDisplayName()), false);
+            }
+            for (String id : aliases) {
+                Diseases.Disease d = Diseases.find(id);
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.line", t.getDisplayName(),
+                        d.group().name(), Component.literal(id + " (").append(Component.translatable("rpmedicine.cmd.disease.phase_state")).append(")"),
+                        String.format(Locale.ROOT, "%.0f", Diseases.activeLevel(m, id))), false);
             }
             for (Diseases.Case cs : m.diseases.values()) {
                 Diseases.Disease d = Diseases.find(cs.id);

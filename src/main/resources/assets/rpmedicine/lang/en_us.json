@@ -405,6 +405,7 @@
   "rpmedicine.cmd.disease.none": "%s: no diseases",
   "rpmedicine.cmd.disease.not_found": "%s: no disease '%s'",
   "rpmedicine.cmd.disease.phase_run": "running for %s s",
+  "rpmedicine.cmd.disease.phase_state": "active state",
   "rpmedicine.cmd.disease.phase_wait": "starts in %s s",
   "rpmedicine.cmd.disease.started": "%s: disease '%s' set: time %s s, severity %s",
   "rpmedicine.cmd.disease.unknown": "Unknown disease: %s",

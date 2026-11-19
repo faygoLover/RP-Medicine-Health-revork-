@@ -405,6 +405,7 @@
   "rpmedicine.cmd.disease.none": "%s: болезней нет",
   "rpmedicine.cmd.disease.not_found": "%s: болезни «%s» нет",
   "rpmedicine.cmd.disease.phase_run": "идёт %s с",
+  "rpmedicine.cmd.disease.phase_state": "идёт состояние",
   "rpmedicine.cmd.disease.phase_wait": "до начала %s с",
   "rpmedicine.cmd.disease.started": "%s: болезнь «%s» поставлена: время %s с, тяжесть %s",
   "rpmedicine.cmd.disease.unknown": "Нет такой болезни: %s",

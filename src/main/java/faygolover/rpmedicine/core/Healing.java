@@ -124,7 +124,12 @@ public final class Healing {
             m.postClinicalSeconds = Math.max(0, m.postClinicalSeconds - dt);
             Physiology.tickDrugTimers(m, dt, dt * StepInput.REFERENCE_RP_SCALE, s, new Random());
             StepInput in = new StepInput(dt);
+            in.healFactor = healFactor;
+            in.random = new Random();
+            // Болезни проматываются вместе со временем: сон проходит простуду, столбняк без лечения убивает и во сне.
+            Diseases.tick(m, in, s);
             Infections.tick(m, in, s, new StepResult());
+            Diseases.thermal(m, in, s);
             Limbs.tickNecrosis(m, in, s);
         }
     }

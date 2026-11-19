@@ -1405,6 +1405,7 @@ for k, ru, en in [
  ("rpmedicine.cmd.disease.not_found", "%s: болезни «%s» нет", "%s: no disease '%s'"),
  ("rpmedicine.cmd.disease.line", "%s: группа %s, %s, тяжесть %s", "%s: group %s, %s, severity %s"),
  ("rpmedicine.cmd.disease.phase_wait", "до начала %s с", "starts in %s s"),
+ ("rpmedicine.cmd.disease.phase_state", "идёт состояние", "active state"),
  ("rpmedicine.cmd.disease.phase_run", "идёт %s с", "running for %s s"),
  ("rpmedicine.help.disease", "накинуть болезнь, показать (list) или снять (clear): id, время до начала, тяжесть 0–100", "inflict a disease, show (list) or clear it: id, start delay, severity 0-100"),
 ]: t(k, ru, en)

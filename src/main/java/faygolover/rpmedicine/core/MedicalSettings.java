@@ -1002,6 +1002,9 @@ public final class MedicalSettings {
     public double naturalAppendicitisPerHour = 0.0004;
     public double naturalTetanusPerHour = 0.04;
     public double naturalMigrainePerHour = 0.02;
+    /** Предельная температура тела (LSO «опасные эффекты» выключены): ниже 30 °C сердце встаёт — шанс в час за градус; выше 41 °C гибнет мозг, % в час за градус. */
+    public double hypothermiaHeartFailurePerHourPerDegree = 0.2;
+    public double heatBrainPerHourPerDegree = 15.0;
     /** Через сколько RP-часов на пике аппендицит рвётся в перитонит. */
     public double appendicitisRuptureHours = 8.0;
 

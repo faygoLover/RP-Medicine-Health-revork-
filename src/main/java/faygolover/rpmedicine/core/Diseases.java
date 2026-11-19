@@ -147,23 +147,50 @@ public final class Diseases {
                     m.diseases.remove(id);
                     break;
                 }
-                m.diseases.put(id, new Case(id, t, lv));
+                Case old = m.diseases.get(id);
+                Case c = new Case(id, t, old != null && old.started() ? Math.max(lv, old.level) : lv);
+                m.diseases.put(id, c);
             }
         }
         return Result.OK;
     }
 
-    /** Снять болезнь досрочно; true — была. */
+    /**
+     * Снять болезнь досрочно: запись убирается, а состояние псевдонима (сепсис, зависимость, судороги…) лечится.
+     * true — что-то было.
+     */
     public static boolean clear(MedicalState m, String id) {
+        Disease d = find(id);
         boolean had = m.diseases.remove(id) != null;
         if (had) DiseaseEngine.ended(m, id);
+        if (d != null && d.mode() == Mode.ALIAS && DiseaseEngine.activeLevel(m, id) > 0) {
+            DiseaseEngine.cure(m, id);
+            had = true;
+        }
         return had;
     }
 
+    /** Снять всё: записи и состояния псевдонимов. Возвращает, сколько болезней снято. */
     public static int clearAll(MedicalState m) {
-        int n = m.diseases.size();
-        for (String id : new ArrayList<>(m.diseases.keySet())) clear(m, id);
+        int n = 0;
+        for (String id : new ArrayList<>(m.diseases.keySet())) if (clear(m, id)) n++;
+        for (String id : DiseaseEngine.activeAliases(m)) if (clear(m, id)) n++;
         return n;
+    }
+
+    /** Состояния псевдонимов, которые идут сейчас (для {@code disease list}): id болезней. */
+    public static List<String> activeAliases(MedicalState m) {
+        return DiseaseEngine.activeAliases(m);
+    }
+
+    /** Тяжесть идущего состояния псевдонима, 0–100. */
+    public static double activeLevel(MedicalState m, String id) {
+        return DiseaseEngine.activeLevel(m, id);
+    }
+
+    /** Предельная температура тела: сердце и мозг (LSO «опасные эффекты» выключены в сборке). Каждый шаг. */
+    public static void thermal(MedicalState m, StepInput in, MedicalSettings s) {
+        DiseaseEngine.thermalExtremes(m, in, s);
     }
 
     /** Естественные триггеры: холод, аппендицит, заражённая рана, мигрень. Вызывается и у «спящего» здорового. */
@@ -176,7 +203,8 @@ public final class Diseases {
         m.dsTemp = m.dsSpo2Drop = m.dsPressure = m.dsHr = m.dsRr = 0;
         m.dsHeal = 1;
         Arrays.fill(m.condFloor, 0);
-        if (m.diseases.isEmpty()) return;
+        // Вышедший игрок (тело-заглушка): болезни стоят, как и заживление; исход не наступает за спиной у человека.
+        if (m.diseases.isEmpty() || !in.online) return;
         for (Case c : new ArrayList<>(m.diseases.values())) {
             if (c.delaySeconds > 0) {
                 c.delaySeconds = Math.max(0, c.delaySeconds - in.dt);
@@ -192,6 +220,18 @@ public final class Diseases {
                 m.diseases.remove(c.id);
                 DiseaseEngine.ended(m, c.id);
             }
+        }
+        // Несколько болезней складываются, но не бесконечно.
+        m.dsTemp = Math.max(-8, Math.min(5, m.dsTemp));
+        m.dsSpo2Drop = Math.min(70, m.dsSpo2Drop);
+        m.dsPressure = Math.max(-60, m.dsPressure);
+        m.dsHr = Math.min(120, m.dsHr);
+        m.dsRr = Math.min(30, m.dsRr);
+        m.dsHeal = Math.max(0.2, m.dsHeal);
+        // Последняя болезнь кончилась в этом шаге — её сдвиги не должны висеть до следующего шага.
+        if (m.diseases.isEmpty()) {
+            m.dsTemp = m.dsSpo2Drop = m.dsPressure = m.dsHr = m.dsRr = 0;
+            m.dsHeal = 1;
         }
     }
 }

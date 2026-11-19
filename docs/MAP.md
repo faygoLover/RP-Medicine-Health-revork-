@@ -137,7 +137,7 @@
 
 ## 7. Конфиги
 
-- `serverconfig/rpmedicine-server.toml` — 715 ключей: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
+- `serverconfig/rpmedicine-server.toml` — 717 ключей: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
   значения слоя Minecraft. Перечитывается командой `/rpmedicine reload`. Заплатки сервера — в слое S5 Packs.
 - `config/rpmedicine-client.toml` — `ClientConfig`.
 - Датапак `data/<ns>/rpmedicine/{damage_sources, items, item_aliases, drugs, drinks, hospital_blocks, mobs}`.

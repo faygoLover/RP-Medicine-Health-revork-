@@ -249,4 +249,208 @@ class DiseasesTest {
         m.reset(s);
         assertTrue(m.diseases.isEmpty(), "смерть и лечение ГМа чистят болезни");
     }
+
+    // ---------------------------------------------------------------- проверка «от и до» (19.11, ревью)
+
+    @Test
+    void earlyAntibioticTetanusDoesNotJumpUp() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "tetanus", 0, 0, s);
+        StepInput in = TestUtil.input(21);
+        in.rpScale = 8.0 * 3600;
+        for (int i = 0; i < 20; i++) Physiology.step(m, in, s);
+        double before = m.diseases.get("tetanus").level;
+        assertTrue(before > 0 && before < 60, "ещё растёт: " + before);
+        m.addEffect(DrugEffect.ANTIBIOTIC, 15, 0, 100000);
+        Physiology.step(m, in, s);
+        double after = m.diseases.get("tetanus").level;
+        assertTrue(after <= before + 3, "лечение не делает хуже скачком: " + before + " -> " + after);
+        for (int i = 0; i < 6000 && m.diseases.containsKey("tetanus"); i++) {
+            double prev = m.diseases.get("tetanus").level;
+            Physiology.step(m, in, s);
+            Diseases.Case c = m.diseases.get("tetanus");
+            if (c != null) assertTrue(c.level <= prev + 1e-9, "после лечения только спад");
+        }
+        assertFalse(m.diseases.containsKey("tetanus"), "прошёл");
+        assertEquals(100, m.brain, 1e-9, "мозг цел: лечили в окне");
+    }
+
+    @Test
+    void sleepSkipFastForwardsCourse() {
+        MedicalSettings s = settings();
+        s.diseaseComplicationChance = 0;
+        MedicalState m = fresh(s);
+        Diseases.start(m, "cold", 0, 0, s);
+        // 12 часов тела прокрутки: болезнь заметно выросла и вышла на пик.
+        Healing.fastForward(m, 12 * 3600, 8.0, 1.0, s);
+        Diseases.Case c = m.diseases.get("cold");
+        assertNotNull(c);
+        assertTrue(c.level >= 39, "на пике: " + c.level);
+        Healing.fastForward(m, 60 * 3600, 8.0, 1.0, s);
+        assertFalse(m.diseases.containsKey("cold"), "за двое суток сна простуда прошла");
+        assertEquals(s.normalBodyTemp, m.bodyTemp, 0.3);
+    }
+
+    @Test
+    void clearCuresAliasStatesAndListShowsThem() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "sepsis", 0, 60, s);
+        Diseases.start(m, "addiction_alcohol", 0, 40, s);
+        Diseases.start(m, "intoxication", 0, 30, s);
+        Diseases.start(m, "seizure", 0, 100, s);
+        var active = Diseases.activeAliases(m);
+        assertTrue(active.containsAll(java.util.List.of("sepsis", "addiction_alcohol", "intoxication", "seizure")), "" + active);
+        assertTrue(Diseases.clear(m, "sepsis"));
+        assertEquals(0, m.sepsis, 1e-9);
+        assertFalse(Diseases.clear(m, "sepsis"), "второй раз снимать нечего");
+        assertEquals(3, Diseases.clearAll(m));
+        assertEquals(0, m.dependence);
+        assertEquals(0, m.seizureSeconds, 1e-9);
+        assertTrue(Diseases.activeAliases(m).isEmpty());
+    }
+
+    @Test
+    void woundInfectionAliasInfectsAndClearHeals() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "wound_infection", 0, 50, s);
+        assertTrue(Diseases.activeLevel(m, "wound_infection") > 0);
+        Diseases.clear(m, "wound_infection");
+        assertEquals(0, Diseases.activeLevel(m, "wound_infection"), 1e-9);
+    }
+
+    @Test
+    void offlineBodyAndPausedTimeFreezeCourses() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "flu", 0, 0, s);
+        StepInput off = TestUtil.input(22);
+        off.online = false;
+        off.rpScale = 8.0 * 3600;
+        for (int i = 0; i < 50; i++) Physiology.step(m, off, s);
+        assertEquals(0, m.diseases.get("flu").elapsedSeconds, 1e-9, "вышедший не болеет за спиной");
+        StepInput paused = TestUtil.input(23);
+        paused.rpTime = false;
+        paused.rpScale = 8.0 * 3600;
+        for (int i = 0; i < 50; i++) Physiology.step(m, paused, s);
+        assertEquals(0, m.diseases.get("flu").elapsedSeconds, 1e-9, "время RP стоит — курс стоит");
+    }
+
+    @Test
+    void stackedDiseasesAreCapped() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        for (String id : new String[]{"fever", "heatstroke", "flu"}) Diseases.start(m, id, 0, 100, s);
+        Diseases.tick(m, stepIn(0.5, 1), s);
+        assertTrue(m.dsTemp <= 5.0 + 1e-9, "" + m.dsTemp);
+    }
+
+    @Test
+    void thermalExtremesGiveHeartFailureAndBrainLoss() {
+        MedicalSettings s = settings();
+        s.hypothermiaHeartFailurePerHourPerDegree = 1e6;
+        MedicalState m = fresh(s);
+        m.bodyTemp = 28;
+        Physiology.step(m, TestUtil.input(24), s);
+        assertEquals(MedicalState.Heart.FIBRILLATION, m.heart);
+        MedicalState h = fresh(s);
+        h.bodyTemp = 42.5;
+        double b0 = h.brain;
+        StepInput in = TestUtil.input(25);
+        in.rpScale = 8.0 * 60;
+        for (int i = 0; i < 20; i++) Physiology.step(h, in, s);
+        assertTrue(h.brain < b0, "жар выше 41 жжёт мозг: " + h.brain);
+        MedicalState ok = fresh(s);
+        ok.bodyTemp = 39;
+        for (int i = 0; i < 20; i++) Physiology.step(ok, in, s);
+        assertEquals(100, ok.brain, 1e-9, "39 — просто жар");
+        assertEquals(MedicalState.Heart.NORMAL, ok.heart);
+    }
+
+    @Test
+    void dehydrationDrainsWaterOnlyWhileGrowingThenDrinkingHeals() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "dehydration", 20, 60, s);
+        run(m, s, 10, 26);
+        assertTrue(m.thirst < 100 && m.thirst > 40, "вода падает по мере роста: " + m.thirst);
+        run(m, s, 15, 26);
+        assertEquals(40, m.thirst, 1.5, "до глубины болезни");
+        m.thirst = 100;   // выпил (RP Culinary поднял воду)
+        double l0 = m.diseases.get("dehydration").level;
+        StepInput in = TestUtil.input(27);
+        in.rpScale = 8.0 * 60;
+        for (int i = 0; i < 30; i++) Physiology.step(m, in, s);
+        assertEquals(100, m.thirst, 1e-9, "больше не тянет воду вниз");
+        Diseases.Case c = m.diseases.get("dehydration");
+        assertTrue(c == null || c.level < l0, "питьё ускоряет выздоровление");
+    }
+
+    @Test
+    void hypoglycemiaEndsFasterWhenSugarRaised() {
+        MedicalSettings s = settings();
+        MedicalState a = fresh(s), b = fresh(s);
+        Diseases.start(a, "hypoglycemia", 0, 80, s);
+        Diseases.start(b, "hypoglycemia", 0, 80, s);
+        StepInput ia = TestUtil.input(28), ib = TestUtil.input(28);
+        ia.rpScale = 8.0 * 600;
+        ib.rpScale = 8.0 * 600;
+        Physiology.step(a, ia, s);
+        Physiology.step(b, ib, s);
+        for (int i = 0; i < 25; i++) {
+            b.bloodSugar = Metabolism.NORMAL_SUGAR + 3;   // глюкоза: сахар подняли
+            Physiology.step(a, ia, s);
+            Physiology.step(b, ib, s);
+        }
+        double la = a.diseases.get("hypoglycemia").level, lb = b.diseases.containsKey("hypoglycemia") ? b.diseases.get("hypoglycemia").level : 0;
+        assertTrue(lb < la, lb + " < " + la);
+    }
+
+    @Test
+    void anaphylaxisKillsWithoutAdrenalineAfterMinutes() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "anaphylaxis", 0, 100, s);
+        double t = 0;
+        while (t < 1200 && m.brain > 0 && m.down != MedicalState.Down.CLINICAL) {
+            Physiology.step(m, TestUtil.input(29), s);
+            t += 0.5;
+        }
+        assertTrue(m.brain < 100 || m.down == MedicalState.Down.CLINICAL, "без адреналина за 20 минут мозг пострадал");
+    }
+
+    @Test
+    void repeatedAllergenDoesNotWeakenRunningAnaphylaxis() {
+        MedicalSettings s = settings();
+        MedicalState m = fresh(s);
+        Diseases.start(m, "anaphylaxis", 0, 100, s);
+        Diseases.start(m, "anaphylaxis", 0, 60, s);
+        assertEquals(100, m.diseases.get("anaphylaxis").level, 1e-9);
+    }
+
+    @Test
+    void everyDiseaseOnWoundedPatientKeepsNumbersSane() {
+        for (Diseases.Disease d : Diseases.all()) {
+            MedicalSettings s = settings();
+            MedicalState m = fresh(s);
+            m.part(BodyPart.CHEST).wounds.add(new Wound(WoundType.STAB, 30));
+            m.part(BodyPart.ABDOMEN).wounds.add(new Wound(WoundType.CUT, 20));
+            Diseases.start(m, d.id(), 5, 100, s);
+            StepInput in = TestUtil.input(40);
+            in.rpScale = 8.0 * 120;
+            for (int i = 0; i < 3000; i++) {
+                Physiology.step(m, in, s);
+                if (m.down == MedicalState.Down.CLINICAL && m.brain <= 0) break;
+            }
+            for (double v : new double[]{m.pressure, m.heartRate, m.respRate, m.spo2, m.bodyTemp, m.brain, m.bloodVolume,
+                    m.bloodSugar, m.consciousness, m.sepsis, m.pain, m.thirst}) {
+                assertTrue(Double.isFinite(v), d.id() + ": нечисло в состоянии");
+            }
+            assertTrue(m.bodyTemp > 25 && m.bodyTemp < 45, d.id() + ": температура " + m.bodyTemp);
+            assertTrue(m.spo2 >= 0 && m.spo2 <= 100, d.id() + ": SpO2 " + m.spo2);
+            assertTrue(m.dsHeal > 0, d.id());
+        }
+    }
 }
