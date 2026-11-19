@@ -64,7 +64,7 @@ public final class SelfSync {
         v.gray = pct((s.grayConsciousness - m.consciousness) / 40.0);
         v.ringing = pct((m.concussion - s.ringingConcussion) / 50.0);
         // Стук сердца — только ступень (1 — учащённый, 2 — частый, 3 — очень частый), без цифры пульса.
-        boolean audible = m.heart == MedicalState.Heart.NORMAL && (m.heartRate > 110 || m.pressure < 80);
+        boolean audible = m.beating() && (m.heartRate > 110 || m.pressure < 80);
         v.heartbeat = (short) (!audible ? 0 : m.heartRate > 150 ? 3 : m.heartRate > 125 ? 2 : 1);
         v.heavyBreathing = m.respRate > s.heavyBreathingRespRate || m.spo2 < s.heavyBreathingSpo2;
         v.sway = pct(mods.aimSway);

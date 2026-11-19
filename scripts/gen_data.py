@@ -234,7 +234,7 @@ DRUGS = {
     "antiseptic": {"form": "topical", "min_level": 0, "special": "antiseptic", "effects": []},
     "antibiotic_ointment": {"form": "topical", "min_level": 2, "special": "antibiotic_ointment", "effects": []},
     # Третий этап: анестезия (п. 3).
-    "lidocaine": {"form": "injection", "min_level": 4, "effects": [eff("local_anesthesia", 1, 0, 20 * 60)],
+    "lidocaine": {"form": "injection", "min_level": 4, "effects": [eff("local_anesthesia", 1, 0, 20 * 60), eff("antiarrhythmic", 1, 0, 20 * 60)],
                   "dose": {"limit": 4, "window_hours": 2},
                   "overdose": {"effects": [eff("heart_rate", -25, 0, 20 * 60), eff("pressure", -20, 0, 20 * 60)]}},
     "ketamine": {"form": "injection", "min_level": 7, "effects": [eff("anesthesia", 1, 15, 5 * 60), eff("pressure", 10, 15, 5 * 60),

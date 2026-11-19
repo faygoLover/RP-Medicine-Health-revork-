@@ -18,7 +18,7 @@ items = {
  "inhaler": ("Ингалятор", "Inhaler", "Снимает приступ астмы, потом несколько минут дышится легче. 10 вдохов.", "Stops an asthma attack, then breathing is easier for a few minutes. 10 puffs."),
  "painkillers": ("Обезболивающее", "Painkillers", "Слабое обезболивание на 10 минут, действует через минуту.", "Mild pain relief for 10 minutes, kicks in after a minute."),
  "morphine": ("Шприц-тюбик морфина", "Morphine autoinjector", "Сильное обезболивание на 15 минут; угнетает дыхание, второй подряд опасен.", "Strong pain relief for 15 minutes; depresses breathing, a second dose is dangerous."),
- "adrenaline": ("Адреналин", "Adrenaline", "Вместе с СЛР запускает сердце, поднимает давление. Здоровому вредит.", "With CPR restarts the heart, raises blood pressure. Harmful when healthy."),
+ "adrenaline": ("Адреналин", "Adrenaline", "Помогает запустить сердце при асистолии и ПЭА (вместе с СЛР), поднимает давление; при фибрилляции повышает шанс разряда. Дозы копятся: много — передозировка (срыв ритма). Здоровому вредит.", "Helps restart the heart in asystole and PEA (with CPR), raises blood pressure; in fibrillation it improves the shock. Doses add up: too much is an overdose (rhythm breakdown). Harmful when healthy."),
  "txa": ("Транексамовая кислота", "Tranexamic acid", "Замедляет внутреннее и наружное кровотечение на 10 минут.", "Slows internal and external bleeding for 10 minutes."),
  "saline": ("Физраствор 500 мл", "Saline 500 ml", "Возвращает объём крови. Пациент должен лежать или стоять на месте.", "Restores blood volume. The patient must lie or stand still."),
  "ammonia": ("Нашатырь", "Smelling salts", "Будит из обморока.", "Wakes from fainting."),
@@ -248,6 +248,8 @@ for k, ru, en in [
  ("rpmedicine.monitor.rhythm_3", "ФЖ МЕЛКОВОЛНОВАЯ", "FINE VF"),
  ("rpmedicine.monitor.rhythm_4", "Синус. тахикардия", "Sinus tachycardia"),
  ("rpmedicine.monitor.rhythm_5", "Синус. брадикардия", "Sinus bradycardia"),
+ ("rpmedicine.monitor.rhythm_6", "ПЭА (ПУЛЬСА НЕТ)", "PEA (NO PULSE)"),
+ ("rpmedicine.monitor.rhythm_7", "ЖТ С ПУЛЬСОМ", "VT WITH PULSE"),
  ("subtitles.rpmedicine.monitor_alarm", "Тревога монитора", "Monitor alarm"),
 ]: t(k, ru, en)
 
@@ -562,8 +564,8 @@ for k, ru, en in [
 ]: t("rpmedicine.exam." + k, ru, en)
 # Анестезия (п. 3).
 items3 = {
- "lidocaine": ("Лидокаин", "Lidocaine", "Местная анестезия части тела, куда сделан укол, на 20 минут: боль почти не чувствуется, можно оперировать. Медицина 4+.",
-               "Local anesthesia of the injected body part for 20 minutes: pain is barely felt, surgery is possible. Medicine 4+."),
+ "lidocaine": ("Лидокаин", "Lidocaine", "Местная анестезия части тела, куда сделан укол, на 20 минут: боль почти не чувствуется, можно оперировать. Антиаритмик: снимает ЖТ и повышает шанс разряда при фибрилляции. Медицина 4+.",
+               "Local anesthesia of the injected body part for 20 minutes: pain is barely felt, surgery is possible. Antiarrhythmic: ends VT and improves the shock in fibrillation. Medicine 4+."),
  "ketamine": ("Кетамин", "Ketamine", "Полевой наркоз на 5 минут: без сознания, дышит сам, давление выше. Медицина 7+.",
               "Field anesthesia for 5 minutes: unconscious, breathes on their own, raises blood pressure. Medicine 7+."),
  "propofol": ("Пропофол", "Propofol", "Общий наркоз на 10 минут. Угнетает дыхание — нужна интубация и стол или мешок Амбу. Медицина 7+.",
@@ -698,7 +700,8 @@ for k, ru, en in [("analgesia", "Обезболивание", "Pain relief"), ("
     ("heart_rate", "Пульс", "Heart rate"), ("resp_depression", "Угнетение дыхания", "Respiratory depression"),
     ("coagulation", "Свёртывание", "Clotting"), ("concussion_relief", "Снятие контузии", "Concussion relief"),
     ("liver_toxicity", "Яд для печени", "Liver toxicity"), ("anesthesia", "Наркоз", "Anesthesia"),
-    ("local_anesthesia", "Местная анестезия", "Local anesthesia"), ("antipsychotic", "Антипсихотик", "Antipsychotic")]:
+    ("local_anesthesia", "Местная анестезия", "Local anesthesia"), ("antipsychotic", "Антипсихотик", "Antipsychotic"),
+    ("antiarrhythmic", "Антиаритмик", "Antiarrhythmic")]:
     t("rpmedicine.effect." + k, ru, en)
 t("rpmedicine.settings.title", "RP Medicine — настройки", "RP Medicine — settings")
 for k, ru, en in [("hide_vanilla_health", "Скрыть сердца", "Hide hearts"), ("pain_vignette", "Виньетка от боли", "Pain vignette"),
@@ -1351,6 +1354,17 @@ t("rpmedicine.exam.old_fracture", "  Старый перелом (%s)", "  Old f
 t("rpmedicine.exam.old_dislocation", "  Сустав вывихивали (%s)", "  The joint has been dislocated before (%s)")
 t("rpmedicine.exam.complaint_old_wounds_ache", "Ноют старые раны", "Old wounds ache")
 t("rpmedicine.exam.complaint_old_fracture_aches", "Старый перелом ноет", "An old fracture aches")
+
+# Реанимация: ритмы и порядок (docs/17_resuscitation.md)
+t("rpmedicine.refuse.no_shockable_asystole", "Ритм: асистолия. Разряд не показан — СЛР и адреналин", "Rhythm: asystole. No shock advised — CPR and adrenaline")
+t("rpmedicine.refuse.no_shockable_pea", "Ритм: ПЭА (пульса нет). Разряд не показан — СЛР, адреналин, устраните причину", "Rhythm: PEA (no pulse). No shock advised — CPR, adrenaline, treat the cause")
+t("rpmedicine.refuse.no_shockable_vt", "Ритм: ЖТ с пульсом, давление держится. Разряд не показан — лидокаин", "Rhythm: VT with a pulse, pressure holding. No shock advised — lidocaine")
+t("rpmedicine.hint.restart_hypoxia", "Сердце заводится хуже: не хватает кислорода — вентилируйте мешком Амбу, интубируйте", "The heart restarts poorly: not enough oxygen — ventilate with the bag, intubate")
+t("rpmedicine.hint.restart_opioid", "Сердце заводится хуже: в крови опиоид — дайте налоксон", "The heart restarts poorly: opioids in the blood — give naloxone")
+t("rpmedicine.hint.restart_cold", "Сердце заводится хуже: пациент переохлаждён — согрейте", "The heart restarts poorly: the patient is hypothermic — warm them")
+t("rpmedicine.treat.shock_blocked_hypoxia", "Разряд слабый: мало кислорода — вентилируйте мешком Амбу", "The shock is weak: too little oxygen — ventilate with the bag")
+t("rpmedicine.treat.shock_blocked_opioid", "Разряд слабый: в крови опиоид — дайте налоксон", "The shock is weak: opioids in the blood — give naloxone")
+t("rpmedicine.treat.shock_blocked_cold", "Разряд слабый: пациент переохлаждён — согрейте", "The shock is weak: the patient is hypothermic — warm them")
 
 base = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/rpmedicine/lang")
 for idx, name in ((0, "ru_ru"), (1, "en_us")):

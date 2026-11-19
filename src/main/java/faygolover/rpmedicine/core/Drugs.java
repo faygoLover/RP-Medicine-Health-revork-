@@ -60,7 +60,7 @@ public final class Drugs {
                 case INSULIN -> why = m.bloodSugar >= 8 ? null : "sugar_normal";
                 case HEART_RATE -> {
                     if (dose.strength() <= 0) continue;
-                    why = m.heartRate < 60 || m.heart != MedicalState.Heart.NORMAL ? null : "no_bradycardia";
+                    why = m.heartRate < 60 || m.pulseless() ? null : "no_bradycardia";
                 }
                 case SEDATION -> why = m.seizureSeconds > 0 || Substances.anyWithdrawal(m, s) ? null : "no_agitation";
                 // Иммуносупрессор — только при пересаженном органе (замечание 10.10, Ф40).
@@ -187,7 +187,7 @@ public final class Drugs {
                 m.effects.remove(DrugEffect.ANALGESIA);
                 DrugLevels.clearOpioids(m);
                 DrugLevels.refresh(m, s, rnd);
-                if (m.heart == MedicalState.Heart.NORMAL) m.respiratoryArrest = false;
+                if (m.beating()) m.respiratoryArrest = false;
             }
             case ANTISEPTIC -> {
                 for (Wound w : m.part(part).wounds) {

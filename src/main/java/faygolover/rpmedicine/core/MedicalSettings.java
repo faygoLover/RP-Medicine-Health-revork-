@@ -193,6 +193,62 @@ public final class MedicalSettings {
     /** СЛР даёт мозгу эту долю нормального кровотока. */
     public double cprPerfusion = 0.35;
 
+    // ---------------- Реанимация: ритмы и шансы (docs/17_resuscitation.md) ----------------
+    // cprRestartChance выше — теперь шанс запуска асистолии за 5 с СЛР при полной поддержке (адреналин и хорошая СЛР).
+    /** Шанс запуска ПЭА за 5 с СЛР при полной поддержке. */
+    public double restartPeaChance = 0.18;
+    /** Вес адреналина в поддержке запуска (поддержка = вес адреналина × эффект + вес СЛР × качество). */
+    public double restartAdrenalineWeight = 0.7;
+    /** Вес качества СЛР в поддержке запуска. */
+    public double restartCprWeight = 0.3;
+    /** ПЭА без запуска вырождается в асистолию за столько секунд. */
+    public double peaToAsystoleSeconds = 300.0;
+    /** Доля крови, с которой кровопотеря уже не мешает запуску (ниже — множитель линейно до нуля на пороге остановки). */
+    public double restartBloodFullFraction = 0.85;
+    /** Множитель шанса при напряжённом пневмотораксе. */
+    public double restartTensionFactor = 0.15;
+    /** SpO2 не ниже этого — гипоксия запуску не мешает. */
+    public double restartHypoxiaMildSpo2 = 85.0;
+    /** SpO2 не выше этого — множитель гипоксии минимальный. */
+    public double restartHypoxiaSevereSpo2 = 40.0;
+    /** Минимальный множитель гипоксии (при SpO2 не выше тяжёлого порога). */
+    public double restartHypoxiaFloor = 0.3;
+    /** Множитель шанса при неостановленном артериальном кровотечении. */
+    public double restartArterialFactor = 0.4;
+    /** Множитель шанса, пока в крови опиоид и дыхание остановлено (налоксон снимает). */
+    public double restartOpioidFactor = 0.6;
+    /** Температура тела ниже этой мешает запуску. */
+    public double restartColdTemp = 30.0;
+    public double restartColdFactor = 0.6;
+    /** Подсказку «что мешает» показываем, если самый сильный множитель ниже этого. */
+    public double restartHintFactor = 0.75;
+    /** Прибавка к шансу разряда за адреналин в крови (эффект 1 = стандартная доза). */
+    public double defibAdrenalineBonus = 0.15;
+    /** Прибавка к шансу разряда за лидокаин в крови. */
+    public double defibLidocaineBonus = 0.2;
+    /** Прибавка к шансу разряда за идущую СЛР (качество 1). */
+    public double defibCprBonus = 0.05;
+    /** Потолок шанса разряда. */
+    public double defibMaxChance = 0.95;
+    /** Фибрилляция при СЛР «стареет» с этой скоростью (1 — как без СЛР, 0 — не стареет). */
+    public double fibrillationCprAging = 0.5;
+    /** Адреналин в крови: уровень растёт с дозами, потолок в стандартных дозах. */
+    public double adrenalineMaxLevel = 3.0;
+    /** Уровень адреналина, выше которого живое сердце срывается в ЖТ. */
+    public double adrenalineToxicLevel = 2.0;
+    /** Шанс ЖТ в секунду на каждую единицу уровня выше токсического (живое сердце). */
+    public double adrenalineToxicVtPerSecond = 0.005;
+    /** ЖТ с пульсом: частота, падение давления, давление, с которого ЖТ считается стабильной. */
+    public double vtHeartRate = 170.0;
+    public double vtPressureDrop = 35.0;
+    public double vtStablePressure = 80.0;
+    /** Шанс кардиоверсии разрядом при нестабильной ЖТ. */
+    public double cardioversionChance = 0.65;
+    /** Лидокаин в крови: шанс снять ЖТ в секунду (на стандартную дозу). */
+    public double lidocaineVtConversionPerSecond = 0.02;
+    /** Стабильная ЖТ проходит сама: шанс в час. */
+    public double vtSpontaneousEndPerHour = 12.0;
+
     // ---------------- Дыхание и SpO2 ----------------
     public double spo2Normal = 98.0;
     public double spo2RisePerSecond = 1.5;

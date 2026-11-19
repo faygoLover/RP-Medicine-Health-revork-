@@ -114,7 +114,7 @@ class PhysiologyTest {
         StepInput in = input(7);
         double t = runUntil(m, in, s, 400, st -> st.pneumo == Pneumo.TENSION);
         assertEquals(150, t, 1.0);
-        double arrest = runUntil(m, in, s, 400, st -> st.heart == Heart.ARREST);
+        double arrest = runUntil(m, in, s, 400, st -> st.heart == Heart.PEA);
         assertTrue(arrest > 0 && arrest <= s.tensionArrestSeconds + 1, "напряжённый пневмоторакс останавливает сердце");
     }
 
@@ -169,10 +169,11 @@ class PhysiologyTest {
         assertEquals(1, m.brain, 1e-9);
         run(m, in, s, 600);
         assertEquals(Down.CLINICAL, m.down, "клиническая смерть длится бесконечно");
-        // СЛР + адреналин.
+        // СЛР + адреналин + вентиляция мешком (без кислорода сердце заводится хуже).
         Treatments.apply(m, BodyPart.CHEST, TreatmentAction.ADRENALINE, false, in.random, s);
         double rescued = runUntil(m, in, s, 120, st -> {
             Treatments.apply(st, BodyPart.CHEST, TreatmentAction.CPR, false, in.random, s);
+            Treatments.apply(st, BodyPart.CHEST, TreatmentAction.AMBU, false, in.random, s);
             return st.down != Down.CLINICAL;
         });
         assertTrue(rescued > 0, "СЛР с адреналином запускают сердце");

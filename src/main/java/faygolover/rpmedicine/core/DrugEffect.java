@@ -40,7 +40,12 @@ public enum DrugEffect {
     /** Антипсихотик (галоперидол): сила 0–1 — насколько приглушены галлюцинации RP Psyche; он же понемногу поднимает рассудок. */
     ANTIPSYCHOTIC("antipsychotic"),
     /** Снотворное (нитразепам): действует сразу после приёма, пока в крови; сон — RP Needs через RP Core. */
-    HYPNOTIC("hypnotic");
+    HYPNOTIC("hypnotic"),
+    /**
+     * Антиаритмик (лидокаин): сила 1 — стандартная доза. Лечит ЖТ с пульсом и повышает шанс разряда при фибрилляции
+     * (docs/17_resuscitation.md).
+     */
+    ANTIARRHYTHMIC("antiarrhythmic");
 
     public static final DrugEffect[] VALUES = values();
 

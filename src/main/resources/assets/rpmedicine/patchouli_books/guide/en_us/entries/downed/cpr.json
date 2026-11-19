@@ -6,11 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)CPR$(): hold right-click with an empty hand on a downed player and press $(l)space$() in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and sometimes ($(cfg)15%%$()) restarts the heart."
+      "text": "$(l)CPR$(): hold right-click with an empty hand on a downed player and press $(l)space$() in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and helps a little to restart the heart in asystole and PEA; CPR alone is weak, better with adrenaline."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Ambu bag$() — breathe for a patient who does not. Same rhythm. Raises SpO₂ higher than without it."
+      "text": "In fibrillation it slows the rhythm's decay.$(br2)$(l)Ambu bag$() — breathe for a patient who does not. Same rhythm. Raises SpO₂: the less oxygen, the worse the heart restarts, and with severe hypoxia it hardly does. How much depends on severity."
     },
     {
       "type": "patchouli:spotlight",

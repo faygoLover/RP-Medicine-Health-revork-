@@ -130,7 +130,12 @@ public final class MedicalReports {
             case CLINICAL -> head.append(Component.literal("  ☠ КЛИНИЧЕСКАЯ СМЕРТЬ").withStyle(CRIT, ChatFormatting.BOLD));
             default -> head.append(Component.literal("  ✔ в сознании").withStyle(OK));
         }
-        if (m.heart != MedicalState.Heart.NORMAL) head.append(Component.literal("  ♥ " + (m.heart == MedicalState.Heart.ARREST ? "ОСТАНОВКА" : "ФИБРИЛЛЯЦИЯ")).withStyle(CRIT));
+        if (m.heart != MedicalState.Heart.NORMAL) head.append(Component.literal("  ♥ " + (switch (m.heart) {
+            case ARREST -> "АСИСТОЛИЯ";
+            case PEA -> "ПЭА";
+            case VT -> "ЖТ";
+            default -> "ФИБРИЛЛЯЦИЯ";
+        })).withStyle(CRIT));
         if (m.respiratoryArrest) head.append(Component.literal("  ✖ не дышит").withStyle(CRIT));
         out.add(head);
 

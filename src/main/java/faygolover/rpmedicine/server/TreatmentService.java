@@ -282,7 +282,7 @@ public final class TreatmentService {
         if (extra instanceof Treatments.OrganPick op) scene = scene.withOrgan(op.organ());
         // Тонометр: тоны — по настоящему давлению (верхнее и нижнее — в полях сцены).
         if (mg == Minigames.Type.BP_CUFF) {
-            int sys = m.heart == MedicalState.Heart.NORMAL ? (int) Math.round(m.pressure) : 0;
+            int sys = m.beating() ? (int) Math.round(m.pressure) : 0;
             scene = new Minigames.Scene(-1, 0, 0, 0, sys, (int) Math.round(sys * 0.65), (int) Math.round(m.heartRate));
         }
         if (extra instanceof Treatments.DonorOrgan dn) scene = scene.withOrgan(dn.organ());
@@ -902,7 +902,7 @@ public final class TreatmentService {
             m.cprSeconds = Math.max(m.cprSeconds, 0.35 + 0.9 * q);
             m.cprRecentSeconds = s.defibAfterCprSeconds;
             // Сердце не заведётся, пока есть причина: подсказать медику, что мешает (замечание 11).
-            String blocker = m.heart != MedicalState.Heart.NORMAL ? Physiology.restartBlocker(m, s) : null;
+            String blocker = m.pulseless() ? Physiology.restartBlocker(m, s) : null;
             long now = actor.serverLevel().getGameTime();
             if (blocker != null && now - LAST_HINT.getOrDefault(actor.getUUID(), 0L) > 120) {
                 LAST_HINT.put(actor.getUUID(), now);

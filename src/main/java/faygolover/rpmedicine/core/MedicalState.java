@@ -14,8 +14,18 @@ import java.util.Map;
  * (capability) и у заглушки. Время — секунды в сети.
  */
 public final class MedicalState {
+    /**
+     * Ритм сердца. Порядок (ordinal) хранится в сохранении — новые значения только в конец.
+     * {@code ARREST} — асистолия (старые сохранения читаются так же); {@code PEA} — электрическая активность без
+     * пульса; {@code VT} — желудочковая тахикардия с пульсом (docs/17_resuscitation.md).
+     */
     public enum Heart {
-        NORMAL, FIBRILLATION, ARREST;
+        NORMAL, FIBRILLATION, ARREST, PEA, VT;
+
+        /** Сердце качает кровь: синус или ЖТ с пульсом. */
+        public boolean beating() {
+            return this == NORMAL || this == VT;
+        }
 
         public static Heart byOrdinal(int i) {
             return i >= 0 && i < values().length ? values()[i] : NORMAL;
@@ -581,6 +591,16 @@ public final class MedicalState {
     public void painSpike(double pain, double seconds) {
         acutePain = Math.max(acutePainSeconds > 0 ? acutePain : 0, pain);
         acutePainSeconds = Math.max(acutePainSeconds, seconds);
+    }
+
+    /** Есть пульс: синус или ЖТ с пульсом. */
+    public boolean beating() {
+        return heart.beating();
+    }
+
+    /** Пульса нет: фибрилляция, асистолия, ПЭА. */
+    public boolean pulseless() {
+        return !heart.beating();
     }
 
     // ------------------------------------------------------------------ лекарства

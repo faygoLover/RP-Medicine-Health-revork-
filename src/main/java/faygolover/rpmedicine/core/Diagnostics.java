@@ -16,7 +16,7 @@ public final class Diagnostics {
 
     /** Дыхание в стетоскоп. */
     public static String breathSound(MedicalState m) {
-        if (m.respiratoryArrest || m.heart != Heart.NORMAL || m.respRate <= 0) return "breath_none";
+        if (m.respiratoryArrest || m.pulseless() || m.respRate <= 0) return "breath_none";
         if (m.pneumo != Pneumo.NONE) return "breath_one_side_weak";
         BodyPartState chest = m.part(BodyPart.CHEST);
         if (chest.internalBleed > 0 || chest.hasFracture() || m.organ(Organ.LUNGS) >= 50) return "breath_crackles";
@@ -28,8 +28,9 @@ public final class Diagnostics {
     /** Сердце в стетоскоп. */
     public static String heartSound(MedicalState m) {
         return switch (m.heart) {
-            case ARREST -> "heart_none";
+            case ARREST, PEA -> "heart_none";
             case FIBRILLATION -> "heart_irregular";
+            case VT -> "heart_fast";
             case NORMAL -> m.organ(Organ.HEART) >= 30 ? "heart_uneven"
                     : m.heartRate > 100 ? "heart_fast" : m.heartRate < 55 ? "heart_slow" : "heart_normal";
         };

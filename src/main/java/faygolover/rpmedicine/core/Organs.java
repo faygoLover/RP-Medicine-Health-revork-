@@ -14,8 +14,8 @@ public final class Organs {
         if (in.slow()) {
             hours = in.bodyDt() / 3600.0;
             if (m.sepsis >= 30) for (Organ o : Organ.VALUES) m.damageOrgan(o, s.sepsisOrganPerHour * hours);
-            if (m.spo2 < s.hypoxiaOrganSpo2 && m.heart == MedicalState.Heart.NORMAL) m.damageOrgan(Organ.HEART, s.hypoxiaHeartPerHour * hours);
-            if (m.pressure < s.lowPressureKidneys && m.heart == MedicalState.Heart.NORMAL)
+            if (m.spo2 < s.hypoxiaOrganSpo2 && m.beating()) m.damageOrgan(Organ.HEART, s.hypoxiaHeartPerHour * hours);
+            if (m.pressure < s.lowPressureKidneys && m.beating())
                 m.damageOrgan(Organ.KIDNEYS, s.lowPressureKidneysPerHour * hours);
             m.damageOrgan(Organ.LIVER, m.effect(DrugEffect.LIVER_TOXICITY) * hours);
             // Отторжение: пока нет иммуносупрессии, пересаженный орган разрушается.
@@ -23,7 +23,7 @@ public final class Organs {
                 for (Organ o : Organ.VALUES) if ((m.organRejection & o.bit()) != 0) m.damageOrgan(o, s.rejectionPerHour * hours);
         }
         // Нет сердца — остановка; нет лёгких — не дышит (третий этап, п. 7.1).
-        if (!m.hasOrgan(Organ.HEART) && m.heart == MedicalState.Heart.NORMAL) m.heart = MedicalState.Heart.ARREST;
+        if (!m.hasOrgan(Organ.HEART) && m.beating()) m.heart = MedicalState.Heart.ARREST;
         if (!m.hasOrgan(Organ.LUNGS)) m.respiratoryArrest = true;
         // Селезёнка от 50 % — кровь в живот (решения, п. 1.16).
         if (m.hasOrgan(Organ.SPLEEN) && m.organ(Organ.SPLEEN) >= 50) {

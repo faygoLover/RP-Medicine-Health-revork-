@@ -249,26 +249,38 @@ entry("downed", "knockdown", "minecraft:skeleton_skull", "Нокдаун", "Knoc
 ])
 entry("downed", "death", "minecraft:wither_skeleton_skull", "Клиническая смерть", "Clinical death", [
     T("Сердце остановилось или прошёл таймер нокдауна — **клиническая смерть**. Мозг ещё держится, но без СЛР гибнет. Мозг на нуле — смерть насовсем.\n\n"
-      "Чтобы запустить сердце, нужно: вернуть кровь (не меньше ~{{55 %}}), провести СЛР, дать разряд при фибрилляции, адреналин.\n\n"
+      "Ритм остановки определяет, чем лечить: **фибрилляция** — разряд; **асистолия** и **ПЭА** (пульса нет) — СЛР и адреналин, разряд не показан. "
+      "У ПЭА ещё нужно убрать причину: кровь, пневмоторакс, кислород.\n\n"
       "После подъёма {{3}} ч организм слаб: новый нокдаун опаснее.",
       "The heart stopped or the knockdown timer ran out — **clinical death**. The brain still holds but dies without CPR. Brain at zero — death for good.\n\n"
-      "To restart the heart: restore blood (at least ~{{55%}}), do CPR, defibrillate fibrillation, give adrenaline.\n\n"
+      "The arrest rhythm decides the treatment: **fibrillation** — a shock; **asystole** and **PEA** (no pulse) — CPR and adrenaline, no shock. "
+      "PEA also needs its cause removed: blood, pneumothorax, oxygen.\n\n"
       "For {{3}} h after revival the body is weak: a new knockdown is more dangerous."),
 ])
 entry("downed", "cpr", "rpmedicine:ambu_bag", "СЛР и мешок Амбу", "CPR and the Ambu bag", [
-    T("**СЛР**: удерживайте ПКМ пустой рукой на лежачем и жмите **пробел** в ритм (метка в центре). Хорошая СЛР даёт мозгу кислород и иногда ({{15 %}}) сама запускает сердце.\n\n"
-      "**Мешок Амбу** — дышать за пациента, когда он не дышит. Тот же ритм. Поднимает SpO₂ выше, чем без него.",
-      "**CPR**: hold right-click with an empty hand on a downed player and press **space** in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and sometimes ({{15%}}) restarts the heart.\n\n"
-      "**Ambu bag** — breathe for a patient who does not. Same rhythm. Raises SpO₂ higher than without it."),
+    T("**СЛР**: удерживайте ПКМ пустой рукой на лежачем и жмите **пробел** в ритм (метка в центре). Хорошая СЛР даёт мозгу кислород и понемногу помогает запустить сердце при асистолии и ПЭА; одной СЛР мало, лучше с адреналином. При фибрилляции она замедляет вырождение ритма.\n\n"
+      "**Мешок Амбу** — дышать за пациента, когда он не дышит. Тот же ритм. Поднимает SpO₂: чем меньше кислорода, тем хуже сердце заводится, а при тяжёлой гипоксии почти не заводится. Как сильно — по тяжести.",
+      "**CPR**: hold right-click with an empty hand on a downed player and press **space** in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and helps a little to restart the heart in asystole and PEA; CPR alone is weak, better with adrenaline. In fibrillation it slows the rhythm's decay.\n\n"
+      "**Ambu bag** — breathe for a patient who does not. Same rhythm. Raises SpO₂: the less oxygen, the worse the heart restarts, and with severe hypoxia it hardly does. How much depends on severity."),
     S("rpmedicine:ambu_bag", "Держится двумя руками. Уровень 2.", "Held with both hands. Medicine 2."),
 ])
-entry("downed", "defib", "rpmedicine:defibrillator", "Дефибриллятор и адреналин", "Defibrillator and adrenaline", [
-    S("rpmedicine:defibrillator", "Разряд при фибрилляции или после цикла СЛР ({{30}} с). Удача ~{{70 %}}. По живому сердцу — ожог и сбой ритма.",
-      "A shock for fibrillation or after a CPR cycle ({{30}} s). Success ~{{70%}}. On a beating heart — a burn and arrhythmia."),
-    S("rpmedicine:adrenaline", "Адреналин (ручка): поднимает давление и помогает запустить сердце; на {{30–60}} с глушит боль.",
-      "Adrenaline (pen): raises pressure, helps restart the heart; numbs pain for {{30–60}} s."),
-    T("Не получается поднять? Посмотрите в панели, что мешает: мало крови, напряжённый пневмоторакс, нет СЛР. Подсказка придёт после попытки.",
-      "Revival fails? Check the panel for what blocks it: too little blood, tension pneumothorax, no CPR. A hint appears after an attempt."),
+entry("downed", "defib", "rpmedicine:defibrillator", "Дефибриллятор, адреналин, лидокаин", "Defibrillator, adrenaline, lidocaine", [
+    S("rpmedicine:defibrillator", "Сам читает ритм. Бьёт фибрилляцию ({{~70 %}}) и нестабильную ЖТ. Асистолию и ПЭА — нет.",
+      "Reads the rhythm itself. Shocks fibrillation ({{~70%}}) and unstable VT. Not asystole or PEA."),
+    S("rpmedicine:adrenaline", "Адреналин: помогает запустить асистолию и ПЭА, усиливает разряд. Дозы копятся: много — срыв ритма.",
+      "Adrenaline: helps restart asystole and PEA, strengthens the shock. Doses add up: too much breaks the rhythm."),
+    S("rpmedicine:lidocaine", "Лидокаин: снимает ЖТ с пульсом, усиливает разряд при фибрилляции.",
+      "Lidocaine: ends VT with a pulse, strengthens the shock in fibrillation."),
+    T("**Фибрилляция**: разряд; адреналин и лидокаин поднимают шанс, СЛР замедляет вырождение в асистолию.\n\n"
+      "**Асистолия** и **ПЭА**: СЛР и адреналин, разряд не показан. ПЭА к тому же требует убрать причину.\n\n"
+      "**ЖТ с пульсом**: лидокаин. Если давление упало, дефибриллятор делает кардиоверсию.\n\n"
+      "Средства взаимозаменяемы по вкладу: лёгкому случаю хватит одного, тяжёлому нужно сочетание.",
+      "**Fibrillation**: a shock; adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.\n\n"
+      "**Asystole** and **PEA**: CPR and adrenaline, no shock. PEA also needs its cause removed.\n\n"
+      "**VT with a pulse**: lidocaine. If the pressure drops, the defibrillator performs cardioversion.\n\n"
+      "Remedies stand in for each other by contribution: one is enough for a mild case, a severe one needs a combination."),
+    T("Не получается поднять? Посмотрите, что мешает: мало крови, напряжённый пневмоторакс, нет кислорода (Амбу), опиоид (налоксон), холод. Чем тяжелее причина, тем сильнее она режет шанс. Подсказка придёт после попытки.",
+      "Revival fails? Look at what blocks it: too little blood, tension pneumothorax, no oxygen (bag), opioids (naloxone), cold. The worse the cause, the more it cuts the chance. A hint appears after an attempt."),
 ])
 entry("downed", "airway", "rpmedicine:ammonia", "Нашатырь, воздуховод, интубация", "Ammonia, airway, intubation", [
     S("rpmedicine:ammonia", "Нашатырь будит из обморока. При угрозе жизни и под наркозом не будит.", "Wakes from a faint. Does not work with a threat to life or under anesthesia."),

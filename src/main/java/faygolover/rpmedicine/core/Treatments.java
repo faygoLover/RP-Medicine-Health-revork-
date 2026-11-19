@@ -229,17 +229,22 @@ public final class Treatments {
                 return m.intubated ? "intubated_already" : null;
             }
             case AMBU -> {
-                if (m.respiratoryArrest || m.heart != Heart.NORMAL || m.down != Down.NONE && m.spo2 < 92) return null;
+                if (m.respiratoryArrest || m.pulseless() || m.down != Down.NONE && m.spo2 < 92) return null;
                 return "breathing_ok";
             }
             case DEFIBRILLATOR -> {
-                if (m.heart == Heart.FIBRILLATION) return null;
-                // Остановка: разряд после цикла СЛР (компрессии были недавно), а не одновременно с ней.
-                if (m.heart != Heart.NORMAL && (m.cprSeconds > 0 || m.cprRecentSeconds > 0)) return null;
-                return m.heart != Heart.NORMAL ? "defib_cpr_first" : "no_shockable";
+                // Дефибриллятор сам анализирует ритм (как АВД): разряд показан при фибрилляции и нестабильной ЖТ,
+                // на остальных ритмах отказ называет ритм (docs/17_resuscitation.md).
+                return switch (m.heart) {
+                    case FIBRILLATION -> null;
+                    case VT -> Physiology.vtUnstable(m, s) ? null : "no_shockable_vt";
+                    case ARREST -> "no_shockable_asystole";
+                    case PEA -> "no_shockable_pea";
+                    case NORMAL -> "no_shockable";
+                };
             }
             case CPR -> {
-                return m.heart != Heart.NORMAL ? null : "pulse_present";
+                return m.pulseless() ? null : "pulse_present";
             }
             case PULSE_OXIMETER, TONOMETER, GLUCOMETER -> {
                 return null;
@@ -354,7 +359,7 @@ public final class Treatments {
             "already_active", "no_pain", "no_bleeding", "no_internal", "volume_ok", "saline_limit", "no_shockable",
             "no_dislocation", "no_foreign_body", "nothing_to_suture", "ammonia_threat", "occlusive_already", "splint_already",
             "no_opioids", "no_fever", "sugar_normal", "no_bradycardia", "no_agitation", "no_transplant",
-            "no_open_wound", "no_infection_here", "not_needed");
+            "no_open_wound", "no_infection_here", "not_needed", "no_shockable_vt", "no_shockable_asystole", "no_shockable_pea");
 
     /** Процедура в сознании на столе с фиксацией: без обезболивания — сильная острая боль. */
     static void awakeProcedurePain(MedicalState m, MedicalSettings s) {
@@ -377,9 +382,9 @@ public final class Treatments {
                 return Result.failed("forced_needle");
             }
             case DEFIBRILLATOR -> {
-                // Разряд по бьющемуся сердцу: может сорвать ритм; ожог кожи.
+                // Разряд по бьющемуся сердцу: может сорвать ритм; ожог кожи. По асистолии и ПЭА — только ожог.
                 Injuries.mergeWound(m.part(BodyPart.CHEST), WoundType.BURN, 4, s);
-                if (m.heart == Heart.NORMAL && rnd.nextDouble() < 0.5) {
+                if (m.beating() && rnd.nextDouble() < 0.5) {
                     m.heart = Heart.FIBRILLATION;
                     m.fibrillationSeconds = 0;
                     return Result.failed("forced_defib_fibrillation");
@@ -520,11 +525,14 @@ public final class Treatments {
             case ADRENALINE -> {
                 boolean healthy = m.heart == Heart.NORMAL && m.down == Down.NONE && m.pressure >= 90;
                 double dz = effectiveDose(m, extra);
-                m.adrenalineInjectionSeconds = s.adrenalineInjectionSeconds * (error ? 0.5 : 1.0) * Math.min(2.0, dz);
+                // Дозы копятся в крови (уровень), потолок — adrenalineMaxLevel. Повтор не запрещён: вред только от
+                // высокого уровня (Physiology.tickCirculation), а не от числа уколов.
+                double cap = s.adrenalineInjectionSeconds * s.adrenalineMaxLevel;
+                m.adrenalineInjectionSeconds = Math.min(cap, m.adrenalineInjectionSeconds
+                        + s.adrenalineInjectionSeconds * (error ? 0.5 : 1.0) * Math.min(2.0, dz));
                 m.pendingStamina += s.adrenalineStamina * Math.min(2.0, dz);
-                // Двойная доза на вес может сорвать ритм и у лежачего.
+                // Здоровому — шанс сорвать ритм.
                 double fib = healthy ? s.adrenalineHealthyFibrillationChance : 0;
-                if (dz >= 1.75 && m.heart == Heart.NORMAL) fib = Math.max(fib, s.adrenalineHealthyFibrillationChance * dz);
                 if (rnd.nextDouble() < fib) {
                     m.heart = Heart.FIBRILLATION;
                     m.fibrillationSeconds = 0;
@@ -597,18 +605,25 @@ public final class Treatments {
             }
             case DEFIBRILLATOR -> {
                 if (error) return Result.failed("shock_failed");
-                boolean can = m.heart == Heart.FIBRILLATION || Physiology.canRestartHeart(m, s);
-                double chance = Physiology.fineFibrillation(m, s) ? s.defibFineSuccessChance : s.defibSuccessChance;
-                if (can && rnd.nextDouble() < chance && Physiology.canRestartHeart(m, s)) {
+                // Нестабильная ЖТ с пульсом: кардиоверсия, ритм не срывается.
+                if (m.heart == Heart.VT) {
+                    if (rnd.nextDouble() < Physiology.cardioversionChance(m, s)) {
+                        Physiology.convertToSinus(m);
+                        return Result.ok("rhythm_restored");
+                    }
+                    return Result.ok("shock_no_effect");
+                }
+                // Фибрилляция: шанс по волне, вклады адреналина, лидокаина и СЛР, множитель причин.
+                if (rnd.nextDouble() < Physiology.shockChance(m, s)) {
                     Physiology.restartHeart(m, s);
                     return Result.ok("rhythm_restored");
                 }
-                // Не завелось: если есть причина — назвать её (замечание 11).
-                String blocker = m.heart == Heart.FIBRILLATION ? null : Physiology.restartBlocker(m, s);
+                // Не завелось: если есть заметная причина — назвать её (замечание 11).
+                String blocker = Physiology.restartBlocker(m, s);
                 return Result.ok(blocker != null ? "shock_blocked_" + blocker : "shock_no_effect");
             }
             case PULSE_OXIMETER -> {
-                boolean pulse = m.heart == Heart.NORMAL;
+                boolean pulse = m.beating();
                 return Result.okKeep("oximeter", pulse ? Math.round(m.heartRate) : 0, pulse ? Math.round(m.spo2) : 0);
             }
             case GLUCOMETER -> {
@@ -617,7 +632,7 @@ public final class Treatments {
             case TONOMETER -> {
                 // Провал мини-игры — не расслышали тоны, результата нет (замечание 10.10, Ф41).
                 if (error) return Result.reading("unclear");
-                if (m.heart != Heart.NORMAL || m.pressure < 20) return Result.okKeep("tonometer_none");
+                if (m.pulseless() || m.pressure < 20) return Result.okKeep("tonometer_none");
                 double sys = Math.round(m.pressure);
                 double dia = Math.round(m.pressure * 0.65);
                 return Result.okKeep("tonometer", sys, dia);

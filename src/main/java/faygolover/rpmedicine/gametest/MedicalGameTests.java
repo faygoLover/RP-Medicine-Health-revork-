@@ -274,6 +274,8 @@ public final class MedicalGameTests {
                     medic.getInventory().setItem(1, new ItemStack(ModItems.ADRENALINE.get()));
                     TreatmentService.startWithItem(medic, p, 1, BodyPart.CHEST);
                 }
+                // Вторая пара рук дышит мешком Амбу: без кислорода сердце заводится хуже (docs/17_resuscitation.md).
+                m.ambuSeconds = Math.max(m.ambuSeconds, 2);
                 TreatmentService.hold(medic, p, TreatmentAction.CPR, 0);
                 // Пробел в такт метронома (≈110 в минуту), как жмёт клиент.
                 if (h.getTick() % 11 == 0) TreatmentService.onRhythm(medic, false, 1f);

@@ -262,10 +262,10 @@ public final class Examination {
         int skin = 0;
         if (loss >= 0.15) skin = 1;
         if (loss >= 0.30) skin = 2;
-        if (m.spo2 < 85 || m.heart != Heart.NORMAL) skin = 3;
+        if (m.spo2 < 85 || m.pulseless()) skin = 3;
         if (!self) out.add(new Line("skin", new int[]{skin}));
         // Дыхание: есть/нет видно всем, частоту — на ощупь с уровня 3.
-        boolean breathing = !m.respiratoryArrest && m.heart == Heart.NORMAL && m.respRate > 0;
+        boolean breathing = !m.respiratoryArrest && m.beating() && m.respRate > 0;
         if (!self) {
             if (!breathing) out.add(new Line("breathing_none"));
             else if (lvl >= 3) out.add(new Line("breathing_rate", new int[]{rateWord(m.respRate, 10, 22)}));
@@ -273,7 +273,7 @@ public final class Examination {
         }
         // Пульс на ощупь — с уровня 3.
         if (!self && lvl >= 3) {
-            if (m.heart != Heart.NORMAL || m.pressure < 50) out.add(new Line("pulse_none"));
+            if (m.pulseless() || m.pressure < 50) out.add(new Line("pulse_none"));
             else out.add(new Line("pulse", new int[]{rateWord(m.heartRate, 55, 100), m.pressure < 85 ? 1 : 0}));
         }
         // Капельница видна всем; жар на ощупь — с уровня 4 (второй этап).

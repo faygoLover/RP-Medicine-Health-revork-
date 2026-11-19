@@ -408,6 +408,16 @@ public final class MedicalHud {
             case 2 -> {
                 return Math.sin(t * 2 * Math.PI * 0.3) * 0.4;
             }
+            case 6 -> {
+                // ПЭА: организованный ритм без пульса — комплексы есть, но слабые и редкие.
+                double phase = (t * 40 / 60.0) % 1.0;
+                return 0.45 * (bump(phase, 0.10, 0.03, 1.5) + bump(phase, 0.22, 0.012, 9) + bump(phase, 0.42, 0.05, 2.5));
+            }
+            case 7 -> {
+                // ЖТ: частые широкие комплексы одной формы.
+                double phase = (t * Math.max(120, hr) / 60.0) % 1.0;
+                return bump(phase, 0.30, 0.16, 9) + bump(phase, 0.70, 0.12, -5);
+            }
             default -> {
                 double phase = (t * Math.max(20, hr) / 60.0) % 1.0;
                 return bump(phase, 0.10, 0.03, 1.5)   // P

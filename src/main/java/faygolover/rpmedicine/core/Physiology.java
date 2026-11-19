@@ -84,7 +84,7 @@ public final class Physiology {
             m.intubated = false;
         }
         for (BodyPartState ps : m.parts) if (ps.localAnesthesiaSeconds > 0) ps.localAnesthesiaSeconds = dec(ps.localAnesthesiaSeconds, dt);
-        if (m.morphineOverdoseSeconds <= 0 && m.respiratoryArrest && m.heart == Heart.NORMAL && m.organ(Organ.LUNGS) < 100)
+        if (m.morphineOverdoseSeconds <= 0 && m.respiratoryArrest && m.beating() && m.organ(Organ.LUNGS) < 100)
             m.respiratoryArrest = false;
         // Лёгкие 100 % — дыхания нет (третий этап).
         if (m.organ(Organ.LUNGS) >= 100) m.respiratoryArrest = true;
@@ -247,7 +247,7 @@ public final class Physiology {
 
     /** Множитель кровотечения от давления: при низком давлении кровь уходит медленнее. */
     static double perfusionBleedFactor(MedicalState m, MedicalSettings s) {
-        if (m.heart != Heart.NORMAL) return m.cprSeconds > 0 ? 0.3 : 0.1;
+        if (m.pulseless()) return m.cprSeconds > 0 ? 0.3 : 0.1;
         return clamp(0.4 + 0.6 * m.pressure / s.normalPressure, 0.15, 1.2);
     }
 
@@ -513,54 +513,95 @@ public final class Physiology {
         double fPressure = f - s.dehydrationVolumeLoss * dehydration(in, s);
         boolean tensionArrest = m.pneumo == Pneumo.TENSION && m.tensionProgress >= 1.0;
 
-        // Переходы состояния сердца.
-        if (m.heart != Heart.ARREST && (f <= 1 - s.arrestBloodLossFraction || tensionArrest || m.organ(Organ.HEART) >= 100)) {
-            m.heart = Heart.ARREST;
+        // Переходы состояния сердца. Начальный ритм остановки задаёт причина (docs/17_resuscitation.md):
+        // нет сердца — асистолия; кровопотеря и пневмоторакс — ПЭА.
+        boolean heartGone = m.organ(Organ.HEART) >= 100;
+        boolean volumeArrest = f <= 1 - s.arrestBloodLossFraction || tensionArrest;
+        if (m.heart != Heart.ARREST && (heartGone || volumeArrest && m.heart != Heart.PEA)) {
+            m.heart = heartGone ? Heart.ARREST : Heart.PEA;
             m.fibrillationSeconds = 0;
             r.add(Event.HEART_ARREST);
         }
-        if (m.heart == Heart.NORMAL) {
+        if (m.beating()) {
             if (m.pressure < s.fibrillationPressure) m.lowPressureSeconds += dt;
             else m.lowPressureSeconds = 0;
             if (m.spo2 < 40) m.hypoxiaSeconds += dt;
             else m.hypoxiaSeconds = 0;
-            boolean septicArrhythmia = m.sepsis >= 60 && rnd.nextDouble() < s.sepsisFibrillationPerHour * dt / 3600.0;
-            // Повреждённое сердце (≥ 50) под нагрузкой срывается в фибрилляцию (третий этап).
-            boolean cardiac = m.organ(Organ.HEART) >= 50 && (m.heartRate > 130 || f < 0.7)
-                    && rnd.nextDouble() < s.heartFibrillationPerHour * dt / 3600.0;
-            if (m.lowPressureSeconds >= s.fibrillationDelaySeconds || m.hypoxiaSeconds >= 30 || septicArrhythmia || cardiac) {
-                m.heart = Heart.FIBRILLATION;
+            boolean fibrillates = m.lowPressureSeconds >= s.fibrillationDelaySeconds;
+            if (m.hypoxiaSeconds >= 30) {
+                // Тяжёлая гипоксия: сердце теряет пульс, но электрическая активность ещё есть.
+                m.heart = Heart.PEA;
                 m.fibrillationSeconds = 0;
                 m.lowPressureSeconds = 0;
                 m.hypoxiaSeconds = 0;
-                r.add(Event.HEART_FIBRILLATION);
+                r.add(Event.HEART_ARREST);
+            } else if (m.heart == Heart.NORMAL) {
+                boolean septicArrhythmia = m.sepsis >= 60 && rnd.nextDouble() < s.sepsisFibrillationPerHour * dt / 3600.0;
+                // Повреждённое сердце (≥ 50) под нагрузкой срывается в ЖТ (третий этап).
+                boolean cardiac = m.organ(Organ.HEART) >= 50 && (m.heartRate > 130 || f < 0.7)
+                        && rnd.nextDouble() < s.heartFibrillationPerHour * dt / 3600.0;
+                // Высокий уровень адреналина в крови (передозировка, а не число уколов) тоже срывает ритм.
+                double over = adrenalineLevel(m, s) - s.adrenalineToxicLevel;
+                boolean toxic = over > 0 && rnd.nextDouble() < over * s.adrenalineToxicVtPerSecond * dt;
+                if (fibrillates || septicArrhythmia) {
+                    m.heart = Heart.FIBRILLATION;
+                    m.fibrillationSeconds = 0;
+                    m.lowPressureSeconds = 0;
+                    r.add(Event.HEART_FIBRILLATION);
+                } else if (cardiac || toxic) {
+                    m.heart = Heart.VT;
+                    m.lowPressureSeconds = 0;
+                }
+            } else { // VT с пульсом
+                if (fibrillates) {
+                    m.heart = Heart.FIBRILLATION;
+                    m.fibrillationSeconds = 0;
+                    m.lowPressureSeconds = 0;
+                    r.add(Event.HEART_FIBRILLATION);
+                } else {
+                    double lido = clamp(m.effect(DrugEffect.ANTIARRHYTHMIC), 0, 2);
+                    double endChance = lido * s.lidocaineVtConversionPerSecond * dt;
+                    if (m.pressure >= s.vtStablePressure) endChance += s.vtSpontaneousEndPerHour * dt / 3600.0;
+                    if (rnd.nextDouble() < endChance) convertToSinus(m);
+                }
             }
         } else if (m.heart == Heart.FIBRILLATION) {
-            m.fibrillationSeconds += dt;
+            // Идущая СЛР поддерживает кровоток, и фибрилляция «стареет» медленнее.
+            m.fibrillationSeconds += dt * (m.cprSeconds > 0 ? clamp(s.fibrillationCprAging, 0, 1) : 1.0);
             if (m.fibrillationSeconds >= s.fibrillationToArrestSeconds) {
                 m.heart = Heart.ARREST;
                 r.add(Event.HEART_ARREST);
             }
+        } else if (m.heart == Heart.PEA) {
+            m.fibrillationSeconds += dt;
+            if (m.fibrillationSeconds >= s.peaToAsystoleSeconds) {
+                m.heart = Heart.ARREST;
+                m.fibrillationSeconds = 0;
+            }
         }
 
-        // Остановка: СЛР вместе с адреналином даёт шанс запуска (если причины устранены).
-        if (m.heart == Heart.ARREST && m.cprSeconds > 0 && m.adrenalineInjectionSeconds > 0 && canRestartHeart(m, s)) {
-            m.cprAccum += dt;
-            while (m.cprAccum >= 5.0) {
-                m.cprAccum -= 5.0;
-                if (rnd.nextDouble() < s.cprRestartChance) {
-                    restartHeart(m, s);
-                    r.add(Event.HEART_RESTARTED);
-                    break;
+        // Асистолия и ПЭА: СЛР с поддержкой (адреналин, качество) даёт шанс запуска; причины множат шанс.
+        if ((m.heart == Heart.ARREST || m.heart == Heart.PEA) && m.cprSeconds > 0) {
+            double chance = restartChance(m, s);
+            if (chance > 0) {
+                m.cprAccum += dt;
+                while (m.cprAccum >= 5.0) {
+                    m.cprAccum -= 5.0;
+                    if (rnd.nextDouble() < chance) {
+                        restartHeart(m, s);
+                        r.add(Event.HEART_RESTARTED);
+                        break;
+                    }
                 }
             }
         }
 
         double target;
-        if (m.heart == Heart.NORMAL) {
+        if (m.beating()) {
             target = pressureFromVolume(fPressure, s) - Organs.heartPressurePenalty(m, s);
             if (m.adrenalineSeconds > 0) target += 10;
-            if (m.adrenalineInjectionSeconds > 0) target += s.adrenalineInjectionPressure;
+            if (m.adrenalineInjectionSeconds > 0) target += s.adrenalineInjectionPressure * adrenalineEffect(m, s);
+            if (m.heart == Heart.VT) target -= s.vtPressureDrop;
             if (m.pain >= 60) target += 8;
             if (Body.obese(m)) target += s.obesePressure;
             target += NutritionConditions.pressureShift(m, s);
@@ -577,13 +618,13 @@ public final class Physiology {
         m.pressure += (target - m.pressure) * Math.min(1.0, dt / 4.0);
         if (Math.abs(m.pressure - target) < 0.05) m.pressure = target;
 
-        if (m.heart == Heart.NORMAL) {
+        if (m.beating()) {
             double hr = s.normalHeartRate;
             if (m.pressure < s.normalPressure) hr += Math.min(100, (s.normalPressure - m.pressure) * 1.2);
             hr += m.pain * 0.3;
             hr += m.stressHeartRate;
             if (m.adrenalineSeconds > 0) hr += 20;
-            if (m.adrenalineInjectionSeconds > 0) hr += 40;
+            if (m.adrenalineInjectionSeconds > 0) hr += 40 * adrenalineEffect(m, s);
             if (m.morphineSeconds > 0 && m.morphineDelay <= 0) hr -= 8;
             if (m.spo2 < 90) hr += (90 - m.spo2) * 0.8;
             if (m.bodyTemp > 37) hr += (m.bodyTemp - 37) * s.feverHeartRatePerDegree;
@@ -591,6 +632,7 @@ public final class Physiology {
             if (m.bodyTemp < 35) hr -= (35 - m.bodyTemp) * 10;
             hr += m.effect(DrugEffect.HEART_RATE);
             hr -= m.effect(DrugEffect.SEDATION) * 0.2;
+            if (m.heart == Heart.VT) hr = Math.max(hr, s.vtHeartRate);
             hr = clamp(hr, 35, 200);
             m.heartRate += (hr - m.heartRate) * Math.min(1.0, dt / 3.0);
             if (Math.abs(m.heartRate - hr) < 0.05) m.heartRate = hr;
@@ -604,30 +646,124 @@ public final class Physiology {
         return m.heart == Heart.FIBRILLATION && m.fibrillationSeconds >= s.fibrillationToArrestSeconds * s.fineFibrillationFraction;
     }
 
-    /** Можно ли запустить сердце: объём крови, напряжённый пневмоторакс, массивное кровотечение. */
-    /**
-     * Что мешает запустить сердце (ключ для подсказки медику) или null. Причины, как в {@link #canRestartHeart}.
-     */
-    public static String restartBlocker(MedicalState m, MedicalSettings s) {
-        if (neckCompressed(m)) return "neck_tourniquet";
-        if (m.bloodFraction(s) <= 1 - s.arrestBloodLossFraction + 0.05) return "low_blood";
-        if (m.pneumo == Pneumo.TENSION) return "tension_pneumo";
-        if (m.organ(Organ.HEART) >= 100) return "heart_destroyed";
-        for (BodyPartState ps : m.parts) {
-            if (ps.arterial && !isUnderTourniquet(m, ps.part)) return "arterial";
-        }
-        return null;
+    // ------------------------------------------------------------------ реанимация (docs/17_resuscitation.md)
+
+    /** Уровень адреналина в крови в стандартных дозах (1 — одна доза); копится с повторными уколами, спадает со временем. */
+    public static double adrenalineLevel(MedicalState m, MedicalSettings s) {
+        if (m.adrenalineInjectionSeconds <= 0 || s.adrenalineInjectionSeconds <= 0) return 0;
+        return m.adrenalineInjectionSeconds / s.adrenalineInjectionSeconds;
     }
 
-    public static boolean canRestartHeart(MedicalState m, MedicalSettings s) {
-        if (neckCompressed(m)) return false;
-        if (m.bloodFraction(s) <= 1 - s.arrestBloodLossFraction + 0.05) return false;
-        if (m.pneumo == Pneumo.TENSION) return false;
-        if (m.organ(Organ.HEART) >= 100) return false;
-        for (BodyPartState ps : m.parts) {
-            if (ps.arterial && !isUnderTourniquet(m, ps.part)) return false;
+    /** Действие адреналина на давление и пульс: 1 — стандартная доза, больше — с насыщением (как у лекарств). */
+    public static double adrenalineEffect(MedicalState m, MedicalSettings s) {
+        double l = adrenalineLevel(m, s);
+        return l <= 0 ? 0 : Math.max(1.0, DrugLevels.response(l));
+    }
+
+    /** Качество идущей СЛР 0–1 (по остатку компрессии: каждое нажатие даёт 0,35 + 0,9·q секунды). */
+    static double cprQuality(MedicalState m) {
+        return clamp(m.cprSeconds, 0, 1);
+    }
+
+    /** Накопитель множителей причин: произведение и самая сильная причина (для подсказки). */
+    private static final class Causes {
+        double product = 1.0;
+        double low = 1.0;
+        String key;
+
+        void add(String k, double factor) {
+            double f = clamp(factor, 0, 1);
+            product *= f;
+            if (f < low) {
+                low = f;
+                key = k;
+            }
         }
-        return true;
+    }
+
+    /** Все причины, мешающие запуску сердца: каждая множит шанс по тяжести; полный отказ — только в крайней степени. */
+    private static Causes causes(MedicalState m, MedicalSettings s) {
+        Causes c = new Causes();
+        if (neckCompressed(m)) c.add("neck_tourniquet", 0);
+        double blood = m.bloodFraction(s);
+        double floor = 1 - s.arrestBloodLossFraction + 0.05;
+        double full = Math.max(floor + 0.01, s.restartBloodFullFraction);
+        c.add("low_blood", blood <= floor ? 0 : blood >= full ? 1 : (blood - floor) / (full - floor));
+        if (m.pneumo == Pneumo.TENSION) c.add("tension_pneumo", s.restartTensionFactor);
+        if (m.organ(Organ.HEART) >= 100) c.add("heart_destroyed", 0);
+        for (BodyPartState ps : m.parts) {
+            if (ps.arterial && !isUnderTourniquet(m, ps.part)) {
+                c.add("arterial", s.restartArterialFactor);
+                break;
+            }
+        }
+        double mild = s.restartHypoxiaMildSpo2;
+        double severe = Math.min(mild - 1, s.restartHypoxiaSevereSpo2);
+        if (m.spo2 < mild) {
+            double t = clamp((m.spo2 - severe) / (mild - severe), 0, 1);
+            c.add("hypoxia", lerp(s.restartHypoxiaFloor, 1.0, t));
+        }
+        if (m.respiratoryArrest && m.opioidSeconds > 0) c.add("opioid", s.restartOpioidFactor);
+        if (m.bodyTemp < s.restartColdTemp) c.add("cold", s.restartColdFactor);
+        return c;
+    }
+
+    /**
+     * Что мешает запустить сердце сильнее всего (ключ для подсказки медику) или null, если все причины лёгкие.
+     */
+    public static String restartBlocker(MedicalState m, MedicalSettings s) {
+        Causes c = causes(m, s);
+        return c.key != null && c.low < s.restartHintFactor ? c.key : null;
+    }
+
+    /** Нет ли полного отказа (шея, разрушенное сердце, кровопотеря на пороге). */
+    public static boolean canRestartHeart(MedicalState m, MedicalSettings s) {
+        return causes(m, s).product > 0;
+    }
+
+    /** Поддержка запуска: адреналин (с насыщением) и качество СЛР, веса из конфига. */
+    static double restartSupport(MedicalState m, MedicalSettings s) {
+        double a = DrugLevels.response(Math.min(adrenalineLevel(m, s), s.adrenalineMaxLevel));
+        return s.restartAdrenalineWeight * a + s.restartCprWeight * cprQuality(m);
+    }
+
+    /** Шанс запуска за 5 секунд СЛР для асистолии и ПЭА; 0 для остальных ритмов. */
+    public static double restartChance(MedicalState m, MedicalSettings s) {
+        double base = m.heart == Heart.ARREST ? s.cprRestartChance : m.heart == Heart.PEA ? s.restartPeaChance : 0;
+        if (base <= 0) return 0;
+        return clamp(base * causes(m, s).product * restartSupport(m, s), 0, 1);
+    }
+
+    /**
+     * Шанс разряда при фибрилляции: база по волне плюс вклады адреналина, лидокаина и СЛР, умноженная на причины
+     * (гипоксия, кровопотеря и т. п.). 0 для остальных ритмов.
+     */
+    public static double shockChance(MedicalState m, MedicalSettings s) {
+        if (m.heart != Heart.FIBRILLATION) return 0;
+        double base = fineFibrillation(m, s) ? s.defibFineSuccessChance : s.defibSuccessChance;
+        double lido = clamp(m.effect(DrugEffect.ANTIARRHYTHMIC), 0, 1.5);
+        double adr = DrugLevels.response(Math.min(adrenalineLevel(m, s), s.adrenalineMaxLevel));
+        double chance = base + s.defibLidocaineBonus * lido + s.defibAdrenalineBonus * adr + s.defibCprBonus * cprQuality(m);
+        return clamp(chance, 0, s.defibMaxChance) * causes(m, s).product;
+    }
+
+    /** ЖТ с пульсом нестабильна: давление ниже порога, показана кардиоверсия. */
+    public static boolean vtUnstable(MedicalState m, MedicalSettings s) {
+        return m.heart == Heart.VT && m.pressure < s.vtStablePressure;
+    }
+
+    /** Шанс кардиоверсии нестабильной ЖТ: база и вклад лидокаина. */
+    public static double cardioversionChance(MedicalState m, MedicalSettings s) {
+        double lido = clamp(m.effect(DrugEffect.ANTIARRHYTHMIC), 0, 1.5);
+        return clamp(s.cardioversionChance + s.defibLidocaineBonus * lido, 0, s.defibMaxChance);
+    }
+
+    /** ЖТ снята: синус, давление не трогаем. */
+    public static void convertToSinus(MedicalState m) {
+        m.heart = Heart.NORMAL;
+        m.fibrillationSeconds = 0;
+        m.lowPressureSeconds = 0;
+        m.hypoxiaSeconds = 0;
     }
 
     public static void restartHeart(MedicalState m, MedicalSettings s) {
@@ -650,7 +786,7 @@ public final class Physiology {
         double v;
         // Интубированного на операционном столе дышит аппарат (третий этап).
         boolean machine = m.intubated && in.ventilator;
-        if (m.respiratoryArrest || m.heart != Heart.NORMAL) {
+        if (m.respiratoryArrest || m.pulseless()) {
             v = machine ? 1.0 : m.ambuSeconds > 0 ? (m.intubated ? 1.0 : 0.9) : 0;
         } else if (machine) {
             v = 1;
@@ -691,7 +827,7 @@ public final class Physiology {
     private static void tickBreathing(MedicalState m, StepInput in, MedicalSettings s) {
         double dt = in.dt;
         double v = ventilation(m, in);
-        boolean circulating = m.heart == Heart.NORMAL;
+        boolean circulating = m.beating();
         double ceiling = spo2Ceiling(m, s);
         // Кислород возвращает часть потерянного потолка (второй этап, п. 2.1).
         if (in.oxygen && ceiling < s.spo2Normal) ceiling += (s.spo2Normal - ceiling) * clamp(s.oxygenTherapyFactor, 0, 1);
@@ -734,7 +870,7 @@ public final class Physiology {
         else m.spo2 = Math.max(target, m.spo2 - fall * dt);
         m.spo2 = clamp(m.spo2, 0, 100);
 
-        if (m.respiratoryArrest || m.heart != Heart.NORMAL || in.suffocating) {
+        if (m.respiratoryArrest || m.pulseless() || in.suffocating) {
             m.respRate = m.ambuSeconds > 0 ? 12 : 0;
             return;
         }
@@ -761,7 +897,7 @@ public final class Physiology {
     /** Доставка кислорода к мозгу 0–1. */
     public static double oxygenDelivery(MedicalState m, MedicalSettings s) {
         double perfusion;
-        if (m.heart == Heart.NORMAL) perfusion = clamp((m.pressure - 30) / 50.0, 0, 1);
+        if (m.beating()) perfusion = clamp((m.pressure - 30) / 50.0, 0, 1);
         else perfusion = m.cprSeconds > 0 ? s.cprPerfusion : 0;
         double oxygen = clamp((m.spo2 - 50) / 35.0, 0, 1);
         if (neckCompressed(m)) perfusion *= clamp(s.neckTourniquetPerfusion, 0, 1);
@@ -770,7 +906,7 @@ public final class Physiology {
 
     /** Есть ли угроза жизни (нокдаун, а не обморок; таймер-мозг тает). */
     public static boolean lifeThreat(MedicalState m, MedicalSettings s) {
-        if (m.heart != Heart.NORMAL) return true;
+        if (m.pulseless()) return true;
         if (neckCompressed(m)) return true;
         if (m.respiratoryArrest && m.ambuSeconds <= 0) return true;
         if (m.bloodFraction(s) < 0.6) return true;
@@ -791,7 +927,7 @@ public final class Physiology {
         double c = 100;
         c = Math.min(c, stepLimit(m.pressure, 90, 80, 60, 40));
         c = Math.min(c, stepLimit(m.spo2, 90, 80, 60, 40));
-        if (m.heart != Heart.NORMAL) c = 0;
+        if (m.pulseless()) c = 0;
         if (neckCompressed(m) && m.neckTourniquetSeconds >= s.neckTourniquetFaintSeconds) c = 0;
         if (m.painShock) c = Math.min(c, 10);
         if (m.concussionKoSeconds > 0) c = Math.min(c, 10);
@@ -843,7 +979,7 @@ public final class Physiology {
 
         switch (m.down) {
             case KNOCKDOWN -> {
-                if (m.knockdownNoTimer && m.heart != Heart.NORMAL) m.knockdownNoTimer = false;
+                if (m.knockdownNoTimer && m.pulseless()) m.knockdownNoTimer = false;
                 if (threat && !m.knockdownNoTimer) m.brain -= knockdownBrainRate(m, s, in.traits) * dt;
             }
             case CLINICAL -> m.brain = Math.max(1, m.brain);
@@ -899,7 +1035,7 @@ public final class Physiology {
             case KNOCKDOWN -> {
                 if (threat && !m.knockdownNoTimer) {
                     m.wakeSeconds = -1;
-                } else if (!threat || m.heart == Heart.NORMAL && m.spo2 >= 60) {
+                } else if (!threat || m.beating() && m.spo2 >= 60) {
                     if (m.wakeSeconds < 0) m.wakeSeconds = lerp(s.wakeMinSeconds, s.wakeMaxSeconds, in.random.nextDouble());
                     m.wakeSeconds = Math.max(0, m.wakeSeconds - dt);
                     if (m.wakeSeconds <= 0 && raw >= s.downedConsciousness + 10) {
@@ -912,7 +1048,7 @@ public final class Physiology {
             }
             case CLINICAL -> {
                 m.consciousness = 0;
-                if (m.heart == Heart.NORMAL) {
+                if (m.beating()) {
                     // Реанимация удалась: обычный нокдаун без таймера, затем пробуждение.
                     m.down = Down.KNOCKDOWN;
                     m.brain = Math.max(m.brain, 10);

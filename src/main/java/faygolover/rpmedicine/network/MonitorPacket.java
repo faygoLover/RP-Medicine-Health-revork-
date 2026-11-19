@@ -18,21 +18,23 @@ import faygolover.rpmedicine.client.ClientHandlers;
  *
  * @param state  0 — пациент есть, 1 — койка пуста, 2 — не хватает уровня «Медицины»
  * @param rhythm 0 — синусовый, 1 — крупноволновая фибрилляция, 2 — асистолия, 3 — мелковолновая фибрилляция,
- *               4 — синусовая тахикардия, 5 — синусовая брадикардия
+ *               4 — синусовая тахикардия, 5 — синусовая брадикардия, 6 — ПЭА, 7 — ЖТ с пульсом
  */
 public record MonitorPacket(BlockPos pos, byte state, short hr, short sys, short dia, short spo2, short rr, byte rhythm) {
     /** Смертельный ритм — красная тревога на мониторе. */
     public static boolean lethal(byte rhythm) {
-        return rhythm >= 1 && rhythm <= 3;
+        return rhythm >= 1 && rhythm <= 3 || rhythm == 6 || rhythm == 7;
     }
 
     public static MonitorPacket of(BlockPos pos, MedicalState m) {
         MedicalSettings s = MedicalSettings.get();
-        boolean pulse = m.heart == MedicalState.Heart.NORMAL;
+        boolean pulse = m.beating();
         byte rhythm = (byte) switch (m.heart) {
             case NORMAL -> m.heartRate > s.tachycardiaRate ? 4 : m.heartRate < s.bradycardiaRate ? 5 : 0;
             case FIBRILLATION -> Physiology.fineFibrillation(m, s) ? 3 : 1;
             case ARREST -> 2;
+            case PEA -> 6;
+            case VT -> 7;
         };
         short hr = (short) (pulse ? Math.round(m.heartRate) : 0);
         // Давление при остановке — только от компрессий СЛР; оксиметр без пульса не меряет.
