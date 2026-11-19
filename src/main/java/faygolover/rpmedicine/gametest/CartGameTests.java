@@ -15,7 +15,13 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import faygolover.rpmedicine.menu.MedicalStorageMenu;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -181,6 +187,166 @@ public final class CartGameTests {
         h.getLevel().setBlockAndUpdate(lamp.above(), Blocks.AIR.defaultBlockState());
         h.assertTrue(h.getLevel().getBlockState(lamp).isAir(), "сняли потолок — упала");
         remove(h, p);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ грузовая тележка (19.11.2026)
+
+    private static void fill(MedCartEntity c, int slots) {
+        for (int i = 0; i < c.cargoInventory().getContainerSize(); i++)
+            c.cargoInventory().setItem(i, i < slots ? new ItemStack(Items.COBBLESTONE) : ItemStack.EMPTY);
+    }
+
+    /** Шалкеры в инвентарь не кладутся (ни рукой в окне, ни Shift-кликом), остальное — кладётся. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void cargoRefusesShulker(GameTestHelper h) {
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        ServerPlayer p = player(h, 3.5, 2.5);
+        var menu = new MedicalStorageMenu(1, p.getInventory(), c.cargoInventory(), 3, MedicalStorageMenu.CARGO);
+        h.assertTrue(!menu.getSlot(0).mayPlace(new ItemStack(Items.SHULKER_BOX)), "шалкер не ложится");
+        h.assertTrue(!menu.getSlot(0).mayPlace(new ItemStack(Items.RED_SHULKER_BOX)), "цветной шалкер не ложится");
+        h.assertTrue(menu.getSlot(0).mayPlace(new ItemStack(Items.CHEST)) && menu.getSlot(0).mayPlace(new ItemStack(Items.IRON_INGOT)),
+                "сундук и слитки ложатся");
+        h.assertTrue(!c.cargoInventory().canPlaceItem(0, new ItemStack(Items.SHULKER_BOX)), "и контейнер не принимает");
+        remove(h, p);
+        c.discard();
+        h.succeed();
+    }
+
+    /** Коробки: открыта, пока ряд из 9 не полон; полный ряд — закрыта; вручную Shift+ПКМ, автоматика сбрасывает. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void cargoBoxesOpenByRows(GameTestHelper h) {
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        h.assertTrue(c.cargoFilled() == 0 && c.cargoOpenMask() == 0, "пустая: коробок нет");
+        fill(c, 1);
+        h.assertTrue(c.cargoFilled() == 1 && c.cargoOpenMask() == 0b001, "1 слот: первая открыта");
+        fill(c, 8);
+        h.assertTrue(c.cargoOpenMask() == 0b001, "8 слотов: первая открыта");
+        fill(c, 9);
+        h.assertTrue(c.cargoOpenMask() == 0, "полный ряд из 9: закрыта");
+        fill(c, 10);
+        h.assertTrue(c.cargoOpenMask() == 0b010, "10 слотов: первая закрыта, вторая открыта");
+        fill(c, 27);
+        h.assertTrue(c.cargoOpenMask() == 0, "27 слотов: все закрыты");
+        ServerPlayer p = player(h, 3.5, 2.5);
+        p.setShiftKeyDown(true);
+        // Верхняя коробка: 0,5 + 14 px = 14,5 px над полом.
+        h.assertTrue(MedCartEntity.boxAtHeight(14.5 / 16.0) == 2 && MedCartEntity.boxAtHeight(0.01) == -1, "высота → коробка");
+        c.interactAt(p, new Vec3(0, 14.5 / 16.0, 0), MAIN);
+        h.assertTrue(c.cargoOpenMask() == 0b100, "Shift+ПКМ по верхней — открыл вручную");
+        c.interactAt(p, new Vec3(0, 14.5 / 16.0, 0), MAIN);
+        h.assertTrue(c.cargoOpenMask() == 0, "ещё раз — закрыл");
+        c.interactAt(p, new Vec3(0, 14.5 / 16.0, 0), MAIN);
+        fill(c, 20);
+        h.assertTrue(c.cargoOpenMask() == MedCartEntity.autoOpenMask(20), "когда автоматика переключила коробку, ручное сброшено");
+        p.setShiftKeyDown(false);
+        remove(h, p);
+        c.discard();
+        h.succeed();
+    }
+
+    /** Сохранение: содержимое переживает перезагрузку. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void cargoSaveLoad(GameTestHelper h) {
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        fill(c, 12);
+        c.cargoInventory().setItem(3, new ItemStack(Items.DIAMOND, 5));
+        CompoundTag tag = new CompoundTag();
+        c.saveWithoutId(tag);
+        MedCartEntity d = ModEntities.CARGO_CART.get().create(h.getLevel());
+        d.load(tag);
+        h.assertTrue(d.cargoFilled() == 12, "занято 12, а " + d.cargoFilled());
+        h.assertTrue(d.cargoInventory().getItem(3).is(Items.DIAMOND) && d.cargoInventory().getItem(3).getCount() == 5, "стопка на месте");
+        h.assertTrue(d.cargoOpenMask() == 0b010, "после загрузки вторая коробка открыта");
+        c.discard();
+        d.discard();
+        h.succeed();
+    }
+
+    /** Удар ломает: всё выпадает, тележка тоже; держащий ручки не ломает; пустую можно забрать Shift+ПКМ. */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void cargoBreakDropsAndPickup(GameTestHelper h) {
+        noDeath(false);
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        ServerPlayer p = player(h, 3.5, 2.5);
+        fill(c, 5);
+        p.setShiftKeyDown(true);
+        c.interact(p, MAIN);
+        p.setShiftKeyDown(false);
+        h.assertTrue(!c.isRemoved(), "с грузом не забрать");
+        c.interact(p, MAIN);
+        h.assertTrue(c.pusher() == p, "ПКМ пустой рукой сзади — взялся");
+        h.assertTrue(!c.hurt(p.damageSources().playerAttack(p), 1f) && !c.isRemoved(), "держащий ручки не ломает");
+        c.release();
+        h.assertTrue(c.hurt(p.damageSources().playerAttack(p), 1f) && c.isRemoved(), "удар ломает");
+        AABB around = new AABB(h.absolutePos(new BlockPos(0, 0, 0)).getCenter(), h.absolutePos(new BlockPos(8, 6, 8)).getCenter());
+        var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, around.inflate(2));
+        int stone = 0;
+        boolean cartItem = false;
+        for (ItemEntity e : drops) {
+            if (e.getItem().is(Items.COBBLESTONE)) stone += e.getItem().getCount();
+            if (e.getItem().is(ModItems.CARGO_CART.get())) cartItem = true;
+        }
+        h.assertTrue(stone == 5 && cartItem, "выпали 5 булыжников и тележка: " + stone + " " + cartItem);
+        drops.forEach(ItemEntity::discard);
+
+        MedCartEntity e = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        p.setShiftKeyDown(true);
+        e.interact(p, MAIN);
+        p.setShiftKeyDown(false);
+        h.assertTrue(e.isRemoved() && p.getInventory().contains(ModItems.CARGO_CART.get().getDefaultInstance()), "пустую забрал предметом");
+        remove(h, p);
+        h.succeed();
+    }
+
+    /** Упёрлись в блок выше 0,6: тележка стоит на месте, не дрожит и не отскакивает; не наезжает на везущего. */
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void cargoBlockedDoesNotShake(GameTestHelper h) {
+        noDeath(false);
+        h.setBlock(new BlockPos(3, 2, 6), Blocks.STONE);
+        h.setBlock(new BlockPos(3, 3, 6), Blocks.STONE);
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 3.5, 3.5);
+        ServerPlayer p = player(h, 3.5, 2.55);
+        fill(c, 10);
+        c.interact(p, MAIN);
+        h.assertTrue(c.pusher() == p, "взялся за ручки");
+        for (int i = 0; i < 4; i++) c.tick();
+        h.assertTrue(c.getZ() - p.getZ() >= 0.74, "тележка не наезжает на везущего: dz=" + (c.getZ() - p.getZ()));
+        double wallZ = h.absolutePos(new BlockPos(3, 2, 6)).getZ();
+        double last = Double.NaN, worst = 0;
+        for (int i = 0; i < 80; i++) {
+            // Везущий идёт вперёд и вперёд, пока не упрётся (его самого блок не держит — это тест).
+            p.moveTo(p.getX(), p.getY(), Math.min(p.getZ() + 0.12, wallZ - 0.6), 0, 0);
+            c.tick();
+            if (i > 40 && !Double.isNaN(last)) worst = Math.max(worst, Math.abs(c.getZ() - last));
+            last = c.getZ();
+        }
+        h.assertTrue(worst < 1e-3, "стоит на месте, а шаг до " + worst);
+        h.assertTrue(c.getZ() < wallZ - 0.4, "в блок не зашла: z=" + c.getZ());
+        c.release();
+        remove(h, p);
+        c.discard();
+        h.succeed();
+    }
+
+    /** Заезжает на плиту (0,5 ≤ 0,6) за ручки. */
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void cargoClimbsSlab(GameTestHelper h) {
+        noDeath(false);
+        h.setBlock(new BlockPos(1, 2, 6), Blocks.STONE_SLAB);
+        MedCartEntity c = cart(h, ModEntities.CARGO_CART.get(), 1.5, 3.5);
+        ServerPlayer p = player(h, 1.5, 2.55);
+        c.interact(p, MAIN);
+        double y0 = c.getY(), maxY = y0;
+        for (int i = 0; i < 80; i++) {
+            p.moveTo(p.getX(), p.getY(), p.getZ() + 0.1, 0, 0);
+            c.tick();
+            maxY = Math.max(maxY, c.getY());
+        }
+        h.assertTrue(maxY - y0 > 0.4, "вышла на плиту (0,5), поднялась на " + (maxY - y0));
+        c.release();
+        remove(h, p);
+        c.discard();
         h.succeed();
     }
 }

@@ -33,6 +33,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<MedCartEntity>> WHEELCHAIR = cart("wheelchair", 0.8f, 1.4f);
     public static final RegistryObject<EntityType<MedCartEntity>> STRETCHER = cart("stretcher", 1.2f, 0.9f);
 
+    /** Грузовая тележка (19.11.2026): модель dolly Doomsday Decoration, хитбокс 0,875 × 1,76 (AABB не вращается). */
+    public static final RegistryObject<EntityType<MedCartEntity>> CARGO_CART = cart("cargo_cart", 0.875f, 1.76f);
+
     private static RegistryObject<EntityType<MedCartEntity>> cart(String name, float w, float h) {
         return ENTITIES.register(name, () -> EntityType.Builder.<MedCartEntity>of(MedCartEntity::new, MobCategory.MISC)
                 .sized(w, h)

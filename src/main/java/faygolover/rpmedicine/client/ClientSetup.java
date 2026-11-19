@@ -87,6 +87,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.VOMIT.get(), VomitRenderer::new);
         e.registerEntityRenderer(ModEntities.WHEELCHAIR.get(), MedCartRenderer::new);
         e.registerEntityRenderer(ModEntities.STRETCHER.get(), MedCartRenderer::new);
+        e.registerEntityRenderer(ModEntities.CARGO_CART.get(), MedCartRenderer::new);
         e.registerBlockEntityRenderer(ModBlocks.IV_STAND_BE.get(), IvStandRenderer::new);
         e.registerBlockEntityRenderer(ModBlocks.HOSPITAL_STORAGE_BE.get(), HospitalGeoRenderer::new);
     }

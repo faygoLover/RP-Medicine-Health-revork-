@@ -1,0 +1,35 @@
+{
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "rpmedicine:block/cargo_box_closed",
+    "particle": "rpmedicine:block/cargo_box_closed"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        12.05,
+        1
+      ],
+      "to": [
+        15,
+        12.05,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.5,
+            3.5,
+            0,
+            0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

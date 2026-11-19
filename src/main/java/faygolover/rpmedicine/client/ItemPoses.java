@@ -17,6 +17,7 @@ public final class ItemPoses {
 
     private static HumanoidModel.ArmPose twoHands;
     private static HumanoidModel.ArmPose carry;
+    private static HumanoidModel.ArmPose push;
 
     /**
      * Создать позу при запуске клиента: позже нельзя — HumanoidModel уже построил таблицу поз,
@@ -43,6 +44,20 @@ public final class ItemPoses {
             model.leftArm.yRot = 0.12f;
             model.leftArm.zRot = 0f;
         });
+        // Ручка грузовой тележки (19.11.2026): обе руки вперёд и чуть вверх, на перекладину (перекладина выше плеч на ~0,3).
+        push = HumanoidModel.ArmPose.create("RPMEDICINE_PUSH", true, (model, entity, arm) -> {
+            model.rightArm.xRot = -2.0f;
+            model.rightArm.yRot = -0.1f;
+            model.rightArm.zRot = 0f;
+            model.leftArm.xRot = -2.0f;
+            model.leftArm.yRot = 0.1f;
+            model.leftArm.zRot = 0f;
+        });
+    }
+
+    /** Поза рук того, кто толкает грузовую тележку (null до запуска клиента). */
+    public static HumanoidModel.ArmPose push() {
+        return push;
     }
 
     /** Поза рук того, кто тащит тело (null до запуска клиента). */

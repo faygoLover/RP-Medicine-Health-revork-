@@ -366,4 +366,6 @@ SOFTWARE.
 |---|---|---|---|
 | `models/entity/wheelchair.json`, `textures/block/wheelchair.png` | Doomsday Decoration 1.1.3: `models/custom/wheelchair.json`, `textures/block/wheelchair.png` | Administrator (MCreator) | не указана |
 | `models/entity/stretcher.json`, `textures/block/stretcher.png` | Doomsday Decoration 1.1.3: `models/custom/stretcher.json`, `textures/block/stretcher.png` | Administrator (MCreator) | не указана |
+| `models/entity/cargo_cart*.json`, `textures/block/cargo_cart.png` | Doomsday Decoration 1.1.3: `models/custom/dolly.json`, `textures/block/dolly.png` | Administrator (MCreator) | не указана |
+| `models/entity/cargo_box_*.json`, `textures/block/cargo_box_open.png`, `cargo_box_closed.png` | Doomsday Decoration 1.1.3: `models/custom/carton2.json`, `carton.json`, `textures/block/carton2.png`, `carton.png` | Administrator (MCreator) | не указана |
 | `sounds/cart_roll.ogg` | Let's Do API 1.2.15: `sounds/cart_moving.ogg` | Cristelknight, BaumeisterJO | LGPL-3.0 |

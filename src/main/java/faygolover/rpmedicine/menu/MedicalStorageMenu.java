@@ -21,6 +21,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 public class MedicalStorageMenu extends AbstractContainerMenu {
     /** Что можно положить. */
     public static final byte MEDICAL = 0, BLOOD_SAMPLES = 1, STERILIZE = 2;
+    /** Грузовая тележка: что угодно, кроме шалкеров. */
+    public static final byte CARGO = 3;
     /** Стерилизатор: под ячейками строка состояния — окно выше на столько. */
     public static final int STERILIZER_EXTRA = 12;
 
@@ -85,6 +87,7 @@ public class MedicalStorageMenu extends AbstractContainerMenu {
 
     public static boolean allowed(ItemStack st, byte filter) {
         if (st.isEmpty()) return true;
+        if (filter == CARGO) return !(st.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock);
         if (filter == BLOOD_SAMPLES) return st.is(ModItems.BLOOD_SAMPLE.get());
         if (filter == STERILIZE) return HospitalStorageBlockEntity.sterilizable(st);
         return st.is(MedicalContainerMenu.MEDICAL_ITEMS);

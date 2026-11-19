@@ -100,6 +100,8 @@ public final class ModItems {
     public static final RegistryObject<Item> SURGICAL_LAMP = block("surgical_lamp", ModBlocks.SURGICAL_LAMP, false);
     public static final RegistryObject<Item> WHEELCHAIR = tool("wheelchair", () -> new MedCartItem(new Item.Properties().stacksTo(1), ModEntities.WHEELCHAIR));
     public static final RegistryObject<Item> STRETCHER = tool("stretcher", () -> new MedCartItem(new Item.Properties().stacksTo(1), ModEntities.STRETCHER));
+    /** Грузовая тележка: толкают за ручки, инвентарь на 27 слотов (19.11.2026). */
+    public static final RegistryObject<Item> CARGO_CART = tool("cargo_cart", () -> new MedCartItem(new Item.Properties().stacksTo(1), ModEntities.CARGO_CART));
 
     /** Стойка капельницы — свой блок. */
     public static final RegistryObject<Item> IV_STAND = tool("iv_stand", () -> new BlockItem(ModBlocks.IV_STAND.get(), new Item.Properties()));

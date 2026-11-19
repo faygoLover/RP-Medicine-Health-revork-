@@ -57,6 +57,52 @@ def carts():
                 write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": f"rpmedicine:entity/{name}"})
 
 
+def cargo_cart():
+    """Грузовая тележка (19.11.2026): dolly и коробки carton / carton2 из Doomsday Decoration.
+    Рама (элементы 2…15) и два колеса (0, 1) — отдельно, чтобы колёса крутились; коробка — стенки (элемент 0 carton2)
+    и четыре отгиба (1…4, угол 0: поворачивает рендер, MedCartRenderer.FLAPS), закрытая коробка — carton целиком,
+    крышка — плоскость с верхом carton (в carton2 верх — тёмная дыра). Предмету — модель целиком.
+    Без jar остаются файлы, уже лежащие в репозитории."""
+    j = jar("doomsday_decoration-")
+    if not j:
+        print("cart_art: нет jar Doomsday Decoration — модель грузовой тележки не обновлена")
+        return
+    ent = os.path.join(ASSETS, "models", "entity")
+    tex = {"0": "rpmedicine:block/cargo_cart", "particle": "rpmedicine:block/cargo_cart"}
+    with zipfile.ZipFile(j) as z:
+        def model(n):
+            m = json.loads(z.read(f"assets/doomsday_decoration/models/custom/{n}.json"))
+            m.pop("credit", None)
+            return m
+
+        dolly, open_box, closed_box = model("dolly"), model("carton2"), model("carton")
+        size = dolly.get("texture_size", [64, 64])
+        full = dict(dolly, textures=tex)
+        write(os.path.join(ent, "cargo_cart_item.json"), full)
+        write(os.path.join(ASSETS, "models", "item", "cargo_cart.json"), {"parent": "rpmedicine:entity/cargo_cart_item"})
+        els = dolly["elements"]
+        write(os.path.join(ent, "cargo_cart.json"), {"texture_size": size, "textures": tex, "elements": els[2:]})
+        write(os.path.join(ent, "cargo_cart_wheel_left.json"), {"texture_size": size, "textures": tex, "elements": [els[0]]})
+        write(os.path.join(ent, "cargo_cart_wheel_right.json"), {"texture_size": size, "textures": tex, "elements": [els[1]]})
+        otex = {"0": "rpmedicine:block/cargo_box_open", "particle": "rpmedicine:block/cargo_box_open"}
+        ctex = {"0": "rpmedicine:block/cargo_box_closed", "particle": "rpmedicine:block/cargo_box_closed"}
+        oe = open_box["elements"]
+        write(os.path.join(ent, "cargo_box_body.json"), {"texture_size": size, "textures": otex, "elements": [oe[0]]})
+        for i, e in enumerate(oe[1:]):
+            e = json.loads(json.dumps(e))
+            e["rotation"]["angle"] = 0
+            write(os.path.join(ent, f"cargo_box_flap_{i}.json"), {"texture_size": size, "textures": otex, "elements": [e]})
+        write(os.path.join(ent, "cargo_box_closed.json"),
+              {"texture_size": size, "textures": ctex, "elements": [closed_box["elements"][0]]})
+        top = closed_box["elements"][0]["faces"]["up"]
+        lid = {"from": [1, 12.05, 1], "to": [15, 12.05, 15], "faces": {"up": dict(top, texture="#0")}}
+        write(os.path.join(ent, "cargo_box_lid.json"), {"texture_size": size, "textures": ctex, "elements": [lid]})
+        os.makedirs(os.path.join(ASSETS, "textures", "block"), exist_ok=True)
+        for src, dst in (("dolly", "cargo_cart"), ("carton2", "cargo_box_open"), ("carton", "cargo_box_closed")):
+            with open(os.path.join(ASSETS, "textures", "block", f"{dst}.png"), "wb") as f:
+                f.write(z.read(f"assets/doomsday_decoration/textures/block/{src}.png"))
+
+
 def mirror_stretcher_legs(m):
     """Опоры каталки зеркально (30.10): у Doomsday обе пары стоек с колёсами и раскосами смотрят в одну сторону.
     Передняя пара (z < 16, ниже рамы) заменяется зеркалом задней относительно середины z = 16. Повторный запуск
@@ -198,6 +244,7 @@ def lamp():
 
 def main():
     carts()
+    cargo_cart()
     # Без jar — поправить уже лежащую модель.
     path = os.path.join(ASSETS, "models", "entity", "stretcher.json")
     with open(path, encoding="utf-8") as f:

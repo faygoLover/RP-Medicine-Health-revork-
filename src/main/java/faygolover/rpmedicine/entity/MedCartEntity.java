@@ -9,6 +9,10 @@ import faygolover.rpmedicine.server.Medical;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import faygolover.rpmedicine.menu.MedicalStorageMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -52,6 +56,9 @@ import net.minecraft.world.damagesource.DamageSource;
  *   <li>Медик, который тащит лежачего, ПКМ — усаживает (укладывает) его. Снять — как обычно, Shift+ПКМ по лежачему.</li>
  *   <li>Shift+ПКМ пустой рукой по пустому — забрать предметом.</li>
  * </ul>
+ * Третий вид — грузовая тележка ({@link #cargo()}, 19.11.2026, модель dolly Doomsday Decoration): её толкают так же, сесть
+ * нельзя; ПКМ — инвентарь на 27 слотов (всё, кроме шалкеров), Shift+ПКМ по коробке — открыть/закрыть её, Shift+ПКМ
+ * пустой рукой по раме — забрать пустую, удар — сломать (всё выпадает). Коробки на ней — по рядам из 9 слотов.
  * Сеть: кто везёт — данные сущности ({@link #PUSHER}); место кресла каждый клиент считает сам от положения
  * везущего, как и сервер, — без рывков и лишних пакетов. Сам сидящий ведёт кресло со своего клиента, как лодку.
  */
@@ -59,6 +66,12 @@ public class MedCartEntity extends Entity {
     private static final EntityDataAccessor<Integer> PUSHER = SynchedEntityData.defineId(MedCartEntity.class, EntityDataSerializers.INT);
     /** Каталку везут с головного торца (тянут за собой): её поворот — наоборот к везущему. */
     private static final EntityDataAccessor<Boolean> FROM_FRONT = SynchedEntityData.defineId(MedCartEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Грузовая тележка: сколько слотов занято (0…27) и какие коробки открыты (бит на коробку). */
+    private static final EntityDataAccessor<Integer> FILLED = SynchedEntityData.defineId(MedCartEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> OPEN = SynchedEntityData.defineId(MedCartEntity.class, EntityDataSerializers.INT);
+    public static final int CARGO_SLOTS = 27, CARGO_BOXES = 3, BOX_ROW = 9;
+    /** Клиент: игрок → тик, когда он последний раз держал ручки грузовой тележки (поза рук). */
+    public static final Map<Integer, Long> HANDLES = new HashMap<>();
     private static final UUID SLOW_ID = UUID.fromString("6c1f0a52-8e3d-4b7a-9d21-3a5e7c4b2f90");
     /** Сервер: кто что везёт. */
     private static final Map<UUID, MedCartEntity> PUSHING = new HashMap<>();
@@ -82,6 +95,13 @@ public class MedCartEntity extends Entity {
     private static final float STRETCHER_TURN = 7f, STRETCHER_TURN_LOADED = 5f;
 
     private int pushCooldown;
+    /** Грузовая тележка: содержимое; коробки, которые игрок переключил руками (бит — наоборот к автоматике). */
+    private final SimpleContainer cargo = new CargoInventory();
+    private int toggled;
+    /** Клиент (грузовая): наклон на колёса при езде, появление коробок (0…1) и угол створок (0 закрыта … 1 открыта). */
+    public float tilt, tiltO;
+    public final float[] boxP = new float[CARGO_BOXES], boxPO = new float[CARGO_BOXES];
+    public final float[] boxF = new float[CARGO_BOXES], boxFO = new float[CARGO_BOXES];
     /** Клиент: углы колёс (радианы) — большие левое и правое, малые передние; прошлый тик — для плавности. */
     public float wheelL, wheelR, caster, wheelLO, wheelRO, casterO;
     @Nullable
@@ -98,6 +118,60 @@ public class MedCartEntity extends Entity {
     public MedCartEntity(EntityType<? extends MedCartEntity> type, Level level) {
         super(type, level);
         setMaxUpStep(0.4f);
+        cargo.addListener(c -> cargoChanged());
+    }
+
+    /** Содержимое грузовой тележки; шалкеры не кладутся, дальше пользователя интересует только дистанция. */
+    private final class CargoInventory extends SimpleContainer {
+        CargoInventory() {
+            super(CARGO_SLOTS);
+        }
+
+        @Override
+        public boolean stillValid(Player p) {
+            return !isRemoved() && p.distanceToSqr(MedCartEntity.this) < 64;
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack st) {
+            return MedicalStorageMenu.allowed(st, MedicalStorageMenu.CARGO);
+        }
+    }
+
+    /** Грузовая тележка (а не кресло или каталка). */
+    public boolean cargo() {
+        return getType() == ModEntities.CARGO_CART.get();
+    }
+
+    /** Открытые коробки по умолчанию: коробка k открыта, пока её ряд из 9 слотов не заполнен целиком. */
+    public static int autoOpenMask(int filled) {
+        int m = 0;
+        for (int k = 0; k < CARGO_BOXES; k++) if (filled > BOX_ROW * k && filled < BOX_ROW * (k + 1)) m |= 1 << k;
+        return m;
+    }
+
+    /** Сервер: что-то положили или забрали — пересчитать занятость и коробки; ручное переключение сбрасывается, когда коробку закрывает или открывает автоматика. */
+    private void cargoChanged() {
+        if (level().isClientSide) return;
+        int filled = 0;
+        for (int i = 0; i < cargo.getContainerSize(); i++) if (!cargo.getItem(i).isEmpty()) filled++;
+        int was = autoOpenMask(entityData.get(FILLED)), now = autoOpenMask(filled);
+        toggled &= ~(was ^ now);
+        entityData.set(FILLED, filled);
+        entityData.set(OPEN, now ^ toggled);
+    }
+
+    /** Занято слотов (синхронизировано). */
+    public int cargoFilled() {
+        return entityData.get(FILLED);
+    }
+
+    public int cargoOpenMask() {
+        return entityData.get(OPEN);
+    }
+
+    public SimpleContainer cargoInventory() {
+        return cargo;
     }
 
     /** Каталка (лежат), иначе кресло (сидят). */
@@ -117,13 +191,15 @@ public class MedCartEntity extends Entity {
 
     /** Расстояние от везущего до середины: за ручки кресла — 1 блок, каталка длиной 2 — полтора. */
     private double reach() {
-        return lying() ? 1.5 : 1.0;
+        return lying() ? 1.5 : cargo() ? 0.95 : 1.0;
     }
 
     @Override
     protected void defineSynchedData() {
         entityData.define(PUSHER, -1);
         entityData.define(FROM_FRONT, false);
+        entityData.define(FILLED, 0);
+        entityData.define(OPEN, 0);
     }
 
     @Nullable
@@ -220,6 +296,10 @@ public class MedCartEntity extends Entity {
      * катятся по-разному (на месте — навстречу); малые передние — радиус 0,086, только по ходу.
      */
     private void spinWheels() {
+        if (cargo()) {
+            spinCargo();
+            return;
+        }
         wheelLO = wheelL;
         wheelRO = wheelR;
         casterO = caster;
@@ -237,6 +317,34 @@ public class MedCartEntity extends Entity {
         }
         wheelPos = now;
         wheelYaw = getYRot();
+    }
+
+    /**
+     * Клиент, грузовая: колёса по пройденному (радиус 0,125), наклон на колёса при езде (рендер качает тележку вокруг
+     * ручки, руки не уходят), появление коробок и ход створок.
+     */
+    private void spinCargo() {
+        wheelLO = wheelL;
+        tiltO = tilt;
+        Vec3 now = position();
+        double d = 0;
+        if (wheelPos != null) {
+            Vec3 fwd = Vec3.directionFromRotation(0, getYRot());
+            d = (now.x - wheelPos.x) * fwd.x + (now.z - wheelPos.z) * fwd.z;
+            if (Math.abs(d) < 2) wheelL -= (float) (d / 0.125);
+            else d = 0;
+        }
+        wheelPos = now;
+        tilt += (0.18f * Mth.clamp((float) Math.abs(d) * 20f, 0f, 1f) - tilt) * 0.2f;
+        int filled = entityData.get(FILLED), open = entityData.get(OPEN);
+        for (int k = 0; k < CARGO_BOXES; k++) {
+            boxPO[k] = boxP[k];
+            boxFO[k] = boxF[k];
+            boxP[k] += Mth.clamp((filled > BOX_ROW * k ? 1f : 0f) - boxP[k], -0.16f, 0.16f);
+            boxF[k] += Mth.clamp(((open >> k) & 1) - boxF[k], -0.2f, 0.2f);
+        }
+        Player p = pusher();
+        if (p != null) HANDLES.put(p.getId(), level().getGameTime());
     }
 
     private void tickLerp() {
@@ -369,6 +477,7 @@ public class MedCartEntity extends Entity {
         if (hand != InteractionHand.MAIN_HAND || hasPassenger(p) || p.isPassenger()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         ServerPlayer sp = (ServerPlayer) p;
+        if (cargo()) return interactCargo(sp);
         // Тащит лежачего — усадить (уложить).
         Entity dragged = CarryService.carried(sp);
         if (dragged != null) {
@@ -391,6 +500,44 @@ public class MedCartEntity extends Entity {
             return InteractionResult.CONSUME;
         }
         if (sp.startRiding(this)) say(sp, lying() ? "rpmedicine.cart.lie" : "rpmedicine.cart.sit", false);
+        return InteractionResult.CONSUME;
+    }
+
+    /** Грузовая: Shift — забрать пустую; пустой рукой сзади — взяться за ручки; иначе — открыть инвентарь. */
+    private InteractionResult interactCargo(ServerPlayer sp) {
+        boolean empty = sp.getMainHandItem().isEmpty();
+        if (sp.isShiftKeyDown()) {
+            if (empty) pickUp(sp);
+            return InteractionResult.CONSUME;
+        }
+        if (empty && pusher() == null && handlesSide(sp) != 0) {
+            grab(sp, false);
+            return InteractionResult.CONSUME;
+        }
+        NetworkHooks.openScreen(sp, new SimpleMenuProvider((id, inv, pl) -> new MedicalStorageMenu(id, inv, cargo, CARGO_SLOTS / 9,
+                MedicalStorageMenu.CARGO), Component.translatable("entity.rpmedicine.cargo_cart")), buf -> {
+            buf.writeVarInt(CARGO_SLOTS / 9);
+            buf.writeByte(MedicalStorageMenu.CARGO);
+        });
+        return InteractionResult.CONSUME;
+    }
+
+    /** Грузовая: на какую коробку попал луч (по высоте от пола в блоках), −1 — рама. Коробки по 7 пикселей, с полу 0,5. */
+    public static int boxAtHeight(double y) {
+        double px = y * 16;
+        if (px < 0.5 || px > 22) return -1;
+        return Mth.clamp((int) ((px - 0.5) / 7), 0, CARGO_BOXES - 1);
+    }
+
+    /** Shift+ПКМ по коробке — открыть или закрыть её руками (сбрасывается, когда её переключит автоматика). */
+    @Override
+    public InteractionResult interactAt(Player p, Vec3 vec, InteractionHand hand) {
+        if (!cargo() || hand != InteractionHand.MAIN_HAND || !p.isShiftKeyDown()) return InteractionResult.PASS;
+        int k = boxAtHeight(vec.y);
+        if (k < 0 || entityData.get(FILLED) <= BOX_ROW * k) return InteractionResult.PASS;
+        if (level().isClientSide) return InteractionResult.SUCCESS;
+        toggled ^= 1 << k;
+        entityData.set(OPEN, autoOpenMask(entityData.get(FILLED)) ^ toggled);
         return InteractionResult.CONSUME;
     }
 
@@ -446,7 +593,7 @@ public class MedCartEntity extends Entity {
         Vec3 was = secondAgo;
         secondAgo = position();
         if (!(p instanceof ServerPlayer sp) || was == null || was.distanceToSqr(position()) < 0.25) return;
-        double k = getPassengers().isEmpty() ? 0.25 : 1.0;
+        double k = cargo() ? 0.25 + 0.75 * entityData.get(FILLED) / CARGO_SLOTS : getPassengers().isEmpty() ? 0.25 : 1.0;
         StaminaCompat.consumeCart(sp, (float) (ServerConfig.CART_PUSH_STAMINA_PER_SECOND.get() * k));
     }
 
@@ -473,7 +620,11 @@ public class MedCartEntity extends Entity {
             say(sp, "rpmedicine.cart.busy", true);
             return;
         }
-        ItemStack st = new ItemStack(lying() ? ModItems.STRETCHER.get() : ModItems.WHEELCHAIR.get());
+        if (cargo() && !cargo.isEmpty()) {
+            say(sp, "rpmedicine.cart.unload_first", true);
+            return;
+        }
+        ItemStack st = new ItemStack(asItem());
         if (!sp.getInventory().add(st)) spawnAtLocation(st);
         discard();
     }
@@ -518,22 +669,55 @@ public class MedCartEntity extends Entity {
         return false;
     }
 
+    /** Грузовая ломается от удара игрока (не того, кто её держит) и от взрыва: всё содержимое выпадает. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return false;
+        if (!cargo() || level().isClientSide || isRemoved()) return false;
+        Player by = source.getEntity() instanceof Player pl ? pl : null;
+        if (by != null ? by.getId() == entityData.get(PUSHER) : !source.is(DamageTypeTags.IS_EXPLOSION)) return false;
+        breakCart(by != null && by.getAbilities().instabuild);
+        return true;
+    }
+
+    /** Сломать грузовую: содержимое и (не в творческом) сама тележка выпадают. */
+    public void breakCart(boolean creativeBreaker) {
+        for (int i = 0; i < cargo.getContainerSize(); i++) {
+            ItemStack st = cargo.removeItemNoUpdate(i);
+            if (!st.isEmpty()) spawnAtLocation(st);
+        }
+        if (!creativeBreaker) spawnAtLocation(new ItemStack(asItem()));
+        discard();
+    }
+
+    private net.minecraft.world.item.Item asItem() {
+        return lying() ? ModItems.STRETCHER.get() : cargo() ? ModItems.CARGO_CART.get() : ModItems.WHEELCHAIR.get();
     }
 
     @Override
     @Nullable
     public ItemStack getPickResult() {
-        return new ItemStack(lying() ? ModItems.STRETCHER.get() : ModItems.WHEELCHAIR.get());
+        return new ItemStack(asItem());
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {}
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        if (!cargo()) return;
+        // Слоты по номерам (SimpleContainer.fromTag слил бы стопки и сбил расклад).
+        var items = net.minecraft.core.NonNullList.withSize(CARGO_SLOTS, ItemStack.EMPTY);
+        net.minecraft.world.ContainerHelper.loadAllItems(tag.getCompound("Cargo"), items);
+        for (int i = 0; i < CARGO_SLOTS; i++) cargo.setItem(i, items.get(i));
+        toggled = tag.getInt("Toggled");
+        entityData.set(OPEN, autoOpenMask(entityData.get(FILLED)) ^ toggled);
+    }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {}
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        if (!cargo()) return;
+        var items = net.minecraft.core.NonNullList.withSize(CARGO_SLOTS, ItemStack.EMPTY);
+        for (int i = 0; i < CARGO_SLOTS; i++) items.set(i, cargo.getItem(i));
+        tag.put("Cargo", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), items));
+        tag.putInt("Toggled", toggled);
+    }
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {

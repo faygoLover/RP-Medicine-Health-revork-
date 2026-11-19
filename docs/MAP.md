@@ -73,7 +73,7 @@
 | `config` | серверный и клиентский конфиг | `ServerConfig`, `ClientConfig` |
 | `data` | правила из датапака | `DamageRules`, `ItemRules`, `MobRules` и др.; формат — `docs/datapack.md` |
 | `hospital` | функции чужих блоков, койка, монитор, капельница, стол | `HospitalBlocks`, `HospitalService` |
-| `entity` | тело вышедшего игрока, кресло и каталка | `BodyStubEntity`, `MedCartEntity` |
+| `entity` | тело вышедшего игрока, кресло, каталка и грузовая тележка | `BodyStubEntity`, `MedCartEntity` |
 | `item` | предметы мода (21 класс) | по имени предмета; действие предмета задаёт датапак, а не класс |
 | `medcard`, `stats` | медкарта и журнал ГМа (файлы в `world/rpmedicine/`) | `MedcardService`, `History` |
 | `menu` | контейнеры: обыск, лаборатория | `SearchMenu` |
@@ -159,6 +159,12 @@
 - **Ритмы сердца:** `Heart` пишется в NBT числом, новые значения только в конец; «сердце бьётся» проверять `MedicalState.beating()`, а не `heart == NORMAL` (ЖТ с пульсом тоже бьётся). Шансы запуска и разряда считает `Physiology.restartChance` и `shockChance` (docs/17).
 - **Числа физиологии** покрыты модульными тестами: правка ядра не должна требовать правки ожиданий в тестах.
 - **`ServerChatEvent` — не из главного потока:** речь лежачего обрабатывается с переносом в поток сервера.
+- **Грузовая тележка — тот же `MedCartEntity`** (`cargo()`), а не отдельный класс: общие `PUSHING`, ручки, выносливость, выход игрока.
+  Инвентарь 27 слотов — `MedicalStorageMenu` с фильтром `CARGO` (шалкеры нельзя). Коробки не хранятся: их число и открытость
+  считаются по занятым слотам (`FILLED`, `OPEN` — синхронные данные; `autoOpenMask`), ручное переключение — `toggled`. Рендер —
+  `MedCartRenderer.renderCargo` (наклон вокруг перекладины ручки, отгибы коробки); модели режет `scripts/cart_art.py cargo_cart()`.
+  Carry On не берёт её через тег `data/carryon/tags/entity_types/entity_blacklist.json`. Хитбокс 0,875 × 1,76 не вращается.
+  Не дрожит у стены, потому что при блокировке `move` даёт ноль, а `isPushable` выключен; `reach` 0,95 держит везущего вне хитбокса.
 - **Carry On** с точечным ПКМ поглощал клик на клиенте: волок берётся в `onEntityInteract` на сервере.
 - **Кэш ForgeGradle:** после пересборки соседа с той же версией удалить
   `~/.gradle/caches/forge_gradle/deobf_dependencies/blank/<мод>/<версия>*`.
@@ -167,7 +173,7 @@
 ## 10. Тесты
 
 - Модульные, ядро без игры: `gradlew.bat test` (`src/test`). Меняешь `core/` — сначала они.
-- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 57 (`MedicalGameTests`,
+- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 63 (`MedicalGameTests`,
   `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
 - Руками в игре — `docs/testing_checklist.md` (то, что без клиента не проверить). Живой тест — `docs/CLAUDE_old.md`.
 

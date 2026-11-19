@@ -3,6 +3,7 @@ package faygolover.rpmedicine.client.render;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.client.ClientState;
 import faygolover.rpmedicine.client.ItemPoses;
+import faygolover.rpmedicine.entity.MedCartEntity;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -50,6 +51,14 @@ public final class CarryPose {
     @SubscribeEvent
     public static void onRenderPre(RenderPlayerEvent.Pre e) {
         Player p = e.getEntity();
+        Long held = MedCartEntity.HANDLES.get(p.getId());
+        if (held != null && p.level().getGameTime() - held <= 3 && ItemPoses.push() != null) {
+            // Толкает грузовую тележку: руки на ручке.
+            PlayerModel<?> m = e.getRenderer().getModel();
+            m.rightArmPose = ItemPoses.push();
+            m.leftArmPose = ItemPoses.push();
+            return;
+        }
         Integer carriedId = ClientState.CARRYING.get(p.getId());
         if (carriedId == null || ItemPoses.carry() == null) return;
         Entity body = p.level().getEntity(carriedId);

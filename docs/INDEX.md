@@ -4,7 +4,7 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 256 файлов, 41137 строк Java.
+Всего: 256 файлов, 41596 строк Java.
 
 ## 1. Пакеты
 
@@ -12,16 +12,16 @@
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 435 |
 | `faygolover.rpmedicine.capability` | 3 | 625 |
-| `faygolover.rpmedicine.client` | 18 | 2715 |
+| `faygolover.rpmedicine.client` | 18 | 2731 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
-| `faygolover.rpmedicine.client.render` | 9 | 986 |
+| `faygolover.rpmedicine.client.render` | 9 | 1071 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
 | `faygolover.rpmedicine.command` | 1 | 676 |
 | `faygolover.rpmedicine.config` | 2 | 1115 |
 | `faygolover.rpmedicine.core` | 42 | 8866 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
-| `faygolover.rpmedicine.entity` | 3 | 949 |
-| `faygolover.rpmedicine.gametest` | 8 | 2385 |
+| `faygolover.rpmedicine.entity` | 3 | 1133 |
+| `faygolover.rpmedicine.gametest` | 8 | 2551 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1225 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
@@ -30,9 +30,9 @@
 | `faygolover.rpmedicine.integration.zc` | 1 | 41 |
 | `faygolover.rpmedicine.item` | 21 | 1476 |
 | `faygolover.rpmedicine.medcard` | 3 | 624 |
-| `faygolover.rpmedicine.menu` | 3 | 438 |
+| `faygolover.rpmedicine.menu` | 3 | 441 |
 | `faygolover.rpmedicine.network` | 33 | 1760 |
-| `faygolover.rpmedicine.registry` | 6 | 558 |
+| `faygolover.rpmedicine.registry` | 6 | 563 |
 | `faygolover.rpmedicine.server` | 42 | 6897 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
@@ -53,13 +53,13 @@
 - `ClientEvents`, 428 — Клиентские события: клавиши, ввод лежачего, наведение, эффекты, чат клинической смерти.
 - `ClientHandlers`, 175 — Обработка пакетов на клиенте.
 - `ClientInteraction`, 72 — Клиентская половина ограничений рук: те же множители, что на сервере, чтобы не было рассинхрона.
-- `ClientSetup`, 170 — Регистрация клиентского: клавиши, слои HUD, экраны меню, отрисовка заглушки.
+- `ClientSetup`, 171 — Регистрация клиентского: клавиши, слои HUD, экраны меню, отрисовка заглушки.
 - `ClientSounds`, 78 — Звуки состояния у самого игрока: стук сердца, тяжёлое дыхание, звон после контузии (п.
 - `ClientState`, 103 — Что клиент знает о медицине: только присланное сервером.
 - `Dizziness`, 177 — Кружение, как в MGS3: быстро крутишь персонажа — мышью в мире или модельку в инвентаре (тащить мышью, можно раскрутить броском) — кружится голова, потом тошнит.
 - `ExamText`, 76 — Перевод строк осмотра в текст.
 - `HoldPoses`, 79 — Как персонаж держит предметы двумя руками (assets/rpmedicine/hold.json; настраивается в галерее моделей, пишет scripts/item_models.py).
-- `ItemPoses`, 69 — Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать как положено).
+- `ItemPoses`, 84 — Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать как положено).
 - `ItemTooltips`, 119 — Подсказки медицинских предметов (решения, п.
 - `MedicalHud`, 493 — HUD (п.
 - `PostEffects`, 130 — Постэффект мода (shaders/post/medical.json): размытие и обесцвечивание с плавной сменой силы, а под опиатами — «плывущие» цвета.
@@ -77,11 +77,11 @@
 
 ### `faygolover.rpmedicine.client.render`
 - `BodyStubRenderer`, 65 — Тело офлайн-игрока: модель игрока со скином владельца и бронёй, лёжа на спине.
-- `CarryPose`, 80 — Волоком как в Carry On (замечание 24): тот, кто тащит, развёрнут телом к лежачему (головой вертеть можно) и тянет к нему обе руки.
+- `CarryPose`, 89 — Волоком как в Carry On (замечание 24): тот, кто тащит, развёрнут телом к лежачему (головой вертеть можно) и тянет к нему обе руки.
 - `DownedPose`, 352 — Живой лежачий (обморок, нокдаун, клиническая смерть, наркоз) на всех клиентах лежит на спине, как тело офлайн-игрока, а не «плывёт» лицом вниз.
 - `HospitalGeoRenderer`, 55 — Блоки Health & Disease (JEDIGD, MIT) своим 3D-рендером: шкаф и ящик открываются, когда в них смотрят, стерилизатор — когда им пользуются, стол-лаборатория крутит свою анимацию.
 - `IvStandRenderer`, 151 — Стойка капельницы: пакеты на крючках (модели Industrial Hellscape, перекрашены: физраствор, кровь, пустые после них) и шланг к руке пациента — провисает, как поводок (замечание 35).
-- `MedCartRenderer`, 80 — Кресло и каталка — модели блоков Doomsday Decoration (models/entity), нарисованные целиком в месте сущности.
+- `MedCartRenderer`, 156 — Кресло и каталка — модели блоков Doomsday Decoration (models/entity), нарисованные целиком в месте сущности.
 - `MissingLimbs`, 59 — Отсутствующая конечность не рисуется на модели игрока (ТЗ третьего этапа, п.
 - `StethoscopeLayer`, 91 — Стетоскоп в руке (замечание 06.10): оливы в ушах, трубки сходятся под подбородком и идут к головке в руке.
 - `VomitRenderer`, 53 — Лужа рвоты: плоская картинка на земле, к концу жизни бледнеет.
@@ -165,11 +165,11 @@
 
 ### `faygolover.rpmedicine.entity`
 - `BodyStubEntity`, 348 — Заглушка: тело игрока, который вышел из игры лежачим (п.
-- `MedCartEntity`, 543 — Инвалидное кресло и каталка (27.10.2026).
+- `MedCartEntity`, 727 — Инвалидное кресло и каталка (27.10.2026).
 - `VomitEntity`, 58 — Лужа рвоты на земле: лежит пару минут и исчезает.
 
 ### `faygolover.rpmedicine.gametest`
-- `CartGameTests`, 187 — Кресло, каталка, хирургическая лампа (27.10.2026).
+- `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `HospitalGameTests`, 843 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
 - `MedicalEdgeTests`, 188 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
@@ -249,7 +249,7 @@
 
 ### `faygolover.rpmedicine.menu`
 - `MedicalContainerMenu`, 147 — Меню подсумка или аптечки.
-- `MedicalStorageMenu`, 129 — Хранилище госпиталя (решения, п.
+- `MedicalStorageMenu`, 132 — Хранилище госпиталя (решения, п.
 - `SearchMenu`, 162 — Обыск лежачего (п.
 
 ### `faygolover.rpmedicine.network`
@@ -289,8 +289,8 @@
 
 ### `faygolover.rpmedicine.registry`
 - `ModBlocks`, 72 — Свои блоки.
-- `ModEntities`, 50 — Сущности: тело офлайн-игрока (заглушка, п.
-- `ModItems`, 319 — Предметы первого этапа (п.
+- `ModEntities`, 53 — Сущности: тело офлайн-игрока (заглушка, п.
+- `ModItems`, 321 — Предметы первого этапа (п.
 - `ModMenus`, 27 — Меню: подсумок и обыск.
 - `ModRegistries`, 20 — Регистрация всего, что мод добавляет в реестры: предметы, сущности, звуки, меню.
 - `ModSounds`, 70 — Звуки: из BodyControl (VKM), Tactical Medicine, Health & Disease, остальное — ванильные заглушки (sounds.json).
