@@ -233,6 +233,13 @@ public final class MedicalState {
     public double satiety = 1.0;
     /** Болезни, которые накинул ГМ или которые начались сами (docs/18_diseases.md): id → запись. Сохраняется. */
     public final LinkedHashMap<String, Diseases.Case> diseases = new LinkedHashMap<>();
+    /**
+     * Сдвиги от болезней: считаются каждый шаг в {@link Diseases#tick}, не сохраняются. Температура °C, SpO₂ (потолок вниз),
+     * давление мм рт. ст., пульс и дыхание в минуту, множитель заживления; нижняя граница последствий питания 0–1.
+     */
+    public transient double dsTemp, dsSpo2Drop, dsPressure, dsHr, dsRr;
+    public transient double dsHeal = 1;
+    public final transient double[] condFloor = new double[NutritionConditions.COUNT];
     /** Острая боль от манипуляций (вправление, пинцет) и сколько ещё секунд. */
     public double acutePain;
     public double acutePainSeconds;

@@ -1378,12 +1378,12 @@ DISEASES = {
  "overhydration": ("Перепой воды", "Water intoxication"), "stomach_injury": ("Травма желудка", "Stomach injury"),
  "anemia": ("Анемия", "Anemia"), "dehydration": ("Обезвоживание", "Dehydration"),
  "cold": ("Простуда", "Common cold"), "flu": ("Грипп", "Influenza"), "pneumonia": ("Пневмония", "Pneumonia"),
- "hepatitis": ("Гепатит", "Hepatitis"), "tetanus": ("Столбняк", "Tetanus"), "rabies": ("Бешенство", "Rabies"),
+ "tetanus": ("Столбняк", "Tetanus"),
  "wound_infection": ("Инфекция раны", "Wound infection"), "sepsis": ("Сепсис", "Sepsis"),
  "appendicitis": ("Аппендицит", "Appendicitis"), "peritonitis": ("Перитонит", "Peritonitis"),
  "cyanide": ("Отравление цианидом", "Cyanide poisoning"), "spoiled_blood": ("Испорченная кровь", "Spoiled blood"),
  "overdose": ("Передозировка", "Overdose"), "intoxication": ("Опьянение", "Intoxication"),
- "food_poisoning": ("Пищевое отравление", "Food poisoning"), "radiation": ("Лучевая болезнь", "Radiation sickness"),
+ "food_poisoning": ("Пищевое отравление", "Food poisoning"),
  "addiction_opioid": ("Зависимость от опиоидов", "Opioid addiction"), "addiction_benzo": ("Зависимость от бензодиазепинов", "Benzodiazepine addiction"),
  "addiction_alcohol": ("Алкогольная зависимость", "Alcohol addiction"), "addiction_nicotine": ("Никотиновая зависимость", "Nicotine addiction"),
  "addiction_caffeine": ("Зависимость от кофеина", "Caffeine addiction"), "addiction_stimulant": ("Зависимость от стимуляторов", "Stimulant addiction"),
@@ -1391,15 +1391,14 @@ DISEASES = {
  "transfusion_reaction": ("Реакция на переливание", "Transfusion reaction"), "fibrillation": ("Фибрилляция сердца", "Cardiac fibrillation"),
  "faint": ("Обморок", "Fainting"), "migraine": ("Мигрень", "Migraine"), "anaphylaxis": ("Анафилаксия", "Anaphylaxis"),
  "hypothermia": ("Переохлаждение", "Hypothermia"), "heatstroke": ("Тепловой удар", "Heatstroke"), "fever": ("Жар", "Fever"),
- "hypoxia": ("Гипоксия", "Hypoxia"), "glycemia": ("Нарушение сахара крови", "Blood sugar disorder"),
+ "hypoxia": ("Гипоксия", "Hypoxia"), "glycemia": ("Гипергликемия", "Hyperglycemia"), "hypoglycemia": ("Гипогликемия", "Hypoglycemia"),
  "concussion": ("Сотрясение", "Concussion"), "pain_shock": ("Болевой шок", "Pain shock"),
 }
 for k, (ru, en) in DISEASES.items():
     t("rpmedicine.exam.disease_" + k, "Болезнь: " + ru, "Disease: " + en)
 for k, ru, en in [
  ("rpmedicine.cmd.disease.unknown", "Нет такой болезни: %s", "Unknown disease: %s"),
- ("rpmedicine.cmd.disease.not_implemented", "Болезнь «%s» ещё не реализована (этап %s плана docs/18_diseases.md)", "Disease '%s' is not implemented yet (stage %s of docs/18_diseases.md)"),
- ("rpmedicine.cmd.disease.started", "%s: болезнь «%s» начнётся через %s с, тяжесть %s", "%s: disease '%s' starts in %s s, severity %s"),
+ ("rpmedicine.cmd.disease.started", "%s: болезнь «%s» поставлена: время %s с, тяжесть %s", "%s: disease '%s' set: time %s s, severity %s"),
  ("rpmedicine.cmd.disease.cleared", "%s: болезнь «%s» снята", "%s: disease '%s' cleared"),
  ("rpmedicine.cmd.disease.cleared_all", "%s: снято болезней: %s", "%s: diseases cleared: %s"),
  ("rpmedicine.cmd.disease.none", "%s: болезней нет", "%s: no diseases"),

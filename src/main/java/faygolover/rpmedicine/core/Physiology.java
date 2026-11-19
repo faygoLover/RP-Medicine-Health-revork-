@@ -22,12 +22,12 @@ public final class Physiology {
         RandomGenerator rnd = in.random;
 
         tickTimers(m, in, s);
-        Diseases.tick(m, dt);
+        Diseases.tick(m, in, s);
         tickLimbs(m, in, s, r);
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
         if (in.slow()) Healing.advance(m, in.bodyDt() * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
-                * NutritionConditions.healFactor(m, s), rnd, s);
+                * NutritionConditions.healFactor(m, s) * m.dsHeal, rnd, s);
         m.satiety = in.satiety;
         Scars.tick(m, in, in.traits.scarred, s);
         Infections.tick(m, in, s, r);
@@ -605,7 +605,7 @@ public final class Physiology {
             if (m.heart == Heart.VT) target -= s.vtPressureDrop;
             if (m.pain >= 60) target += 8;
             if (Body.obese(m)) target += s.obesePressure;
-            target += NutritionConditions.pressureShift(m, s);
+            target += NutritionConditions.pressureShift(m, s) + m.dsPressure;
             if (m.morphineSeconds > 0 && m.morphineDelay <= 0) target -= 5;
             if (m.pneumo == Pneumo.TENSION) target -= s.tensionPressureDrop * m.tensionProgress;
             target += m.effect(DrugEffect.PRESSURE);
@@ -623,7 +623,7 @@ public final class Physiology {
             double hr = s.normalHeartRate;
             if (m.pressure < s.normalPressure) hr += Math.min(100, (s.normalPressure - m.pressure) * 1.2);
             hr += m.pain * 0.3;
-            hr += m.stressHeartRate;
+            hr += m.stressHeartRate + m.dsHr;
             if (m.adrenalineSeconds > 0) hr += 20;
             if (m.adrenalineInjectionSeconds > 0) hr += 40 * adrenalineEffect(m, s);
             if (m.morphineSeconds > 0 && m.morphineDelay <= 0) hr -= 8;
@@ -822,6 +822,7 @@ public final class Physiology {
         if (cap < 0.6) c -= (0.6 - cap) * 80;
         if (m.sepsis >= 60) c -= s.sepsisSpo2Penalty;
         c -= Organs.lungsSpo2Penalty(m, s);
+        c -= m.dsSpo2Drop;
         return clamp(c, 0, 100);
     }
 
@@ -875,7 +876,7 @@ public final class Physiology {
             m.respRate = m.ambuSeconds > 0 ? 12 : 0;
             return;
         }
-        double rr = s.normalRespRate + m.pain * 0.08 + (m.asthmaAttackSeconds > 0 ? s.asthmaAttackRespRate : 0);
+        double rr = s.normalRespRate + m.dsRr + m.pain * 0.08 + (m.asthmaAttackSeconds > 0 ? s.asthmaAttackRespRate : 0);
         BodyPartState chest = m.part(BodyPart.CHEST);
         rr += (chest.maxIntegrity() - chest.integrity()) * 0.05;
         if (m.pneumo == Pneumo.OPEN) rr += chest.occlusive ? 3 : 6;

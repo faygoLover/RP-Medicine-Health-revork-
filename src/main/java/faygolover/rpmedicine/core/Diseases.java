@@ -1,17 +1,17 @@
 package faygolover.rpmedicine.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
 
 /**
  * Реестр болезней и общий вход для команды ГМа ({@code /rpmedicine disease}), docs/18_diseases.md.
  * <p>
- * Болезнь устроена по группе: у каждой группы свой движок (этапы 2–7 плана), здесь только общее: id, группа,
- * запись «что идёт у человека» ({@link Case}) и отсчёт времени до начала. Тяжесть 0–100, 0 — здоров.
- * Ядро без Minecraft.
+ * Болезнь устроена по группе: движок по {@link Mode} (см. {@link DiseaseEngine}). Здесь — id, группа, запись «что идёт
+ * у человека» ({@link Case}), постановка, снятие и шаг. Тяжесть 0–100, 0 — здоров. Ядро без Minecraft.
  */
 public final class Diseases {
     private Diseases() {}
@@ -31,27 +31,35 @@ public final class Diseases {
         }
     }
 
-    /** Болезнь в реестре. {@code stage} — этап плана, на котором появится движок; 0 — движок уже есть. */
-    public record Disease(String id, Group group, int stage) {
-        public boolean implemented() {
-            return stage == 0;
-        }
-    }
+    /**
+     * Как идёт болезнь. ALIAS — команда один раз ставит уже существующее состояние тела (сепсис, зависимость, судороги…),
+     * дальше им управляют прежние механизмы; RAMP — «время» команды это рост до заданной тяжести, затем курс по группе;
+     * COURSE — «время» это скрытая инкубация, затем фазы роста, пика и спада по таблице; EPISODE — «время» это задержка,
+     * затем приступ заданной силы.
+     */
+    public enum Mode { ALIAS, RAMP, COURSE, EPISODE }
 
-    /** Что идёт у человека: болезнь, сколько ещё до начала, тяжесть. Сохраняется в {@code MedicalNbt}. */
+    public record Disease(String id, Group group, Mode mode) {}
+
+    /** Что идёт у человека. Сохраняется в {@code MedicalNbt}. */
     public static final class Case {
         public final String id;
         /** Секунд (сети) до начала; 0 — началась. Пока идёт отсчёт, болезни не видно. */
         public double delaySeconds;
-        /** Тяжесть 0–100; на 0 запись удаляется. */
+        /** Тяжесть 0–100 сейчас; для ALIAS — значение, которое будет поставлено при начале. */
         public double level;
-        /** Сколько секунд (сети) идёт с начала — для фаз движков. */
+        /** До какой тяжести растёт (RAMP) или пик (COURSE, EPISODE). */
+        public double target;
+        /** Сколько секунд (сети) ещё растёт до {@link #target}. */
+        public double rampSeconds;
+        /** RP-секунд с начала (COURSE) или с выхода на цель (RAMP): для фаз движка. */
         public double elapsedSeconds;
 
         public Case(String id, double delaySeconds, double level) {
             this.id = id;
             this.delaySeconds = delaySeconds;
             this.level = level;
+            this.target = level;
         }
 
         public boolean started() {
@@ -60,40 +68,38 @@ public final class Diseases {
 
         public Case copy() {
             Case c = new Case(id, delaySeconds, level);
+            c.target = target;
+            c.rampSeconds = rampSeconds;
             c.elapsedSeconds = elapsedSeconds;
             return c;
         }
     }
 
     /** Итог {@link #start}. */
-    public enum Result { OK, UNKNOWN, NOT_IMPLEMENTED }
+    public enum Result { OK, UNKNOWN }
 
     private static final List<Disease> ALL;
     private static final Map<String, Disease> BY_ID = new LinkedHashMap<>();
 
+    private static void add(List<Disease> l, Group g, Mode mode, String... ids) {
+        for (String id : ids) l.add(new Disease(id, g, mode));
+    }
+
     static {
         List<Disease> l = new ArrayList<>();
-        // A. Алиментарные (этап 3)
-        for (String id : new String[]{"scurvy", "protein_deficiency", "high_pressure", "kidney_stones", "overhydration",
-                "stomach_injury", "anemia", "dehydration"}) l.add(new Disease(id, Group.A, 3));
-        // B. Инфекции с курсом (этап 5)
-        for (String id : new String[]{"cold", "flu", "pneumonia", "hepatitis", "tetanus", "rabies"}) l.add(new Disease(id, Group.B, 5));
-        // C. Очаговые (этап 6; инфекция раны и сепсис уже есть в коде, команда-псевдоним — этап 2)
-        for (String id : new String[]{"wound_infection", "sepsis"}) l.add(new Disease(id, Group.C, 2));
-        for (String id : new String[]{"appendicitis", "peritonitis"}) l.add(new Disease(id, Group.C, 6));
-        // D. Токсины (этап 7; уже существующие — псевдонимы этапа 2)
-        for (String id : new String[]{"cyanide", "spoiled_blood", "overdose", "intoxication"}) l.add(new Disease(id, Group.D, 2));
-        for (String id : new String[]{"food_poisoning", "radiation"}) l.add(new Disease(id, Group.D, 7));
-        // E. Зависимости (этап 2)
-        for (String id : new String[]{"addiction_opioid", "addiction_benzo", "addiction_alcohol", "addiction_nicotine",
-                "addiction_caffeine", "addiction_stimulant"}) l.add(new Disease(id, Group.E, 2));
-        // F. Приступы (этап 4; существующие — псевдонимы этапа 2)
-        for (String id : new String[]{"seizure", "asthma_attack", "kidney_colic", "transfusion_reaction", "fibrillation", "faint"})
-            l.add(new Disease(id, Group.F, 2));
-        for (String id : new String[]{"migraine", "anaphylaxis"}) l.add(new Disease(id, Group.F, 4));
-        // G. Вычисляемые (этап 2)
-        for (String id : new String[]{"hypothermia", "heatstroke", "fever", "hypoxia", "glycemia", "concussion", "pain_shock"})
-            l.add(new Disease(id, Group.G, 2));
+        add(l, Group.A, Mode.RAMP, "scurvy", "protein_deficiency", "high_pressure", "kidney_stones", "overhydration",
+                "stomach_injury", "anemia", "dehydration");
+        add(l, Group.B, Mode.COURSE, "cold", "flu", "pneumonia", "tetanus");
+        add(l, Group.C, Mode.ALIAS, "wound_infection", "sepsis");
+        add(l, Group.C, Mode.COURSE, "appendicitis", "peritonitis");
+        add(l, Group.D, Mode.ALIAS, "cyanide", "spoiled_blood", "overdose", "intoxication");
+        add(l, Group.D, Mode.RAMP, "food_poisoning");
+        add(l, Group.E, Mode.ALIAS, "addiction_opioid", "addiction_benzo", "addiction_alcohol", "addiction_nicotine",
+                "addiction_caffeine", "addiction_stimulant");
+        add(l, Group.F, Mode.ALIAS, "seizure", "asthma_attack", "kidney_colic", "transfusion_reaction", "fibrillation", "faint");
+        add(l, Group.F, Mode.EPISODE, "migraine", "anaphylaxis");
+        add(l, Group.G, Mode.RAMP, "hypothermia", "heatstroke", "fever", "hypoxia", "glycemia", "hypoglycemia");
+        add(l, Group.G, Mode.ALIAS, "concussion", "pain_shock");
         ALL = Collections.unmodifiableList(l);
         for (Disease d : l) BY_ID.put(d.id(), d);
     }
@@ -106,38 +112,86 @@ public final class Diseases {
         return id == null ? null : BY_ID.get(id);
     }
 
-    /** Поставить болезнь: запись с временем до начала и тяжестью. Повторная команда обновляет запись. */
-    public static Result start(MedicalState m, String id, double delaySeconds, double level) {
+    /**
+     * Поставить болезнь. {@code time} — секунды (сети): задержка или рост по режиму болезни; {@code level} — тяжесть
+     * 0–100 (у инфекций с курсом не используется: пик по таблице). Повторная команда заменяет запись.
+     */
+    public static Result start(MedicalState m, String id, double time, double level, MedicalSettings s) {
         Disease d = find(id);
         if (d == null) return Result.UNKNOWN;
-        if (!d.implemented()) return Result.NOT_IMPLEMENTED;
         double lv = Math.max(0, Math.min(100, level));
-        if (lv <= 0) {
-            m.diseases.remove(id);
-            return Result.OK;
+        double t = Math.max(0, time);
+        switch (d.mode()) {
+            case ALIAS -> {
+                if (t <= 0) DiseaseEngine.apply(m, id, lv, s);
+                else m.diseases.put(id, new Case(id, t, lv));
+            }
+            case RAMP -> {
+                if (lv <= 0) {
+                    DiseaseEngine.ended(m, id);
+                    m.diseases.remove(id);
+                    break;
+                }
+                Case c = new Case(id, 0, t <= 0 ? lv : 0);
+                c.target = lv;
+                c.rampSeconds = t;
+                m.diseases.put(id, c);
+            }
+            case COURSE -> {
+                Case c = new Case(id, t, 0);
+                c.target = DiseaseEngine.spec(id).peak();
+                m.diseases.put(id, c);
+            }
+            case EPISODE -> {
+                if (lv <= 0) {
+                    m.diseases.remove(id);
+                    break;
+                }
+                m.diseases.put(id, new Case(id, t, lv));
+            }
         }
-        m.diseases.put(id, new Case(id, Math.max(0, delaySeconds), lv));
         return Result.OK;
     }
 
     /** Снять болезнь досрочно; true — была. */
     public static boolean clear(MedicalState m, String id) {
-        return m.diseases.remove(id) != null;
+        boolean had = m.diseases.remove(id) != null;
+        if (had) DiseaseEngine.ended(m, id);
+        return had;
     }
 
     public static int clearAll(MedicalState m) {
         int n = m.diseases.size();
-        m.diseases.clear();
+        for (String id : new ArrayList<>(m.diseases.keySet())) clear(m, id);
         return n;
     }
 
-    /** Отсчёт времени до начала и учёт длительности; запись с нулевой тяжестью убирается. Каждый шаг, секунды сети. */
-    public static void tick(MedicalState m, double dt) {
+    /** Естественные триггеры: холод, аппендицит, заражённая рана, мигрень. Вызывается и у «спящего» здорового. */
+    public static void natural(MedicalState m, StepInput in, MedicalSettings s) {
+        if (s.diseaseNaturalEnabled && in.slow()) DiseaseEngine.natural(m, in, s);
+    }
+
+    /** Шаг: сначала сбрасываются сдвиги, потом каждая запись двигает свою болезнь и добавляет свои сдвиги. */
+    public static void tick(MedicalState m, StepInput in, MedicalSettings s) {
+        m.dsTemp = m.dsSpo2Drop = m.dsPressure = m.dsHr = m.dsRr = 0;
+        m.dsHeal = 1;
+        Arrays.fill(m.condFloor, 0);
         if (m.diseases.isEmpty()) return;
-        m.diseases.values().removeIf(c -> {
-            if (c.delaySeconds > 0) c.delaySeconds = Math.max(0, c.delaySeconds - dt);
-            else c.elapsedSeconds += dt;
-            return c.level <= 0;
-        });
+        for (Case c : new ArrayList<>(m.diseases.values())) {
+            if (c.delaySeconds > 0) {
+                c.delaySeconds = Math.max(0, c.delaySeconds - in.dt);
+                if (c.delaySeconds > 0) continue;
+            }
+            Disease d = find(c.id);
+            if (d != null && d.mode() == Mode.ALIAS) {
+                DiseaseEngine.apply(m, c.id, c.level, s);
+                m.diseases.remove(c.id);
+                continue;
+            }
+            if (!DiseaseEngine.step(m, c, in, s)) {
+                m.diseases.remove(c.id);
+                DiseaseEngine.ended(m, c.id);
+            }
+        }
     }
 }

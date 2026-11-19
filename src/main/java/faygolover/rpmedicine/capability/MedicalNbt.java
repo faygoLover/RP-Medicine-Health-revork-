@@ -192,7 +192,7 @@ public final class MedicalNbt {
         readParts(m, t, s);
     }
 
-    /** Болезни: список записей {@code id, delay, level, el}; пустой список не пишется. */
+    /** Болезни: список записей {@code id, delay, level, target, ramp, el}; пустой список не пишется. */
     private static void writeDiseases(MedicalState m, CompoundTag t) {
         if (m.diseases.isEmpty()) return;
         ListTag l = new ListTag();
@@ -201,6 +201,8 @@ public final class MedicalNbt {
             ct.putString("id", c.id);
             putIf(ct, "delay", c.delaySeconds);
             ct.putFloat("level", (float) c.level);
+            ct.putFloat("target", (float) c.target);
+            putIf(ct, "ramp", c.rampSeconds);
             putIf(ct, "el", c.elapsedSeconds);
             l.add(ct);
         }
@@ -215,6 +217,8 @@ public final class MedicalNbt {
             // Неизвестный id (болезнь убрали из реестра) молча пропускаем.
             if (id.isEmpty() || faygolover.rpmedicine.core.Diseases.find(id) == null) continue;
             var c = new faygolover.rpmedicine.core.Diseases.Case(id, ct.getFloat("delay"), ct.getFloat("level"));
+            c.target = ct.contains("target") ? ct.getFloat("target") : c.level;
+            c.rampSeconds = ct.getFloat("ramp");
             c.elapsedSeconds = ct.getFloat("el");
             m.diseases.put(id, c);
         }

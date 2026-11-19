@@ -841,6 +841,20 @@ public final class ServerConfig {
         bind("asthmaWheezePerMinute", "Приступ астмы: хрип слышно рядом примерно столько раз в минуту.");
         B.pop();
 
+        B.comment("Болезни (docs/18_diseases.md): естественные триггеры и длительность курса.").push("diseases");
+        bind("diseaseNaturalEnabled", "Естественные триггеры болезней (холод, раны, живот, голова). Команды ГМа работают всегда.");
+        bind("diseaseNaturalScale", "Множитель шансов естественных триггеров болезней.");
+        bind("diseaseCourseScale", "Множитель длительности курса инфекций и очаговых болезней.");
+        bind("diseaseAlimentaryHours", "Алиментарные болезни от ГМа: за сколько RP-часов проходят без лечения.");
+        bind("diseaseLethalBrainPerHour", "Смертельные болезни на пике без лечения: потеря мозга, % в RP-час.");
+        bind("diseaseComplicationChance", "Шанс осложнения (простуда или грипп переходят в пневмонию) на курс.");
+        bind("naturalColdPerHour", "Простуда на сильном холоде: шанс в RP-час.");
+        bind("naturalAppendicitisPerHour", "Аппендицит: шанс в RP-час.");
+        bind("naturalTetanusPerHour", "Столбняк при заражённой грязной ране: шанс в RP-час.");
+        bind("naturalMigrainePerHour", "Мигрень при стрессе или высоком давлении: шанс в RP-час.");
+        bind("appendicitisRuptureHours", "Через сколько RP-часов на пике аппендицит рвётся в перитонит.");
+        B.pop();
+
         B.comment("Последствия питания (RP Culinary, 0.7.0).").push("nutrition_conditions");
         bind("stomachInjuryOrganDamage", "Травма желудка: повреждение ЖКТ (кишечника), %.");
         bind("stomachInjuryPain", "Травма желудка: острая боль.");

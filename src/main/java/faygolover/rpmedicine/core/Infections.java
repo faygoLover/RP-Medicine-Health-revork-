@@ -160,8 +160,9 @@ public final class Infections {
     }
 
     private static void tickTemperature(MedicalState m, StepInput in, MedicalSettings s, double maxInfection) {
-        double fever = fever(m, s, maxInfection) * (1 - Physiology.clamp(m.effect(DrugEffect.ANTIPYRETIC), 0, 1));
-        double target = s.normalBodyTemp + fever + in.ambientTempShift;
+        // Болезни (docs/18): жар от болезни гасится жаропонижающим, охлаждение — нет.
+        double fever = (fever(m, s, maxInfection) + Math.max(0, m.dsTemp)) * (1 - Physiology.clamp(m.effect(DrugEffect.ANTIPYRETIC), 0, 1));
+        double target = s.normalBodyTemp + fever + Math.min(0, m.dsTemp) + in.ambientTempShift;
         double step = s.bodyTempChangePerMinute * in.dt / 60.0;
         double d = target - m.bodyTemp;
         if (Math.abs(d) <= step) m.bodyTemp = target;

@@ -4,24 +4,24 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 257 файлов, 41886 строк Java.
+Всего: 259 файлов, 42442 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 435 |
-| `faygolover.rpmedicine.capability` | 3 | 655 |
+| `faygolover.rpmedicine.capability` | 3 | 659 |
 | `faygolover.rpmedicine.client` | 18 | 2731 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1071 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
-| `faygolover.rpmedicine.command` | 1 | 757 |
-| `faygolover.rpmedicine.config` | 2 | 1115 |
-| `faygolover.rpmedicine.core` | 43 | 9018 |
+| `faygolover.rpmedicine.command` | 1 | 752 |
+| `faygolover.rpmedicine.config` | 2 | 1129 |
+| `faygolover.rpmedicine.core` | 44 | 9506 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
-| `faygolover.rpmedicine.gametest` | 8 | 2578 |
+| `faygolover.rpmedicine.gametest` | 8 | 2580 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1225 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
@@ -33,7 +33,7 @@
 | `faygolover.rpmedicine.menu` | 3 | 441 |
 | `faygolover.rpmedicine.network` | 33 | 1760 |
 | `faygolover.rpmedicine.registry` | 6 | 563 |
-| `faygolover.rpmedicine.server` | 42 | 6897 |
+| `faygolover.rpmedicine.server` | 43 | 6950 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -45,7 +45,7 @@
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
 - `MedicalData`, 118 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
-- `MedicalNbt`, 490 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
+- `MedicalNbt`, 494 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
 ### `faygolover.rpmedicine.client`
 - `AimSway`, 32 — Раскачка и дрожь прицела от боли, плохой руки, оглушения (п.
@@ -105,11 +105,11 @@
 - `SurgeryMinigameScreen`, 1399 — Мини-игры операции (решения, п.
 
 ### `faygolover.rpmedicine.command`
-- `MedCommand`, 757 — Команды ГМа /rpmedicine …
+- `MedCommand`, 752 — Команды ГМа /rpmedicine …
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 954 — Серверный конфиг (п.
+- `ServerConfig`, 968 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
@@ -118,7 +118,8 @@
 - `BodyPartState`, 247 — Состояние одной части тела (п.
 - `Chance`, 29 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
-- `Diseases`, 144 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
+- `DiseaseEngine`, 404 — Движки болезней по группам (docs/18_diseases.md).
+- `Diseases`, 198 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
 - `Dressing` (enum), 32 — Что наложено на рану.
 - `Drug` (record), 85 — Препарат из датапака drugs (ТЗ второго этапа, п.
 - `DrugEffect` (enum), 89 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
@@ -129,12 +130,12 @@
 - `GameplayEffects`, 237 — Последствия травм в игре (п.
 - `Healing`, 132 — Заживление по времени игрока в сети (п.
 - `HitLocator`, 58 — Определение части тела по точке удара (п.
-- `Infections`, 171 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
+- `Infections`, 172 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
 - `Injuries`, 573 — Превращение урона в раны и осложнения (п.
 - `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1074 — Все числа медицины.
-- `MedicalState`, 661 — Полное медицинское состояние человека: части тела и физиология.
+- `MedicalSettings`, 1095 — Все числа медицины.
+- `MedicalState`, 668 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 197 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
 - `Nutrition`, 69 — Питание глазами врача.
@@ -142,7 +143,7 @@
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1104 — Шаг пересчёта физиологии (п.
+- `Physiology`, 1105 — Шаг пересчёта физиологии (п.
 - `Scars`, 214 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
@@ -173,7 +174,7 @@
 - `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `HospitalGameTests`, 843 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
-- `MedicalEdgeTests`, 215 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
+- `MedicalEdgeTests`, 217 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
 - `MedicalGameTests`, 439 — Серверные сценарии из п.
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `OperatingGameTests`, 266 — Сценарии третьего этапа «Операционная» (п.
@@ -298,6 +299,7 @@
 
 ### `faygolover.rpmedicine.server`
 - `ActionManager`, 160 — Действия с прогресс-баром (лечение, обыск, добивание).
+- `AllergyTrigger`, 45 — Анафилаксия от препарата, на который у пациента указана аллергия в медкарте (docs/18_diseases.md, группа F).
 - `BloodService`, 74 — Кровь (ТЗ второго этапа, п.
 - `CarryService`, 234 — Переноска лежачего — волоком по земле (решения, п.
 - `CharacterWipeService`, 32 — Вайп персонажа по слову ГМа: тело как у нового игрока, новая группа крови, старая медкарта уходит в архив.
@@ -324,7 +326,7 @@
 - `MobInjuries`, 71 — Упрощённые травмы мобов из списка датапака (п.
 - `NeckTourniquet`, 28 — Жгут на шею (замечание 35, решения брата 13.10.2026).
 - `PanelActions`, 227 — Действия с панели осмотра (п.
-- `PatientTicker`, 174 — Пересчёт физиологии раз в stepTicks тиков.
+- `PatientTicker`, 180 — Пересчёт физиологии раз в stepTicks тиков.
 - `Profiler`, 51 — Замер нагрузки мода для /rpmedicine profile: время шагов физиологии за последние 20 секунд.
 - `RpClock`, 85 — Часы времени RP (/rptime RP Core) для сроков годности: органы, конечности, пакеты крови, пробирки.
 - `RpTimeService`, 146 — Время RP (/rptime RP Core, итоговый дизайн §6.2) — вместо прежних /rpmedicine time add и food add.
@@ -336,7 +338,7 @@
 - `SurgeryService`, 121 — Обстановка операции (ТЗ третьего этапа, п.
 - `SurvivalService`, 118 — Голод, жажда, температура среды.
 - `TraitService`, 111 — Особенности RP Perks 2.0, которым нужен мир (0.7.0): «Гемофоб» — видит кровь (своё кровотечение или кровоточащего рядом) — паника: руки трясутся, сердце колотится, лечит медленнее, мини-игры труднее; «Ампутант» — старт без конечно…
-- `TreatmentService`, 941 — Лечение (п.
+- `TreatmentService`, 943 — Лечение (п.
 - `VanillaEffects`, 242 — Ванильные эффекты по решениям п.
 - `VialService`, 96 — Набор шприцем из флакона (решения, п.
 
@@ -345,7 +347,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 257.
+Классов без описания: 0 из 259.
 
 ## 3. Подписки на события
 
@@ -459,7 +461,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 36, привязок по имени поля 655
+- server: `ServerConfig`, вызовов define 36, привязок по имени поля 666
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

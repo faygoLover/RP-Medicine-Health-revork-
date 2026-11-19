@@ -984,6 +984,27 @@ public final class MedicalSettings {
     /** Приступ астмы слышно рядом: хрип примерно столько раз в минуту. */
     public double asthmaWheezePerMinute = 6.0;
 
+    // ---- Болезни (docs/18_diseases.md)
+    /** Естественные триггеры болезней (холод, рана, живот, голова); команды ГМа работают всегда. */
+    public boolean diseaseNaturalEnabled = true;
+    /** Множитель шансов естественных триггеров. */
+    public double diseaseNaturalScale = 1.0;
+    /** Множитель длительности курса инфекций и очаговых (1 — как в таблице). */
+    public double diseaseCourseScale = 1.0;
+    /** Алиментарные болезни от ГМа: за сколько RP-часов проходят без лечения. */
+    public double diseaseAlimentaryHours = 6.0;
+    /** Смертельные болезни на пике без лечения: потеря мозга, % в RP-час при полной тяжести. */
+    public double diseaseLethalBrainPerHour = 30.0;
+    /** Шанс осложнения (простуда, грипп → пневмония) на курс. */
+    public double diseaseComplicationChance = 0.15;
+    /** Шансы в RP-час: простуда на сильном холоде, аппендицит, столбняк на грязной заражённой ране, мигрень при стрессе. */
+    public double naturalColdPerHour = 0.03;
+    public double naturalAppendicitisPerHour = 0.0004;
+    public double naturalTetanusPerHour = 0.04;
+    public double naturalMigrainePerHour = 0.02;
+    /** Через сколько RP-часов на пике аппендицит рвётся в перитонит. */
+    public double appendicitisRuptureHours = 8.0;
+
     // ---- Последствия питания (RP Culinary, 0.7.0)
     /** Травма желудка: повреждение ЖКТ (кишечник) и острая боль. */
     public double stomachInjuryOrganDamage = 35.0;

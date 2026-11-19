@@ -96,6 +96,8 @@ public final class MedicalEdgeTests {
         MedicalState m = new MedicalState(s);
         var c = new faygolover.rpmedicine.core.Diseases.Case("flu", 30, 65);
         c.elapsedSeconds = 12;
+        c.target = 70;
+        c.rampSeconds = 5;
         m.diseases.put("flu", c);
         CompoundTag t = MedicalNbt.write(m);
         net.minecraft.nbt.ListTag l = t.getList("diseases", net.minecraft.nbt.Tag.TAG_COMPOUND);
@@ -107,7 +109,7 @@ public final class MedicalEdgeTests {
         MedicalNbt.read(back, t, s);
         var r = back.diseases.get("flu");
         if (back.diseases.size() != 1 || r == null) h.fail("Болезни после чтения: " + back.diseases.keySet());
-        else if (r.delaySeconds != 30 || r.level != 65 || r.elapsedSeconds != 12) h.fail("Поля записи болезни не совпали");
+        else if (r.delaySeconds != 30 || r.level != 65 || r.elapsedSeconds != 12 || r.target != 70 || r.rampSeconds != 5) h.fail("Поля записи болезни не совпали");
         else if (!MedicalNbt.write(new MedicalState(s)).equals(MedicalNbt.write(fresh(s)))) h.fail("Здоровый тег изменился");
         h.succeed();
     }

@@ -15,7 +15,7 @@ public final class NutritionConditions {
 
     /** Новое значение состояния. Травма желудка — разовый удар по ЖКТ (кишечник) при появлении. */
     public static void set(MedicalState m, int i, double severity, MedicalSettings s) {
-        double sev = Math.max(0, Math.min(1, severity));
+        double sev = Math.max(m.condFloor[i], Math.max(0, Math.min(1, severity)));
         double prev = m.cond[i];
         m.cond[i] = sev;
         if (i == STOMACH && sev > 0 && prev <= 0 && m.hasOrgan(Organ.INTESTINES)) {

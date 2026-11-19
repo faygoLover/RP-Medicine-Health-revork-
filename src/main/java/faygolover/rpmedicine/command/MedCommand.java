@@ -254,18 +254,13 @@ public final class MedCommand {
 
     private static int diseaseStart(CommandContext<CommandSourceStack> c, double time, double level) throws CommandSyntaxException {
         String id = StringArgumentType.getString(c, "id");
-        Diseases.Disease d = Diseases.find(id);
-        if (d == null) {
+        if (Diseases.find(id) == null) {
             c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.disease.unknown", id));
-            return 0;
-        }
-        if (!d.implemented()) {
-            c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.disease.not_implemented", id, d.stage()));
             return 0;
         }
         int n = 0;
         for (LivingEntity t : patients(c)) {
-            Diseases.start(Medical.state(t), id, time, level);
+            Diseases.start(Medical.state(t), id, time, level, MedicalSettings.get());
             Medical.changed(t);
             n++;
             c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.started", t.getDisplayName(), id,

@@ -9,7 +9,7 @@
 температура, инфекция и сепсис), нокдаун, обморок, клиническая смерть, тело вышедшего игрока; полевое лечение
 предметами (в бою — полоса прогресса, вне боя — мини-игры), лекарства и вещества (доза, толерантность,
 зависимость, ломка), госпиталь (койка, монитор, капельница, лаборатория), операции, ампутации и протезы,
-шрамы, падения, кресло и каталка, медкарта, панель и сканер ГМа; болезни по группам (`core/Diseases`, `/rpmedicine disease`: реестр, время до начала, сохранение — этап 1 плана `docs/18_diseases.md`, движков групп ещё нет). Игрок видит ощущения, цифры — у приборов,
+шрамы, падения, кресло и каталка, медкарта, панель и сканер ГМа; болезни по группам A–G (`core/Diseases` + `core/DiseaseEngine`, команда `/rpmedicine disease`, `docs/18_diseases.md`). Игрок видит ощущения, цифры — у приборов,
 панели медика и ГМа. Для семейства — мод тела RP Core (`BodyProvider`).
 
 За этим — не сюда:
@@ -106,7 +106,7 @@
 | шаг операции | `core/Surgery` + мини-игра в `SurgeryMinigameScreen` | — | экран без автотестов |
 | пакет сети | класс в `network/` + регистрация в `Network` | `SelfStatePacket` | **поднять `Network.PROTOCOL`** |
 | команду | `command/MedCommand` | `inspect` | `RpCoreAPI.registerCommand` |
-| болезнь | запись в реестр `core/Diseases` (id, группа, этап движка), название в `scripts/gen_lang.py` (`DISEASES`), движок группы — по `docs/18_diseases.md` | `Diseases` | `stage = 0` включает команду `/rpmedicine disease`; состояние — `MedicalState.diseases` (в NBT: `diseases`) |
+| болезнь | id и режим — `core/Diseases` (реестр), поведение — `core/DiseaseEngine` (`apply` для одноразовых, `step*` для идущих), название — `scripts/gen_lang.py` (`DISEASES`), числа — раздел `diseases` в `MedicalSettings` и `ServerConfig` | `cold` (курс), `fever` (рост) | болезнь двигает не параметры, а сдвиги `MedicalState.ds*` (не сохраняются, считаются каждый шаг) — их читают `Physiology` и `Infections`; запись — `MedicalState.diseases` (NBT `diseases`) |
 | предмет или блок | `registry/` + `scripts/gen_data.py` (модели, датапак по умолчанию) + `scripts/gen_lang.py` | — | сгенерированное коммитится; JSON руками не править; чужие ассеты — в `docs/assets_credits.md` |
 
 ## 5. Данные
@@ -137,7 +137,7 @@
 
 ## 7. Конфиги
 
-- `serverconfig/rpmedicine-server.toml` — 704 ключа: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
+- `serverconfig/rpmedicine-server.toml` — 715 ключей: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
   значения слоя Minecraft. Перечитывается командой `/rpmedicine reload`. Заплатки сервера — в слое S5 Packs.
 - `config/rpmedicine-client.toml` — `ClientConfig`.
 - Датапак `data/<ns>/rpmedicine/{damage_sources, items, item_aliases, drugs, drinks, hospital_blocks, mobs}`.
@@ -183,7 +183,7 @@
 | Файл | Состояние |
 |---|---|
 | `MAP.md`, `INDEX.md`, `test_findings.md`, `datapack.md`, `dependencies.md`, `assets_credits.md` | действуют |
-| `18_diseases.md` | план болезней по 9 группам; этап 1 (реестр, команда, сохранение) сделан 19.11, остальные — нет |
+| `18_diseases.md` | болезни по группам A–G: классификация, команда ГМа, как устроен каждый движок; этапы 1–7 сделаны 19.11, кроме отложенного (см. файл) |
 | `10_design_final.md` | действует: итоговый дизайн, план и открытые вопросы |
 | `01_decisions.md` | действует: принятые решения (п. 1.8–1.12 главнее 1.1–1.7) |
 | `11_anomalies.md`, `13_wheelchair_vs_sbw.md`, `14_combat_stims.md`, `15_scars_and_wear.md`, `16_falls.md`, `17_resuscitation.md` (ритмы сердца, шанс запуска, адреналин, АВД), `12_plan_0.7.0.md` | действуют как описание своих подсистем («Как сделано») |

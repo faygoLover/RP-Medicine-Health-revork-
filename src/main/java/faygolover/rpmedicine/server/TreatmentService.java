@@ -695,6 +695,8 @@ public final class TreatmentService {
             double takenDamage = taken != null ? m.organ(taken) : 0;
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
             if (Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
+            if (r.applied && target instanceof ServerPlayer tp)
+                AllergyTrigger.after(tp, extra, String.valueOf(ForgeRegistries.ITEMS.getKey(original.getItem())));
             // Опыт «Медицины» (рост навыков в RP Perks): удачное и нужное лечение.
             if (r.applied && !forced) MedicineXp.award(actor, target, spec.action(), spec.minLevel(), level, error);
             if (spec.action() == TreatmentAction.ORGAN_REMOVE) ORGAN_PICKS.remove(actor.getUUID());

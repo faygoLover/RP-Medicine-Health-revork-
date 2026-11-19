@@ -3,6 +3,7 @@ package faygolover.rpmedicine.server;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.core.Diseases;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Physiology;
 import faygolover.rpmedicine.core.StepInput;
@@ -112,6 +113,11 @@ public final class PatientTicker {
         if (in.traits.scarred && !m.scarredApplied) {
             Scars.applyScarredStart(m, s);
             Medical.changed(sp);
+        }
+        // Естественные болезни: бросок и у «спящего» здорового (docs/18).
+        if (s.diseaseNaturalEnabled && in.slow()) {
+            in.random = RANDOM.split();
+            Diseases.natural(m, in, s);
         }
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
         if (!quiet) {
