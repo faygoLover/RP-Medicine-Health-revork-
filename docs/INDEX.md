@@ -4,24 +4,24 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 256 файлов, 41596 строк Java.
+Всего: 257 файлов, 41886 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 435 |
-| `faygolover.rpmedicine.capability` | 3 | 625 |
+| `faygolover.rpmedicine.capability` | 3 | 655 |
 | `faygolover.rpmedicine.client` | 18 | 2731 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1071 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
-| `faygolover.rpmedicine.command` | 1 | 676 |
+| `faygolover.rpmedicine.command` | 1 | 757 |
 | `faygolover.rpmedicine.config` | 2 | 1115 |
-| `faygolover.rpmedicine.core` | 42 | 8866 |
+| `faygolover.rpmedicine.core` | 43 | 9018 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
-| `faygolover.rpmedicine.gametest` | 8 | 2551 |
+| `faygolover.rpmedicine.gametest` | 8 | 2578 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1225 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
@@ -45,7 +45,7 @@
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
 - `MedicalData`, 118 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
-- `MedicalNbt`, 460 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
+- `MedicalNbt`, 490 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
 ### `faygolover.rpmedicine.client`
 - `AimSway`, 32 — Раскачка и дрожь прицела от боли, плохой руки, оглушения (п.
@@ -105,7 +105,7 @@
 - `SurgeryMinigameScreen`, 1399 — Мини-игры операции (решения, п.
 
 ### `faygolover.rpmedicine.command`
-- `MedCommand`, 676 — Команды ГМа /rpmedicine …
+- `MedCommand`, 757 — Команды ГМа /rpmedicine …
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
@@ -118,12 +118,13 @@
 - `BodyPartState`, 247 — Состояние одной части тела (п.
 - `Chance`, 29 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
+- `Diseases`, 144 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
 - `Dressing` (enum), 32 — Что наложено на рану.
 - `Drug` (record), 85 — Препарат из датапака drugs (ТЗ второго этапа, п.
 - `DrugEffect` (enum), 89 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
 - `DrugLevels`, 161 — Препарат в крови (решения, п.
 - `Drugs`, 265 — Применение препаратов (ТЗ второго этапа, п.
-- `Examination`, 378 — Что видно при осмотре (п.
+- `Examination`, 380 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
 - `GameplayEffects`, 237 — Последствия травм в игре (п.
 - `Healing`, 132 — Заживление по времени игрока в сети (п.
@@ -133,7 +134,7 @@
 - `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
 - `MedicalSettings`, 1074 — Все числа медицины.
-- `MedicalState`, 656 — Полное медицинское состояние человека: части тела и физиология.
+- `MedicalState`, 661 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 197 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
 - `Nutrition`, 69 — Питание глазами врача.
@@ -141,7 +142,7 @@
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1103 — Шаг пересчёта физиологии (п.
+- `Physiology`, 1104 — Шаг пересчёта физиологии (п.
 - `Scars`, 214 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
@@ -172,7 +173,7 @@
 - `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `HospitalGameTests`, 843 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
-- `MedicalEdgeTests`, 188 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
+- `MedicalEdgeTests`, 215 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
 - `MedicalGameTests`, 439 — Серверные сценарии из п.
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `OperatingGameTests`, 266 — Сценарии третьего этапа «Операционная» (п.
@@ -344,7 +345,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 256.
+Классов без описания: 0 из 257.
 
 ## 3. Подписки на события
 
@@ -443,7 +444,7 @@
 
 ## 5. Команды
 
-- `faygolover/rpmedicine/command/MedCommand.java`: `rpmedicine` `profile` `amputee` `full` `clear` `reduce` `set` `sex` `male` `female` `history` `tolerance` `organ`
+- `faygolover/rpmedicine/command/MedCommand.java`: `rpmedicine` `profile` `amputee` `full` `clear` `reduce` `set` `list` `sex` `male` `female` `history` `tolerance` `organ`
 
 ## 6. Данные
 
@@ -463,7 +464,7 @@
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 13, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `dayLengthSeconds` 4, `debugCommands` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 3, `registerBody` 1, `registerCommand` 14, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 

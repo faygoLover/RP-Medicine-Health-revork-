@@ -231,6 +231,8 @@ public final class MedicalState {
     public double headacheSeconds;
     /** Сытость 0–1 с прошлого шага (для эффектов следов на животе). Не сохраняется. */
     public double satiety = 1.0;
+    /** Болезни, которые накинул ГМ или которые начались сами (docs/18_diseases.md): id → запись. Сохраняется. */
+    public final LinkedHashMap<String, Diseases.Case> diseases = new LinkedHashMap<>();
     /** Острая боль от манипуляций (вправление, пинцет) и сколько ещё секунд. */
     public double acutePain;
     public double acutePainSeconds;
@@ -390,6 +392,7 @@ public final class MedicalState {
         effects.clear();
         drugLevels.clear();
         pkEffects.clear();
+        diseases.clear();
     }
 
     /** Лечение части или всего тела командой ГМа: убирает травмы, но не сбрасывает лекарства. */
@@ -437,7 +440,7 @@ public final class MedicalState {
         if (bloodDripRemaining > 0 || transfusionReactionSeconds > 0) return false;
         if (opioidSeconds > 0 || !doses.isEmpty() || acutePainSeconds > 0) return false;
         if (nauseaSeconds > 0 || deafSeconds > 0 || dizzySeconds > 0 || spinVomitCooldown > 0) return false;
-        if (organsMissing != 0 || intubated) return false;
+        if (organsMissing != 0 || intubated || !diseases.isEmpty()) return false;
         // Вещества идут шагом (А7): трезвеет, толерантность спадает, ломка.
         if (dependence != 0 || intoxication > 0 || seizureSeconds > 0) return false;
         for (double v : tolerance) if (v > 0) return false;
@@ -585,6 +588,8 @@ public final class MedicalState {
         for (var e : o.drugLevels.entrySet()) drugLevels.put(e.getKey(), e.getValue().copy());
         pkEffects.clear();
         pkEffects.putAll(o.pkEffects);
+        diseases.clear();
+        for (var e : o.diseases.entrySet()) diseases.put(e.getKey(), e.getValue().copy());
     }
 
     /** Острая боль от манипуляции: сильнее предыдущей — заменяет, дольше — продлевает. */

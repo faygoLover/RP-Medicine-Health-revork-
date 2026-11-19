@@ -22,6 +22,7 @@ public final class Physiology {
         RandomGenerator rnd = in.random;
 
         tickTimers(m, in, s);
+        Diseases.tick(m, dt);
         tickLimbs(m, in, s, r);
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;

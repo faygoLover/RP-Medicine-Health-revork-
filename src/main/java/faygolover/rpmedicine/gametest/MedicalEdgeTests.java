@@ -89,6 +89,33 @@ public final class MedicalEdgeTests {
         h.succeed();
     }
 
+    /** Болезни (docs/18, этап 1): запись с временем до начала и тяжестью переживает запись и чтение; неизвестный id отбрасывается. */
+    @GameTest(template = T, batch = "medical_edge_diseases")
+    public static void diseasesRoundTrip(GameTestHelper h) {
+        MedicalSettings s = MedicalSettings.get();
+        MedicalState m = new MedicalState(s);
+        var c = new faygolover.rpmedicine.core.Diseases.Case("flu", 30, 65);
+        c.elapsedSeconds = 12;
+        m.diseases.put("flu", c);
+        CompoundTag t = MedicalNbt.write(m);
+        net.minecraft.nbt.ListTag l = t.getList("diseases", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        CompoundTag ghost = new CompoundTag();
+        ghost.putString("id", "no_such_disease");
+        ghost.putFloat("level", 50);
+        l.add(ghost);
+        MedicalState back = new MedicalState(s);
+        MedicalNbt.read(back, t, s);
+        var r = back.diseases.get("flu");
+        if (back.diseases.size() != 1 || r == null) h.fail("Болезни после чтения: " + back.diseases.keySet());
+        else if (r.delaySeconds != 30 || r.level != 65 || r.elapsedSeconds != 12) h.fail("Поля записи болезни не совпали");
+        else if (!MedicalNbt.write(new MedicalState(s)).equals(MedicalNbt.write(fresh(s)))) h.fail("Здоровый тег изменился");
+        h.succeed();
+    }
+
+    private static MedicalState fresh(MedicalSettings s) {
+        return new MedicalState(s);
+    }
+
     /** Старое сохранение без данных мода: читается без ошибок и даёт то же, что новый игрок. */
     @GameTest(template = T, batch = "medical_edge_empty")
     public static void nbtEmptyLoad(GameTestHelper h) {

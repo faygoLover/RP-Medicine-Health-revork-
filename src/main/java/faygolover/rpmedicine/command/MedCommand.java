@@ -12,6 +12,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Diseases;
 import faygolover.rpmedicine.core.InjuryProfile;
 import faygolover.rpmedicine.core.Injuries;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -95,6 +96,7 @@ public final class MedCommand {
         RpCoreAPI.registerCommand(m, "/rpmedicine scars <цели> [часть|all clear|reduce <пункты>|set <следы>]", "rpmedicine.help.scars", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine revive|kill <цели>", "rpmedicine.help.revive", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine set <цели> <параметр> <значение>", "rpmedicine.help.set", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine disease <цели> list|clear|<id> [время] [тяжесть]", "rpmedicine.help.disease", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine stats [history] <игрок> [часы]", "rpmedicine.help.stats", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine bed <цели> <место>", "rpmedicine.help.bed", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine panel", "rpmedicine.help.panel", 2, false);
@@ -159,6 +161,18 @@ public final class MedCommand {
                                 .executes(c -> scars(c, "set", DoubleArgumentType.getDouble(c, "trauma"))))))));
         root.then(op("revive").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::revive)));
         root.then(op("kill").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::kill)));
+        // Болезни (docs/18_diseases.md): список, снятие, постановка по id.
+        root.then(op("disease").then(Commands.argument("targets", EntityArgument.entities())
+                .then(Commands.literal("list").executes(MedCommand::diseaseList))
+                .then(Commands.literal("clear").executes(c -> diseaseClear(c, null)))
+                .then(Commands.argument("id", StringArgumentType.word()).suggests(DISEASES)
+                        .then(Commands.literal("clear").executes(c -> diseaseClear(c, StringArgumentType.getString(c, "id"))))
+                        .executes(c -> diseaseStart(c, 0, 100))
+                        .then(Commands.argument("time", DoubleArgumentType.doubleArg(0, 86400))
+                                .executes(c -> diseaseStart(c, DoubleArgumentType.getDouble(c, "time"), 100))
+                                .then(Commands.argument("level", DoubleArgumentType.doubleArg(0, 100))
+                                        .executes(c -> diseaseStart(c, DoubleArgumentType.getDouble(c, "time"),
+                                                DoubleArgumentType.getDouble(c, "level"))))))));
         root.then(op("set").then(Commands.argument("targets", EntityArgument.entities())
                 .then(scalar("blood", 0, 20000, (m, v) -> m.bloodVolume = Math.min(v, m.normalBlood(MedicalSettings.get()))))
                 .then(nutrition(scalar("weight", 20, 300, (m, v) -> {
@@ -232,6 +246,73 @@ public final class MedCommand {
                                 List.of("height", "weight", "blood_type", "full_name", "callsign", "birth_date", "service_date", "gender", "department", "allergies", "chronic", "medications", "implants", "disability", "comment"), b))
                         .then(Commands.argument("value", StringArgumentType.greedyString()).executes(MedCommand::card)))));
         d.register(root);
+    }
+
+    /** id болезней для подсказок, по группам. */
+    private static final SuggestionProvider<CommandSourceStack> DISEASES = (c, b) -> SharedSuggestionProvider.suggest(
+            Diseases.all().stream().map(Diseases.Disease::id), b);
+
+    private static int diseaseStart(CommandContext<CommandSourceStack> c, double time, double level) throws CommandSyntaxException {
+        String id = StringArgumentType.getString(c, "id");
+        Diseases.Disease d = Diseases.find(id);
+        if (d == null) {
+            c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.disease.unknown", id));
+            return 0;
+        }
+        if (!d.implemented()) {
+            c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.disease.not_implemented", id, d.stage()));
+            return 0;
+        }
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            Diseases.start(Medical.state(t), id, time, level);
+            Medical.changed(t);
+            n++;
+            c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.started", t.getDisplayName(), id,
+                    String.format(Locale.ROOT, "%.0f", time), String.format(Locale.ROOT, "%.0f", level)), true);
+        }
+        return n;
+    }
+
+    /** Снять одну болезнь или (id == null) все. */
+    private static int diseaseClear(CommandContext<CommandSourceStack> c, @Nullable String id) throws CommandSyntaxException {
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            if (id == null) {
+                int cleared = Diseases.clearAll(m);
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.cleared_all", t.getDisplayName(), cleared), true);
+            } else if (Diseases.clear(m, id)) {
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.cleared", t.getDisplayName(), id), true);
+            } else {
+                c.getSource().sendFailure(Component.translatable("rpmedicine.cmd.disease.not_found", t.getDisplayName(), id));
+                continue;
+            }
+            Medical.changed(t);
+            n++;
+        }
+        return n;
+    }
+
+    private static int diseaseList(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        int n = 0;
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            if (m.diseases.isEmpty()) {
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.none", t.getDisplayName()), false);
+            }
+            for (Diseases.Case cs : m.diseases.values()) {
+                Diseases.Disease d = Diseases.find(cs.id);
+                Component phase = cs.started()
+                        ? Component.translatable("rpmedicine.cmd.disease.phase_run", String.format(Locale.ROOT, "%.0f", cs.elapsedSeconds))
+                        : Component.translatable("rpmedicine.cmd.disease.phase_wait", String.format(Locale.ROOT, "%.0f", cs.delaySeconds));
+                c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.disease.line", t.getDisplayName(),
+                        d == null ? "?" : d.group().name(), Component.literal(cs.id).append(" (").append(phase).append(")"),
+                        String.format(Locale.ROOT, "%.0f", cs.level)), false);
+            }
+            n++;
+        }
+        return n;
     }
 
     private static int stats(CommandContext<CommandSourceStack> c, double hours) throws CommandSyntaxException {

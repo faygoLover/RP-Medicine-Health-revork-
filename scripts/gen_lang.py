@@ -1371,6 +1371,44 @@ t("rpmedicine.treat.shock_blocked_opioid", "Разряд слабый: в кро
 t("rpmedicine.treat.shock_blocked_cold", "Разряд слабый: пациент переохлаждён — согрейте", "The shock is weak: the patient is hypothermic — warm them")
 
 base = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/rpmedicine/lang")
+# Болезни (docs/18_diseases.md, этап 1): названия по id реестра core/Diseases; строка осмотра и команда ГМа.
+DISEASES = {
+ "scurvy": ("Цинга", "Scurvy"), "protein_deficiency": ("Нехватка белка", "Protein deficiency"),
+ "high_pressure": ("Высокое давление", "High blood pressure"), "kidney_stones": ("Камни в почках", "Kidney stones"),
+ "overhydration": ("Перепой воды", "Water intoxication"), "stomach_injury": ("Травма желудка", "Stomach injury"),
+ "anemia": ("Анемия", "Anemia"), "dehydration": ("Обезвоживание", "Dehydration"),
+ "cold": ("Простуда", "Common cold"), "flu": ("Грипп", "Influenza"), "pneumonia": ("Пневмония", "Pneumonia"),
+ "hepatitis": ("Гепатит", "Hepatitis"), "tetanus": ("Столбняк", "Tetanus"), "rabies": ("Бешенство", "Rabies"),
+ "wound_infection": ("Инфекция раны", "Wound infection"), "sepsis": ("Сепсис", "Sepsis"),
+ "appendicitis": ("Аппендицит", "Appendicitis"), "peritonitis": ("Перитонит", "Peritonitis"),
+ "cyanide": ("Отравление цианидом", "Cyanide poisoning"), "spoiled_blood": ("Испорченная кровь", "Spoiled blood"),
+ "overdose": ("Передозировка", "Overdose"), "intoxication": ("Опьянение", "Intoxication"),
+ "food_poisoning": ("Пищевое отравление", "Food poisoning"), "radiation": ("Лучевая болезнь", "Radiation sickness"),
+ "addiction_opioid": ("Зависимость от опиоидов", "Opioid addiction"), "addiction_benzo": ("Зависимость от бензодиазепинов", "Benzodiazepine addiction"),
+ "addiction_alcohol": ("Алкогольная зависимость", "Alcohol addiction"), "addiction_nicotine": ("Никотиновая зависимость", "Nicotine addiction"),
+ "addiction_caffeine": ("Зависимость от кофеина", "Caffeine addiction"), "addiction_stimulant": ("Зависимость от стимуляторов", "Stimulant addiction"),
+ "seizure": ("Судороги", "Seizure"), "asthma_attack": ("Приступ астмы", "Asthma attack"), "kidney_colic": ("Почечная колика", "Renal colic"),
+ "transfusion_reaction": ("Реакция на переливание", "Transfusion reaction"), "fibrillation": ("Фибрилляция сердца", "Cardiac fibrillation"),
+ "faint": ("Обморок", "Fainting"), "migraine": ("Мигрень", "Migraine"), "anaphylaxis": ("Анафилаксия", "Anaphylaxis"),
+ "hypothermia": ("Переохлаждение", "Hypothermia"), "heatstroke": ("Тепловой удар", "Heatstroke"), "fever": ("Жар", "Fever"),
+ "hypoxia": ("Гипоксия", "Hypoxia"), "glycemia": ("Нарушение сахара крови", "Blood sugar disorder"),
+ "concussion": ("Сотрясение", "Concussion"), "pain_shock": ("Болевой шок", "Pain shock"),
+}
+for k, (ru, en) in DISEASES.items():
+    t("rpmedicine.exam.disease_" + k, "Болезнь: " + ru, "Disease: " + en)
+for k, ru, en in [
+ ("rpmedicine.cmd.disease.unknown", "Нет такой болезни: %s", "Unknown disease: %s"),
+ ("rpmedicine.cmd.disease.not_implemented", "Болезнь «%s» ещё не реализована (этап %s плана docs/18_diseases.md)", "Disease '%s' is not implemented yet (stage %s of docs/18_diseases.md)"),
+ ("rpmedicine.cmd.disease.started", "%s: болезнь «%s» начнётся через %s с, тяжесть %s", "%s: disease '%s' starts in %s s, severity %s"),
+ ("rpmedicine.cmd.disease.cleared", "%s: болезнь «%s» снята", "%s: disease '%s' cleared"),
+ ("rpmedicine.cmd.disease.cleared_all", "%s: снято болезней: %s", "%s: diseases cleared: %s"),
+ ("rpmedicine.cmd.disease.none", "%s: болезней нет", "%s: no diseases"),
+ ("rpmedicine.cmd.disease.not_found", "%s: болезни «%s» нет", "%s: no disease '%s'"),
+ ("rpmedicine.cmd.disease.line", "%s: группа %s, %s, тяжесть %s", "%s: group %s, %s, severity %s"),
+ ("rpmedicine.cmd.disease.phase_wait", "до начала %s с", "starts in %s s"),
+ ("rpmedicine.cmd.disease.phase_run", "идёт %s с", "running for %s s"),
+ ("rpmedicine.help.disease", "накинуть болезнь, показать (list) или снять (clear): id, время до начала, тяжесть 0–100", "inflict a disease, show (list) or clear it: id, start delay, severity 0-100"),
+]: t(k, ru, en)
 for idx, name in ((0, "ru_ru"), (1, "en_us")):
     with open(os.path.join(base, name + ".json"), "w", encoding="utf-8") as f:
         json.dump({k: v[idx] for k, v in sorted(T.items())}, f, ensure_ascii=False, indent=2)

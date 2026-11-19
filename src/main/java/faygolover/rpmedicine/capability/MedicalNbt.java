@@ -104,6 +104,7 @@ public final class MedicalNbt {
         putIf(t, "pFoodH", m.pendingFoodHours);
         writeOrgans(m, t);
         writeSubstancesAndDrugs(m, t);
+        writeDiseases(m, t);
 
         writeParts(m, t);
         return t;
@@ -186,8 +187,37 @@ public final class MedicalNbt {
         m.pendingFoodHours = t.getFloat("pFoodH");
         readOrgans(m, t);
         readSubstancesAndDrugs(m, t, s);
+        readDiseases(m, t);
 
         readParts(m, t, s);
+    }
+
+    /** Болезни: список записей {@code id, delay, level, el}; пустой список не пишется. */
+    private static void writeDiseases(MedicalState m, CompoundTag t) {
+        if (m.diseases.isEmpty()) return;
+        ListTag l = new ListTag();
+        for (var c : m.diseases.values()) {
+            CompoundTag ct = new CompoundTag();
+            ct.putString("id", c.id);
+            putIf(ct, "delay", c.delaySeconds);
+            ct.putFloat("level", (float) c.level);
+            putIf(ct, "el", c.elapsedSeconds);
+            l.add(ct);
+        }
+        t.put("diseases", l);
+    }
+
+    private static void readDiseases(MedicalState m, CompoundTag t) {
+        ListTag l = t.getList("diseases", Tag.TAG_COMPOUND);
+        for (int i = 0; i < l.size(); i++) {
+            CompoundTag ct = l.getCompound(i);
+            String id = ct.getString("id");
+            // Неизвестный id (болезнь убрали из реестра) молча пропускаем.
+            if (id.isEmpty() || faygolover.rpmedicine.core.Diseases.find(id) == null) continue;
+            var c = new faygolover.rpmedicine.core.Diseases.Case(id, ct.getFloat("delay"), ct.getFloat("level"));
+            c.elapsedSeconds = ct.getFloat("el");
+            m.diseases.put(id, c);
+        }
     }
 
     /** Органы: пишутся, только если что-то повреждено, изъято или сахар не в норме. */
