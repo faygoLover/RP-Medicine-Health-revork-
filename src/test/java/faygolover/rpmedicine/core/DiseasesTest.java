@@ -349,25 +349,19 @@ class DiseasesTest {
     }
 
     @Test
-    void thermalExtremesGiveHeartFailureAndBrainLoss() {
+    void extremeTemperatureDoesNoDamage() {
+        // Вред от жары и холода наносит LSO; Medicine даёт только симптомы: сердце и мозг не страдают.
         MedicalSettings s = settings();
-        s.hypothermiaHeartFailurePerHourPerDegree = 1e6;
         MedicalState m = fresh(s);
         m.bodyTemp = 28;
         Physiology.step(m, TestUtil.input(24), s);
-        assertEquals(MedicalState.Heart.FIBRILLATION, m.heart);
+        assertEquals(MedicalState.Heart.NORMAL, m.heart);
         MedicalState h = fresh(s);
         h.bodyTemp = 42.5;
-        double b0 = h.brain;
         StepInput in = TestUtil.input(25);
         in.rpScale = 8.0 * 60;
         for (int i = 0; i < 20; i++) Physiology.step(h, in, s);
-        assertTrue(h.brain < b0, "жар выше 41 жжёт мозг: " + h.brain);
-        MedicalState ok = fresh(s);
-        ok.bodyTemp = 39;
-        for (int i = 0; i < 20; i++) Physiology.step(ok, in, s);
-        assertEquals(100, ok.brain, 1e-9, "39 — просто жар");
-        assertEquals(MedicalState.Heart.NORMAL, ok.heart);
+        assertEquals(100, h.brain, 1e-9, "мозг от жара не гибнет");
     }
 
     @Test

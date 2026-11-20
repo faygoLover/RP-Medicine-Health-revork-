@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.12.6-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.12.7-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 259 файлов, 42625 строк Java.
+Всего: 259 файлов, 42607 строк Java.
 
 ## 1. Пакеты
 
@@ -18,7 +18,7 @@
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
 | `faygolover.rpmedicine.command` | 1 | 759 |
 | `faygolover.rpmedicine.config` | 2 | 1131 |
-| `faygolover.rpmedicine.core` | 44 | 9680 |
+| `faygolover.rpmedicine.core` | 44 | 9662 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
 | `faygolover.rpmedicine.gametest` | 8 | 2580 |
@@ -118,8 +118,8 @@
 - `BodyPartState`, 247 — Состояние одной части тела (п.
 - `Chance`, 29 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
-- `DiseaseEngine`, 529 — Движки болезней по группам (docs/18_diseases.md).
-- `Diseases`, 238 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
+- `DiseaseEngine`, 512 — Движки болезней по группам (docs/18_diseases.md).
+- `Diseases`, 237 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
 - `Dressing` (enum), 32 — Что наложено на рану.
 - `Drug` (record), 85 — Препарат из датапака drugs (ТЗ второго этапа, п.
 - `DrugEffect` (enum), 89 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.

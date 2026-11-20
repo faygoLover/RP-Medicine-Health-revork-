@@ -852,8 +852,8 @@ public final class ServerConfig {
         bind("naturalAppendicitisPerHour", "Аппендицит: шанс в RP-час.");
         bind("naturalTetanusPerHour", "Столбняк при заражённой грязной ране: шанс в RP-час.");
         bind("naturalMigrainePerHour", "Мигрень при стрессе или высоком давлении: шанс в RP-час.");
-        bind("hypothermiaHeartFailurePerHourPerDegree", "Температура тела ниже 30 °C: шанс фибрилляции в час на каждый градус ниже (LSO «опасные эффекты» выключены).");
-        bind("heatBrainPerHourPerDegree", "Температура тела выше 41 °C: потеря мозга, % в час на каждый градус выше.");
+        bind("hypothermiaHeartFailurePerHourPerDegree", "Не используется (вред от температуры наносит LSO).");
+        bind("heatBrainPerHourPerDegree", "Не используется (вред от температуры наносит LSO).");
         bind("appendicitisRuptureHours", "Через сколько RP-часов на пике аппендицит рвётся в перитонит.");
         B.pop();
 

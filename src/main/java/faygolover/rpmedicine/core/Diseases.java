@@ -190,7 +190,6 @@ public final class Diseases {
 
     /** Предельная температура тела: сердце и мозг (LSO «опасные эффекты» выключены в сборке). Каждый шаг. */
     public static void thermal(MedicalState m, StepInput in, MedicalSettings s) {
-        DiseaseEngine.thermalExtremes(m, in, s);
     }
 
     /** Естественные триггеры: холод, аппендицит, заражённая рана, мигрень. Вызывается и у «спящего» здорового. */

@@ -470,23 +470,6 @@ final class DiseaseEngine {
         return true;
     }
 
-    // ------------------------------------------------------------------ предельная температура
-
-    /**
-     * Опасные эффекты жары и холода LSO выключены в сборке: последствия экстремальной температуры тела даёт Medicine.
-     * Ниже 30 °C сердце может встать (фибрилляция), выше 41 °C гибнет мозг. Работает для любого, не только больного.
-     */
-    static void thermalExtremes(MedicalState m, StepInput in, MedicalSettings s) {
-        double dt = body(in);
-        if (dt <= 0 || m.down == MedicalState.Down.CLINICAL) return;
-        if (m.bodyTemp < 30 && m.heart == MedicalState.Heart.NORMAL && in.random != null
-                && in.random.nextDouble() < s.hypothermiaHeartFailurePerHourPerDegree * (30 - m.bodyTemp) * dt / 3600.0) {
-            m.heart = MedicalState.Heart.FIBRILLATION;
-            m.fibrillationSeconds = 0;
-        }
-        if (m.bodyTemp > 41) m.brain = Math.max(0, m.brain - s.heatBrainPerHourPerDegree * (m.bodyTemp - 41) * dt / 3600.0);
-    }
-
     // ------------------------------------------------------------------ естественные триггеры
 
     /** Редкие естественные начала болезней. Шансы — в настройках, на часы тела; не больше одного запуска за шаг. */
