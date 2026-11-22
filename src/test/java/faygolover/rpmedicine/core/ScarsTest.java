@@ -172,4 +172,23 @@ class ScarsTest {
         assertEquals(s.achePainMild, Scars.achePain(m, leg, s), 1e-9);
         assertTrue(Examination.complaints(m, s).contains("old_wounds_ache"));
     }
+
+    @Test
+    void firstDegreeFrostbiteLeavesNoScarAndHurtsLess() {
+        MedicalSettings s = settings();
+        Wound first = new Wound(WoundType.FROSTBITE, 20);
+        first.peakSeverity = 20;
+        assertEquals(1, first.burnDegree(s));
+        assertEquals(0, Scars.woundScar(first, s), 1e-9, "обморожение 1 степени без шрама");
+        Wound second = new Wound(WoundType.FROSTBITE, 40);
+        second.peakSeverity = 40;
+        assertEquals(2, second.burnDegree(s));
+        assertTrue(Scars.woundScar(second, s) > 0, "обморожение 2 степени шрам оставляет");
+        double full = s.painPer(WoundType.FROSTBITE) * 20;
+        assertEquals(full * s.frostbitePainDegree1, first.pain(s), 1e-9);
+        assertTrue(first.pain(s) < full && second.pain(s) < s.painPer(WoundType.FROSTBITE) * 40);
+        Wound third = new Wound(WoundType.FROSTBITE, 80);
+        third.peakSeverity = 80;
+        assertEquals(Math.min(100.0, s.painPer(WoundType.FROSTBITE) * 80), third.pain(s), 1e-9, "3 степень без смягчения");
+    }
 }

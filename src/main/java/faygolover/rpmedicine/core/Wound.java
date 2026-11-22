@@ -87,6 +87,11 @@ public final class Wound {
 
     public double pain(MedicalSettings s) {
         double p = s.painPer(type) * severity;
+        if (type == WoundType.FROSTBITE) {
+            int d = burnDegree(s);
+            if (d == 1) p *= s.frostbitePainDegree1;
+            else if (d == 2) p *= s.frostbitePainDegree2;
+        }
         if (isInfected()) p += s.infectionPain;
         return Math.min(100.0, p);
     }

@@ -65,6 +65,11 @@ public final class ClientInteraction {
         return e instanceof BodyStubEntity || ClientState.DOWNED.contains(e.getId());
     }
 
+    /** Тащит ли своего игрока волоком (клиент узнаёт из SelfView; пассажиров при волоке нет). */
+    public static boolean carryingSelf() {
+        return ClientState.self.carrying;
+    }
+
     public static boolean armsDisabled() {
         return ClientState.self.armsDisabled;
     }

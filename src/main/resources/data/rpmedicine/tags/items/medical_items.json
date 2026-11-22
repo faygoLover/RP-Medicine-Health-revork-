@@ -213,6 +213,10 @@
     {
       "id": "tactical_aid:relief_injector",
       "required": false
+    },
+    {
+      "id": "lrtactical:consumable",
+      "required": false
     }
   ]
 }

@@ -57,6 +57,9 @@ public final class MedicalSettings {
     /** Обморожение: то же для степеней. */
     public double frostbiteDegree2 = 25.0;
     public double frostbiteDegree3 = 55.0;
+    /** Боль обморожения первой и второй степени — доля от обычной (у третьей полная). */
+    public double frostbitePainDegree1 = 0.35;
+    public double frostbitePainDegree2 = 0.6;
 
     // ---------------- Повязки и жгуты ----------------
     /** Свежая повязка (минуты), которая может открыться от бега, прыжков, урона. */

@@ -32,6 +32,8 @@ public final class Scars {
     /** Следов от зажившей раны (0 — шрама нет). */
     public static double woundScar(Wound w, MedicalSettings s) {
         if (!s.scarsEnabled || w.type == WoundType.BRUISE || w.peakSeverity < s.scarMinPeak) return 0;
+        // Обморожение первой степени (поверхностное) шрамов не оставляет.
+        if (w.type == WoundType.FROSTBITE && w.peakSeverity < s.frostbiteDegree2) return 0;
         double per100 = w.surgical ? s.scarSurgicalPer100 : s.scarPointsPer100.getOrDefault(w.type, 0.0);
         double pts = per100 * w.peakSeverity / 100.0;
         if (w.sutured) {

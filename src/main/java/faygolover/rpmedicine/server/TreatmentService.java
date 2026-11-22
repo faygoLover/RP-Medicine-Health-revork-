@@ -781,9 +781,13 @@ public final class TreatmentService {
                 boolean dosed = ModItems.isPen(stack);
                 int units = dosed ? Math.max(1, (int) Math.round((dose != null ? dose : 1.0) * 10)) : 1;
                 boolean pen = ModItems.isPen(stack);
-                stack.hurtAndBreak(units, actor, p -> {
+                // Полные ручки и флаконы укладываются в стопку, а износ — один на всю стопку: тратим одну штуку,
+                // остальные остаются целыми (баг: лечили из стопки — страдала каждая).
+                ItemStack worn = stack.getCount() > 1 ? stack.split(1) : stack;
+                worn.hurtAndBreak(units, actor, p -> {
                     if (pen) giveWaste(actor, ModItems.USED_PEN.get());
                 });
+                if (worn != stack && !worn.isEmpty() && !actor.getInventory().add(worn)) actor.drop(worn, false);
             } else {
                 // Регенератин — одноразовая ручка: после укола остаётся пустая (П11).
                 boolean regen = stack.is(ModItems.REGENERINE.get());

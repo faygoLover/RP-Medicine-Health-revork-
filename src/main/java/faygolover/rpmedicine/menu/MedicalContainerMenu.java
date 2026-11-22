@@ -120,6 +120,22 @@ public class MedicalContainerMenu extends AbstractContainerMenu {
         // Нельзя переложить сам подсумок, пока он открыт.
         if (type == ClickType.SWAP && button == lockedSlot) return;
         super.clicked(slotId, button, type, player);
+        persist(player);
+    }
+
+    /**
+     * Записать содержимое в NBT предмета. Shift-клик досыпает в стопку на месте (grow/shrink), а у ячейки подсумка
+     * {@code setChanged} пуст — {@code onContentsChanged} не звали, и добавленное (бинты) пропадало при закрытии.
+     */
+    private void persist(Player player) {
+        if (player.level().isClientSide) return;
+        container.getOrCreateTag().put("Inventory", handler.serializeNBT());
+    }
+
+    @Override
+    public void removed(Player player) {
+        persist(player);
+        super.removed(player);
     }
 
     @Override
@@ -136,6 +152,7 @@ public class MedicalContainerMenu extends AbstractContainerMenu {
         }
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
+        persist(player);
         return copy;
     }
 

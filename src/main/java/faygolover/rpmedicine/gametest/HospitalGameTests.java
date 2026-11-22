@@ -317,6 +317,63 @@ public final class HospitalGameTests {
         });
     }
 
+    /** Лечение предметом из стопки тратит одну штуку: остальные остаются целыми (баг 22.11). */
+    @GameTest(template = T, timeoutTicks = 400)
+    public static void stackedItemSpendsOnlyOne(GameTestHelper h) {
+        noDeath(false);
+        MedicalGameTests.noErrors();
+        ServerPlayer medic = player(h, 3.5, 3.5);
+        ServerPlayer patient = player(h, 2.5, 3.5);
+        var w = new Wound(WoundType.BURN, 30);
+        w.infectionStage = Wound.Infection.INFECTED;
+        w.infection = 50;
+        state(patient).part(BodyPart.LEFT_ARM).wounds.add(w);
+        medic.getInventory().selected = 0;
+        medic.getInventory().setItem(0, new ItemStack(ModItems.AMOXICILLIN.get(), 3));
+        h.assertTrue(TreatmentService.startWithItem(medic, patient, 0, null), "дать таблетку из стопки");
+        h.runAfterDelay(120, () -> {
+            int total = 0, damaged = 0, intact = 0;
+            for (int i = 0; i < medic.getInventory().getContainerSize(); i++) {
+                ItemStack st = medic.getInventory().getItem(i);
+                if (!st.is(ModItems.AMOXICILLIN.get())) continue;
+                total += st.getCount();
+                if (st.getDamageValue() > 0) damaged += st.getCount(); else intact += st.getCount();
+            }
+            h.assertTrue(total == 3, "банок по-прежнему три: " + total);
+            h.assertTrue(damaged == 1 && intact == 2, "начата одна, две целые: " + damaged + "/" + intact);
+            remove(h, medic, patient);
+            h.succeed();
+        });
+    }
+
+    /** Бинты, досыпанные shift-кликом в стопку подсумка, не пропадают при закрытии (баг 22.11); начатые банки кладутся в ящик. */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void pouchKeepsMergedStackAndBoxTakesUsedItems(GameTestHelper h) {
+        noDeath(false);
+        ServerPlayer p = player(h, 3.5, 3.5);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, new ItemStack(ModItems.FIRST_AID_KIT.get()));
+        var menu = new faygolover.rpmedicine.menu.MedicalContainerMenu(1, p.getInventory(), InteractionHand.MAIN_HAND, 12);
+        menu.getSlot(0).set(new ItemStack(ModItems.BANDAGE.get(), 3));
+        p.getInventory().setItem(9, new ItemStack(ModItems.BANDAGE.get(), 5));
+        menu.quickMoveStack(p, 12);
+        menu.removed(p);
+        var inv = p.getInventory().getItem(0).getTag().getCompound("Inventory").getList("Items", 10);
+        int bandages = 0;
+        for (int i = 0; i < inv.size(); i++) bandages += inv.getCompound(i).getInt("Count");
+        h.assertTrue(bandages == 8, "в подсумке 8 бинтов, а не " + bandages);
+        ItemStack used = new ItemStack(ModItems.AMOXICILLIN.get());
+        used.setDamageValue(2);
+        h.assertTrue(faygolover.rpmedicine.menu.MedicalStorageMenu.allowed(used, faygolover.rpmedicine.menu.MedicalStorageMenu.MEDICAL),
+                "начатая банка таблеток кладётся в ящик");
+        ItemStack jar = new ItemStack(ModItems.ANTIBIOTIC_OINTMENT.get());
+        jar.setDamageValue(3);
+        h.assertTrue(faygolover.rpmedicine.menu.MedicalStorageMenu.allowed(jar, faygolover.rpmedicine.menu.MedicalStorageMenu.MEDICAL),
+                "начатая мазь кладётся в ящик");
+        remove(h, p);
+        h.succeed();
+    }
+
     /** Приборы и лаборатория: гемоанализатор без ланцета не работает; шприц — пробирка; анализ на столе. */
     @GameTest(template = T, timeoutTicks = 2000)
     public static void diagnosticsAndLab(GameTestHelper h) {

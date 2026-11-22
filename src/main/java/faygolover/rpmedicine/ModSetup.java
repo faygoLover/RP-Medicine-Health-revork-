@@ -108,7 +108,8 @@ public final class ModSetup {
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteract);
         bus.addListener(EventPriority.HIGHEST, InteractionHandler::onEntityInteractSpecific);
         bus.addListener(EventPriority.HIGH, InteractionHandler::onRightClickItem);
-        bus.addListener(InteractionHandler::onRightClickBlock);
+        // Первым: иначе чужие моды (снежки с блока снега и т.п.) успевают отработать, пока кладём тело.
+        bus.addListener(EventPriority.HIGHEST, InteractionHandler::onRightClickBlock);
         bus.addListener(InteractionHandler::onLeftClickBlock);
         bus.addListener(InteractionHandler::onBreakSpeed);
         bus.addListener(InteractionHandler::onAttack);
