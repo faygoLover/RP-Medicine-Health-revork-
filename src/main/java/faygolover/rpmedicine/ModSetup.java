@@ -21,6 +21,7 @@ import faygolover.rpmedicine.server.ChatHandler;
 import faygolover.rpmedicine.server.DamageHandler;
 import faygolover.rpmedicine.server.ExamService;
 import faygolover.rpmedicine.server.InteractionHandler;
+import faygolover.rpmedicine.server.PainService;
 import faygolover.rpmedicine.server.Medical;
 import faygolover.rpmedicine.server.MobInjuries;
 import faygolover.rpmedicine.server.PatientTicker;
@@ -117,6 +118,10 @@ public final class ModSetup {
         bus.addListener(InteractionHandler::onPickup);
         bus.addListener(InteractionHandler::onUseStart);
         bus.addListener(InteractionHandler::onUseTick);
+        // Стон при нагрузке на больную руку (docs/19_pain.md): после правил рук, отменённое не считается.
+        bus.addListener(EventPriority.LOW, PainService::onAttack);
+        bus.addListener(EventPriority.LOW, PainService::onBreak);
+        bus.addListener(EventPriority.LOW, PainService::onUseStart);
         // Вещества от чужих модов (третий этап, п. 9).
         bus.addListener(SubstanceService::onConsume);
         bus.addListener(SubstanceService::onRightClick);

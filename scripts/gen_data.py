@@ -459,8 +459,8 @@ for name in sorted(LR_REFS):
 # Колёса кресла и каталки: файл кладёт scripts/cart_art.py (Let's Do API, cart_moving).
 SOUND_JSON["cart_roll"] = {"subtitle": "subtitles.rpmedicine.cart_roll", "sounds": [{"name": "rpmedicine:cart_roll", "volume": 0.7}]}
 
-# Голос боли (прострел и стон, docs/19_pain.md): отобранные звуки лежат в sounds/pain/<категория>/*.ogg (CC0, Freesound,
-# список авторов — docs/assets_credits.md). Пока категория пуста — прежние стоны BodyControl.
+# Голос боли (прострел и стон, docs/19_pain.md): свои звуки кладутся в sounds/pain/<flinch_m|flinch_f|moan_m|moan_f>/*.ogg
+# (авторов — в docs/assets_credits.md). Пока папка пуста — прежние стоны BodyControl.
 PAIN_VOICE = {"pain_flinch": "flinch_m", "pain_flinch_f": "flinch_f", "pain_moan": "moan_m", "pain_moan_f": "moan_f"}
 for key, folder in PAIN_VOICE.items():
     d = f"{ASSETS}/sounds/pain/{folder}"

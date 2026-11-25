@@ -86,9 +86,9 @@ public final class DownedService {
         if (r.has(StepResult.Event.WOKE_UP)) onWokeUp(sp);
         if (r.has(StepResult.Event.DRESSING_REOPENED))
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.dressing_reopened").withStyle(ChatFormatting.RED), true);
-        if (r.has(StepResult.Event.FRACTURE_WORSENED))
-            sp.displayClientMessage(Component.translatable(PainEffects.masked(m, MedicalSettings.get())
-                    ? "rpmedicine.msg.fracture_worsened_masked" : "rpmedicine.msg.fracture_worsened").withStyle(ChatFormatting.RED), true);
+        // Под обезболиванием смещения не чувствуют — и сообщения нет (docs/19_pain.md).
+        if (r.has(StepResult.Event.FRACTURE_WORSENED) && !PainEffects.masked(m, MedicalSettings.get()))
+            sp.displayClientMessage(Component.translatable("rpmedicine.msg.fracture_worsened").withStyle(ChatFormatting.RED), true);
     }
 
     /** Сколько тиков после удара считается, что упал от него. */

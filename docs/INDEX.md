@@ -1,16 +1,16 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.14.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.14.2-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 261 файлов, 43120 строк Java.
+Всего: 261 файлов, 43182 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpmedicine` | 2 | 436 |
+| `faygolover.rpmedicine` | 2 | 441 |
 | `faygolover.rpmedicine.capability` | 3 | 659 |
 | `faygolover.rpmedicine.client` | 18 | 2737 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
@@ -18,7 +18,7 @@
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
 | `faygolover.rpmedicine.command` | 1 | 759 |
 | `faygolover.rpmedicine.config` | 2 | 1160 |
-| `faygolover.rpmedicine.core` | 45 | 9945 |
+| `faygolover.rpmedicine.core` | 45 | 9967 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
 | `faygolover.rpmedicine.gametest` | 8 | 2651 |
@@ -33,13 +33,13 @@
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1760 |
 | `faygolover.rpmedicine.registry` | 6 | 566 |
-| `faygolover.rpmedicine.server` | 44 | 7048 |
+| `faygolover.rpmedicine.server` | 44 | 7083 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
 
 ### `faygolover.rpmedicine`
-- `ModSetup`, 350 — Подписка на события игровой шины Forge.
+- `ModSetup`, 355 — Подписка на события игровой шины Forge.
 - `RpMedicine`, 86 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
 
 ### `faygolover.rpmedicine.capability`
@@ -134,7 +134,7 @@
 - `Injuries`, 573 — Превращение урона в раны и осложнения (п.
 - `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1158 — Все числа медицины.
+- `MedicalSettings`, 1159 — Все числа медицины.
 - `MedicalState`, 691 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 197 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
@@ -142,7 +142,7 @@
 - `NutritionConditions`, 87 — Долгие последствия питания (0.7.0): их считает RP Culinary и шлёт через розетку тела Core (BodyProvider.condition, тяжесть 0–1, 0 — прошло), а Medicine решает, что человек чувствует и что видно при осмотре (RP Stamina Sports, docs…
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
-- `PainEffects`, 72 — Боль как поведение (docs/19_pain.md): прострелы, стоны вслух, заглушённая обезболиванием травма, боль мешает работать.
+- `PainEffects`, 93 — Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая обезболиванием травма, боль мешает работать.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
 - `Physiology`, 1145 — Шаг пересчёта физиологии (п.
 - `Scars`, 216 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
@@ -326,7 +326,7 @@
 - `MinigameService`, 145 — Мини-игры (ТЗ второго этапа, п.
 - `MobInjuries`, 71 — Упрощённые травмы мобов из списка датапака (п.
 - `NeckTourniquet`, 28 — Жгут на шею (замечание 35, решения брата 13.10.2026).
-- `PainService`, 53 — Боль как поведение на сервере (docs/19_pain.md): прострел сбивает действие (лук, еда, питьё, щит, лечение), обрывает бег, дёргает камеру и даёт вскрик; стон от сильной боли слышен рядом.
+- `PainService`, 88 — Боль как поведение на сервере (docs/19_pain.md): прострел сбивает действие (лук, еда, питьё, щит, лечение), обрывает бег, дёргает камеру и даёт вскрик; стон — когда игрок нагружает больную часть тела: ноги (шаг физиологии, событие…
 - `PanelActions`, 227 — Действия с панели осмотра (п.
 - `PatientTicker`, 181 — Пересчёт физиологии раз в stepTicks тиков.
 - `Profiler`, 51 — Замер нагрузки мода для /rpmedicine profile: время шагов физиологии за последние 20 секунд.
@@ -356,7 +356,8 @@
 | Событие | Кто слушает |
 |---|---|
 | `AddReloadListenerEvent` | `ModSetup.onReloadListeners` |
-| `AttackEntityEvent` | `InteractionHandler.onAttack` |
+| `AttackEntityEvent` | `InteractionHandler.onAttack`, `PainService.onAttack` |
+| `BlockEvent.BreakEvent` | `PainService.onBreak` |
 | `ClientChatReceivedEvent` | `ClientEvents.onChatReceived` |
 | `ClientPlayerNetworkEvent.LoggingIn` | `ClientEvents.onLogin` |
 | `ClientPlayerNetworkEvent.LoggingOut` | `ClientEvents.onLogout` |
@@ -380,7 +381,7 @@
 | `LivingAttackEvent` | `DamageHandler.onAttack` |
 | `LivingDeathEvent` | `DamageHandler.onDeath`, `ModSetup.onDeathCleanup` |
 | `LivingEntityUseItemEvent.Finish` | `VanillaEffects.onUseFinish` |
-| `LivingEntityUseItemEvent.Start` | `ClientInteraction.onUseStart`, `InteractionHandler.onUseStart` |
+| `LivingEntityUseItemEvent.Start` | `ClientInteraction.onUseStart`, `InteractionHandler.onUseStart`, `PainService.onUseStart` |
 | `LivingEntityUseItemEvent.Tick` | `InteractionHandler.onUseTick` |
 | `LivingEvent.LivingJumpEvent` | `FallService.onJump`, `InteractionHandler.onJump` |
 | `LivingEvent.LivingTickEvent` | `ModSetup.onLivingTick` |

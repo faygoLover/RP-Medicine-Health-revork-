@@ -281,18 +281,19 @@ public final class MedicalSettings {
     // ---------------- Боль: поведение (docs/19_pain.md) ----------------
     /** С этой ощущаемой боли бывают прострелы: вскрик, сбитое действие, на миг нельзя бежать. */
     public double painFlinchFrom = 40.0;
-    /** Прострелов в минуту на пороге и при боли 100. */
-    public double painFlinchMinPerMinute = 1.0;
-    public double painFlinchMaxPerMinute = 6.0;
+    /** Прострелов в минуту на пороге и при боли 100 (не чаще раза в минуту). */
+    public double painFlinchMinPerMinute = 0.3;
+    public double painFlinchMaxPerMinute = 1.0;
     /** Сколько секунд после прострела нельзя бежать и дёргается прицел. */
     public double painFlinchSeconds = 1.5;
     /** Скорость в эти секунды падает на столько. */
     public double painFlinchSpeedPenalty = 0.25;
-    /** С этой боли персонаж стонет вслух — слышно рядом. */
-    public double painMoanFrom = 50.0;
-    /** Стонов в минуту на пороге и при боли 100. */
-    public double painMoanMinPerMinute = 0.5;
-    public double painMoanMaxPerMinute = 3.0;
+    /** Стон при нагрузке на больную часть тела: с такой ощущаемой боли этой части. */
+    public double painMoanFrom = 30.0;
+    /** Шанс застонать за одно действие больной частью (удар, сломанный блок, предмет в руке, прыжок, секунда бега). */
+    public double painMoanChance = 0.3;
+    /** Ходьба на больной ноге: одно «действие» на столько блоков. */
+    public double painMoanWalkBlocks = 6.0;
     /** Громкость стона (1 — слышно примерно на 16 блоков). */
     public double painMoanVolume = 1.0;
     /** Травма «заглушена», если обезболивание снимает столько боли и больше: нагрузка калечит сильнее. */

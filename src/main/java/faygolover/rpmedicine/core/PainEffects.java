@@ -3,9 +3,10 @@ package faygolover.rpmedicine.core;
 import faygolover.rpmedicine.core.MedicalState.Down;
 
 /**
- * Боль как поведение (docs/19_pain.md): прострелы, стоны вслух, заглушённая обезболиванием травма, боль мешает работать.
- * Цифры — раздел «Боль: поведение» в {@link MedicalSettings}. Звук, сбитое действие и толчок камеры делает сервер
- * ({@code server/PainService}) по событиям {@link StepResult.Event#PAIN_FLINCH} и {@link StepResult.Event#PAIN_MOAN}.
+ * Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая
+ * обезболиванием травма, боль мешает работать. Цифры — раздел «Боль: поведение» в {@link MedicalSettings}.
+ * Звук, сбитое действие и толчок камеры делает сервер ({@code server/PainService}) по событиям
+ * {@link StepResult.Event#PAIN_FLINCH} и {@link StepResult.Event#PAIN_MOAN}; стон от руки — там же, по ударам и предметам.
  */
 public final class PainEffects {
     private PainEffects() {}
@@ -21,16 +22,22 @@ public final class PainEffects {
         return m.down == Down.NONE && m.effect(DrugEffect.ANESTHESIA) <= 0;
     }
 
-    /** Прострелов в секунду при этой боли. */
+    /** Ощущаемая боль части тела: сама часть минус обезболивание и адреналин. */
+    public static double feltPartPain(MedicalState m, BodyPart part, MedicalSettings s) {
+        if (!feels(m)) return 0;
+        double suppress = Physiology.analgesia(m, s) + (Physiology.adrenalineActive(m) ? s.adrenalinePainSuppression : 0);
+        return Math.max(0, Physiology.partPain(m, m.part(part), s) - suppress);
+    }
+
+    /** Прострелов в секунду при этой боли (не чаще painFlinchMaxPerMinute). */
     public static double flinchPerSecond(MedicalState m, MedicalSettings s) {
         if (!feels(m) || m.pain < s.painFlinchFrom) return 0;
         return Physiology.lerp(s.painFlinchMinPerMinute, s.painFlinchMaxPerMinute, over(m.pain, s.painFlinchFrom)) / 60.0;
     }
 
-    /** Стонов в секунду при этой боли. */
-    public static double moanPerSecond(MedicalState m, MedicalSettings s) {
-        if (!feels(m) || m.pain < s.painMoanFrom) return 0;
-        return Physiology.lerp(s.painMoanMinPerMinute, s.painMoanMaxPerMinute, over(m.pain, s.painMoanFrom)) / 60.0;
+    /** Шанс застонать за одно действие этой частью тела (удар, блок, бег, прыжок); 0, если часть почти не болит. */
+    public static double moanChance(MedicalState m, BodyPart part, MedicalSettings s) {
+        return feltPartPain(m, part, s) >= s.painMoanFrom ? Physiology.clamp(s.painMoanChance, 0, 1) : 0;
     }
 
     /** Травма заглушена: обезболивание снимает заметную часть боли, а сама травма осталась. */
@@ -53,19 +60,33 @@ public final class PainEffects {
         return 1.0 + Math.max(0, pain - s.painWorkFrom) * s.painWorkSlowPerPoint;
     }
 
-    /** Шаг: таймер прострела, броски прострела и стона (только у того, кто в сети). */
+    /** Самый сильный шанс стона среди ног и стоп (бег, прыжки, ходьба) и груди (бег, прыжки). */
+    static double legMoanChance(MedicalState m, StepInput in, MedicalSettings s) {
+        double legs = 0;
+        for (BodyPart p : BodyPart.values()) if (p.isLowerLimb()) legs = Math.max(legs, moanChance(m, p, s));
+        double chest = moanChance(m, BodyPart.CHEST, s);
+        // Действия ногами за шаг: прыжок и секунда бега — по одному, ходьба — за каждые painMoanWalkBlocks блоков.
+        double run = in.jumps + in.sprintSeconds;
+        double walk = in.distance / Math.max(0.1, s.painMoanWalkBlocks);
+        double keepLegs = Math.pow(1 - legs, run + walk);
+        double keepChest = Math.pow(1 - chest, run);
+        return 1 - keepLegs * keepChest;
+    }
+
+    /** Шаг: таймер прострела, бросок прострела, стон от нагрузки на ноги (только у того, кто в сети). */
     static void tick(MedicalState m, StepInput in, MedicalSettings s, StepResult r) {
         double dt = in.dt;
         if (m.flinchSeconds > 0) m.flinchSeconds = Math.max(0, m.flinchSeconds - dt);
         if (!in.online || in.random == null) return;
-        // Бросаем, только когда боль дотягивает: иначе ряд случайных чисел остальной физиологии не сдвигается.
+        // Бросаем, только когда есть шанс: иначе ряд случайных чисел остальной физиологии не сдвигается.
         double flinch = flinchPerSecond(m, s);
         if (flinch > 0 && in.random.nextDouble() < flinch * dt) {
             m.flinchSeconds = Math.max(m.flinchSeconds, s.painFlinchSeconds);
             r.add(StepResult.Event.PAIN_FLINCH);
             return;
         }
-        double moan = moanPerSecond(m, s);
-        if (moan > 0 && in.random.nextDouble() < moan * dt) r.add(StepResult.Event.PAIN_MOAN);
+        if (in.jumps == 0 && in.sprintSeconds <= 0 && in.distance <= 0) return;
+        double moan = legMoanChance(m, in, s);
+        if (moan > 0 && in.random.nextDouble() < moan) r.add(StepResult.Event.PAIN_MOAN);
     }
 }

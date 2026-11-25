@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:defibrillator",
-      "text": "Reads the rhythm itself. Shocks fibrillation and unstable VT, the chance grows with skill. Not asystole or PEA."
+      "text": "Reads the rhythm itself. Shocks fibrillation and unstable VT."
     },
     {
       "type": "patchouli:spotlight",
@@ -21,11 +21,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Fibrillation$(): a shock; adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.$(br2)$(l)Asystole$() (and a body in clinical death): blood, adrenaline, CPR with breaths. Sooner or later asystole turns into $(l)fibrillation$() — then shock. Now and then the heart restarts without a shock."
+      "text": "$(l)Fibrillation$(): a shock; adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.$(br2)$(l)Asystole$(): CPR, breaths, adrenaline, blood if lost. Wait for $(l)fibrillation$() — then shock.$(br2)$(l)PEA$(): a shock won't help. Blood, CPR, adrenaline."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)PEA$(): a shock won't help — transfuse blood, adrenaline, CPR.$(br2)$(l)VT with a pulse$(): lidocaine. If the pressure drops, the defibrillator performs cardioversion.$(br2)Remedies stand in for each other by contribution: one is enough for a mild case, a severe one needs a combination."
+      "text": "$(l)VT with a pulse$(): lidocaine. If the pressure drops, the defibrillator performs cardioversion.$(br2)Remedies stand in for each other by contribution: one is enough for a mild case, a severe one needs a combination."
     },
     {
       "type": "patchouli:text",

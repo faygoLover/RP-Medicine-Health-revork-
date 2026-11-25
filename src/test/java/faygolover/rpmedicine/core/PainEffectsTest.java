@@ -18,13 +18,12 @@ class PainEffectsTest {
     }
 
     @Test
-    void flinchesAndMoansStartAtThresholdsAndGrowWithPain() {
+    void flinchesStartAtThresholdAndStayRare() {
         MedicalSettings s = settings();
         assertEquals(0, PainEffects.flinchPerSecond(inPain(s, s.painFlinchFrom - 1), s));
         assertEquals(s.painFlinchMinPerMinute / 60.0, PainEffects.flinchPerSecond(inPain(s, s.painFlinchFrom), s), 1e-9);
         assertEquals(s.painFlinchMaxPerMinute / 60.0, PainEffects.flinchPerSecond(inPain(s, 100), s), 1e-9);
-        assertEquals(0, PainEffects.moanPerSecond(inPain(s, s.painMoanFrom - 1), s));
-        assertTrue(PainEffects.moanPerSecond(inPain(s, 90), s) > PainEffects.moanPerSecond(inPain(s, 60), s));
+        assertTrue(s.painFlinchMaxPerMinute <= 1.0, "не чаще раза в минуту");
         MedicalState down = inPain(s, 90);
         down.down = Down.KNOCKDOWN;
         assertEquals(0, PainEffects.flinchPerSecond(down, s), "без сознания не вскрикивает");
@@ -46,6 +45,26 @@ class PainEffectsTest {
         GameplayEffects.Mods mods = GameplayEffects.compute(m, PatientTraits.NONE, s);
         assertTrue(mods.noSprint, "после прострела не побежать");
         assertTrue(mods.aimSway >= 1.0, "прицел дёргает");
+    }
+
+    @Test
+    void moanComesFromUsingTheSorePart() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        m.part(BodyPart.RIGHT_ARM).fracture = Fracture.CLOSED;
+        assertEquals(s.painMoanChance, PainEffects.moanChance(m, BodyPart.RIGHT_ARM, s), 1e-9, "больная рука — стон при действии");
+        assertEquals(0, PainEffects.moanChance(m, BodyPart.LEFT_ARM, s), "здоровая — нет");
+        m.morphineSeconds = 600;
+        assertEquals(0, PainEffects.moanChance(m, BodyPart.RIGHT_ARM, s), "под морфином не чувствует");
+
+        MedicalState leg = new MedicalState(s);
+        leg.part(BodyPart.LEFT_LEG).fracture = Fracture.CLOSED;
+        StepInput still = input(1);
+        assertEquals(0, PainEffects.legMoanChance(leg, still, s), "стоит — не стонет");
+        StepInput run = input(1);
+        run.sprintSeconds = 0.5;
+        run.jumps = 1;
+        assertTrue(PainEffects.legMoanChance(leg, run, s) > s.painMoanChance, "бег и прыжок на больной ноге — стон");
     }
 
     @Test
