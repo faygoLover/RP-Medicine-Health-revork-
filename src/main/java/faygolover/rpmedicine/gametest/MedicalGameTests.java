@@ -274,11 +274,19 @@ public final class MedicalGameTests {
                     medic.getInventory().setItem(1, new ItemStack(ModItems.ADRENALINE.get()));
                     TreatmentService.startWithItem(medic, p, 1, BodyPart.CHEST);
                 }
+                // СЛР и разряд — опытный медик (шанс зависит от навыка, docs/17, раздел 9).
+                Medical.data(medic).skillOverride = 7;
+                // Асистолия под СЛР переходит в фибрилляцию — разряд дефибриллятором из слота 2.
+                if (m.heart == MedicalState.Heart.FIBRILLATION && !ActionManager.isBusy(medic)) {
+                    medic.getInventory().setItem(2, new ItemStack(ModItems.DEFIBRILLATOR.get()));
+                    TreatmentService.startWithItem(medic, p, 2, BodyPart.CHEST);
+                }
                 // Вторая пара рук дышит мешком Амбу: без кислорода сердце заводится хуже (docs/17_resuscitation.md).
                 m.ambuSeconds = Math.max(m.ambuSeconds, 2);
                 TreatmentService.hold(medic, p, TreatmentAction.CPR, 0);
                 // Пробел в такт метронома (≈110 в минуту), как жмёт клиент.
                 if (h.getTick() % 11 == 0) TreatmentService.onRhythm(medic, false, 1f);
+                Medical.data(medic).skillOverride = 0;
             }
         });
         h.succeedWhen(() -> {

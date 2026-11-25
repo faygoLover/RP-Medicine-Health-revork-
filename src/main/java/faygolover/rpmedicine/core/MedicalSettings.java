@@ -191,8 +191,8 @@ public final class MedicalSettings {
     /** Пульс выше — тахикардия, ниже — брадикардия (подпись монитора). */
     public double tachycardiaRate = 100.0;
     public double bradycardiaRate = 60.0;
-    /** Шанс запуска сердца за каждые 5 секунд СЛР при введённом адреналине. */
-    public double cprRestartChance = 0.15;
+    /** Шанс запуска асистолии сразу в синус за каждые 5 секунд СЛР при полной поддержке (редко; обычно — через ФЖ и разряд). */
+    public double cprRestartChance = 0.04;
     /** СЛР даёт мозгу эту долю нормального кровотока. */
     public double cprPerfusion = 0.35;
 
@@ -206,14 +206,16 @@ public final class MedicalSettings {
     public double restartCprWeight = 0.3;
     /** ПЭА без запуска вырождается в асистолию за столько секунд. */
     public double peaToAsystoleSeconds = 300.0;
-    /** Доля крови, с которой кровопотеря уже не мешает запуску (ниже — множитель линейно до нуля на пороге остановки). */
-    public double restartBloodFullFraction = 0.85;
+    /** Доля крови, с которой кровопотеря уже не мешает запуску (ниже — множитель линейно до restartBloodFloorFactor). */
+    public double restartBloodFullFraction = 0.65;
+    /** Множитель кровопотери сразу выше порога остановки (на самом пороге и ниже — 0: сердце не удержится). */
+    public double restartBloodFloorFactor = 0.3;
     /** Множитель шанса при напряжённом пневмотораксе. */
     public double restartTensionFactor = 0.15;
-    /** SpO2 не ниже этого — гипоксия запуску не мешает. */
-    public double restartHypoxiaMildSpo2 = 85.0;
+    /** SpO2 не ниже этого — гипоксия запуску не мешает (СЛР с мешком Амбу даёт около 70). */
+    public double restartHypoxiaMildSpo2 = 70.0;
     /** SpO2 не выше этого — множитель гипоксии минимальный. */
-    public double restartHypoxiaSevereSpo2 = 40.0;
+    public double restartHypoxiaSevereSpo2 = 30.0;
     /** Минимальный множитель гипоксии (при SpO2 не выше тяжёлого порога). */
     public double restartHypoxiaFloor = 0.3;
     /** Множитель шанса при неостановленном артериальном кровотечении. */
@@ -251,6 +253,32 @@ public final class MedicalSettings {
     public double lidocaineVtConversionPerSecond = 0.02;
     /** Стабильная ЖТ проходит сама: шанс в час. */
     public double vtSpontaneousEndPerHour = 12.0;
+
+    // ---------------- Реанимация в одиночку (docs/17_resuscitation.md, раздел 9) ----------------
+    /** Асистолия при СЛР переходит в фибрилляцию (её бьёт разряд): шанс за 5 с СЛР при полной поддержке. */
+    public double asystoleToFibrillationChance = 0.25;
+    /** Одно нажатие СЛР в ритм держит компрессии столько секунд (пропуск такта не обрывает СЛР). */
+    public double cprPressSeconds = 1.2;
+    /** Остановка сердца: вдох мешком Амбу «заряжает» лёгкие на столько секунд × качество вдоха (чередование 30:2). */
+    public double ambuChargePerBreath = 8.0;
+    /** Потолок заряда лёгких, секунды. */
+    public double ambuChargeMaxSeconds = 16.0;
+    /** Хорошая СЛР с кислородом множит потерю мозга в нокдауне до этого (плохая почти не помогает). */
+    public double cprBrainSlowFactor = 0.15;
+    /** Навык реаниматора 0–10: множитель шансов запуска, перехода в фибрилляцию и разряда. */
+    public double[] resusSkillFactor = {0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0, 1.2, 1.4};
+
+    // ---------------- Кровопотеря при осмотре (уровень медицины) ----------------
+    /** С этого уровня — степень кровопотери словами. */
+    public int bloodLossWordLevel = 3;
+    /** С этого уровня — примерный объём («около литра»). */
+    public int bloodLossApproxLevel = 5;
+    /** С этого уровня — объём числом, округление до 500 мл. */
+    public int bloodLossNumberLevel = 7;
+    /** С этого уровня — объём до 100 мл и сколько пакетов ещё нужно. */
+    public int bloodLossExactLevel = 9;
+
+    public double resusSkillFactor(int level) { return resusSkillFactor[clampLevel(level, resusSkillFactor.length)]; }
 
     // ---------------- Дыхание и SpO2 ----------------
     public double spo2Normal = 98.0;

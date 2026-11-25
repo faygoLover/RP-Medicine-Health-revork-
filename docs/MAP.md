@@ -137,8 +137,10 @@
 
 ## 7. Конфиги
 
-- `serverconfig/rpmedicine-server.toml` — 717 ключей: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
+- `serverconfig/rpmedicine-server.toml` — 728 ключей: числа `MedicalSettings` (границы 0…1e9 и 0…1 000 000) и
   значения слоя Minecraft. Перечитывается командой `/rpmedicine reload`. Заплатки сервера — в слое S5 Packs.
+  Новое значение по умолчанию в коде не меняет уже записанный файл: на живом сервере такие ключи правят руками
+  (перечень для 0.13.0 — docs/17, раздел 11).
 - `config/rpmedicine-client.toml` — `ClientConfig`.
 - Датапак `data/<ns>/rpmedicine/{damage_sources, items, item_aliases, drugs, drinks, hospital_blocks, mobs}`.
 
@@ -157,7 +159,7 @@
 - **Одно состояние пишут несколько мест:** игрок, заглушка, лаборатория, пробирка — все через `MedicalNbt`.
   Меняя запись, проверять всех.
 - **`Treatments.apply` и `check` — разбор по действию** (37 веток): искать по имени `TreatmentAction`.
-- **Ритмы сердца:** `Heart` пишется в NBT числом, новые значения только в конец; «сердце бьётся» проверять `MedicalState.beating()`, а не `heart == NORMAL` (ЖТ с пульсом тоже бьётся). Шансы запуска и разряда считает `Physiology.restartChance` и `shockChance` (docs/17).
+- **Ритмы сердца:** `Heart` пишется в NBT числом, новые значения только в конец; «сердце бьётся» проверять `MedicalState.beating()`, а не `heart == NORMAL` (ЖТ с пульсом тоже бьётся). Шансы запуска и разряда считает `Physiology.restartChance` и `shockChance` (docs/17). Асистолия под СЛР переходит в ФЖ (`asystoleToFibrillationChance`), все шансы множит навык реаниматора (`resusSkillFactor`, уровень в `MedicalState.resusLevel`). Поля `ventChargeSeconds` (заряд лёгких от Амбу), `cprQuality`, `resusLevel` в NBT не пишутся. Одиночная реанимация проверяется симуляцией `SoloResuscitationTest` — менять числа раздела `circulation`, глядя на её таблицу.
 - **Числа физиологии** покрыты модульными тестами: правка ядра не должна требовать правки ожиданий в тестах.
 - **`ServerChatEvent` — не из главного потока:** речь лежачего обрабатывается с переносом в поток сервера.
 - **Грузовая тележка — тот же `MedCartEntity`** (`cargo()`), а не отдельный класс: общие `PUSHING`, ручки, выносливость, выход игрока.

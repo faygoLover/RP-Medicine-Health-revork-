@@ -44,7 +44,9 @@ public final class MedicalEdgeTests {
             "lowPressureSeconds", "luckCooldown", "nauseaSeconds", "nutrients[0]", "nutrients[last]",
             "nutritionKnown", "onOxygen", "panicSeconds", "pendingStamina", "poorAppetite", "profileBloodMl",
             "resistant", "satiety", "spinVomitCooldown", "spinVomitIn", "stressHeartRate", "substanceTraits",
-            "thirst", "timePaused", "vomitTimer");
+            "thirst", "timePaused", "vomitTimer",
+            // Реанимация в одиночку (docs/17, раздел 9): временные по замыслу.
+            "ventChargeSeconds", "cprQuality", "resusLevel");
 
     /**
      * Поля, которые пишутся только вместе с другим полем (время жгута — при наложенном жгуте, срастание — при

@@ -264,6 +264,11 @@ public final class Examination {
         if (loss >= 0.30) skin = 2;
         if (m.spo2 < 85 || m.pulseless()) skin = 3;
         if (!self) out.add(new Line("skin", new int[]{skin}));
+        // Кровопотеря отдельной строкой, синюшность её не перекрывает; точность — по навыку (новичок видит только кожу).
+        if (!self) {
+            Line bl = bloodLossLine(m, lvl, s);
+            if (bl != null) out.add(bl);
+        }
         // Дыхание: есть/нет видно всем, частоту — на ощупь с уровня 3.
         boolean breathing = !m.respiratoryArrest && m.beating() && m.respRate > 0;
         if (!self) {
@@ -319,6 +324,42 @@ public final class Examination {
         if (out.isEmpty()) out.add(new Line("diet_ok"));
         return out;
     }
+
+    /**
+     * Кровопотеря по уровню медицины (docs/17, раздел 10): со {@code bloodLossWordLevel} — степень словами,
+     * с {@code bloodLossApproxLevel} — «около литра», с {@code bloodLossNumberLevel} — число до 500 мл,
+     * с {@code bloodLossExactLevel} — до 100 мл и сколько пакетов до безопасного уровня. Ниже — ничего (только кожа).
+     */
+    static Line bloodLossLine(MedicalState m, int lvl, MedicalSettings s) {
+        double normal = m.normalBlood(s);
+        double lostMl = Math.max(0, normal - m.bloodVolume);
+        double loss = lostMl / Math.max(1, normal);
+        if (lvl >= s.bloodLossExactLevel) {
+            if (lostMl < 100) return null;
+            int ml = (int) (Math.round(lostMl / 100.0) * 100);
+            int pct = (int) Math.round(loss * 100);
+            double need = normal * BLOOD_SAFE_FRACTION - m.bloodVolume;
+            int bags = need <= 0 ? 0 : (int) Math.ceil(need / Math.max(1, s.bloodBagVolume));
+            return bags > 0 ? new Line("blood_loss_exact_bags", new int[]{ml, pct, bags}) : new Line("blood_loss_exact", new int[]{ml, pct});
+        }
+        if (lvl >= s.bloodLossNumberLevel) {
+            if (lostMl < 250) return null;
+            int ml = (int) (Math.max(1, Math.round(lostMl / 500.0)) * 500);
+            return new Line("blood_loss_number", new int[]{ml});
+        }
+        if (lvl >= s.bloodLossApproxLevel) {
+            if (lostMl < 300) return null;
+            return new Line("blood_loss_approx_" + (lostMl < 750 ? 0 : lostMl < 1500 ? 1 : lostMl < 2500 ? 2 : 3));
+        }
+        if (lvl >= s.bloodLossWordLevel) {
+            if (loss < 0.10) return null;
+            return new Line("blood_loss_" + (loss < 0.20 ? 1 : loss < 0.35 ? 2 : 3));
+        }
+        return null;
+    }
+
+    /** Доля крови, с которой давление держится само (до неё — «сколько пакетов ещё»). */
+    static final double BLOOD_SAFE_FRACTION = 0.85;
 
     /** 0 — редкий, 1 — норма, 2 — частый. */
     static int rateWord(double v, double low, double high) {

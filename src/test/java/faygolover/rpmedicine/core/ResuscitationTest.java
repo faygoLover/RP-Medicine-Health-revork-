@@ -82,7 +82,7 @@ class ResuscitationTest {
         assertEquals(base * s.restartHypoxiaFloor, Physiology.shockChance(hypoxic, s), 1e-9, "тяжёлая гипоксия режет шанс");
 
         MedicalState mild = arrest(s, Heart.FIBRILLATION);
-        mild.spo2 = 80;
+        mild.spo2 = 55;
         double chance = Physiology.shockChance(mild, s);
         assertTrue(chance < base && chance > base * s.restartHypoxiaFloor, "лёгкая гипоксия режет слабее тяжёлой");
 
@@ -134,7 +134,7 @@ class ResuscitationTest {
         MedicalState drained = arrest(s, Heart.PEA);
         drained.cprSeconds = 1.5;
         drained.adrenalineInjectionSeconds = s.adrenalineInjectionSeconds;
-        drained.bloodVolume = drained.normalBlood(s) * (1 - s.arrestBloodLossFraction + 0.05);
+        drained.bloodVolume = drained.normalBlood(s) * (1 - s.arrestBloodLossFraction);
         assertEquals(0, Physiology.restartChance(drained, s), 1e-9, "кровь на пороге — запуск невозможен");
         assertEquals("low_blood", Physiology.restartBlocker(drained, s));
 
@@ -148,7 +148,7 @@ class ResuscitationTest {
     void ventilationHelpsTheHeartRestartInSevereHypoxia() {
         MedicalSettings s = settings();
         MedicalState m = arrest(s, Heart.ARREST);
-        m.spo2 = 45;
+        m.spo2 = 32;
         m.cprSeconds = 1.5;
         m.adrenalineInjectionSeconds = s.adrenalineInjectionSeconds;
         double before = Physiology.restartChance(m, s);
@@ -167,9 +167,11 @@ class ResuscitationTest {
             st.cprSeconds = Math.max(st.cprSeconds, 1.5);
             st.ambuSeconds = Math.max(st.ambuSeconds, 5);
             if (st.adrenalineInjectionSeconds <= 0) Treatments.apply(st, BodyPart.CHEST, TreatmentAction.ADRENALINE, false, in.random, s);
+            // Асистолия переходит в фибрилляцию — её бьёт разряд.
+            if (st.heart == Heart.FIBRILLATION) Treatments.apply(st, BodyPart.CHEST, TreatmentAction.DEFIBRILLATOR, false, in.random, s);
             return st.heart == Heart.NORMAL;
         });
-        assertTrue(t > 0, "СЛР, адреналин и вентиляция запускают асистолию");
+        assertTrue(t > 0, "СЛР, адреналин, вентиляция и разряд при фибрилляции запускают асистолию");
     }
 
     @Test

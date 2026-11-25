@@ -249,34 +249,36 @@ entry("downed", "knockdown", "minecraft:skeleton_skull", "Нокдаун", "Knoc
 ])
 entry("downed", "death", "minecraft:wither_skeleton_skull", "Клиническая смерть", "Clinical death", [
     T("Сердце остановилось или прошёл таймер нокдауна — **клиническая смерть**. Мозг ещё держится, но без СЛР гибнет. Мозг на нуле — смерть насовсем.\n\n"
-      "Ритм остановки определяет, чем лечить: **фибрилляция** — разряд; **асистолия** и **ПЭА** (пульса нет) — СЛР и адреналин, разряд не показан. "
-      "У ПЭА ещё нужно убрать причину: кровь, пневмоторакс, кислород.\n\n"
+      "Ритм остановки определяет, чем лечить: **фибрилляция** — разряд; **асистолия** — кровь, адреналин и СЛР с вдохами, пока она не перейдёт в фибрилляцию, тогда разряд; "
+      "**ПЭА** (пульса нет) — убрать причину (кровь, пневмоторакс, кислород), адреналин и СЛР.\n\n"
       "После подъёма {{3}} ч организм слаб: новый нокдаун опаснее.",
       "The heart stopped or the knockdown timer ran out — **clinical death**. The brain still holds but dies without CPR. Brain at zero — death for good.\n\n"
-      "The arrest rhythm decides the treatment: **fibrillation** — a shock; **asystole** and **PEA** (no pulse) — CPR and adrenaline, no shock. "
-      "PEA also needs its cause removed: blood, pneumothorax, oxygen.\n\n"
+      "The arrest rhythm decides the treatment: **fibrillation** — a shock; **asystole** — blood, adrenaline and CPR with breaths until it turns into fibrillation, then a shock; "
+      "**PEA** (no pulse) — remove the cause (blood, pneumothorax, oxygen), adrenaline and CPR.\n\n"
       "For {{3}} h after revival the body is weak: a new knockdown is more dangerous."),
 ])
 entry("downed", "cpr", "rpmedicine:ambu_bag", "СЛР и мешок Амбу", "CPR and the Ambu bag", [
-    T("**СЛР**: удерживайте ПКМ пустой рукой на лежачем и жмите **пробел** в ритм (метка в центре). Хорошая СЛР даёт мозгу кислород и понемногу помогает запустить сердце при асистолии и ПЭА; одной СЛР мало, лучше с адреналином. При фибрилляции она замедляет вырождение ритма.\n\n"
-      "**Мешок Амбу** — дышать за пациента, когда он не дышит. Тот же ритм. Поднимает SpO₂: чем меньше кислорода, тем хуже сердце заводится, а при тяжёлой гипоксии почти не заводится. Как сильно — по тяжести.",
-      "**CPR**: hold right-click with an empty hand on a downed player and press **space** in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and helps a little to restart the heart in asystole and PEA; CPR alone is weak, better with adrenaline. In fibrillation it slows the rhythm's decay.\n\n"
-      "**Ambu bag** — breathe for a patient who does not. Same rhythm. Raises SpO₂: the less oxygen, the worse the heart restarts, and with severe hypoxia it hardly does. How much depends on severity."),
+    T("**СЛР**: удерживайте ПКМ пустой рукой на лежачем и жмите **пробел** в ритм (метка в центре). Хорошая СЛР с вдохами почти останавливает таймер мозга и помогает запустить сердце; одной СЛР мало, лучше с адреналином. Чем выше навык, тем лучше выходит.\n\n"
+      "**Мешок Амбу** — дышать за пациента. Справляетесь **один**: два вдоха мешком, потом компрессии, и снова (30:2). Вдохов хватает секунд на 15 компрессий, пока даёте вдохи — кислород не падает. Без вдохов SpO₂ тает, а сердце без кислорода заводится плохо.",
+      "**CPR**: hold right-click with an empty hand on a downed player and press **space** in rhythm (mark in the centre). Good CPR with breaths almost stops the brain timer and helps restart the heart; CPR alone is weak, better with adrenaline. The higher the skill, the better it goes.\n\n"
+      "**Ambu bag** — breathe for the patient. You can do it **alone**: two breaths with the bag, then compressions, and again (30:2). The breaths last for about 15 seconds of compressions, and SpO₂ holds while you give them. Without breaths SpO₂ melts, and a heart without oxygen restarts poorly."),
     S("rpmedicine:ambu_bag", "Держится двумя руками. Уровень 2.", "Held with both hands. Medicine 2."),
 ])
 entry("downed", "defib", "rpmedicine:defibrillator", "Дефибриллятор, адреналин, лидокаин", "Defibrillator, adrenaline, lidocaine", [
-    S("rpmedicine:defibrillator", "Сам читает ритм. Бьёт фибрилляцию ({{~70 %}}) и нестабильную ЖТ. Асистолию и ПЭА — нет.",
-      "Reads the rhythm itself. Shocks fibrillation ({{~70%}}) and unstable VT. Not asystole or PEA."),
+    S("rpmedicine:defibrillator", "Сам читает ритм. Бьёт фибрилляцию и нестабильную ЖТ, шанс растёт с навыком. Асистолию и ПЭА — нет.",
+      "Reads the rhythm itself. Shocks fibrillation and unstable VT, the chance grows with skill. Not asystole or PEA."),
     S("rpmedicine:adrenaline", "Адреналин: помогает запустить асистолию и ПЭА, усиливает разряд. Дозы копятся: много — срыв ритма.",
       "Adrenaline: helps restart asystole and PEA, strengthens the shock. Doses add up: too much breaks the rhythm."),
     S("rpmedicine:lidocaine", "Лидокаин: снимает ЖТ с пульсом, усиливает разряд при фибрилляции.",
       "Lidocaine: ends VT with a pulse, strengthens the shock in fibrillation."),
     T("**Фибрилляция**: разряд; адреналин и лидокаин поднимают шанс, СЛР замедляет вырождение в асистолию.\n\n"
-      "**Асистолия** и **ПЭА**: СЛР и адреналин, разряд не показан. ПЭА к тому же требует убрать причину.\n\n"
+      "**Асистолия** (и тело в клинической смерти): кровь, адреналин, СЛР с вдохами. Рано или поздно асистолия переходит в **фибрилляцию** — тогда разряд. Изредка сердце заводится и без разряда.\n\n"
+      "**ПЭА**: разряд не поможет — перелейте кровь, адреналин, СЛР.\n\n"
       "**ЖТ с пульсом**: лидокаин. Если давление упало, дефибриллятор делает кардиоверсию.\n\n"
       "Средства взаимозаменяемы по вкладу: лёгкому случаю хватит одного, тяжёлому нужно сочетание.",
       "**Fibrillation**: a shock; adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.\n\n"
-      "**Asystole** and **PEA**: CPR and adrenaline, no shock. PEA also needs its cause removed.\n\n"
+      "**Asystole** (and a body in clinical death): blood, adrenaline, CPR with breaths. Sooner or later asystole turns into **fibrillation** — then shock. Now and then the heart restarts without a shock.\n\n"
+      "**PEA**: a shock won't help — transfuse blood, adrenaline, CPR.\n\n"
       "**VT with a pulse**: lidocaine. If the pressure drops, the defibrillator performs cardioversion.\n\n"
       "Remedies stand in for each other by contribution: one is enough for a mild case, a severe one needs a combination."),
     T("Не получается поднять? Посмотрите, что мешает: мало крови, напряжённый пневмоторакс, нет кислорода (Амбу), опиоид (налоксон), холод. Чем тяжелее причина, тем сильнее она режет шанс. Подсказка придёт после попытки.",

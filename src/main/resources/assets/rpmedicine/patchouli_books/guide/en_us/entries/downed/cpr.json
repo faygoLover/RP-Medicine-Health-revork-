@@ -6,11 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)CPR$(): hold right-click with an empty hand on a downed player and press $(l)space$() in rhythm (mark in the centre). Good CPR keeps the brain oxygenated and helps a little to restart the heart in asystole and PEA; CPR alone is weak, better with adrenaline."
+      "text": "$(l)CPR$(): hold right-click with an empty hand on a downed player and press $(l)space$() in rhythm (mark in the centre). Good CPR with breaths almost stops the brain timer and helps restart the heart; CPR alone is weak, better with adrenaline."
     },
     {
       "type": "patchouli:text",
-      "text": "In fibrillation it slows the rhythm's decay.$(br2)$(l)Ambu bag$() — breathe for a patient who does not. Same rhythm. Raises SpO₂: the less oxygen, the worse the heart restarts, and with severe hypoxia it hardly does. How much depends on severity."
+      "text": "The higher the skill, the better it goes.$(br2)$(l)Ambu bag$() — breathe for the patient. You can do it $(l)alone$(): two breaths with the bag, then compressions, and again (30:2). The breaths last for about 15 seconds of compressions, and SpO₂ holds while you give them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Without breaths SpO₂ melts, and a heart without oxygen restarts poorly."
     },
     {
       "type": "patchouli:spotlight",

@@ -10,7 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The arrest rhythm decides the treatment: $(l)fibrillation$() — a shock; $(l)asystole$() and $(l)PEA$() (no pulse) — CPR and adrenaline, no shock. PEA also needs its cause removed: blood, pneumothorax, oxygen.$(br2)For $(cfg)3$() h after revival the body is weak: a new knockdown is more dangerous."
+      "text": "The arrest rhythm decides the treatment: $(l)fibrillation$() — a shock; $(l)asystole$() — blood, adrenaline and CPR with breaths until it turns into fibrillation, then a shock; $(l)PEA$() (no pulse) — remove the cause (blood, pneumothorax, oxygen), adrenaline and CPR."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For $(cfg)3$() h after revival the body is weak: a new knockdown is more dangerous."
     }
   ]
 }

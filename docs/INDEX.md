@@ -1,27 +1,27 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.12.7-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.13.0-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 259 файлов, 42607 строк Java.
+Всего: 259 файлов, 42841 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpmedicine` | 2 | 435 |
+| `faygolover.rpmedicine` | 2 | 436 |
 | `faygolover.rpmedicine.capability` | 3 | 659 |
-| `faygolover.rpmedicine.client` | 18 | 2731 |
+| `faygolover.rpmedicine.client` | 18 | 2737 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1071 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4884 |
 | `faygolover.rpmedicine.command` | 1 | 759 |
-| `faygolover.rpmedicine.config` | 2 | 1131 |
-| `faygolover.rpmedicine.core` | 44 | 9662 |
+| `faygolover.rpmedicine.config` | 2 | 1144 |
+| `faygolover.rpmedicine.core` | 44 | 9788 |
 | `faygolover.rpmedicine.data` | 6 | 700 |
 | `faygolover.rpmedicine.entity` | 3 | 1133 |
-| `faygolover.rpmedicine.gametest` | 8 | 2580 |
+| `faygolover.rpmedicine.gametest` | 8 | 2637 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1225 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
@@ -30,16 +30,16 @@
 | `faygolover.rpmedicine.integration.zc` | 1 | 41 |
 | `faygolover.rpmedicine.item` | 21 | 1476 |
 | `faygolover.rpmedicine.medcard` | 3 | 624 |
-| `faygolover.rpmedicine.menu` | 3 | 441 |
+| `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1760 |
 | `faygolover.rpmedicine.registry` | 6 | 563 |
-| `faygolover.rpmedicine.server` | 43 | 6950 |
+| `faygolover.rpmedicine.server` | 43 | 6964 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
 
 ### `faygolover.rpmedicine`
-- `ModSetup`, 349 — Подписка на события игровой шины Forge.
+- `ModSetup`, 350 — Подписка на события игровой шины Forge.
 - `RpMedicine`, 86 — RP Medicine: детальная система здоровья и медицины для ролевого сервера.
 
 ### `faygolover.rpmedicine.capability`
@@ -52,12 +52,12 @@
 - `CartSound`, 72 — Колёса кресла и каталки: звук по кругу, пока едет, громче на скорости, затихает при остановке.
 - `ClientEvents`, 428 — Клиентские события: клавиши, ввод лежачего, наведение, эффекты, чат клинической смерти.
 - `ClientHandlers`, 175 — Обработка пакетов на клиенте.
-- `ClientInteraction`, 72 — Клиентская половина ограничений рук: те же множители, что на сервере, чтобы не было рассинхрона.
+- `ClientInteraction`, 77 — Клиентская половина ограничений рук: те же множители, что на сервере, чтобы не было рассинхрона.
 - `ClientSetup`, 171 — Регистрация клиентского: клавиши, слои HUD, экраны меню, отрисовка заглушки.
 - `ClientSounds`, 78 — Звуки состояния у самого игрока: стук сердца, тяжёлое дыхание, звон после контузии (п.
 - `ClientState`, 103 — Что клиент знает о медицине: только присланное сервером.
 - `Dizziness`, 177 — Кружение, как в MGS3: быстро крутишь персонажа — мышью в мире или модельку в инвентаре (тащить мышью, можно раскрутить броском) — кружится голова, потом тошнит.
-- `ExamText`, 76 — Перевод строк осмотра в текст.
+- `ExamText`, 77 — Перевод строк осмотра в текст.
 - `HoldPoses`, 79 — Как персонаж держит предметы двумя руками (assets/rpmedicine/hold.json; настраивается в галерее моделей, пишет scripts/item_models.py).
 - `ItemPoses`, 84 — Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать как положено).
 - `ItemTooltips`, 119 — Подсказки медицинских предметов (решения, п.
@@ -109,7 +109,7 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 970 — Серверный конфиг (п.
+- `ServerConfig`, 983 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
@@ -125,7 +125,7 @@
 - `DrugEffect` (enum), 89 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
 - `DrugLevels`, 161 — Препарат в крови (решения, п.
 - `Drugs`, 265 — Применение препаратов (ТЗ второго этапа, п.
-- `Examination`, 380 — Что видно при осмотре (п.
+- `Examination`, 421 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
 - `GameplayEffects`, 237 — Последствия травм в игре (п.
 - `Healing`, 137 — Заживление по времени игрока в сети (п.
@@ -134,8 +134,8 @@
 - `Injuries`, 573 — Превращение урона в раны и осложнения (п.
 - `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1098 — Все числа медицины.
-- `MedicalState`, 668 — Полное медицинское состояние человека: части тела и физиология.
+- `MedicalSettings`, 1129 — Все числа медицины.
+- `MedicalState`, 680 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 197 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
 - `Nutrition`, 69 — Питание глазами врача.
@@ -143,8 +143,8 @@
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1106 — Шаг пересчёта физиологии (п.
-- `Scars`, 214 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
+- `Physiology`, 1141 — Шаг пересчёта физиологии (п.
+- `Scars`, 216 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
 - `StepInput`, 76 — Что слой Minecraft сообщает физиологии за шаг пересчёта.
@@ -154,7 +154,7 @@
 - `Surgery`, 362 — Пошаговая хирургия (ТЗ третьего этапа, п.
 - `TreatmentAction` (enum), 118 — Действия лечения (п.
 - `Treatments`, 804 — Лечение: проверка «лечение нужно» (предмет не тратится, игрок видит причину), выбор части тела при быстром применении и сам эффект с учётом ошибки медика (п.
-- `Wound`, 142 — Рана на части тела.
+- `Wound`, 147 — Рана на части тела.
 - `WoundType` (enum), 50 — Типы ран (п.
 
 ### `faygolover.rpmedicine.data`
@@ -172,7 +172,7 @@
 
 ### `faygolover.rpmedicine.gametest`
 - `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
-- `HospitalGameTests`, 843 — Сценарии второго этапа «Госпиталь» (п.
+- `HospitalGameTests`, 900 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
 - `MedicalEdgeTests`, 217 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
 - `MedicalGameTests`, 439 — Серверные сценарии из п.
@@ -250,7 +250,7 @@
 - `MedcardStore`, 171 — Файлы медкарт: world/rpmedicine/cards/ .json.
 
 ### `faygolover.rpmedicine.menu`
-- `MedicalContainerMenu`, 147 — Меню подсумка или аптечки.
+- `MedicalContainerMenu`, 164 — Меню подсумка или аптечки.
 - `MedicalStorageMenu`, 132 — Хранилище госпиталя (решения, п.
 - `SearchMenu`, 162 — Обыск лежачего (п.
 
@@ -315,7 +315,7 @@
 - `GmPanelService`, 186 — Панель ГМа (ТЗ второго этапа, п.
 - `GuideBook`, 80 — Справочник медика — книга Patchouli (необязательна: без Patchouli книги нет).
 - `HitResolver`, 153 — Точка удара → часть тела (п.
-- `InteractionHandler`, 372 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
+- `InteractionHandler`, 373 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
 - `LabService`, 213 — Пробирка крови и лабораторный стол (ТЗ второго этапа, п.
 - `LimbDrops`, 26 — Отнятая конечность падает предметом рядом с телом (ТЗ третьего этапа, п.
 - `MedcardHooks`, 165 — События, после которых мод предлагает запись в медкарту (ТЗ второго этапа, п.
@@ -338,7 +338,7 @@
 - `SurgeryService`, 121 — Обстановка операции (ТЗ третьего этапа, п.
 - `SurvivalService`, 118 — Голод, жажда, температура среды.
 - `TraitService`, 111 — Особенности RP Perks 2.0, которым нужен мир (0.7.0): «Гемофоб» — видит кровь (своё кровотечение или кровоточащего рядом) — паника: руки трясутся, сердце колотится, лечит медленнее, мини-игры труднее; «Ампутант» — старт без конечно…
-- `TreatmentService`, 943 — Лечение (п.
+- `TreatmentService`, 956 — Лечение (п.
 - `VanillaEffects`, 242 — Ванильные эффекты по решениям п.
 - `VialService`, 96 — Набор шприцем из флакона (решения, п.
 
@@ -461,7 +461,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 36, привязок по имени поля 668
+- server: `ServerConfig`, вызовов define 36, привязок по имени поля 681
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

@@ -50,7 +50,8 @@ public final class ExamText {
         String k = l.key();
         if (k.startsWith("bleeding_class_4") || k.equals("bleeding_heavy") || k.equals("dying") || k.equals("pulse_none")
                 || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")
-                || k.equals("neck_tourniquet")) return ChatFormatting.RED;
+                || k.equals("neck_tourniquet") || k.equals("blood_loss_3") || k.equals("blood_loss_approx_3")) return ChatFormatting.RED;
+        if (k.startsWith("blood_loss")) return ChatFormatting.GOLD;
         if (k.startsWith("bleeding") || k.startsWith("fracture") || k.equals("broken") || k.startsWith("suspect") || k.startsWith("hover_bleeding"))
             return ChatFormatting.GOLD;
         if (k.startsWith("dressing") || k.equals("splint") || k.equals("occlusive") || k.equals("tourniquet") || k.equals("esmarch"))

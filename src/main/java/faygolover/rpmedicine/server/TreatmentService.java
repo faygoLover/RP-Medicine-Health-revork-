@@ -693,6 +693,8 @@ public final class TreatmentService {
             Organ taken = spec.action() == TreatmentAction.ORGAN_REMOVE
                     ? (extra instanceof Treatments.OrganPick op ? op.organ() : Surgery.firstOrgan(m, part)) : null;
             double takenDamage = taken != null ? m.organ(taken) : 0;
+            // Разряд: шанс зависит от навыка того, кто бьёт.
+            if (spec.action() == TreatmentAction.DEFIBRILLATOR) m.resusLevel = level;
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
             if (Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
             if (r.applied && target instanceof ServerPlayer tp)
@@ -899,13 +901,20 @@ public final class TreatmentService {
         if (m == null) return;
         MedicalSettings s = MedicalSettings.get();
         double q = Math.max(0, Math.min(1, quality));
-        if (RANDOM.nextDouble() < Skill.errorChance(Medical.medicineLevel(actor), info.minLevel(), s)) q *= 0.5;
+        int level = Medical.medicineLevel(actor);
+        if (RANDOM.nextDouble() < Skill.errorChance(level, info.minLevel(), s)) q *= 0.5;
         // Компрессии: сильному проще продавить грудную клетку, полного пациента — тяжелее.
         if (!ambu) q = Math.min(1, q * Math.max(0.6, CoreCompat.strengthFactor(actor))
                 * (Body.obese(m) ? 0.85 : 1.0));
-        if (ambu) m.ambuSeconds = Math.max(m.ambuSeconds, 1.5 + 3.5 * q);
-        else {
-            m.cprSeconds = Math.max(m.cprSeconds, 0.35 + 0.9 * q);
+        if (ambu) {
+            m.ambuSeconds = Math.max(m.ambuSeconds, 1.5 + 3.5 * q);
+            // Остановка сердца: вдохи «заряжают» лёгкие, медик в одиночку чередует их с компрессиями (30:2).
+            if (m.pulseless()) m.ventChargeSeconds = Math.min(s.ambuChargeMaxSeconds, m.ventChargeSeconds + s.ambuChargePerBreath * q);
+        } else {
+            // Нажатие держит СЛР весь такт (пропуск такта не обрывает её); сила — в качестве, навык — в уровне.
+            m.cprSeconds = Math.max(m.cprSeconds, s.cprPressSeconds);
+            m.cprQuality = q;
+            m.resusLevel = level;
             m.cprRecentSeconds = s.defibAfterCprSeconds;
             // Сердце не заведётся, пока есть причина: подсказать медику, что мешает (замечание 11).
             String blocker = m.pulseless() ? Physiology.restartBlocker(m, s) : null;

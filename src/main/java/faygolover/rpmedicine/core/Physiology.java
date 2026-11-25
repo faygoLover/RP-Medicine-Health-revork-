@@ -64,6 +64,7 @@ public final class Physiology {
         m.txaSeconds = dec(m.txaSeconds, dt);
         m.ambuSeconds = dec(m.ambuSeconds, dt);
         m.cprSeconds = dec(m.cprSeconds, dt);
+        m.ventChargeSeconds = dec(m.ventChargeSeconds, dt);
         m.cprRecentSeconds = dec(m.cprRecentSeconds, dt);
         m.healBoostSeconds = dec(m.healBoostSeconds, dt);
         m.concussionKoSeconds = dec(m.concussionKoSeconds, dt);
@@ -582,16 +583,26 @@ public final class Physiology {
             }
         }
 
-        // Асистолия и ПЭА: СЛР с поддержкой (адреналин, качество) даёт шанс запуска; причины множат шанс.
+        // Асистолия и ПЭА: СЛР с поддержкой (адреналин, качество, навык) даёт шанс запуска; причины множат шанс.
+        // Асистолия чаще не заводится сразу, а переходит в фибрилляцию — её бьёт разряд (docs/17, раздел 9).
         if ((m.heart == Heart.ARREST || m.heart == Heart.PEA) && m.cprSeconds > 0) {
             double chance = restartChance(m, s);
-            if (chance > 0) {
+            double toFib = asystoleToFibrillationChance(m, s);
+            if (chance > 0 || toFib > 0) {
                 m.cprAccum += dt;
                 while (m.cprAccum >= 5.0) {
                     m.cprAccum -= 5.0;
-                    if (rnd.nextDouble() < chance) {
+                    double roll = rnd.nextDouble();
+                    if (roll < chance) {
                         restartHeart(m, s);
                         r.add(Event.HEART_RESTARTED);
+                        break;
+                    }
+                    if (roll < chance + toFib) {
+                        m.heart = Heart.FIBRILLATION;
+                        m.fibrillationSeconds = 0;
+                        m.lowPressureSeconds = 0;
+                        r.add(Event.HEART_FIBRILLATION);
                         break;
                     }
                 }
@@ -662,9 +673,15 @@ public final class Physiology {
         return l <= 0 ? 0 : Math.max(1.0, DrugLevels.response(l));
     }
 
-    /** Качество идущей СЛР 0–1 (по остатку компрессии: каждое нажатие даёт 0,35 + 0,9·q секунды). */
+    /** Качество идущей СЛР 0–1: точность последнего нажатия в ритм (если неизвестна — по остатку компрессии). */
     static double cprQuality(MedicalState m) {
-        return clamp(m.cprSeconds, 0, 1);
+        if (m.cprSeconds <= 0) return 0;
+        return m.cprQuality >= 0 ? clamp(m.cprQuality, 0, 1) : clamp(m.cprSeconds, 0, 1);
+    }
+
+    /** Множитель навыка реаниматора; уровень неизвестен — 1. */
+    static double skillFactor(MedicalState m, MedicalSettings s) {
+        return m.resusLevel < 0 ? 1.0 : Math.max(0, s.resusSkillFactor(m.resusLevel));
     }
 
     /** Накопитель множителей причин: произведение и самая сильная причина (для подсказки). */
@@ -687,10 +704,13 @@ public final class Physiology {
     private static Causes causes(MedicalState m, MedicalSettings s) {
         Causes c = new Causes();
         if (neckCompressed(m)) c.add("neck_tourniquet", 0);
+        // Кровь: на пороге остановки и ниже сердце не удержится (0); сразу выше — restartBloodFloorFactor,
+        // дальше линейно до 1 к restartBloodFullFraction.
         double blood = m.bloodFraction(s);
-        double floor = 1 - s.arrestBloodLossFraction + 0.05;
+        double floor = 1 - s.arrestBloodLossFraction;
         double full = Math.max(floor + 0.01, s.restartBloodFullFraction);
-        c.add("low_blood", blood <= floor ? 0 : blood >= full ? 1 : (blood - floor) / (full - floor));
+        double low = clamp(s.restartBloodFloorFactor, 0, 1);
+        c.add("low_blood", blood <= floor ? 0 : blood >= full ? 1 : lerp(low, 1.0, (blood - floor) / (full - floor)));
         if (m.pneumo == Pneumo.TENSION) c.add("tension_pneumo", s.restartTensionFactor);
         if (m.organ(Organ.HEART) >= 100) c.add("heart_destroyed", 0);
         for (BodyPartState ps : m.parts) {
@@ -733,7 +753,13 @@ public final class Physiology {
     public static double restartChance(MedicalState m, MedicalSettings s) {
         double base = m.heart == Heart.ARREST ? s.cprRestartChance : m.heart == Heart.PEA ? s.restartPeaChance : 0;
         if (base <= 0) return 0;
-        return clamp(base * causes(m, s).product * restartSupport(m, s), 0, 1);
+        return clamp(base * causes(m, s).product * restartSupport(m, s) * skillFactor(m, s), 0, 1);
+    }
+
+    /** Шанс за 5 секунд СЛР, что асистолия перейдёт в фибрилляцию (её бьёт разряд); 0 для остальных ритмов. */
+    public static double asystoleToFibrillationChance(MedicalState m, MedicalSettings s) {
+        if (m.heart != Heart.ARREST || s.asystoleToFibrillationChance <= 0) return 0;
+        return clamp(s.asystoleToFibrillationChance * causes(m, s).product * restartSupport(m, s) * skillFactor(m, s), 0, 1);
     }
 
     /**
@@ -746,7 +772,7 @@ public final class Physiology {
         double lido = clamp(m.effect(DrugEffect.ANTIARRHYTHMIC), 0, 1.5);
         double adr = DrugLevels.response(Math.min(adrenalineLevel(m, s), s.adrenalineMaxLevel));
         double chance = base + s.defibLidocaineBonus * lido + s.defibAdrenalineBonus * adr + s.defibCprBonus * cprQuality(m);
-        return clamp(chance, 0, s.defibMaxChance) * causes(m, s).product;
+        return clamp(chance * skillFactor(m, s), 0, s.defibMaxChance) * causes(m, s).product;
     }
 
     /** ЖТ с пульсом нестабильна: давление ниже порога, показана кардиоверсия. */
@@ -789,7 +815,9 @@ public final class Physiology {
         // Интубированного на операционном столе дышит аппарат (третий этап).
         boolean machine = m.intubated && in.ventilator;
         if (m.respiratoryArrest || m.pulseless()) {
-            v = machine ? 1.0 : m.ambuSeconds > 0 ? (m.intubated ? 1.0 : 0.9) : 0;
+            // Заряд лёгких от вдохов Амбу при остановке сердца: медик в одиночку чередует вдохи и компрессии.
+            boolean bagged = m.ambuSeconds > 0 || m.pulseless() && m.ventChargeSeconds > 0;
+            v = machine ? 1.0 : bagged ? (m.intubated ? 1.0 : 0.9) : 0;
         } else if (machine) {
             v = 1;
         } else {
@@ -862,8 +890,8 @@ public final class Physiology {
             target = 0;
             fall = s.spo2FallPerSecondApnea * (m.cprSeconds > 0 ? 0.5 : 1);
         } else if (!circulating) {
-            // Сердце стоит: без СЛР кислород не разносится.
-            target = m.cprSeconds > 0 ? Math.min(ceiling, 80) * v : 0;
+            // Сердце стоит: кислород разносит только СЛР. Пока медик даёт вдохи без компрессий, SpO2 держится.
+            target = m.cprSeconds > 0 ? Math.min(ceiling, 80) * v : Math.min(m.spo2, Math.min(ceiling, 80) * v);
             fall = s.spo2FallPerSecondApnea * (m.cprSeconds > 0 ? 0.5 : 1);
         } else {
             target = ceiling - (1 - v) * 50;
@@ -966,6 +994,13 @@ public final class Physiology {
     }
 
     /** Скорость таяния мозга в нокдауне, единиц в секунду. */
+    /** Хорошая СЛР с кислородом почти останавливает таймер мозга; плохая или без вдохов почти не помогает. */
+    static double cprBrainFactor(MedicalState m, MedicalSettings s) {
+        if (!m.pulseless() || m.cprSeconds <= 0) return 1.0;
+        double oxygen = clamp((m.spo2 - 30) / 40.0, 0, 1);
+        return lerp(1.0, clamp(s.cprBrainSlowFactor, 0, 1), cprQuality(m) * oxygen);
+    }
+
     public static double knockdownBrainRate(MedicalState m, MedicalSettings s, PatientTraits traits) {
         double severity = 1 - oxygenDelivery(m, s);
         double factor = traits.knockdownFactor(s);
@@ -983,7 +1018,7 @@ public final class Physiology {
         switch (m.down) {
             case KNOCKDOWN -> {
                 if (m.knockdownNoTimer && m.pulseless()) m.knockdownNoTimer = false;
-                if (threat && !m.knockdownNoTimer) m.brain -= knockdownBrainRate(m, s, in.traits) * dt;
+                if (threat && !m.knockdownNoTimer) m.brain -= knockdownBrainRate(m, s, in.traits) * cprBrainFactor(m, s) * dt;
             }
             case CLINICAL -> m.brain = Math.max(1, m.brain);
             default -> {

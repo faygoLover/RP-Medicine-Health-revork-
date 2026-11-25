@@ -92,6 +92,12 @@ public final class MedicalState {
     public double cprRecentSeconds;
     /** Накоплено секунд СЛР для броска на запуск сердца. */
     public double cprAccum;
+    /** Остановка сердца: лёгкие «заряжены» вдохами Амбу ещё столько секунд (чередование 30:2 в одиночку). Не в NBT. */
+    public double ventChargeSeconds;
+    /** Точность последнего нажатия СЛР 0–1 с учётом силы и ошибки; -1 — неизвестна (берётся по остатку СЛР). Не в NBT. */
+    public double cprQuality = -1;
+    /** Уровень медицины того, кто реанимирует (СЛР, разряд); -1 — неизвестен (множитель 1). Не в NBT. */
+    public int resusLevel = -1;
     public double hypoxiaSeconds;
 
     // Боль
@@ -322,6 +328,9 @@ public final class MedicalState {
         ambuSeconds = 0;
         cprSeconds = 0;
         cprAccum = 0;
+        ventChargeSeconds = 0;
+        cprQuality = -1;
+        resusLevel = -1;
         hypoxiaSeconds = 0;
         pain = 0;
         rawPain = 0;
@@ -442,7 +451,7 @@ public final class MedicalState {
         // Следы травм: ноют, болит голова, «свежее» сотрясение — шаг нужен (П11).
         if (acheSeconds > 0 || concussionRecent > 0 || Scars.anyMarked(this, s)) return false;
         if (adrenalineSeconds > 0 || adrenalineInjectionSeconds > 0 || painkillerSeconds > 0 || morphineSeconds > 0
-                || morphineOverdoseSeconds > 0 || txaSeconds > 0 || stabilizedSeconds > 0 || ambuSeconds > 0 || cprSeconds > 0) return false;
+                || morphineOverdoseSeconds > 0 || txaSeconds > 0 || stabilizedSeconds > 0 || ambuSeconds > 0 || cprSeconds > 0 || ventChargeSeconds > 0) return false;
         if (pain > 0 || shockAccum > 0 || painShock || healBoostSeconds > 0) return false;
         if (bloodDripRemaining > 0 || transfusionReactionSeconds > 0) return false;
         if (opioidSeconds > 0 || !doses.isEmpty() || acutePainSeconds > 0) return false;
@@ -506,6 +515,9 @@ public final class MedicalState {
         ambuSeconds = o.ambuSeconds;
         cprSeconds = o.cprSeconds;
         cprAccum = o.cprAccum;
+        ventChargeSeconds = o.ventChargeSeconds;
+        cprQuality = o.cprQuality;
+        resusLevel = o.resusLevel;
         hypoxiaSeconds = o.hypoxiaSeconds;
         pain = o.pain;
         rawPain = o.rawPain;

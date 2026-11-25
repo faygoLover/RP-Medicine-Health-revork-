@@ -171,9 +171,11 @@ class PhysiologyTest {
         assertEquals(Down.CLINICAL, m.down, "клиническая смерть длится бесконечно");
         // СЛР + адреналин + вентиляция мешком (без кислорода сердце заводится хуже).
         Treatments.apply(m, BodyPart.CHEST, TreatmentAction.ADRENALINE, false, in.random, s);
-        double rescued = runUntil(m, in, s, 120, st -> {
+        double rescued = runUntil(m, in, s, 300, st -> {
             Treatments.apply(st, BodyPart.CHEST, TreatmentAction.CPR, false, in.random, s);
             Treatments.apply(st, BodyPart.CHEST, TreatmentAction.AMBU, false, in.random, s);
+            // Асистолия под СЛР переходит в фибрилляцию — разряд (docs/17, раздел 9).
+            if (st.heart == Heart.FIBRILLATION) Treatments.apply(st, BodyPart.CHEST, TreatmentAction.DEFIBRILLATOR, false, in.random, s);
             return st.down != Down.CLINICAL;
         });
         assertTrue(rescued > 0, "СЛР с адреналином запускают сердце");
