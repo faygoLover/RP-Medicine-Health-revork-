@@ -5,6 +5,7 @@ import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.core.PainEffects;
 import faygolover.rpmedicine.core.Minigames;
 import faygolover.rpmedicine.core.Skill;
 import faygolover.rpmedicine.core.TreatmentAction;
@@ -265,7 +266,7 @@ public final class TreatmentService {
         // Гемофоб в панике лечит медленнее; Расторопный быстрее, Медлительный медленнее.
         double seconds = Math.max(Skill.applySeconds(spec.seconds(), level, self, mods.useTimeFactor, s),
                 UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0)
-                * CoreCompat.workFactor(actor, s);
+                * CoreCompat.workFactor(actor, s) * painTime(actor, s);
         boolean fromHand = part == null;
         // Вне боя — мини-игра (второй этап, п. 9); в бою и без мини-игры — прогресс-бар.
         // Операция — всегда мини-игрой на сцене тела (решения, п. 1.14), даже в бою.
@@ -454,7 +455,7 @@ public final class TreatmentService {
         }
         int level = Medical.medicineLevel(actor);
         GameplayEffects.Mods mods = Medical.data(actor) != null ? Medical.data(actor).lastMods : new GameplayEffects.Mods();
-        double sec = Skill.applySeconds(seconds, level, actor == target, mods.useTimeFactor, s);
+        double sec = Skill.applySeconds(seconds, level, actor == target, mods.useTimeFactor, s) * painTime(actor, s);
         Minigames.Type mg = MinigameService.minigameFor(actor, target, m, Minigames.typeFor(action, null));
         if (mg != null) {
             MinigameService.start(actor, target, mg, level, minLevel, "rpmedicine.action." + action.id, q -> {
@@ -526,7 +527,7 @@ public final class TreatmentService {
                 return;
             }
             boolean error = quality >= 0 ? Minigames.failed(quality, s)
-                    : RANDOM.nextDouble() < Math.min(s.maxErrorChance, Skill.errorChance(level, minLevel, s) * errorFactor);
+                    : RANDOM.nextDouble() < Math.min(s.maxErrorChance, Skill.errorChance(level, minLevel, s) * errorFactor + painError(actor, s));
             Treatments.Result r = Treatments.apply(m, part, action, error, RANDOM.split(), s, null, quality >= 0 ? quality : 1.0);
             if (r.applied) MedicineXp.award(actor, target, action, minLevel, level, error);
             StatsService.treatment(actor, target, "hand", action.id, part, r.key, error);
@@ -681,7 +682,7 @@ public final class TreatmentService {
                 }
             } else {
                 error = quality >= 0 ? Minigames.failed(quality, s)
-                        : !spec.action().isInstrument() && RANDOM.nextDouble() < surgeryError(Math.min(s.maxErrorChance, Skill.errorChance(level, spec.minLevel(), s) * errorFactor), extra);
+                        : !spec.action().isInstrument() && RANDOM.nextDouble() < surgeryError(Math.min(s.maxErrorChance, Skill.errorChance(level, spec.minLevel(), s) * errorFactor + painError(actor, s)), extra);
             }
             // Остеосинтез тратит набор (пластины и винты) из инвентаря хирурга.
             // На голове дрель — трепанация и возврат кости: набор для остеосинтеза не нужен (замечание 18).
@@ -881,6 +882,18 @@ public final class TreatmentService {
         }
     }
 
+    /** Своя боль мешает медику: прибавка к шансу ошибки (docs/19_pain.md). */
+    static double painError(ServerPlayer actor, MedicalSettings s) {
+        MedicalState am = Medical.state(actor);
+        return am == null ? 0 : PainEffects.workError(am.pain, s);
+    }
+
+    /** Своя боль мешает медику: множитель времени действия. */
+    static double painTime(ServerPlayer actor, MedicalSettings s) {
+        MedicalState am = Medical.state(actor);
+        return am == null ? 1.0 : PainEffects.workTime(am.pain, s);
+    }
+
     /** Когда в последний раз подсказывали медику, что мешает запустить сердце (тики). */
     private static final Map<UUID, Long> LAST_HINT = new HashMap<>();
 
@@ -902,7 +915,7 @@ public final class TreatmentService {
         MedicalSettings s = MedicalSettings.get();
         double q = Math.max(0, Math.min(1, quality));
         int level = Medical.medicineLevel(actor);
-        if (RANDOM.nextDouble() < Skill.errorChance(level, info.minLevel(), s)) q *= 0.5;
+        if (RANDOM.nextDouble() < Skill.errorChance(level, info.minLevel(), s) + painError(actor, s)) q *= 0.5;
         // Компрессии: сильному проще продавить грудную клетку, полного пациента — тяжелее.
         if (!ambu) q = Math.min(1, q * Math.max(0.6, CoreCompat.strengthFactor(actor))
                 * (Body.obese(m) ? 0.85 : 1.0));

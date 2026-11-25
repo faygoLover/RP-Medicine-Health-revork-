@@ -458,6 +458,16 @@ for name in sorted(LR_REFS):
         SOUND_JSON[f"lr.{name}"] = {"sounds": [{"name": f"rpmedicine:lr/{name}"}]}
 # Колёса кресла и каталки: файл кладёт scripts/cart_art.py (Let's Do API, cart_moving).
 SOUND_JSON["cart_roll"] = {"subtitle": "subtitles.rpmedicine.cart_roll", "sounds": [{"name": "rpmedicine:cart_roll", "volume": 0.7}]}
+
+# Голос боли (прострел и стон, docs/19_pain.md): отобранные звуки лежат в sounds/pain/<категория>/*.ogg (CC0, Freesound,
+# список авторов — docs/assets_credits.md). Пока категория пуста — прежние стоны BodyControl.
+PAIN_VOICE = {"pain_flinch": "flinch_m", "pain_flinch_f": "flinch_f", "pain_moan": "moan_m", "pain_moan_f": "moan_f"}
+for key, folder in PAIN_VOICE.items():
+    d = f"{ASSETS}/sounds/pain/{folder}"
+    files = sorted(f[:-4] for f in os.listdir(d) if f.endswith(".ogg")) if os.path.isdir(d) else []
+    base = "pain_moan" + ("_f" if key.endswith("_f") else "")
+    entries = [{"name": f"rpmedicine:pain/{folder}/{f}"} for f in files] or SOUND_JSON[base]["sounds"]
+    SOUND_JSON[key] = {"subtitle": f"subtitles.rpmedicine.{key.removesuffix('_f')}", "sounds": entries}
 write(f"{ASSETS}/sounds.json", SOUND_JSON)
 
 # ---------------------------------------------------------------- модели и текстуры-заглушки

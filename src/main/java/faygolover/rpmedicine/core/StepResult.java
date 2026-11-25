@@ -27,7 +27,11 @@ public final class StepResult {
         /** Рана заразилась (второй этап). */
         WOUND_INFECTED,
         /** Началась реакция на несовместимую кровь. */
-        TRANSFUSION_REACTION
+        TRANSFUSION_REACTION,
+        /** Прострел боли: вскрик, сбитое действие (docs/19_pain.md). */
+        PAIN_FLINCH,
+        /** Стон от сильной боли, слышен рядом. */
+        PAIN_MOAN
     }
 
     public final EnumSet<Event> events = EnumSet.noneOf(Event.class);

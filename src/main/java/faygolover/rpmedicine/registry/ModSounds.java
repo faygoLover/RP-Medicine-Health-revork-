@@ -56,6 +56,9 @@ public final class ModSounds {
     // Женский голос (замечание 28): те же звуки, переделанные скриптом scripts/female_voice.py.
     public static final RegistryObject<SoundEvent> PAIN_GROAN_F = reg("pain_groan_f");
     public static final RegistryObject<SoundEvent> PAIN_MOAN_F = reg("pain_moan_f");
+    /** Прострел боли (docs/19_pain.md): короткий вскрик; звуки — sounds/pain/flinch_*. */
+    public static final RegistryObject<SoundEvent> PAIN_FLINCH = reg("pain_flinch");
+    public static final RegistryObject<SoundEvent> PAIN_FLINCH_F = reg("pain_flinch_f");
     public static final RegistryObject<SoundEvent> GASP_F = reg("gasp_f");
     public static final RegistryObject<SoundEvent> WAKE_UP_F = reg("wake_up_f");
     public static final RegistryObject<SoundEvent> COUGH_F = reg("cough_f");

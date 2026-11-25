@@ -48,7 +48,9 @@ public final class MedicalEdgeTests {
             // Вес 2.0: состояние тела и сухую массу каждый шаг даёт мод питания.
             "bodyState", "leanIndex",
             // Реанимация в одиночку (docs/17, раздел 9): временные по замыслу.
-            "ventChargeSeconds", "cprQuality", "resusLevel");
+            "ventChargeSeconds", "cprQuality", "resusLevel",
+            // Прострел боли (docs/19_pain.md).
+            "flinchSeconds");
 
     /**
      * Поля, которые пишутся только вместе с другим полем (время жгута — при наложенном жгуте, срастание — при

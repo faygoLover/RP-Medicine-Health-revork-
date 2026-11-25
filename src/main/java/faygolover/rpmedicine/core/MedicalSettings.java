@@ -278,6 +278,32 @@ public final class MedicalSettings {
     /** С этого уровня — объём до 100 мл и сколько пакетов ещё нужно. */
     public int bloodLossExactLevel = 9;
 
+    // ---------------- Боль: поведение (docs/19_pain.md) ----------------
+    /** С этой ощущаемой боли бывают прострелы: вскрик, сбитое действие, на миг нельзя бежать. */
+    public double painFlinchFrom = 40.0;
+    /** Прострелов в минуту на пороге и при боли 100. */
+    public double painFlinchMinPerMinute = 1.0;
+    public double painFlinchMaxPerMinute = 6.0;
+    /** Сколько секунд после прострела нельзя бежать и дёргается прицел. */
+    public double painFlinchSeconds = 1.5;
+    /** Скорость в эти секунды падает на столько. */
+    public double painFlinchSpeedPenalty = 0.25;
+    /** С этой боли персонаж стонет вслух — слышно рядом. */
+    public double painMoanFrom = 50.0;
+    /** Стонов в минуту на пороге и при боли 100. */
+    public double painMoanMinPerMinute = 0.5;
+    public double painMoanMaxPerMinute = 3.0;
+    /** Громкость стона (1 — слышно примерно на 16 блоков). */
+    public double painMoanVolume = 1.0;
+    /** Травма «заглушена», если обезболивание снимает столько боли и больше: нагрузка калечит сильнее. */
+    public double painMaskedFrom = 20.0;
+    /** Во сколько раз нагрузка (бег, прыжки, ходьба на переломе) калечит заглушённую травму сильнее. */
+    public double painMaskedExertionFactor = 3.0;
+    /** С этой своей боли медик работает хуже: прибавка к шансу ошибки и времени за каждую единицу боли сверх порога. */
+    public double painWorkFrom = 40.0;
+    public double painWorkErrorPerPoint = 0.004;
+    public double painWorkSlowPerPoint = 0.01;
+
     public double resusSkillFactor(int level) { return resusSkillFactor[clampLevel(level, resusSkillFactor.length)]; }
 
     // ---------------- Дыхание и SpO2 ----------------

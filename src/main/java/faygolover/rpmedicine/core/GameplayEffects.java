@@ -131,6 +131,12 @@ public final class GameplayEffects {
             speed -= s.painLimpSpeedPenalty;
             r.staminaRegen *= 0.8;
         }
+        // Прострел: на миг не побежать, прицел дёргает (docs/19_pain.md).
+        if (m.flinchSeconds > 0) {
+            r.noSprint = true;
+            r.aimSway = Math.max(r.aimSway, 1.0);
+            speed -= s.painFlinchSpeedPenalty;
+        }
         // Опьянение: шатает и качает прицел; ломка — тремор и всё медленнее (п. 9.2).
         if (m.intoxication > 20) r.aimSway = Math.max(r.aimSway, Math.min(1.0, m.intoxication / 100.0));
         if (m.intoxication > 40) speed -= 0.1;

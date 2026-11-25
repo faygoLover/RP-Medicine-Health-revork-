@@ -22,13 +22,19 @@ public final class Feedback {
         LAST_GROAN.remove(sp.getUUID());
     }
 
+    /** Голос боли не чаще раза в {@code ticks}: общий отсчёт для стона при ранении, прострела и стона (PainService). */
+    static boolean voiceReady(ServerPlayer sp, int ticks) {
+        long now = sp.serverLevel().getGameTime();
+        Long last = LAST_GROAN.get(sp.getUUID());
+        if (last != null && now - last < ticks) return false;
+        LAST_GROAN.put(sp.getUUID(), now);
+        return true;
+    }
+
     /** Стон от боли при ранении — не чаще раза в 3 секунды; громкость — ползунок «Голос» в настройках звука. */
     private static void groan(ServerPlayer sp, Injuries.Report rep) {
         if (rep.totalSeverity < 8 || Medical.isDown(sp)) return;
-        long now = sp.serverLevel().getGameTime();
-        Long last = LAST_GROAN.get(sp.getUUID());
-        if (last != null && now - last < 60) return;
-        LAST_GROAN.put(sp.getUUID(), now);
+        if (!voiceReady(sp, 60)) return;
         var ev = rep.totalSeverity >= 25 ? MedcardService.voice(sp, ModSounds.PAIN_GROAN, ModSounds.PAIN_GROAN_F)
                 : MedcardService.voice(sp, ModSounds.PAIN_MOAN, ModSounds.PAIN_MOAN_F);
         sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ev, SoundSource.VOICE, 0.9f, 0.95f + sp.getRandom().nextFloat() * 0.1f);

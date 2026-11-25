@@ -137,6 +137,7 @@ public final class PatientTicker {
                 sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
                         ModSounds.GASP, ModSounds.GASP_F), SoundSource.VOICE, 0.7f, 0.9f);
             DownedService.onStep(sp, m, r);
+            PainService.onStep(sp, m, r);
             d.markDirty();
             Profiler.record(System.nanoTime() - t0);
         }

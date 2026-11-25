@@ -46,6 +46,7 @@ public final class Physiology {
         tickCirculation(m, in, s, r, bleedPerMin);
         tickBreathing(m, in, s);
         tickBrainAndConsciousness(m, in, s, r);
+        PainEffects.tick(m, in, s, r);
         return r;
     }
 
@@ -165,9 +166,11 @@ public final class Physiology {
             }
 
             // Свежая повязка может открыться от бега и прыжков.
+            // Под обезболиванием травму не чувствуют и не берегут: нагрузка калечит сильнее (docs/19_pain.md).
+            double exert = PainEffects.exertionFactor(m, s);
             if (in.sprintSeconds > 0 || in.jumps > 0) {
-                double pKeep = Math.pow(1 - s.reopenChancePerSprintSecond, in.sprintSeconds)
-                        * Math.pow(1 - s.reopenChancePerJump, in.jumps);
+                double pKeep = Math.pow(1 - Math.min(1, s.reopenChancePerSprintSecond * exert), in.sprintSeconds)
+                        * Math.pow(1 - Math.min(1, s.reopenChancePerJump * exert), in.jumps);
                 for (Wound w : ps.wounds) {
                     if (w.isFreshDressing(s) && rnd.nextDouble() > pKeep) {
                         w.removeDressing();
@@ -178,9 +181,9 @@ public final class Physiology {
 
             // Движение на сломанной ноге без шины усугубляет травму.
             if (s.fracturesEnabled && in.distance > 0 && ps.part.isLowerLimb() && ps.hasFracture() && !ps.splint) {
-                double sev = s.brokenLegWalkDamagePerBlock * in.distance;
+                double sev = s.brokenLegWalkDamagePerBlock * in.distance * exert;
                 Injuries.mergeWound(ps, WoundType.BRUISE, sev, s);
-                if (ps.fracture == Fracture.CLOSED && rnd.nextDouble() < 1 - Math.pow(1 - s.brokenLegOpenChancePerBlock, in.distance)) {
+                if (ps.fracture == Fracture.CLOSED && rnd.nextDouble() < 1 - Math.pow(1 - Math.min(1, s.brokenLegOpenChancePerBlock * exert), in.distance)) {
                     ps.fracture = Fracture.OPEN;
                     r.add(Event.FRACTURE_WORSENED);
                 }

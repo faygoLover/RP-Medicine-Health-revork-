@@ -5,6 +5,7 @@ import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.core.PainEffects;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Physiology;
 import faygolover.rpmedicine.core.StepResult;
@@ -86,7 +87,8 @@ public final class DownedService {
         if (r.has(StepResult.Event.DRESSING_REOPENED))
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.dressing_reopened").withStyle(ChatFormatting.RED), true);
         if (r.has(StepResult.Event.FRACTURE_WORSENED))
-            sp.displayClientMessage(Component.translatable("rpmedicine.msg.fracture_worsened").withStyle(ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.translatable(PainEffects.masked(m, MedicalSettings.get())
+                    ? "rpmedicine.msg.fracture_worsened_masked" : "rpmedicine.msg.fracture_worsened").withStyle(ChatFormatting.RED), true);
     }
 
     /** Сколько тиков после удара считается, что упал от него. */

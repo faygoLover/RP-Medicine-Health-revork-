@@ -147,12 +147,12 @@ for k, ru, en in [("interrupted", "Действие прервано", "Interrup
 M = "rpmedicine.msg."
 for k, ru, en in [
  ("clinical_death", "Клиническая смерть", "Clinical death"), ("dressing_reopened", "Повязка сбилась, снова кровит", "The dressing slipped, bleeding again"),
- ("fracture_worsened", "Кость хрустнула сильнее", "The bone cracked further"), ("woke_up", "Вы пришли в себя", "You came to"),
+ ("fracture_worsened", "Кость хрустнула сильнее", "The bone cracked further"), ("fracture_worsened_masked", "Кость сместилась — под обезболивающим вы этого не почувствовали", "The bone shifted — under painkillers you did not feel it"), ("woke_up", "Вы пришли в себя", "You came to"),
  ("admin_cooldown", "Можно позвать снова через %s с", "You can call again in %s s"),
  ("admin_call", "[RP Medicine] %s в клинической смерти зовёт администратора: %s %s %s %s (нажмите, чтобы телепортироваться)", "[RP Medicine] %s is in clinical death and calls an admin: %s %s %s %s (click to teleport)"),
  ("admin_called", "Администраторы оповещены", "Admins notified"), ("treated_by", "%s: %s", "%s: %s"),
  ("carrying", "Вы несёте тело. Положить — Shift+ПКМ по блоку или по койке.", "You are carrying a body. Shift+right-click a block or a bed to put it down."),
- ("something_cracked", "Что-то хрустнуло…", "Something cracked…"), ("blood_spurts", "Кровь бьёт струёй!", "Blood is spurting!"),
+ ("something_cracked", "Что-то хрустнуло…", "Something cracked…"), ("pain_flinch", "Прострел боли — сбился", "A stab of pain — you lost it"), ("blood_spurts", "Кровь бьёт струёй!", "Blood is spurting!"),
  ("head_ringing", "В голове звенит", "Your head is ringing"),
  ("removed_dressing", "%s: повязка снята", "%s: dressing removed"), ("removed_tourniquet", "%s: жгут снят", "%s: tourniquet removed"),
  ("removed_splint", "%s: шина снята", "%s: splint removed"), ("removed_occlusive", "%s: наклейка снята", "%s: seal removed"),
@@ -629,7 +629,7 @@ for k, ru, en in [
     t("rpmedicine.treat." + k, ru, en)
 t("rpmedicine.refuse.no_shockable", "Разряд не рекомендован: ритм не для дефибриллятора. При остановке сердца — СЛР и адреналин", "No shock advised: non-shockable rhythm. For cardiac arrest — CPR and adrenaline")
 for k, ru, en in [("heartbeat_fast", "Частое сердцебиение", "Racing heartbeat"), ("gasp", "Судорожный вдох", "Gasping"),
-    ("cough", "Кашель", "Coughing"), ("pain_groan", "Стон от боли", "Groan of pain"), ("pain_moan", "Стон", "Moaning"),
+    ("cough", "Кашель", "Coughing"), ("pain_groan", "Стон от боли", "Groan of pain"), ("pain_moan", "Стон", "Moaning"), ("pain_flinch", "Вскрик от боли", "Cry of pain"),
     ("splint", "Накладывают шину", "Splint applied"), ("eardrum_burst", "Звон в ушах", "Eardrum ringing"),
     ("flatline", "Писк монитора", "Flatline"), ("heart_stopping", "Сердце останавливается", "Heart stopping"),
     ("scanner", "Сканер", "Scanner"), ("ammonia", "Нашатырь", "Smelling salts"), ("wake_up", "Приходит в себя", "Coming to"),

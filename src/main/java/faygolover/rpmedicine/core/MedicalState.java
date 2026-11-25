@@ -98,6 +98,8 @@ public final class MedicalState {
     public double cprQuality = -1;
     /** Уровень медицины того, кто реанимирует (СЛР, разряд); -1 — неизвестен (множитель 1). Не в NBT. */
     public int resusLevel = -1;
+    /** Прострел боли: ещё столько секунд не бежит, прицел дёргается (docs/19_pain.md). Не в NBT. */
+    public double flinchSeconds;
     public double hypoxiaSeconds;
 
     // Боль
@@ -338,6 +340,7 @@ public final class MedicalState {
         ventChargeSeconds = 0;
         cprQuality = -1;
         resusLevel = -1;
+        flinchSeconds = 0;
         hypoxiaSeconds = 0;
         pain = 0;
         rawPain = 0;
@@ -525,6 +528,7 @@ public final class MedicalState {
         ventChargeSeconds = o.ventChargeSeconds;
         cprQuality = o.cprQuality;
         resusLevel = o.resusLevel;
+        flinchSeconds = o.flinchSeconds;
         hypoxiaSeconds = o.hypoxiaSeconds;
         pain = o.pain;
         rawPain = o.rawPain;
