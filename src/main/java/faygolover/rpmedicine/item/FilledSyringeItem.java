@@ -64,6 +64,5 @@ public class FilledSyringeItem extends MedicalItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.rpmedicine.filled_syringe.desc").withStyle(ChatFormatting.GRAY));
     }
 }

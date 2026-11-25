@@ -6,23 +6,23 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Все команды — $(l)/rpmedicine ...$(), для операторов."
+      "text": "Все команды - $(l)/rpmedicine ...$(), для операторов."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)inspect <цель> [full]$() — состояние в чат.$(br)$(l)heal <цели> [часть]$() — вылечить.$(br)$(l)revive <цели>$() — поднять.$(br)$(l)kill <цели>$() — смерть.$(br)Уровень медицины — $(l)/rpcore skill <игрок> rpcore:medicine <0–10|reset>$() (с RP Perks)."
+      "text": "$(l)inspect <цель> [full]$() - состояние в чат.$(br)$(l)heal <цели> [часть]$() - вылечить.$(br)$(l)revive <цели>$() - поднять.$(br)$(l)kill <цели>$() - смерть.$(br)Уровень медицины - $(l)/rpcore skill <игрок> rpcore:medicine <0-10|reset>$() (с RP Perks)."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)injure <цели> <тип> <часть> <тяжесть>$() — нанести рану (cut, stab, gunshot, shrapnel, bruise, burn...). $(l)amputate / restore <цели> <часть>$() — отнять или вернуть конечность. $(l)set <цели> <параметр> <значение>$() — кровь, SpO₂, сознание, температура, органы (organ), толерантность, нутриенты, пули..."
+      "text": "$(l)injure <цели> <тип> <часть> <тяжесть>$() - нанести рану (cut, stab, gunshot, shrapnel, bruise, burn...). $(l)amputate / restore <цели> <часть>$() - отнять или вернуть конечность. $(l)set <цели> <параметр> <значение>$() - кровь, SpO₂, сознание, температура, органы (organ), толерантность, нутриенты, пули..."
     },
     {
       "type": "patchouli:text",
-      "text": "Время — $(l)/rptime$() (RP Core): $(l)sleep / skip <время> <игроки> [all|wounds|food] [online|all|offline]$() — прокрутить заживление, жгут, некроз, сепсис и голод; $(l)stop / start$() — остановить и пустить. $(l)bed <цели> <x y z>$() — уложить на койку. $(l)card <игрок> <поле> <значение>$() — поле медкарты. $(l)stats [часы] / stats history <игрок>$() — журнал."
+      "text": "Время - $(l)/rptime$() (RP Core): $(l)sleep / skip <время> <игроки> [all|wounds|food] [online|all|offline]$() - прокрутить заживление, жгут, некроз, сепсис и голод, $(l)stop / start$() - остановить и пустить. $(l)bed <цели> <x y z>$() - уложить на койку. $(l)card <игрок> <поле> <значение>$() - поле медкарты. $(l)stats [часы] / stats history <игрок>$() - журнал."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)panel$() — панель ГМа. $(l)reload$() — перечитать датапаки."
+      "text": "$(l)panel$() - панель ГМа. $(l)reload$() - перечитать датапаки."
     }
   ],
   "advancement": "rpmedicine:book/gm",

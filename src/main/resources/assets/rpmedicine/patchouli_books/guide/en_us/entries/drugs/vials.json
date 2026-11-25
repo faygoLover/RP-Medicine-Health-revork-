@@ -10,11 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Syringe in hand, vial in the other, right-click$() — a minigame: pierce the stopper (LMB when it is over the needle) and draw ml with the wheel. The hint of how much is needed shows only to the experienced; others draw by eye."
+      "text": "$(l)Syringe in hand, vial in the other, right-click$() - a minigame: pierce the stopper (LMB when it is over the needle) and draw ml with the wheel. The hint of how much is needed shows only to the experienced, others draw by eye."
     },
     {
       "type": "patchouli:text",
-      "text": "The filled syringe — right-click a patient: into a vein. With a catheter — into the port, no minigame. Afterwards it is a used syringe: the sterilizer cleans it."
+      "text": "The filled syringe - right-click a patient: into a vein. With a catheter - into the port, no minigame. Afterwards it is a used syringe: the sterilizer cleans it."
     },
     {
       "type": "patchouli:text",

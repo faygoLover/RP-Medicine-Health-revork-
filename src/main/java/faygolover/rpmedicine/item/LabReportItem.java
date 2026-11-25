@@ -79,6 +79,5 @@ public class LabReportItem extends Item {
         CompoundTag t = st.getTag();
         if (t != null && t.contains("Patient"))
             tooltip.add(Component.translatable("rpmedicine.tooltip.sample_of", t.getString("Patient")).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.rpmedicine.lab_report.desc").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

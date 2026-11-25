@@ -6,11 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The heart stopped or the knockdown timer ran out — $(l)clinical death$(). The brain still holds but dies without CPR. Brain at zero — death for good."
+      "text": "The heart stopped or the knockdown timer ran out - $(l)clinical death$(). The brain still holds but dies without CPR. Brain at zero - death for good."
     },
     {
       "type": "patchouli:text",
-      "text": "The rhythm decides the treatment. $(l)Fibrillation$() — a shock. $(l)Asystole$() — CPR and adrenaline until it becomes fibrillation. $(l)PEA$() — remove the cause (blood, pneumothorax), CPR and adrenaline.$(br2)For $(cfg)3$() h after revival the body is weak: a new knockdown is more dangerous."
+      "text": "The rhythm decides the treatment. $(l)Fibrillation$() - a shock. $(l)Asystole$() - CPR and adrenaline until it becomes fibrillation. $(l)PEA$() - remove the cause (blood, pneumothorax), CPR and adrenaline.$(br2)For $(cfg)3$() h after revival the body is weak: a new knockdown is more dangerous."
     }
   ]
 }

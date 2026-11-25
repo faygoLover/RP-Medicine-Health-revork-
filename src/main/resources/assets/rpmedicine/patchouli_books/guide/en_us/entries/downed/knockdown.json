@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Consciousness below $(cfg)30$() — you fall. $(l)Fainting$() passes by itself; $(l)knockdown$() happens when life is threatened: a $(cfg)3–5$() min timer runs, then clinical death."
+      "text": "Consciousness below $(cfg)30$() - you fall. $(l)Fainting$() passes by itself, $(l)knockdown$() happens when life is threatened: a $(cfg)3-5$() min timer runs, then clinical death."
     },
     {
       "type": "patchouli:text",

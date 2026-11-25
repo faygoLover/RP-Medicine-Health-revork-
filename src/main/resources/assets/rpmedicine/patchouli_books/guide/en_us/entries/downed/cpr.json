@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Ambu bag$() — breathe for the patient. You can do it $(l)alone$(): two breaths, then compressions, and again. Two breaths last about 15 seconds."
+      "text": "$(l)Ambu bag$() - breathe for the patient. You can do it $(l)alone$(): two breaths, then compressions, and again. Two breaths last about 15 seconds."
     },
     {
       "type": "patchouli:spotlight",

@@ -17,7 +17,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:ketorolac",
-      "text": "30 mg/ml: non-opioid analgesia. Overdose — more bleeding."
+      "text": "30 mg/ml: non-opioid analgesia. Overdose - more bleeding."
     },
     {
       "type": "patchouli:spotlight",
@@ -37,12 +37,12 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:insulin",
-      "text": "10 IU/ml: lowers blood sugar (diabetes). Too much — hypoglycemia."
+      "text": "10 IU/ml: lowers blood sugar (diabetes). Too much - hypoglycemia."
     },
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:lidocaine",
-      "text": "20 mg/ml, vial: local anesthesia of a body part — for sutures and surgery."
+      "text": "20 mg/ml, vial: local anesthesia of a body part - for sutures and surgery."
     },
     {
       "type": "patchouli:spotlight",
@@ -57,7 +57,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:propofol",
-      "text": "10 mg/ml, into a drip: anesthesia lasts while it drips; depresses breathing — intubate. Medicine 7."
+      "text": "10 mg/ml, into a drip: anesthesia lasts while it drips, depresses breathing - intubate. Medicine 7."
     },
     {
       "type": "patchouli:spotlight",
@@ -67,7 +67,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:iv_glucose",
-      "text": "Into a saline bag: calories and sugar. IV feeding — needs RP Culinary."
+      "text": "Into a saline bag: calories and sugar. IV feeding - needs RP Culinary."
     },
     {
       "type": "patchouli:spotlight",

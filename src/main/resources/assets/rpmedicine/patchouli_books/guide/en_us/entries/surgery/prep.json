@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Before surgery:$(br)- $(l)anesthesia$(): ketamine (minutes) or a propofol drip (while it drips); with propofol — intubate;$(br)- or $(l)local$(): lidocaine into the part;$(br)- $(l)mask$() and $(l)gloves$(), $(l)sterile$() instruments;"
+      "text": "Before surgery:$(br)- $(l)anesthesia$(): ketamine (minutes) or a propofol drip (while it drips), with propofol - intubate;$(br)- or $(l)local$(): lidocaine into the part;$(br)- $(l)mask$() and $(l)gloves$(), $(l)sterile$() instruments;"
     },
     {
       "type": "patchouli:text",

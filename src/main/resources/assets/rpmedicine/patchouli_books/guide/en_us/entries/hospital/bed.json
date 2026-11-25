@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:hospital_bed",
-      "text": "Right-click with an empty hand to lie down (head to the headboard). Sneak to get up. A dragged patient — Shift+right-click."
+      "text": "Right-click with an empty hand to lie down (head to the headboard). Sneak to get up. A dragged patient - Shift+right-click."
     },
     {
       "type": "patchouli:text",

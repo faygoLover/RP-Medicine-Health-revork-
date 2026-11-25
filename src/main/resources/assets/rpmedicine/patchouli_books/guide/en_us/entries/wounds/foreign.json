@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Anything stuck in a wound slows healing, and after $(cfg)6$() h doubles infection risk. Minigame: guide the tweezers along the wound channel without touching the walls and back.$(br2)After a wound the tweezers are not sterile — use the $(l)sterilizer$()."
+      "text": "Anything stuck in a wound slows healing, and after $(cfg)6$() h doubles infection risk. Minigame: guide the tweezers along the wound channel without touching the walls and back.$(br2)After a wound the tweezers are not sterile - use the $(l)sterilizer$()."
     }
   ]
 }

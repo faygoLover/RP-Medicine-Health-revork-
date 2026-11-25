@@ -17,7 +17,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:ketorolac",
-      "text": "30 мг/мл: обезболивание без опиата. Передозировка — кровит сильнее."
+      "text": "30 мг/мл: обезболивание без опиата. Передозировка - кровит сильнее."
     },
     {
       "type": "patchouli:spotlight",
@@ -37,12 +37,12 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:insulin",
-      "text": "10 ЕД/мл: снижает сахар (диабет). Много — гипогликемия."
+      "text": "10 ЕД/мл: снижает сахар (диабет). Много - гипогликемия."
     },
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:lidocaine",
-      "text": "20 мг/мл, флакон: местное обезболивание части тела — для швов и операций."
+      "text": "20 мг/мл, флакон: местное обезболивание части тела - для швов и операций."
     },
     {
       "type": "patchouli:spotlight",
@@ -57,7 +57,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:propofol",
-      "text": "10 мг/мл, в капельницу: наркоз держится, пока капает; угнетает дыхание — нужна интубация. Уровень 7."
+      "text": "10 мг/мл, в капельницу: наркоз держится, пока капает, угнетает дыхание - нужна интубация. Уровень 7."
     },
     {
       "type": "patchouli:spotlight",
@@ -67,7 +67,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:iv_glucose",
-      "text": "В пакет физраствора: калории и сахар. Внутривенное питание — нужен RP Culinary."
+      "text": "В пакет физраствора: калории и сахар. Внутривенное питание - нужен RP Culinary."
     },
     {
       "type": "patchouli:spotlight",

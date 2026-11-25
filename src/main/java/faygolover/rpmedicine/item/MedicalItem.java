@@ -29,10 +29,7 @@ public class MedicalItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        // Коротко: что это. Как действует — по Shift (ItemTooltips).
-        String what = getDescriptionId() + ".what";
-        tooltip.add(Component.translatable(Language.getInstance().has(what) ? what : getDescriptionId() + ".desc")
-                .withStyle(ChatFormatting.GRAY));
+        // Описание и строки по навыку добавляет ItemTooltips (сразу под названием); здесь — состояние этого предмета.
         // Износ перчаток и маски (замечание 09.10, И38).
         if (Wear.dirty(stack))
             tooltip.add(Component.translatable(stack.is(ModItems.SURGICAL_MASK.get())

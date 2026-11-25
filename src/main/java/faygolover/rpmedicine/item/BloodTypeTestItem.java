@@ -75,8 +75,6 @@ public class BloodTypeTestItem extends Item {
             tooltip.add(Component.translatable("rpmedicine.blood_test.result",
                     type.isEmpty() ? Component.translatable("rpmedicine.blood_test.unknown") : Component.literal(type))
                     .withStyle(ChatFormatting.WHITE));
-        } else {
-            tooltip.add(Component.translatable(getDescriptionId() + ".what").withStyle(ChatFormatting.GRAY));
         }
     }
 

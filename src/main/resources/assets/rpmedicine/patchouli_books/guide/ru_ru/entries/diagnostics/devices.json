@@ -17,12 +17,12 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:pulse_oximeter",
-      "text": "Пульс и SpO₂ — сразу."
+      "text": "Пульс и SpO₂ - сразу."
     },
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:thermometer",
-      "text": "Температура тела: жар — инфекция или сепсис."
+      "text": "Температура тела: жар - инфекция или сепсис."
     },
     {
       "type": "patchouli:spotlight",

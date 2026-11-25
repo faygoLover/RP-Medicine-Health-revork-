@@ -43,6 +43,5 @@ public class GmScannerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.rpmedicine.gm_scanner.desc").withStyle(ChatFormatting.GRAY));
     }
 }

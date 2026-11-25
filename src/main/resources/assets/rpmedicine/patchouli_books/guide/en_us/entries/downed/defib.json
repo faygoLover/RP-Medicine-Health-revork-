@@ -21,7 +21,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Fibrillation$(): a shock; adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.$(br2)$(l)Asystole$(): CPR, breaths, adrenaline, blood if lost. Wait for $(l)fibrillation$() — then shock.$(br2)$(l)PEA$(): a shock won't help. Blood, CPR, adrenaline."
+      "text": "$(l)Fibrillation$(): a shock, adrenaline and lidocaine raise the chance, CPR slows the decay into asystole.$(br2)$(l)Asystole$(): CPR, breaths, adrenaline, blood if lost. Wait for $(l)fibrillation$() - then shock.$(br2)$(l)PEA$(): a shock won't help. Blood, CPR, adrenaline."
     },
     {
       "type": "patchouli:text",

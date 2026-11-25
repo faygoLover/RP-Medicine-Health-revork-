@@ -17,7 +17,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:ibuprofen",
-      "text": "Pain, fever, eases concussion. Overdose — more bleeding."
+      "text": "Pain, fever, eases concussion. Overdose - more bleeding."
     },
     {
       "type": "patchouli:spotlight",
@@ -32,7 +32,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:glucose_tablets",
-      "text": "Raises blood sugar at once — for hypoglycemia."
+      "text": "Raises blood sugar at once - for hypoglycemia."
     },
     {
       "type": "patchouli:spotlight",
@@ -46,7 +46,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Pills only while conscious. They act in 1–2 minutes."
+      "text": "Pills only while conscious. They act in 1-2 minutes."
     }
   ]
 }

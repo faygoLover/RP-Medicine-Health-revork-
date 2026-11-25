@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "In the field — the bag in hand, the patient stays still; drips for $(cfg)2$() min. With an IV stand the patient can walk."
+      "text": "In the field - the bag in hand, the patient stays still, drips for $(cfg)2$() min. With an IV stand the patient can walk."
     }
   ]
 }

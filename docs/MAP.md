@@ -106,8 +106,8 @@
 | шаг операции | `core/Surgery` + мини-игра в `SurgeryMinigameScreen` | — | экран без автотестов |
 | пакет сети | класс в `network/` + регистрация в `Network` | `SelfStatePacket` | **поднять `Network.PROTOCOL`** |
 | команду | `command/MedCommand` | `inspect` | `RpCoreAPI.registerCommand` |
-| болезнь | id и режим — `core/Diseases` (реестр), поведение — `core/DiseaseEngine` (`apply` для одноразовых, `step*` для идущих), название — `scripts/gen_lang.py` (`DISEASES`), числа — раздел `diseases` в `MedicalSettings` и `ServerConfig` | `cold` (курс), `fever` (рост) | болезнь двигает не параметры, а сдвиги `MedicalState.ds*` (не сохраняются, считаются каждый шаг) — их читают `Physiology` и `Infections`; запись — `MedicalState.diseases` (NBT `diseases`) |
-| предмет или блок | `registry/` + `scripts/gen_data.py` (модели, датапак по умолчанию) + `scripts/gen_lang.py` | — | сгенерированное коммитится; JSON руками не править; чужие ассеты — в `docs/assets_credits.md` |
+| болезнь | id и режим — `core/Diseases` (реестр), поведение — `core/DiseaseEngine` (`apply` для одноразовых, `step*` для идущих), название — `scripts/texts.py` (`rpmedicine.exam.disease_<id>`), числа — раздел `diseases` в `MedicalSettings` и `ServerConfig` | `cold` (курс), `fever` (рост) | болезнь двигает не параметры, а сдвиги `MedicalState.ds*` (не сохраняются, считаются каждый шаг) — их читают `Physiology` и `Infections`; запись — `MedicalState.diseases` (NBT `diseases`) |
+| предмет или блок | `registry/` + `scripts/gen_data.py` (модели, датапак по умолчанию) + `scripts/texts.py` (`.desc` и строки `.info.<уровень>.<номер>`) | — | сгенерированное коммитится; JSON руками не править; чужие ассеты — в `docs/assets_credits.md` |
 
 ## 5. Данные
 

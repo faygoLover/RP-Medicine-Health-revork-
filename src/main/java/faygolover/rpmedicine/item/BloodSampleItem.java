@@ -44,7 +44,6 @@ public class BloodSampleItem extends Item implements Perishable.Item {
             tooltip.add(Perishable.shelfLine(Perishable.cold(stack), Perishable.warmTicks(stack, now), Perishable.ageTicks(stack, now),
                     MedicalSettings.get().sampleSpoilWarmHours, Perishable.NO_LIMIT));
         }
-        tooltip.add(Component.translatable("item.rpmedicine.blood_sample.desc").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** 3D-модель пробирки (client/geo) — в руке и в инвентаре. */

@@ -16,6 +16,8 @@
 - Менять порядок вызовов в `ModSetup.onLogin` и `onLogout`.
 - Менять пакеты сети, не подняв `Network.PROTOCOL`.
 - Править руками сгенерированные JSON в `src/main/resources` (их создают `scripts/gen_data.py`, `gen_lang.py`).
+  Все тексты — в `scripts/texts.py` (ключ -> русский, английский), правила оформления — в его шапке.
+  Превью текстов: тест `TextPreviewDump` + `python scripts/text_preview.py` -> `build/text_preview/data.json`.
 - Копировать код TaCZ, Zero Contact, LSO (GPL): только их события и API. Вопрос лицензий автору не поднимать.
 - Прямые импорты и отражение в другие моды семейства — только через RP Core (исключения: `../_family/links_allow.txt`).
 - Push, выпуск сборки, правки живого сервера — только по прямому слову Алекса. Коммиты локальные.

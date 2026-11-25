@@ -10,11 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)H$() — examination panel: your own or the one you look at. It shows body parts, wounds, what is applied, and your medical items — drag them straight onto a body part.$(br2)$(l)K$() — nutrition (the RP Culinary mod).$(br)$(l)G$() (hold) — finish off a downed player."
+      "text": "$(l)H$() - examination panel: your own or the one you look at. It shows body parts, wounds, what is applied, and your medical items - drag them straight onto a body part.$(br2)$(l)K$() - nutrition (the RP Culinary mod).$(br)$(l)G$() (hold) - finish off a downed player."
     },
     {
       "type": "patchouli:text",
-      "text": "Move HUD elements with $(l)/rphud$() (the shared RP Core editor).$(br2)Client settings (screen effects, sounds, volume, \"no minigames\") — Esc → Mods → RP Medicine → Config."
+      "text": "Move HUD elements with $(l)/rphud$() (the shared RP Core editor).$(br2)Client settings (screen effects, sounds, volume, \"no minigames\") - Esc → Mods → RP Medicine → Config."
     },
     {
       "type": "patchouli:text",

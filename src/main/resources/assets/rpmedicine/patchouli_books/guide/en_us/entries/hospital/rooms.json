@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:sterilizer",
-      "text": "Right-click with a used syringe, tube or instrument — sterile again."
+      "text": "Right-click with a used syringe, tube or instrument - sterile again."
     },
     {
       "type": "patchouli:spotlight",
@@ -22,7 +22,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:thermostat",
-      "text": "Blood samples only; they do not spoil inside."
+      "text": "Blood samples only, they do not spoil inside."
     },
     {
       "type": "patchouli:spotlight",
