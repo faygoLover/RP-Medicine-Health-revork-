@@ -328,7 +328,7 @@ public final class Examination {
     /**
      * Кровопотеря по уровню медицины (docs/17, раздел 10): со {@code bloodLossWordLevel} — степень словами,
      * с {@code bloodLossApproxLevel} — «около литра», с {@code bloodLossNumberLevel} — число до 500 мл,
-     * с {@code bloodLossExactLevel} — до 100 мл и сколько пакетов до безопасного уровня. Ниже — ничего (только кожа).
+     * с {@code bloodLossExactLevel} — до 100 мл и доля объёма. Ниже — ничего (только кожа).
      */
     static Line bloodLossLine(MedicalState m, int lvl, MedicalSettings s) {
         double normal = m.normalBlood(s);
@@ -338,9 +338,7 @@ public final class Examination {
             if (lostMl < 100) return null;
             int ml = (int) (Math.round(lostMl / 100.0) * 100);
             int pct = (int) Math.round(loss * 100);
-            double need = normal * BLOOD_SAFE_FRACTION - m.bloodVolume;
-            int bags = need <= 0 ? 0 : (int) Math.ceil(need / Math.max(1, s.bloodBagVolume));
-            return bags > 0 ? new Line("blood_loss_exact_bags", new int[]{ml, pct, bags}) : new Line("blood_loss_exact", new int[]{ml, pct});
+            return new Line("blood_loss_exact", new int[]{ml, pct});
         }
         if (lvl >= s.bloodLossNumberLevel) {
             if (lostMl < 250) return null;
@@ -357,9 +355,6 @@ public final class Examination {
         }
         return null;
     }
-
-    /** Доля крови, с которой давление держится само (до неё — «сколько пакетов ещё»). */
-    static final double BLOOD_SAFE_FRACTION = 0.85;
 
     /** 0 — редкий, 1 — норма, 2 — частый. */
     static int rateWord(double v, double low, double high) {

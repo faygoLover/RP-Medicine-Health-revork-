@@ -152,7 +152,7 @@ for k, ru, en in [
  ("admin_call", "[RP Medicine] %s в клинической смерти зовёт администратора: %s %s %s %s (нажмите, чтобы телепортироваться)", "[RP Medicine] %s is in clinical death and calls an admin: %s %s %s %s (click to teleport)"),
  ("admin_called", "Администраторы оповещены", "Admins notified"), ("treated_by", "%s: %s", "%s: %s"),
  ("carrying", "Вы несёте тело. Положить — Shift+ПКМ по блоку или по койке.", "You are carrying a body. Shift+right-click a block or a bed to put it down."),
- ("something_cracked", "Что-то хрустнуло…", "Something cracked…"), ("pain_flinch", "Прострел!", "A stab of pain!"), ("blood_spurts", "Кровь бьёт струёй!", "Blood is spurting!"),
+ ("something_cracked", "Что-то хрустнуло…", "Something cracked…"), ("blood_spurts", "Кровь бьёт струёй!", "Blood is spurting!"),
  ("head_ringing", "В голове звенит", "Your head is ringing"),
  ("removed_dressing", "%s: повязка снята", "%s: dressing removed"), ("removed_tourniquet", "%s: жгут снят", "%s: tourniquet removed"),
  ("removed_splint", "%s: шина снята", "%s: splint removed"), ("removed_occlusive", "%s: наклейка снята", "%s: seal removed"),
@@ -334,7 +334,6 @@ for k, ru, en in [
  ("rpmedicine.exam.blood_loss_approx_3", "Кровопотеря: больше 2,5 литра", "Blood loss: over 2.5 litres"),
  ("rpmedicine.exam.blood_loss_number", "Кровопотеря ~%s мл", "Blood loss ~%s ml"),
  ("rpmedicine.exam.blood_loss_exact", "Кровопотеря %s мл (%s%%)", "Blood loss %s ml (%s%%)"),
- ("rpmedicine.exam.blood_loss_exact_bags", "Кровопотеря %s мл (%s%%), нужно пакетов: %s", "Blood loss %s ml (%s%%), bags needed: %s"),
  ("rpmedicine.exam.feels_hot", "На ощупь горячий — жар", "Hot to the touch — fever"),
  ("rpmedicine.exam.feels_cold", "На ощупь холодный", "Cold to the touch"),
  ("rpmedicine.exam.complaint_fever", "Знобит, жарко", "Feverish chills"),
@@ -1370,8 +1369,8 @@ t("rpmedicine.exam.complaint_old_wounds_ache", "Ноют старые раны",
 t("rpmedicine.exam.complaint_old_fracture_aches", "Старый перелом ноет", "An old fracture aches")
 
 # Реанимация: ритмы и порядок (docs/17_resuscitation.md)
-t("rpmedicine.refuse.no_shockable_asystole", "Асистолия. Разряд не поможет — СЛР и адреналин", "Asystole. No shock — CPR and adrenaline")
-t("rpmedicine.refuse.no_shockable_pea", "ПЭА. Разряд не поможет — кровь, СЛР, адреналин", "PEA. No shock — blood, CPR, adrenaline")
+t("rpmedicine.refuse.no_shockable_asystole", "Ритм: асистолия. Разряд пока не поможет.", "Rhythm: asystole. A shock won't help yet.")
+t("rpmedicine.refuse.no_shockable_pea", "Ритм: ПЭА. Разряд не поможет.", "Rhythm: PEA. A shock won't help.")
 t("rpmedicine.refuse.no_shockable_vt", "Ритм: ЖТ с пульсом, давление держится. Разряд не показан — лидокаин", "Rhythm: VT with a pulse, pressure holding. No shock advised — lidocaine")
 t("rpmedicine.hint.restart_hypoxia", "Сердце заводится хуже: не хватает кислорода — вентилируйте мешком Амбу, интубируйте", "The heart restarts poorly: not enough oxygen — ventilate with the bag, intubate")
 t("rpmedicine.hint.restart_opioid", "Сердце заводится хуже: в крови опиоид — дайте налоксон", "The heart restarts poorly: opioids in the blood — give naloxone")

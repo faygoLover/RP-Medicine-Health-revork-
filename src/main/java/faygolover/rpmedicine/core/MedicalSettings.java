@@ -275,7 +275,7 @@ public final class MedicalSettings {
     public int bloodLossApproxLevel = 5;
     /** С этого уровня — объём числом, округление до 500 мл. */
     public int bloodLossNumberLevel = 7;
-    /** С этого уровня — объём до 100 мл и сколько пакетов ещё нужно. */
+    /** С этого уровня — объём до 100 мл и доля объёма. */
     public int bloodLossExactLevel = 9;
 
     // ---------------- Боль: поведение (docs/19_pain.md) ----------------

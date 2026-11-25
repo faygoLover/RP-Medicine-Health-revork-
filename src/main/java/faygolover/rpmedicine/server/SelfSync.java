@@ -56,7 +56,8 @@ public final class SelfSync {
         v.sedated = m.effect(DrugEffect.SEDATION) > 0;
 
         double loss = 1 - m.bloodFraction(s);
-        v.vignette = pct((m.pain - 50) / 50.0);
+        // Прострел — виньетка на миг сгущается (docs/19_pain.md); надписи нет.
+        v.vignette = pct((m.pain - 50) / 50.0 + (m.flinchSeconds > 0 ? 0.35 : 0));
         v.blur = pct(Math.max((m.pain - 75) / 25.0, (m.concussion - 25) / 75.0));
         v.darken = pct((90 - m.pressure) / 50.0);
         v.tunnel = pct((loss - 0.15) / 0.3);

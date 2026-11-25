@@ -302,7 +302,7 @@ public final class ServerConfig {
         bindInt("bloodLossWordLevel", "Осмотр: с этого уровня медицины кровопотеря словами.", 0, 11);
         bindInt("bloodLossApproxLevel", "Осмотр: с этого уровня — примерный объём («около литра»).", 0, 11);
         bindInt("bloodLossNumberLevel", "Осмотр: с этого уровня — объём числом (до 500 мл).", 0, 11);
-        bindInt("bloodLossExactLevel", "Осмотр: с этого уровня — объём до 100 мл и сколько пакетов ещё нужно.", 0, 11);
+        bindInt("bloodLossExactLevel", "Осмотр: с этого уровня — объём до 100 мл и доля объёма.", 0, 11);
         bind("painFlinchFrom", "С этой ощущаемой боли бывают прострелы: вскрик, сбитое действие, на миг нельзя бежать.");
         bind("painFlinchMinPerMinute", "Прострелов в минуту на пороге боли.");
         bind("painFlinchMaxPerMinute", "Прострелов в минуту при боли 100 (потолок).");

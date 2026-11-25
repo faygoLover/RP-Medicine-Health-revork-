@@ -218,9 +218,8 @@ class SoloResuscitationTest {
         assertEquals("blood_loss_number", num.key());
         assertEquals(0, num.args()[0] % 500);
         Examination.Line exact = Examination.bloodLossLine(m, 9, s);
-        assertEquals("blood_loss_exact_bags", exact.key());
+        assertEquals("blood_loss_exact", exact.key());
         assertEquals(40, exact.args()[1], "40 % объёма");
-        assertTrue(exact.args()[2] >= 3, "до безопасного уровня — несколько пакетов");
         boolean shown = Examination.general(m, 7, false, s).stream().anyMatch(l -> l.key().equals("blood_loss_number"));
         assertTrue(shown, "синюшность при остановке строку не прячет");
     }
