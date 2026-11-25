@@ -128,7 +128,11 @@
   (`core/PatientTraits`), `profile`, время (`bodyScale`, события прокрутки и сна), `Photos` (фото медкарты),
   `StatusLines`, `Worn`, `Matcher`, `grantAdvancement`; `PlayerStore`, `SettingsBinder`; HUD — элементы общего HUD.
 - Даёт в Core: `BodyProvider` (`integration/CoreBody` — единственное место, где тело отвечает другим модам),
-  `InventoryModifier` (тело → ячейки), фильтр речи (пьяная речь); шлёт `RpHarmEvent`, `RpMoodEvent`.
+  `InventoryModifier` (тело → ячейки), фильтр речи (пьяная речь); шлёт `RpHarmEvent`, `RpMoodEvent`,
+  `PatientExaminedEvent` (осмотр другого — `ExamService`).
+- Вес 2.0 (RP Core ≥ 0.16, RP Culinary 1.0): телосложение (`core/Body`) — по `RpCoreAPI.bodyState` с гистерезисом и
+  сухой массе (`MedicalState.bodyState`, `leanIndex` заполняет `CoreNutrition.pull`); заживление и иммунитет ×
+  `Body.balanceFactor(RpCoreAPI.energyBalance)`; урон от падения × `Body.fallFactor` (вес против 22·рост²).
 - Соседей по семейству не импортирует. RP Perks, Culinary, Stamina необязательны (без Perks «Медицина» у всех
   максимальная, если ГМ не выставил свою).
 - Чужие (все мягко, `integration/`): TaCZ и Zero Contact (попадания, броня по зонам), Legendary Survival

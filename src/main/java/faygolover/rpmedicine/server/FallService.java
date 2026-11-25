@@ -1,6 +1,7 @@
 package faygolover.rpmedicine.server;
 
 import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.core.Body;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.Falls;
@@ -182,6 +183,9 @@ public final class FallService {
         }
         t.seen.clear();
         e.setDistance(d);
+        // Вес (Вес 2.0, §8.2): тяжёлому падать больнее, лёгкому чуть мягче.
+        faygolover.rpmedicine.capability.MedicalData md = faygolover.rpmedicine.capability.MedicalCapability.get(sp);
+        if (md != null) e.setDamageMultiplier((float) (e.getDamageMultiplier() * Body.fallFactor(md.state, s)));
     }
 
     private record Catcher(ServerPlayer player, double score) {}

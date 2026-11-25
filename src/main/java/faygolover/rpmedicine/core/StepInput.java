@@ -65,6 +65,8 @@ public final class StepInput {
     /** Вода 0–1 (своя жажда или LSO) и сытость 0–1 (ванильная еда). */
     public double hydration = 1.0;
     public double satiety = 1.0;
+    /** Баланс энергии от мода питания −1 (сильный недобор) … +1 (избыток); 0 — нет мода или баланс (Вес 2.0). */
+    public double energyBalance;
     public RandomGenerator random = new SplittableRandom();
 
     public StepInput() {}

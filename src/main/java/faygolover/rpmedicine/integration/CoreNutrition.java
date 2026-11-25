@@ -47,6 +47,11 @@ public final class CoreNutrition {
                 m.bloodVolume = m.normalBlood(s) * frac;
             }
             m.bodyFat = n.bodyFatPercent(sp);
+            m.bodyState = RpCoreAPI.bodyState(sp);
+            var prof = RpCoreAPI.profile(sp);
+            double h = Math.max(1.0, prof.heightCm() / 100.0);
+            double ref = switch (prof.sex()) { case MALE -> 18.5; case FEMALE -> 15.5; case NONE -> 17.0; };
+            m.leanIndex = m.weightKg * (1 - m.bodyFat / 100) / (h * h) / ref;
             d.nutritionWeight = m.weightKg;
             d.nutritionFat = m.bodyFat;
         }

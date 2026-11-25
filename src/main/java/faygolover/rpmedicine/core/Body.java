@@ -1,8 +1,11 @@
 package faygolover.rpmedicine.core;
 
+import faygolover.rpcore.api.BodyNorms;
+import faygolover.rpcore.api.BodyProfile;
+
 /**
  * Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
- * ИМТ = вес / рост²; по ИМТ, жиру и Силе (RP Perks) видно, полный человек, худой или мускулистый.
+ * Полный человек, худой или мускулистый — по нормам RP Core (пол, возраст, с гистерезисом от мода питания) и сухой массе.
  * Ожирение — выше давление, меньше выносливости, тяжелее реанимировать; истощение — хуже заживление и иммунитет.
  * Жир пока выставляет ГМ ({@code /rpmedicine set … fat}); дальше его будет менять мод питания (калории).
  */
@@ -62,30 +65,55 @@ public final class Body {
         return m.weightKg / (h * h);
     }
 
+    /**
+     * Состояние тела по нормам пола и возраста (RP Core, Вес 2.0): от мода питания (с гистерезисом); без него — по
+     * своим росту, весу и жиру с нормой «пол не указан».
+     */
+    public static BodyNorms.BodyState state(MedicalState m) {
+        if (m.bodyState != null) return m.bodyState;
+        return BodyNorms.state(new BodyProfile(BodyProfile.Sex.NONE, BodyProfile.DEFAULT_AGE, m.heightCm, true), m.weightKg, m.bodyFat);
+    }
+
     public static boolean obese(MedicalState m) {
-        return m.bodyFat >= MedicalSettings.get().obeseFatPercent;
+        return state(m) == BodyNorms.BodyState.OBESE;
     }
 
     public static boolean overweight(MedicalState m) {
-        return !obese(m) && m.bodyFat >= MedicalSettings.get().overweightFatPercent;
+        return state(m) == BodyNorms.BodyState.OVER;
     }
 
+    /** Ниже нормы или истощение. */
     public static boolean underweight(MedicalState m) {
-        return bmi(m) < MedicalSettings.get().underweightBmi || m.bodyFat < 5;
+        BodyNorms.BodyState st = state(m);
+        return st == BodyNorms.BodyState.UNDER || st == BodyNorms.BodyState.EXHAUSTED;
     }
 
-    /** Тяжёлый, но не от жира — мышцы (Сила 7+). */
+    /** Мышцы сильнее нормы пола (сухая масса на рост² ≥ 1,1 нормы), жир не выше нормы. */
     public static boolean muscular(MedicalState m) {
-        return m.strength >= 7 && m.bodyFat < 20 && bmi(m) >= 24;
+        BodyNorms.BodyState st = state(m);
+        return m.leanIndex >= 1.1 && (st == BodyNorms.BodyState.NORMAL || st == BodyNorms.BodyState.UNDER);
     }
 
     /** Слово для осмотра или null (обычное телосложение). */
     public static String buildWord(MedicalState m) {
-        if (obese(m)) return "build_obese";
-        if (overweight(m)) return "build_overweight";
-        if (muscular(m)) return "build_muscular";
-        if (bmi(m) < 16) return "build_exhausted";
-        if (underweight(m)) return "build_thin";
-        return null;
+        return switch (state(m)) {
+            case OBESE -> "build_obese";
+            case OVER -> "build_overweight";
+            case EXHAUSTED -> "build_exhausted";
+            case UNDER -> muscular(m) ? "build_muscular" : "build_thin";
+            case NORMAL -> muscular(m) ? "build_muscular" : null;
+        };
+    }
+
+    /** Баланс энергии (RP Culinary): множитель заживления и иммунитета. */
+    public static double balanceFactor(double balance, MedicalSettings s) {
+        return balance < 0 ? Math.max(0, 1 + s.balanceHealDeficit * balance) : 1 + s.balanceHealSurplus * balance;
+    }
+
+    /** Падение тяжёлого больнее, лёгкого — чуть мягче: множитель урона от веса (Вес 2.0, §8.2). */
+    public static double fallFactor(MedicalState m, MedicalSettings s) {
+        double h = Math.max(1.0, m.heightCm / 100.0);
+        double k = 1 + s.fallWeightPerKg * (m.weightKg - 22 * h * h);
+        return Math.max(s.fallWeightMin, Math.min(s.fallWeightMax, k));
     }
 }

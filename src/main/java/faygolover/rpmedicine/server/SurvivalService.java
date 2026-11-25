@@ -30,6 +30,7 @@ public final class SurvivalService {
         NutritionProvider n = CoreNutrition.provider();
         if (CoreNutrition.pull(sp, d) && n != null) {
             in.satiety = Math.min(1, n.satiety(sp));
+            in.energyBalance = RpCoreAPI.energyBalance(sp);
             in.hydration = n.handles(RpIds.FOOD_THIRST) ? m.thirst / 100.0 : 1.0;
         } else {
             in.satiety = sp.getFoodData().getFoodLevel() / 20.0;

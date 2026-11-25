@@ -27,6 +27,7 @@ public final class Physiology {
         double bleedPerMin = tickBlood(m, in, s, r);
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
         if (in.slow()) Healing.advance(m, in.bodyDt() * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
+                * Body.balanceFactor(in.energyBalance, s)
                 * NutritionConditions.healFactor(m, s) * m.dsHeal, rnd, s);
         m.satiety = in.satiety;
         Scars.tick(m, in, in.traits.scarred, s);

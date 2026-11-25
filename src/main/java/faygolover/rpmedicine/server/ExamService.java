@@ -91,7 +91,11 @@ public final class ExamService {
         PANELS.put(viewer.getUUID(), sub);
         sendExam(viewer, target, sub);
         // Осмотр врачом с медкартой — выявленное попадает в медкарту.
-        if (target != viewer) MedcardHooks.examined(viewer, target);
+        if (target != viewer) {
+            MedcardHooks.examined(viewer, target);
+            // Другим модам: Диетологу RP Culinary — карта пациента (без прямой связи модов, через RP Core).
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.PatientExaminedEvent(viewer, target));
+        }
     }
 
     private static void sendExam(ServerPlayer viewer, LivingEntity target, Sub sub) {

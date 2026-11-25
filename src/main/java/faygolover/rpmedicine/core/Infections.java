@@ -102,6 +102,7 @@ public final class Infections {
     public static double immunityFactor(MedicalState m, StepInput in, MedicalSettings s) {
         double f = in.immunityFactor;
         if (Body.underweight(m)) f *= s.underweightImmunity;
+        f *= Body.balanceFactor(in.energyBalance, s);
         if (m.bloodFraction(s) < 1 - s.immunityBloodLossFraction) f *= s.immunityBloodLossFactor;
         if (m.sepsis >= 30) f *= s.immunitySepsisFactor;
         // Голод и жажда ослабляют иммунитет.

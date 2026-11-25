@@ -666,9 +666,11 @@ public final class ServerConfig {
         bind("alcoholLiverIntoxication", "Запой: с какого опьянения страдает печень.");
         bind("alcoholLiverDamagePerHour", "Запой: повреждение печени в час, %.");
         bind("caffeineWithdrawalSpeedPenalty", "Кофеиновая ломка: насколько медленнее ходьба (доля).");
-        bind("obeseFatPercent", "Телосложение: ожирение — доля жира от, %.");
-        bind("overweightFatPercent", "Телосложение: лишний вес — доля жира от, %.");
-        bind("underweightBmi", "Телосложение: истощение — ИМТ ниже.");
+        bind("balanceHealDeficit", "Недобор калорий (RP Culinary): заживление и иммунитет хуже на эту долю × глубину.");
+        bind("balanceHealSurplus", "Избыток калорий (RP Culinary): заживление и иммунитет лучше на эту долю × глубину.");
+        bind("fallWeightPerKg", "Падения: урон × (1 + это · кг сверх идеального веса 22·рост²).");
+        bind("fallWeightMin", "Падения: множитель от веса не меньше.");
+        bind("fallWeightMax", "Падения: множитель от веса не больше.");
         bind("obesePressure", "Ожирение: прибавка к давлению.");
         bind("obeseStaminaCap", "Ожирение: потолок выносливости (множитель).");
         bind("obeseStaminaRegen", "Ожирение: восстановление выносливости (множитель).");

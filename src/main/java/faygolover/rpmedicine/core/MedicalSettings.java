@@ -857,10 +857,13 @@ public final class MedicalSettings {
     public double caffeineWithdrawalSpeedPenalty = 0.10;
     /** Стрельба (Tacz Attribute Add, поверх навыка RP Perks): ведущая рука ранена или сломана. */
     public double gunMainArmSpread = 1.5;
-    /** Телосложение: ожирение и лишний вес по доле жира, %; истощение — ИМТ ниже. */
-    public double obeseFatPercent = 32;
-    public double overweightFatPercent = 25;
-    public double underweightBmi = 17.5;
+    /** Баланс энергии (RP Culinary, Вес 2.0): заживление и иммунитет × (1 − это·недобор) и × (1 + это·избыток). */
+    public double balanceHealDeficit = 0.20;
+    public double balanceHealSurplus = 0.10;
+    /** Падения: урон × (1 + это · (вес − идеальный вес 22·рост²)), в пределах мин…макс. */
+    public double fallWeightPerKg = 0.012;
+    public double fallWeightMin = 0.85;
+    public double fallWeightMax = 1.4;
     /** Ожирение: прибавка к давлению, потолок и восстановление выносливости. */
     public double obesePressure = 8;
     public double obeseStaminaCap = 0.85;

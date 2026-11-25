@@ -45,6 +45,8 @@ public final class MedicalEdgeTests {
             "nutritionKnown", "onOxygen", "panicSeconds", "pendingStamina", "poorAppetite", "profileBloodMl",
             "resistant", "satiety", "spinVomitCooldown", "spinVomitIn", "stressHeartRate", "substanceTraits",
             "thirst", "timePaused", "vomitTimer",
+            // Вес 2.0: состояние тела и сухую массу каждый шаг даёт мод питания.
+            "bodyState", "leanIndex",
             // Реанимация в одиночку (docs/17, раздел 9): временные по замыслу.
             "ventChargeSeconds", "cprQuality", "resusLevel");
 
