@@ -1,0 +1,68 @@
+{
+  "items": [
+    "rpmedicine:stim_agf1"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "coagulation",
+      "strength": 0.4,
+      "delay": 0,
+      "duration": 60
+    },
+    {
+      "effect": "wound_resist",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 60
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "pressure",
+        "strength": 10,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 60,
+    "after": [
+      {
+        "effect": "thirst",
+        "strength": 1.5,
+        "delay": 60,
+        "duration": 120
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

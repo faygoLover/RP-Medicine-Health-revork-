@@ -228,6 +228,7 @@ public final class Injuries {
         }
 
         // Инородные тела: слепое огнестрельное, осколки.
+        boolean stuck = false;
         if (rnd.nextDouble() < prof.foreignBody.at(sev)) {
             int n = prof.foreignBodyMin + (prof.foreignBodyMax > prof.foreignBodyMin
                     ? rnd.nextInt(prof.foreignBodyMax - prof.foreignBodyMin + 1) : 0);
@@ -235,7 +236,13 @@ public final class Injuries {
                 if (prof.wound == WoundType.GUNSHOT) ps.bullets += n;
                 else ps.fragments += n;
                 rep.outcomes.add(Outcome.FOREIGN_BODY);
+                stuck = true;
             }
+        }
+        // Рана помнит, навылет или слепое (запрос 26.11): застряло — выходного отверстия нет.
+        if (hit != null && (prof.wound == WoundType.GUNSHOT || prof.wound == WoundType.SHRAPNEL) && hit.type == prof.wound) {
+            hit.entries++;
+            if (!stuck) hit.exits++;
         }
 
         // Проникающее ранение головы (пуля, осколок, нож) — по мозгу и сознанию (замечание 23).

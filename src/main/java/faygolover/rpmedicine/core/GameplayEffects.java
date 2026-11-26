@@ -31,6 +31,9 @@ public final class GameplayEffects {
         /** Потолок выносливости 0–1 и множитель восстановления. */
         public double staminaCap = 1.0;
         public double staminaRegen = 1.0;
+        /** Множитель расхода выносливости и веса брони (стимуляторы, запрос 26.11). */
+        public double staminaCost = 1.0;
+        public double armorBurden = 1.0;
         public boolean dazed;
         /** Ограничения переломов временно сняты обезболиванием или адреналином. */
         public boolean fractureMasked;
@@ -38,7 +41,7 @@ public final class GameplayEffects {
         public boolean isDefault() {
             return speed == 1.0 && !noSprint && !noJump && !crawl && !mainArmBad && !offArmBad && !armsDisabled
                     && useTimeFactor == 1.0 && attackFactor == 1.0 && breakSpeed == 1.0 && aimSway == 0 && staminaCap == 1.0
-                    && staminaRegen == 1.0 && !dazed;
+                    && staminaRegen == 1.0 && staminaCost == 1.0 && armorBurden == 1.0 && !dazed;
         }
     }
 
@@ -211,7 +214,34 @@ public final class GameplayEffects {
         if (m.postClinicalSeconds > 0) r.staminaRegen *= 0.6;
         Nutrition.gameplay(m, r, s);
         Scars.gameplay(m, r, m.satiety, s);
+        stims(m, r);
         return r;
+    }
+
+    /**
+     * Боевые стимуляторы и их откат (docs/14_combat_stims.md, запрос 26.11): выносливость (потолок может быть выше
+     * обычного), сила, скорость действий, прицел, вес брони. Поверх травм: слабость от ран стимулятор не отменяет.
+     */
+    static void stims(MedicalState m, Mods r) {
+        double max = m.effect(DrugEffect.STAMINA_MAX);
+        if (max != 0) r.staminaCap = Math.max(0.1, Math.min(2.0, r.staminaCap * (1 + max)));
+        double regen = m.effect(DrugEffect.STAMINA_REGEN);
+        if (regen != 0) r.staminaRegen = Math.max(0.1, r.staminaRegen * (1 + regen));
+        double cost = m.effect(DrugEffect.STAMINA_COST);
+        if (cost != 0) r.staminaCost = Math.max(0, Math.min(3, 1 - cost));
+        double str = m.effect(DrugEffect.STRENGTH);
+        if (str != 0) {
+            r.attackFactor = Math.max(0.2, r.attackFactor * (1 + str));
+            r.breakSpeed = Math.max(0.1, r.breakSpeed * (1 + str));
+        }
+        double act = m.effect(DrugEffect.ACTION_SPEED);
+        if (act != 0) r.useTimeFactor = Math.max(0.3, r.useTimeFactor * (1 - Physiology.clamp(act, -1, 0.7)));
+        double tremor = m.effect(DrugEffect.TREMOR);
+        if (tremor > 0) r.aimSway = Math.max(r.aimSway, Math.min(1, tremor));
+        double steady = m.effect(DrugEffect.STEADY_AIM);
+        if (steady > 0) r.aimSway *= 1 - Math.min(1, steady);
+        double burden = m.effect(DrugEffect.BURDEN);
+        if (burden != 0) r.armorBurden = Math.max(0, Math.min(2, 1 - burden));
     }
 
     /**

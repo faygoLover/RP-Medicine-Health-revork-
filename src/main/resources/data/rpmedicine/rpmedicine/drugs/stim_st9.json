@@ -1,0 +1,74 @@
+{
+  "items": [
+    "rpmedicine:stim_st9"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "cooling",
+      "strength": 0.8,
+      "delay": 0,
+      "duration": 300
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 10,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.4,
+        "delay": 0,
+        "duration": 120
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 300,
+    "after": [
+      {
+        "effect": "tremor",
+        "strength": 0.2,
+        "delay": 0,
+        "duration": 420
+      },
+      {
+        "effect": "healing",
+        "strength": -0.2,
+        "delay": 0,
+        "duration": 420
+      },
+      {
+        "effect": "analgesia",
+        "strength": -15,
+        "delay": 300,
+        "duration": 120
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

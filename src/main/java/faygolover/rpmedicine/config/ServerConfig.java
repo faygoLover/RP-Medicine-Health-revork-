@@ -840,6 +840,32 @@ public final class ServerConfig {
         bind("neckTourniquetPerfusion", "Жгут на шею: какая доля крови доходит до мозга (дальше мозг гибнет как в нокдауне).");
         B.pop();
 
+        B.comment("Боевые стимуляторы (docs/14_combat_stims.md). Сами препараты — датапак drugs.").push("stims");
+        bind("stimSelfSeconds", "Укол себе, секунды.");
+        bind("stimOtherSeconds", "Укол другому, секунды.");
+        bind("stimRepeatExtend", "Повторная доза, пока действует, продлевает действие на такую долю обычной длительности.");
+        bind("stimComedownLength", "Общий откат длится столько от длительности действия.");
+        bind("stimComedownStaminaCap", "Общий откат: потолок выносливости ниже на эту долю.");
+        bind("stimComedownRegen", "Общий откат: восстановление выносливости медленнее на эту долю.");
+        bind("stimComedownTremor", "Общий откат: дрожь рук 0-1.");
+        bind("adrenalineComedown", "Адреналин: доля общего отката (0 - нет).");
+        bind("stimAdrenalineHeartLoad", "Адреналин в крови: нагрузка на сердце рядом со стимуляторами.");
+        bind("stimHeartLoadArrhythmia", "Нагрузка на сердце больше 1: шанс аритмии в минуту за каждую единицу сверх 1.");
+        bind("stimExhaustionPerKcal", "Голод без RP Culinary: ванильное истощение за 1 ккал.");
+        bind("stimLsoThirstPerPercent", "Жажда без RP Culinary: очков воды LSO за 1 %.");
+        bind("doomNauseaMinSeconds", "Обдолбос, смерть: тошнота не раньше, секунды после укола.");
+        bind("doomNauseaMaxSeconds", "Обдолбос, смерть: тошнота не позже.");
+        bind("doomBloodVomitAfterSeconds", "Обдолбос, смерть: кровавая рвота через столько после начала тошноты.");
+        bind("doomBrainAfterSeconds", "Обдолбос, смерть: поражение мозга через столько после начала тошноты.");
+        bind("doomBrainMinSeconds", "Обдолбос, смерть: мозг гибнет не быстрее, секунды.");
+        bind("doomBrainMaxSeconds", "Обдолбос, смерть: мозг гибнет не дольше.");
+        bind("doomArrestBrain", "Обдолбос, смерть: ниже этого мозга сердце останавливается.");
+        B.pop();
+
+        B.comment("Живучесть: урон игрокам делится на это число (итог = это × свой множитель игрока, /rpmedicine toughness).").push("toughness");
+        bind("toughness", "1 - как обычно, 2 - вдвое больше здоровья.");
+        B.pop();
+
         B.comment("Особенности RP Perks 2.0 (0.7.0).").push("traits_2");
         bind("hardyBleedFactor", "Живучий: кровопотеря во столько раз.");
         bind("delicateBleedFactor", "Нежный: кровопотеря во столько раз.");

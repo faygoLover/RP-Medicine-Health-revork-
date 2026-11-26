@@ -156,6 +156,16 @@ public final class ModItems {
     public static final RegistryObject<Item> USED_PEN = medical("used_pen", 16);
     /** Регенератин (П11): редкая одноразовая шприц-ручка без делений — следы травм части −30 %. */
     public static final RegistryObject<Item> REGENERINE = medical("regenerine", 1);
+    /** Боевые стимуляторы (docs/14_combat_stims.md, запрос 26.11): одноразовые ручки, действие — датапак {@code drugs}. */
+    public static final List<String> STIM_IDS = List.of("stim_propitol", "stim_st1", "stim_st6", "stim_sgustin", "stim_agf1",
+            "stim_perftoran", "stim_l1", "stim_meldonium", "stim_trimafen", "stim_3b", "stim_2a2", "stim_mule", "stim_p22",
+            "stim_p16", "stim_regenerat", "stim_st9", "stim_st12", "stim_obdolbos");
+    public static final List<RegistryObject<Item>> STIMS = STIM_IDS.stream().map(id -> medical(id, 4)).toList();
+
+    public static boolean isStim(ItemStack st) {
+        var id = ForgeRegistries.ITEMS.getKey(st.getItem());
+        return id != null && id.getNamespace().equals(RpMedicine.MODID) && id.getPath().startsWith("stim_");
+    }
     /** Шприц, набранный из флакона: препарат и мл в NBT (решения, п. 1.16). */
     public static final RegistryObject<Item> FILLED_SYRINGE = tool("filled_syringe",
             () -> new FilledSyringeItem(new Item.Properties().stacksTo(1)));
@@ -319,7 +329,10 @@ public final class ModItems {
             "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine", "haloperidol", "nitrazepam",
             "glucose_tablets", "cyanide_capsule",
             "morphine", "adrenaline", "txa", "ketorolac", "naloxone", "ceftriaxone", "diazepam", "atropine", "lidocaine", "ketamine",
-            "propofol", "insulin", "regenerine", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
+            "propofol", "insulin", "regenerine",
+            "stim_propitol", "stim_st1", "stim_st6", "stim_sgustin", "stim_agf1", "stim_perftoran", "stim_l1", "stim_meldonium",
+            "stim_trimafen", "stim_3b", "stim_2a2", "stim_mule", "stim_p22", "stim_p16", "stim_regenerat", "stim_st9", "stim_st12",
+            "stim_obdolbos", "syringe", "filled_syringe", "dirty_syringe", "used_pen",
             "iv_catheter", "saline", "used_iv_bag", "norepinephrine", "iv_glucose", "iv_amino_acids", "iv_lipids", "iv_vitamins",
             "empty_blood_bag", "blood_bag", "test_tube", "blood_sample", "blood_type_test", "dirty_test_tube", "lancet", "lab_report",
             "pulse_oximeter", "tonometer", "stethoscope", "thermometer", "glucometer", "hemoanalyzer", "portable_scanner",

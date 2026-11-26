@@ -36,6 +36,8 @@ public final class EffectsApplier {
     private static final UUID STAMINA_REGEN_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a04");
     private static final UUID GUN_SPREAD_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a05");
     private static final UUID GUN_RELOAD_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a06");
+    private static final UUID STAMINA_COST_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a07");
+    private static final UUID ARMOR_BURDEN_ID = UUID.fromString("6d1f0a52-5b4e-4b8e-9a51-1f6c2e0d7a08");
     private static final ResourceLocation TAA_SPREAD = new ResourceLocation("taa", "inaccuracy");
     private static final ResourceLocation TAA_RELOAD = new ResourceLocation("taa", "reload_time");
 
@@ -43,7 +45,8 @@ public final class EffectsApplier {
     public static double speedFactor(MedicalData d, GameplayEffects.Mods mods, MedicalSettings s) {
         double f = mods.speed;
         // Тащить раненого сильному легче (Сила RP Perks; без него — как обычно).
-        if (d.carrying) f *= 1 - Math.min(0.95, s.carrySpeedPenalty / Math.max(0.5, d.carryStrength));
+        if (d.carrying) f *= 1 - Math.min(0.95, s.carrySpeedPenalty * (d.lastMods != null ? d.lastMods.armorBurden : 1.0)
+                / Math.max(0.5, d.carryStrength));
         if (d.carrying && d.carryPushing) f *= s.carryPushSpeedFactor;
         if (d.treating) f *= 1 - s.treatingSpeedPenalty;
         return Math.max(0, f);
@@ -69,7 +72,7 @@ public final class EffectsApplier {
         }
         if (m.pain >= 30) spread *= s.gunPainSpread;
         if (mods.aimSway >= 0.25) spread *= s.gunTremorSpread;
-        int hash = Objects.hash(speed, mods.attackFactor, mods.staminaCap, mods.staminaRegen, spread, reload);
+        int hash = Objects.hash(speed, mods.attackFactor, mods.staminaCap, mods.staminaRegen, spread, reload, mods.staminaCost, mods.armorBurden);
         if (hash != d.lastModsHash) {
             d.lastModsHash = hash;
             setModifier(sp.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, "rpmedicine speed", speed - 1.0);
@@ -78,6 +81,8 @@ public final class EffectsApplier {
             setModifier(stamina(sp, StaminaProvider.Stat.REGEN), STAMINA_REGEN_ID, "rpmedicine stamina regen", mods.staminaRegen - 1.0);
             setModifier(attribute(sp, TAA_SPREAD), GUN_SPREAD_ID, "rpmedicine gun spread", spread - 1.0);
             setModifier(attribute(sp, TAA_RELOAD), GUN_RELOAD_ID, "rpmedicine gun reload", reload - 1.0);
+            setModifier(stamina(sp, StaminaProvider.Stat.COST), STAMINA_COST_ID, "rpmedicine stamina cost", mods.staminaCost - 1.0);
+            setModifier(stamina(sp, StaminaProvider.Stat.ARMOR_BURDEN), ARMOR_BURDEN_ID, "rpmedicine armor burden", mods.armorBurden - 1.0);
         }
         if ((mods.noSprint || d.carrying || m.isDown()) && sp.isSprinting()) sp.setSprinting(false);
         DownedService.updatePose(sp, m, mods);
@@ -112,6 +117,8 @@ public final class EffectsApplier {
         setModifier(stamina(sp, StaminaProvider.Stat.REGEN), STAMINA_REGEN_ID, "", 0);
         setModifier(attribute(sp, TAA_SPREAD), GUN_SPREAD_ID, "", 0);
         setModifier(attribute(sp, TAA_RELOAD), GUN_RELOAD_ID, "", 0);
+        setModifier(stamina(sp, StaminaProvider.Stat.COST), STAMINA_COST_ID, "", 0);
+        setModifier(stamina(sp, StaminaProvider.Stat.ARMOR_BURDEN), ARMOR_BURDEN_ID, "", 0);
     }
 
     private static AttributeInstance stamina(ServerPlayer sp, StaminaProvider.Stat stat) {

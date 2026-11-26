@@ -1,6 +1,9 @@
 package faygolover.rpmedicine.entity;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.Entity;
@@ -14,13 +17,26 @@ public class VomitEntity extends Entity {
     /** Сколько тиков лежит. */
     public static final int LIFETIME = 2400;
 
+    /** Кровавая рвота (Обдолбос, запрос 26.11): лужа темнее и краснее. */
+    private static final EntityDataAccessor<Boolean> BLOODY = SynchedEntityData.defineId(VomitEntity.class, EntityDataSerializers.BOOLEAN);
+
     public VomitEntity(EntityType<? extends VomitEntity> type, Level level) {
         super(type, level);
         this.noCulling = false;
     }
 
     @Override
-    protected void defineSynchedData() {}
+    protected void defineSynchedData() {
+        entityData.define(BLOODY, false);
+    }
+
+    public boolean bloody() {
+        return entityData.get(BLOODY);
+    }
+
+    public void setBloody(boolean b) {
+        entityData.set(BLOODY, b);
+    }
 
     @Override
     public void tick() {
@@ -38,11 +54,13 @@ public class VomitEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         tickCount = tag.getInt("age");
+        setBloody(tag.getBoolean("blood"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("age", tickCount);
+        if (bloody()) tag.putBoolean("blood", true);
     }
 
     @Override

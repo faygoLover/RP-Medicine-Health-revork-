@@ -274,9 +274,12 @@ public final class TreatmentService {
         GameplayEffects.Mods mods = Medical.data(actor) != null ? Medical.data(actor).lastMods : new GameplayEffects.Mods();
         // Не быстрее, чем отыгрывает анимация предмета в руке.
         // Гемофоб в панике лечит медленнее; Расторопный быстрее, Медлительный медленнее.
-        double seconds = Math.max(Skill.applySeconds(spec.seconds(), level, self, mods.useTimeFactor, s),
+        double usual = Math.max(Skill.applySeconds(spec.seconds(), level, self, mods.useTimeFactor, s),
                 UseTimes.min(stack)) * (TraitService.panicking(actor) ? s.hemophobiaTreatmentFactor : 1.0)
                 * CoreCompat.workFactor(actor, s) * painTime(actor, s);
+        // Боевой стимулятор: себе 2 с, другому 3 с, навык не нужен (docs/14_combat_stims.md).
+        Drug stimDrug = Treatments.drugOf(extra);
+        double seconds = stimDrug != null && stimDrug.combat() ? (self ? s.stimSelfSeconds : s.stimOtherSeconds) : usual;
         boolean fromHand = part == null;
         // Вне боя — мини-игра (второй этап, п. 9); в бою и без мини-игры — прогресс-бар.
         // Операция — всегда мини-игрой на сцене тела (решения, п. 1.14), даже в бою.
@@ -802,8 +805,8 @@ public final class TreatmentService {
                 });
                 if (worn != stack && !worn.isEmpty() && !actor.getInventory().add(worn)) actor.drop(worn, false);
             } else {
-                // Регенератин — одноразовая ручка: после укола остаётся пустая (П11).
-                boolean regen = stack.is(ModItems.REGENERINE.get());
+                // Регенератин и боевые стимуляторы — одноразовые ручки: после укола остаётся пустая (П11, запрос 26.11).
+                boolean regen = stack.is(ModItems.REGENERINE.get()) || ModItems.isStim(stack);
                 stack.shrink(1);
                 if (regen) giveWaste(actor, ModItems.USED_PEN.get());
             }

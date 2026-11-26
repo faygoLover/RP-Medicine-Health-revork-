@@ -1,0 +1,104 @@
+{
+  "items": [
+    "rpmedicine:stim_trimafen"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "stamina_cost",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 180
+    },
+    {
+      "effect": "stamina_max",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 180
+    },
+    {
+      "effect": "stamina_regen",
+      "strength": 2.0,
+      "delay": 0,
+      "duration": 180
+    },
+    {
+      "effect": "strength",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 180
+    },
+    {
+      "effect": "stress_resist",
+      "strength": 0.2,
+      "delay": 0,
+      "duration": 180
+    },
+    {
+      "effect": "action_speed",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 180
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 30,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 15,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.05,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.4,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "nausea",
+        "strength": 1,
+        "delay": 20,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 180,
+    "after": [
+      {
+        "effect": "thirst",
+        "strength": 1.5,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "hunger",
+        "strength": 5,
+        "delay": 0,
+        "duration": 180
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

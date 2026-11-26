@@ -257,6 +257,94 @@ DRUGS["nitrazepam"] = {"form": "pill", "min_level": 2, "substance": {"id": "benz
                        "effects": [eff("hypnotic", 1.0, 0, 2 * H)],
                        "dose": {"limit": 2, "window_hours": 8},
                        "overdose": {"effects": [eff("sedation", 70, 0, 40 * 60), eff("resp_depression", 0.3, 0, 40 * 60)], "arrest_chance": 0.05}}
+# ---------------- Боевые стимуляторы (docs/14_combat_stims.md, запрос 26.11) ----------------
+# Одноразовые ручки без выбора дозы и мини-игры. Действие по времени с укола: effects - основное (длительность растёт
+# с повторной дозой на половину), stim.after - свой откат (задержка от укола), stim.comedown - доля общего отката.
+# Предел доз и окно - dose; сверх предела - overdose (arrest_chance - шанс фибрилляции). Длительности - как в Таркове,
+# 15-минутные - 10 минут. Привыкание - только у Обдолбоса (substance stimulant, отдых до недели RP).
+def stim(duration, effects, after=(), limit=2, window_min=30, overdose=(), arrest=0.0, comedown=1.0, heart=1.0, **extra):
+    d = {"form": "injection", "min_level": 0, "seconds": 2, "effects": list(effects),
+         "dose": {"limit": limit, "window_hours": window_min / 60.0},
+         "overdose": {"effects": list(overdose), "arrest_chance": arrest},
+         "stim": {"duration": duration, "after": list(after), "comedown": comedown, "heart_load": heart}}
+    if "lottery" in extra:
+        d["stim"]["lottery"] = extra.pop("lottery")
+    d.update(extra)
+    return d
+# Общая передозировка: сердце колотится, давление, аритмия, дрожь, тошнота.
+def od(seconds=120, hr=30, bp=15, arr=0.05, tremor=0.4, nausea=0):
+    out = [eff("heart_rate", hr, 0, seconds), eff("pressure", bp, 0, seconds), eff("arrhythmia", arr, 0, seconds),
+           eff("tremor", tremor, 0, seconds)]
+    if nausea:
+        out.append(eff("nausea", 1, 20, nausea))
+    return out
+STIMS = {
+    "stim_propitol": stim(300, [eff("analgesia", 40, 0, 300), eff("healing", 0.5, 0, 300), eff("coagulation", 0.3, 0, 300),
+                                eff("wound_resist", 0.15, 0, 300)],
+                          after=[eff("tremor", 0.4, 270, 30), eff("tunnel_vision", 0.4, 270, 30)],
+                          overdose=od(120, 25, 15, 0.05, 0.5, 60), arrest=0.05),
+    "stim_st1": stim(180, [eff("stamina_cost", 0.2, 0, 180), eff("strength", 0.25, 0, 180), eff("stress_resist", 0.3, 0, 180)],
+                     after=[eff("thirst", 1.5, 100, 180), eff("hunger", 6, 100, 180)], overdose=od(120, 30, 15, 0.05)),
+    "stim_st6": stim(240, [eff("stamina_max", 0.3, 0, 240), eff("stamina_regen", 1.0, 0, 240)],
+                     after=[eff("tremor", 0.4, 200, 40), eff("tunnel_vision", 0.4, 200, 40)], comedown=1.33,
+                     overdose=od(120, 35, 15, 0.08, 0.4, 60)),
+    "stim_sgustin": stim(180, [eff("coagulation", 0.6, 0, 180)],
+                         after=[eff("tremor", 0.3, 170, 40), eff("thirst", 3, 170, 40)], limit=1, window_min=60,
+                         overdose=od(120, 15, 25, 0.05, 0.3)),
+    "stim_agf1": stim(60, [eff("coagulation", 0.4, 0, 60), eff("wound_resist", 0.1, 0, 60)],
+                      after=[eff("thirst", 1.5, 60, 120)], overdose=od(60, 20, 10, 0.03, 0.3)),
+    "stim_perftoran": stim(60, [eff("oxygen", 0.6, 0, 60), eff("coagulation", 0.3, 0, 60), eff("healing", 0.5, 0, 60)],
+                           after=[eff("wound_resist", -0.2, 60, 60), eff("hunger", 6, 60, 60)], window_min=60,
+                           overdose=od(60, 15, -20, 0.03, 0.2, 40)),
+    "stim_l1": stim(120, [eff("stamina_max", 0.3, 0, 120), eff("strength", 0.2, 0, 120), eff("stamina_cost", 0.15, 0, 120),
+                          eff("pressure", 15, 0, 120), eff("heart_rate", 15, 0, 120)],
+                    after=[eff("thirst", 2, 0, 60), eff("hunger", 6, 0, 60)], limit=1, heart=1.5,
+                    overdose=od(120, 35, 30, 0.1, 0.5), arrest=0.1),
+    "stim_meldonium": stim(600, [eff("stamina_cost", 0.2, 0, 600), eff("stamina_regen", 0.25, 0, 600), eff("strength", 0.1, 0, 600)],
+                           after=[eff("thirst", 0.5, 30, 600), eff("hunger", 2, 30, 600)], window_min=120, heart=0.5,
+                           overdose=od(180, 20, 10, 0.03, 0.3)),
+    "stim_trimafen": stim(180, [eff("stamina_cost", 0.1, 0, 180), eff("stamina_max", 0.1, 0, 180), eff("stamina_regen", 2.0, 0, 180),
+                                eff("strength", 0.1, 0, 180), eff("stress_resist", 0.2, 0, 180), eff("action_speed", 0.1, 0, 180)],
+                          after=[eff("thirst", 1.5, 0, 180), eff("hunger", 5, 0, 180)], overdose=od(120, 30, 15, 0.05, 0.4, 60)),
+    "stim_3b": stim(240, [eff("action_speed", 0.2, 0, 240), eff("steady_aim", 0.4, 0, 240), eff("strength", 0.1, 0, 240),
+                          eff("stamina_regen", 0.3, 0, 240)],
+                    after=[eff("tremor", 0.4, 220, 45), eff("hunger", 5, 120, 120)], overdose=od(120, 25, 10, 0.05, 0.6)),
+    "stim_2a2": stim(600, [eff("action_speed", 0.1, 0, 600), eff("steady_aim", 0.3, 0, 600), eff("burden", 0.15, 0, 600)],
+                     after=[eff("thirst", 0.5, 0, 600)], window_min=120, heart=0.5, overdose=od(180, 20, 10, 0.03, 0.4)),
+    "stim_mule": stim(600, [eff("burden", 0.5, 0, 600)], after=[eff("healing", -0.3, 0, 600)], window_min=120, heart=0.5,
+                      overdose=od(180, 20, 15, 0.03, 0.3)),
+    "stim_p22": stim(60, [eff("wound_resist", 0.3, 0, 60), eff("coagulation", 0.3, 0, 60), eff("stress_resist", 0.3, 0, 60)],
+                     after=[eff("stamina_cost", -0.3, 60, 60), eff("stamina_regen", -0.3, 60, 60)], limit=1,
+                     overdose=od(60, 30, 15, 0.1, 0.4)),
+    "stim_p16": stim(40, [eff("strength", 0.4, 0, 40), eff("healing", 0.5, 0, 40)],
+                     after=[eff("wound_resist", -0.3, 40, 180), eff("coagulation", -0.3, 40, 180), eff("tremor", 0.3, 40, 20)],
+                     limit=1, overdose=od(60, 30, 15, 0.08, 0.5)),
+    "stim_regenerat": stim(60, [eff("healing", 4.0, 0, 60)],
+                           after=[eff("hunger", 20, 65, 20), eff("stamina_regen", -0.3, 85, 60), eff("wound_resist", -0.2, 85, 60)],
+                           limit=1, window_min=60, overdose=od(60, 20, 10, 0.03, 0.3, 60)),
+    "stim_st9": stim(300, [eff("cooling", 0.8, 0, 300)],
+                     after=[eff("tremor", 0.2, 0, 420), eff("healing", -0.2, 0, 420), eff("analgesia", -15, 300, 120)],
+                     overdose=od(120, 20, 10, 0.03, 0.4)),
+    "stim_st12": stim(600, [eff("warming", 0.8, 0, 600), eff("steady_aim", 0.2, 0, 600)],
+                      after=[eff("body_temp", 1.2, 600, 300)], window_min=120, overdose=od(180, 20, 10, 0.03, 0.3)),
+    # Обдолбос: сначала исход по таблице, потом эффекты из своих списков; смерть не лечится. Сила хороших выше любого
+    # обычного стимулятора. Привыкание держится до недели RP (stimulant 2,8 дозы - около 42 толерантности, спад 6 в RP-сутки).
+    "stim_obdolbos": stim(180, [], limit=1, window_min=60, comedown=1.5, heart=1.5,
+                          overdose=od(120, 40, 20, 0.2, 0.7, 60), arrest=0.2,
+                          substance={"id": "stimulant", "amount": 2.8},
+                          lottery={
+                              "outcomes": [{"weight": 10, "death": True}, {"weight": 20, "bad": 3},
+                                           {"weight": 20, "bad": 2, "good": 1}, {"weight": 20, "good": 2, "bad": 1},
+                                           {"weight": 20, "good": 3}, {"weight": 10, "good": 5}],
+                              "good": [[eff("analgesia", 100, 0, 180)], [eff("strength", 0.5, 0, 180)],
+                                       [eff("stamina_cost", 1.0, 0, 180)], [eff("coagulation", 1.0, 0, 180)],
+                                       [eff("healing", 6.0, 0, 180)], [eff("stress_resist", 1.0, 0, 180)],
+                                       [eff("action_speed", 0.4, 0, 180)], [eff("steady_aim", 1.0, 0, 180)]],
+                              "bad": [[eff("hallucination", 15, 0, 180)], [eff("tunnel_vision", 0.7, 0, 180)],
+                                      [eff("nausea", 1, 20, 60)], [eff("tremor", 0.8, 0, 180)],
+                                      [eff("stamina_max", -0.5, 0, 180)], [eff("arrhythmia", 0.15, 0, 180)]]}),
+}
+DRUGS.update(STIMS)
 # Препарат в крови (решения, п. 1.16): мг в стандартной дозе (1 мл = 1 доза) и единица; полувыведение — где своё.
 KINETICS = {
     "paracetamol": {"mg_per_dose": 500}, "ibuprofen": {"mg_per_dose": 400}, "ketorolac": {"mg_per_dose": 30},
@@ -563,6 +651,16 @@ ICONS = {
     "iv_lipids": ("syringe", (248, 246, 236), (230, 220, 180)), "iv_vitamins": ("syringe", (245, 220, 160), (230, 120, 30)), "laryngoscope": ("strap", (170, 175, 185), (230, 200, 60)),
     "endotracheal_tube": ("strap", (230, 235, 240), (120, 180, 220)),
 }
+# Боевые стимуляторы: шприц-ручка с цветной полосой (запрос 26.11).
+STIM_COLORS = {
+    "stim_propitol": (90, 170, 80), "stim_st1": (230, 120, 40), "stim_st6": (240, 200, 40), "stim_sgustin": (150, 30, 40),
+    "stim_agf1": (200, 80, 80), "stim_perftoran": (60, 110, 220), "stim_l1": (220, 60, 120), "stim_meldonium": (240, 240, 240),
+    "stim_trimafen": (130, 90, 200), "stim_3b": (60, 180, 200), "stim_2a2": (90, 200, 150), "stim_mule": (120, 100, 70),
+    "stim_p22": (200, 200, 90), "stim_p16": (230, 60, 40), "stim_regenerat": (60, 200, 110), "stim_st9": (120, 200, 240),
+    "stim_st12": (240, 140, 60), "stim_obdolbos": (190, 40, 200),
+}
+for _n, _c in STIM_COLORS.items():
+    ICONS[_n] = ("syringe", (225, 225, 230), _c)
 # Текстуры из родственных модов (docs/reference/родственные моды): инъекторы в стиле Tarkov из Tactical Aid
 # (17612), инструменты и приборы из BodyControl (VKM). Авторы — в docs/assets_credits.md.
 TA = "tactical_aid-1.20.1-v1.3.9/assets/tactical_aid/textures/item/"

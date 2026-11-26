@@ -180,6 +180,10 @@ public final class DamageHandler {
         if (amount <= 0) return;
         Medical.markHurt(target);
         MedicalSettings s = MedicalSettings.get();
+        // Живучесть (запрос 26.11): любой урон — оружие, падение, чужие моды — сходится сюда и весит меньше.
+        // Стимуляторы «новые раны легче» — тут же.
+        amount = amount / toughness(target, m, s) * woundFactor(m);
+        if (amount <= 0) return;
         PatientTraits traits = Medical.traits(target);
         BodyPart part = hit.part();
         if (part != null && Injuries.isInstantlyLethal(part, amount, s) && m.down != MedicalState.Down.CLINICAL) {
@@ -196,6 +200,17 @@ public final class DamageHandler {
         }
         Medical.changed(target);
         interrupt(target);
+    }
+
+    /** Итоговая живучесть: конфиг (только игрокам) × свой множитель, от 0,05. */
+    public static double toughness(LivingEntity target, MedicalState m, MedicalSettings s) {
+        double cfg = target instanceof Player ? s.toughness : 1.0;
+        return Math.max(0.05, cfg * m.toughness);
+    }
+
+    /** Стимуляторы: новые раны легче (или тяжелее при откате). */
+    static double woundFactor(MedicalState m) {
+        return 1 - Math.max(-1, Math.min(0.9, m.effect(faygolover.rpmedicine.core.DrugEffect.WOUND_RESIST)));
     }
 
     private static void interrupt(LivingEntity target) {

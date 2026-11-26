@@ -1,0 +1,68 @@
+{
+  "items": [
+    "rpmedicine:stim_sgustin"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "coagulation",
+      "strength": 0.6,
+      "delay": 0,
+      "duration": 180
+    }
+  ],
+  "dose": {
+    "limit": 1,
+    "window_hours": 1.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 15,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 25,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.05,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 120
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 180,
+    "after": [
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 170,
+        "duration": 40
+      },
+      {
+        "effect": "thirst",
+        "strength": 3,
+        "delay": 170,
+        "duration": 40
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

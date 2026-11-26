@@ -33,16 +33,19 @@ public class VomitRenderer extends EntityRenderer<VomitEntity> {
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(TEX));
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
-        vertex(vc, m, n, -size, -size, 0, 0, light, alpha);
-        vertex(vc, m, n, -size, size, 0, 1, light, alpha);
-        vertex(vc, m, n, size, size, 1, 1, light, alpha);
-        vertex(vc, m, n, size, -size, 1, 0, light, alpha);
+        // Кровавая — тёмно-красная (картинка та же, цвет умножается).
+        int r = e.bloody() ? 170 : 255, gb = e.bloody() ? 40 : 255;
+        vertex(vc, m, n, -size, -size, 0, 0, light, alpha, r, gb);
+        vertex(vc, m, n, -size, size, 0, 1, light, alpha, r, gb);
+        vertex(vc, m, n, size, size, 1, 1, light, alpha, r, gb);
+        vertex(vc, m, n, size, -size, 1, 0, light, alpha, r, gb);
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, light);
     }
 
-    private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float z, float u, float v, int light, int alpha) {
-        vc.vertex(m, x, 0, z).color(255, 255, 255, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
+    private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float z, float u, float v, int light, int alpha,
+                               int r, int gb) {
+        vc.vertex(m, x, 0, z).color(r, gb, gb, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
     }
 
     @Override

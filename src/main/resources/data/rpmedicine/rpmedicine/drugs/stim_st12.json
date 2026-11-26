@@ -1,0 +1,68 @@
+{
+  "items": [
+    "rpmedicine:stim_st12"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "warming",
+      "strength": 0.8,
+      "delay": 0,
+      "duration": 600
+    },
+    {
+      "effect": "steady_aim",
+      "strength": 0.2,
+      "delay": 0,
+      "duration": 600
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 2.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "pressure",
+        "strength": 10,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 180
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 600,
+    "after": [
+      {
+        "effect": "body_temp",
+        "strength": 1.2,
+        "delay": 600,
+        "duration": 300
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

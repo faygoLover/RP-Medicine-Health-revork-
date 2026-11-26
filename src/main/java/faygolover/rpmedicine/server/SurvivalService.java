@@ -2,6 +2,7 @@ package faygolover.rpmedicine.server;
 
 import faygolover.rpcore.api.NutritionProvider;
 import faygolover.rpmedicine.capability.MedicalData;
+import faygolover.rpmedicine.core.DrugEffect;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.StepInput;
@@ -67,6 +68,9 @@ public final class SurvivalService {
         } else {
             in.ambientTempShift = survival ? ambient(sp, s) : 0;
         }
+        // Стимуляторы (запрос 26.11): СТ-9 — жара не страшна, СТ-12 — холод.
+        if (in.ambientTempShift > 0) in.ambientTempShift *= 1 - Math.max(0, Math.min(1, m.effect(DrugEffect.COOLING)));
+        else if (in.ambientTempShift < 0) in.ambientTempShift *= 1 - Math.max(0, Math.min(1, m.effect(DrugEffect.WARMING)));
     }
 
     /** Кровать и сон для заживления: обычная кровать — {@code bedRestHealFactor} (медкровать считает {@code HospitalService}), сон — сверху. */

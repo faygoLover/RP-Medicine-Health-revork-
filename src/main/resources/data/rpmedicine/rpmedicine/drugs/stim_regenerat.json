@@ -1,0 +1,80 @@
+{
+  "items": [
+    "rpmedicine:stim_regenerat"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "healing",
+      "strength": 4.0,
+      "delay": 0,
+      "duration": 60
+    }
+  ],
+  "dose": {
+    "limit": 1,
+    "window_hours": 1.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "pressure",
+        "strength": 10,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "nausea",
+        "strength": 1,
+        "delay": 20,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 60,
+    "after": [
+      {
+        "effect": "hunger",
+        "strength": 20,
+        "delay": 65,
+        "duration": 20
+      },
+      {
+        "effect": "stamina_regen",
+        "strength": -0.3,
+        "delay": 85,
+        "duration": 60
+      },
+      {
+        "effect": "wound_resist",
+        "strength": -0.2,
+        "delay": 85,
+        "duration": 60
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "items": [
+    "rpmedicine:stim_propitol"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "analgesia",
+      "strength": 40,
+      "delay": 0,
+      "duration": 300
+    },
+    {
+      "effect": "healing",
+      "strength": 0.5,
+      "delay": 0,
+      "duration": 300
+    },
+    {
+      "effect": "coagulation",
+      "strength": 0.3,
+      "delay": 0,
+      "duration": 300
+    },
+    {
+      "effect": "wound_resist",
+      "strength": 0.15,
+      "delay": 0,
+      "duration": 300
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 25,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 15,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.05,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.5,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "nausea",
+        "strength": 1,
+        "delay": 20,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.05
+  },
+  "stim": {
+    "duration": 300,
+    "after": [
+      {
+        "effect": "tremor",
+        "strength": 0.4,
+        "delay": 270,
+        "duration": 30
+      },
+      {
+        "effect": "tunnel_vision",
+        "strength": 0.4,
+        "delay": 270,
+        "duration": 30
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

@@ -97,7 +97,8 @@ public final class Minigames {
             case INTUBATE -> Type.INTUBATION;
             case STETHOSCOPE -> Type.AUSCULTATION;
             case TONOMETER -> Type.BP_CUFF;
-            case DRUG -> drug == null ? null : switch (drug.form()) {
+            // Боевой стимулятор — без мини-игры, только полоса (docs/14_combat_stims.md).
+            case DRUG -> drug == null || drug.combat() ? null : switch (drug.form()) {
                 case INJECTION -> Type.INJECTION;
                 case DRIP -> Type.VEIN;
                 default -> null;

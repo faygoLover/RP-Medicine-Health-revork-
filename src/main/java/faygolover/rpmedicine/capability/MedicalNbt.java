@@ -14,6 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpmedicine.core.DrugLevels;
+import faygolover.rpmedicine.core.Stims;
 import faygolover.rpmedicine.core.Metabolism;
 import faygolover.rpmedicine.core.NutritionConditions;
 import faygolover.rpmedicine.core.Organ;
@@ -35,6 +36,7 @@ public final class MedicalNbt {
         t.putFloat("weight", (float) m.weightKg);
         t.putFloat("fat", (float) m.bodyFat);
         t.putFloat("height", (float) m.heightCm);
+        if (Math.abs(m.toughness - 1) > 1e-6) t.putFloat("tough", (float) m.toughness);
         t.putFloat("blood", (float) m.bloodVolume);
         putIf(t, "saline", m.saline);
         putIf(t, "dripLeft", m.salineDripRemaining);
@@ -119,6 +121,7 @@ public final class MedicalNbt {
         if (t.contains("weight")) m.weightKg = t.getFloat("weight");
         if (t.contains("fat")) m.bodyFat = t.getFloat("fat");
         if (t.contains("height")) m.heightCm = t.getFloat("height");
+        m.toughness = t.contains("tough") ? t.getFloat("tough") : 1;
         if (m.weightKg <= 0) m.weightKg = s.defaultWeightKg;
         if (m.heightCm <= 0) m.heightCm = s.defaultHeightCm;
         m.bloodVolume = t.contains("blood") ? t.getFloat("blood") : m.normalBlood(s);
@@ -258,6 +261,29 @@ public final class MedicalNbt {
         }
         if (Math.abs(m.bloodSugar - Metabolism.NORMAL_SUGAR) > 0.01) t.putFloat("sugar", (float) m.bloodSugar);
         if (m.cyanideSeconds >= 0) t.putFloat("cyanide", (float) m.cyanideSeconds);
+        if (m.doomSeconds >= 0) t.putFloat("doom", (float) m.doomSeconds);
+        putIf(t, "doomAt", m.doomOnset);
+        if (!m.stims.isEmpty()) {
+            ListTag st = new ListTag();
+            for (var a : m.stims.values()) {
+                CompoundTag at = new CompoundTag();
+                at.putString("id", a.id);
+                at.putFloat("t", (float) a.t);
+                at.putFloat("b", (float) a.base);
+                putIf(at, "x", a.extra);
+                at.putFloat("k", (float) a.scale);
+                putIf(at, "c", a.comedown);
+                putIf(at, "h", a.heartLoad);
+                if (a.over > 0) {
+                    at.putByte("o", (byte) Math.min(127, a.over));
+                    at.putFloat("ot", (float) a.overT);
+                }
+                if (a.good != 0) at.putInt("g", a.good);
+                if (a.bad != 0) at.putInt("bd", a.bad);
+                st.add(at);
+            }
+            t.put("stims", st);
+        }
         if (m.neckTourniquet != BodyPartState.Tourniquet.NONE) {
             t.putByte("neckTq", (byte) m.neckTourniquet.ordinal());
             t.putFloat("neckTqSec", (float) m.neckTourniquetSeconds);
@@ -327,6 +353,8 @@ public final class MedicalNbt {
                 if (w.sutured) wt.putFloat("sut", (float) w.sutureQuality);
                 if (w.surgical) wt.putBoolean("surg", true);
                 if (w.wasInfected) wt.putBoolean("wasInf", true);
+                if (w.entries > 0) wt.putByte("in", (byte) Math.min(127, w.entries));
+                if (w.exits > 0) wt.putByte("out", (byte) Math.min(127, w.exits));
                 ws.add(wt);
             }
             if (!ws.isEmpty()) p.put("w", ws);
@@ -401,6 +429,25 @@ public final class MedicalNbt {
         }
         if (t.contains("sugar")) m.bloodSugar = t.getFloat("sugar");
         m.cyanideSeconds = t.contains("cyanide") ? t.getFloat("cyanide") : -1;
+        m.doomSeconds = t.contains("doom") ? t.getFloat("doom") : -1;
+        m.doomOnset = t.getFloat("doomAt");
+        m.stims.clear();
+        ListTag st = t.getList("stims", Tag.TAG_COMPOUND);
+        for (int i = 0; i < st.size(); i++) {
+            CompoundTag at = st.getCompound(i);
+            var a = new Stims.Active(at.getString("id"));
+            a.t = at.getFloat("t");
+            a.base = at.getFloat("b");
+            a.extra = at.getFloat("x");
+            a.scale = at.contains("k") ? at.getFloat("k") : 1;
+            a.comedown = at.getFloat("c");
+            a.heartLoad = at.getFloat("h");
+            a.over = at.getByte("o");
+            a.overT = at.contains("ot") ? at.getFloat("ot") : -1;
+            a.good = at.getInt("g");
+            a.bad = at.getInt("bd");
+            m.stims.put(a.id, a);
+        }
         m.neckTourniquet = BodyPartState.Tourniquet.byOrdinal(t.getByte("neckTq"));
         m.neckTourniquetSeconds = t.getFloat("neckTqSec");
         CompoundTag doses = t.getCompound("doses");
@@ -452,6 +499,8 @@ public final class MedicalNbt {
                 w.sutureQuality = w.sutured ? wt.getFloat("sut") : 1.0;
                 w.surgical = wt.getBoolean("surg");
                 w.wasInfected = wt.getBoolean("wasInf");
+                w.entries = wt.getByte("in");
+                w.exits = wt.getByte("out");
                 if (w.severity > 0 && ps.wounds.size() < 16) ps.wounds.add(w);
             }
             ps.fracture = BodyPartState.Fracture.byOrdinal(p.getByte("fr"));

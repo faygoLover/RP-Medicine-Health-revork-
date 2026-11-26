@@ -20,6 +20,7 @@ import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Physiology;
 import faygolover.rpmedicine.core.WoundType;
 import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.server.DamageHandler;
 import faygolover.rpmedicine.server.DownedService;
 import faygolover.rpmedicine.server.Medical;
 import faygolover.rpmedicine.server.MedicalReports;
@@ -160,6 +161,11 @@ public final class MedCommand {
                         .then(Commands.literal("set").then(Commands.argument("trauma", DoubleArgumentType.doubleArg(0, 100))
                                 .executes(c -> scars(c, "set", DoubleArgumentType.getDouble(c, "trauma"))))))));
         root.then(op("revive").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::revive)));
+        // Живучесть (запрос 26.11): свой множитель игрока, итог = конфиг × свой. Без числа — показать.
+        root.then(op("toughness").then(Commands.argument("targets", EntityArgument.entities())
+                .executes(c -> toughness(c, -1))
+                .then(Commands.argument("factor", DoubleArgumentType.doubleArg(0.25, 10))
+                        .executes(c -> toughness(c, DoubleArgumentType.getDouble(c, "factor"))))));
         root.then(op("kill").then(Commands.argument("targets", EntityArgument.entities()).executes(MedCommand::kill)));
         // Болезни (docs/18_diseases.md): список, снятие, постановка по id.
         root.then(op("disease").then(Commands.argument("targets", EntityArgument.entities())
@@ -603,6 +609,25 @@ public final class MedCommand {
                 return had;
             }
         }
+    }
+
+    private static int toughness(CommandContext<CommandSourceStack> c, double factor) throws CommandSyntaxException {
+        int n = 0;
+        MedicalSettings s = MedicalSettings.get();
+        for (LivingEntity t : patients(c)) {
+            MedicalState m = Medical.state(t);
+            if (m == null) continue;
+            if (factor > 0) {
+                m.toughness = factor;
+                Medical.changed(t);
+            }
+            String own = String.format(java.util.Locale.ROOT, "%.2f", m.toughness);
+            String total = String.format(java.util.Locale.ROOT, "%.2f", DamageHandler.toughness(t, m, s));
+            c.getSource().sendSuccess(() -> Component.translatable(factor > 0 ? "rpmedicine.cmd.toughness_set" : "rpmedicine.cmd.toughness",
+                    t.getDisplayName(), own, total), factor > 0);
+            n++;
+        }
+        return n;
     }
 
     private static int revive(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

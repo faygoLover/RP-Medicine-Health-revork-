@@ -1,0 +1,62 @@
+{
+  "items": [
+    "rpmedicine:stim_mule"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "burden",
+      "strength": 0.5,
+      "delay": 0,
+      "duration": 600
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 2.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "pressure",
+        "strength": 15,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 180
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 600,
+    "after": [
+      {
+        "effect": "healing",
+        "strength": -0.3,
+        "delay": 0,
+        "duration": 600
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 0.5
+  }
+}

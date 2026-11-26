@@ -996,6 +996,39 @@ public final class MedicalSettings {
     /** Капсула с цианидом: через столько секунд судороги, через столько — настоящая смерть (реанимация не спасает). */
     public double cyanideSeizureSeconds = 30.0;
     public double cyanideDeathSeconds = 60.0;
+
+    // ---------------- Боевые стимуляторы (docs/14_combat_stims.md, запрос 26.11) ----------------
+    /** Укол себе и другому, секунды (без мини-игры, навык не нужен). */
+    public double stimSelfSeconds = 2.0;
+    public double stimOtherSeconds = 3.0;
+    /** Повторная доза, пока действует, продлевает действие на такую долю обычной длительности. */
+    public double stimRepeatExtend = 0.5;
+    /** Общий откат: длится столько от длительности действия; потолок и восстановление выносливости ниже на долю, дрожь. */
+    public double stimComedownLength = 1.0;
+    public double stimComedownStaminaCap = 0.3;
+    public double stimComedownRegen = 0.3;
+    public double stimComedownTremor = 0.15;
+    /** Адреналин: доля общего отката (0 — нет) и его нагрузка на сердце рядом со стимуляторами. */
+    public double adrenalineComedown = 0.5;
+    public double stimAdrenalineHeartLoad = 1.0;
+    /** Нагрузка на сердце больше 1: шанс аритмии в минуту за каждую единицу сверх 1. */
+    public double stimHeartLoadArrhythmia = 0.03;
+    /** Голод без RP Culinary: ванильное истощение за 1 ккал. Жажда без него: очков воды LSO за 1 %. */
+    public double stimExhaustionPerKcal = 0.01;
+    public double stimLsoThirstPerPercent = 0.2;
+    /** Обдолбос, исход «смерть»: тошнота через 30–60 с, кровавая рвота и поражение мозга — через столько после тошноты. */
+    public double doomNauseaMinSeconds = 30.0;
+    public double doomNauseaMaxSeconds = 60.0;
+    public double doomBloodVomitAfterSeconds = 10.0;
+    public double doomBrainAfterSeconds = 30.0;
+    /** Мозг гибнет за столько секунд (раньше тошнота — быстрее); ниже этого мозга сердце останавливается. */
+    public double doomBrainMinSeconds = 60.0;
+    public double doomBrainMaxSeconds = 120.0;
+    public double doomArrestBrain = 40.0;
+
+    // ---------------- Живучесть (запрос 26.11) ----------------
+    /** Урон игрокам делится на это число (× свой множитель игрока): 2 — «вдвое больше здоровья». */
+    public double toughness = 1.0;
     /** Жгут на шею: с какого уровня медицины, через сколько секунд без сознания, доля кровотока к мозгу под жгутом. */
     public int neckTourniquetLevel = 10;
     public double neckTourniquetFaintSeconds = 12.0;

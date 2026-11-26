@@ -179,6 +179,12 @@ public final class MedicalReports {
             var a = e.getValue();
             o.add(e.getKey().id, f("%.2f %s%.0f с", a.strength, a.delay > 0 ? f("(через %.0f) ", a.delay) : "", a.seconds), ChatFormatting.AQUA);
         }
+        // Боевые стимуляторы (запрос 26.11): сколько идёт и до какого времени действует.
+        for (var a : m.stims.values()) {
+            o.add(a.id.substring(a.id.indexOf(':') + 1), f("%.0f/%.0f с%s", a.t, a.actionEnd(), a.over > 0 ? " ПЕРЕДОЗ ×" + a.over : ""),
+                    a.over > 0 ? BAD : ChatFormatting.AQUA);
+        }
+        if (m.doomSeconds >= 0) o.add("ОБДОЛБОС: СМЕРТЬ", f("%.0f с (тошнота с %.0f)", m.doomSeconds, m.doomOnset), CRIT);
         if (o.any) out.add(o.c);
 
         Row x = new Row("⚠");
@@ -203,6 +209,8 @@ public final class MedicalReports {
             x.add("питание", m.nutritionKnown ? f("Б %.0f Ж %.0f У %.0f В %.0f", m.nutrients[0], m.nutrients[1], m.nutrients[2], m.nutrients[3]) : "нет RP Culinary",
                     Nutrition.anyLow(m, s) ? BAD : Nutrition.balanced(m, s) ? OK : MILD);
         if (all || m.intoxication > 0) x.add("опьянение", f("%.0f", m.intoxication), high(m.intoxication, 20, 50, 80));
+        double tough = DamageHandler.toughness(target, m, s);
+        if (all || Math.abs(tough - 1) > 1e-6) x.add("живучесть", f("×%.2f (своя ×%.2f)", tough, m.toughness), OK);
         if (m.seizureSeconds > 0) x.add("СУДОРОГИ", f("%.0f с", m.seizureSeconds), CRIT);
         for (Substance sub : Substance.VALUES) {
             double tol = m.tolerance[sub.ordinal()];

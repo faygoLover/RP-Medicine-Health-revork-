@@ -153,6 +153,12 @@ public final class GmPanelService {
             // Общие показатели (замечание 58): та же команда set, что у ГМа в чате.
             case SET -> {
                 if (!SETTABLE.contains(p.arg())) return;
+                // Живучесть — своя команда (запрос 26.11), 0,25–10.
+                if (p.arg().equals("toughness")) {
+                    command(gm, "rpmedicine toughness " + t.getStringUUID() + " "
+                            + String.format(Locale.ROOT, "%.2f", Math.max(0.25, Math.min(10, p.value()))));
+                    break;
+                }
                 command(gm, "rpmedicine set " + t.getStringUUID() + " " + p.arg() + " " + String.format(Locale.ROOT, "%.1f", p.value()));
             }
             case DRUG -> {
@@ -171,7 +177,7 @@ public final class GmPanelService {
 
     /** Что можно поставить числом из панели ГМа. */
     public static final List<String> SETTABLE = List.of("blood", "spo2", "brain", "concussion", "sepsis",
-            "sugar", "temperature", "intoxication");
+            "sugar", "temperature", "intoxication", "toughness");
 
     private static void command(ServerPlayer gm, String cmd) {
         gm.server.getCommands().performPrefixedCommand(gm.createCommandSourceStack(), cmd);

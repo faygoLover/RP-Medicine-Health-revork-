@@ -1,0 +1,204 @@
+{
+  "items": [
+    "rpmedicine:stim_obdolbos"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [],
+  "dose": {
+    "limit": 1,
+    "window_hours": 1.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 40,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 20,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.2,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.7,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "nausea",
+        "strength": 1,
+        "delay": 20,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.2
+  },
+  "stim": {
+    "duration": 180,
+    "after": [],
+    "comedown": 1.5,
+    "heart_load": 1.5,
+    "lottery": {
+      "outcomes": [
+        {
+          "weight": 10,
+          "death": true
+        },
+        {
+          "weight": 20,
+          "bad": 3
+        },
+        {
+          "weight": 20,
+          "bad": 2,
+          "good": 1
+        },
+        {
+          "weight": 20,
+          "good": 2,
+          "bad": 1
+        },
+        {
+          "weight": 20,
+          "good": 3
+        },
+        {
+          "weight": 10,
+          "good": 5
+        }
+      ],
+      "good": [
+        [
+          {
+            "effect": "analgesia",
+            "strength": 100,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "strength",
+            "strength": 0.5,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "stamina_cost",
+            "strength": 1.0,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "coagulation",
+            "strength": 1.0,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "healing",
+            "strength": 6.0,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "stress_resist",
+            "strength": 1.0,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "action_speed",
+            "strength": 0.4,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "steady_aim",
+            "strength": 1.0,
+            "delay": 0,
+            "duration": 180
+          }
+        ]
+      ],
+      "bad": [
+        [
+          {
+            "effect": "hallucination",
+            "strength": 15,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "tunnel_vision",
+            "strength": 0.7,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "nausea",
+            "strength": 1,
+            "delay": 20,
+            "duration": 60
+          }
+        ],
+        [
+          {
+            "effect": "tremor",
+            "strength": 0.8,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "stamina_max",
+            "strength": -0.5,
+            "delay": 0,
+            "duration": 180
+          }
+        ],
+        [
+          {
+            "effect": "arrhythmia",
+            "strength": 0.15,
+            "delay": 0,
+            "duration": 180
+          }
+        ]
+      ]
+    }
+  },
+  "substance": {
+    "id": "stimulant",
+    "amount": 2.8
+  }
+}

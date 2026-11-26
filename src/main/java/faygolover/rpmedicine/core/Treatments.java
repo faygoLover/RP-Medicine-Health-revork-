@@ -533,6 +533,8 @@ public final class Treatments {
                 m.adrenalineInjectionSeconds = Math.min(cap, m.adrenalineInjectionSeconds
                         + s.adrenalineInjectionSeconds * (error ? 0.5 : 1.0) * Math.min(2.0, dz));
                 m.pendingStamina += s.adrenalineStamina * Math.min(2.0, dz);
+                // Лёгкий откат после конца действия, как у стимуляторов (запрос 26.11).
+                Stims.adrenaline(m, m.adrenalineInjectionSeconds, s);
                 // Здоровому — шанс сорвать ритм.
                 double fib = healthy ? s.adrenalineHealthyFibrillationChance : 0;
                 if (rnd.nextDouble() < fib) {

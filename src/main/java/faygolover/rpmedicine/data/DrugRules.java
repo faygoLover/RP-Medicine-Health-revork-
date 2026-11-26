@@ -120,7 +120,38 @@ public final class DrugRules {
             kin = new Drug.Kinetics(GsonHelper.getAsDouble(k, "half_life_minutes", 0) * 60.0, GsonHelper.getAsDouble(k, "min_level", 0.2),
                     GsonHelper.getAsDouble(k, "overdose_level", 0), GsonHelper.getAsDouble(k, "mg_per_dose", 0), GsonHelper.getAsString(k, "unit", "mg"));
         }
-        return new Drug(id, form, effects, limit, window, overdose, arrest, opioid, special, sub, subAmount, kin);
+        return new Drug(id, form, effects, limit, window, overdose, arrest, opioid, special, sub, subAmount, kin, stim(o));
+    }
+
+    /**
+     * Боевой стимулятор (docs/14_combat_stims.md): {@code "stim": {"duration": 300, "after": [...], "comedown": 1,
+     * "heart_load": 1, "lottery": {"outcomes": [{"weight": 10, "death": true}, {"weight": 20, "good": 1, "bad": 2}],
+     * "good": [[доза, ...], ...], "bad": [[...], ...]}}}.
+     */
+    @Nullable
+    static Drug.Stim stim(JsonObject o) {
+        if (!o.has("stim")) return null;
+        JsonObject st = GsonHelper.getAsJsonObject(o, "stim");
+        Drug.Lottery lottery = null;
+        if (st.has("lottery")) {
+            JsonObject lo = GsonHelper.getAsJsonObject(st, "lottery");
+            List<Drug.Outcome> outcomes = new ArrayList<>();
+            for (JsonElement el : GsonHelper.getAsJsonArray(lo, "outcomes", new JsonArray())) {
+                JsonObject oc = el.getAsJsonObject();
+                outcomes.add(new Drug.Outcome(GsonHelper.getAsDouble(oc, "weight", 1), GsonHelper.getAsInt(oc, "good", 0),
+                        GsonHelper.getAsInt(oc, "bad", 0), GsonHelper.getAsBoolean(oc, "death", false)));
+            }
+            lottery = new Drug.Lottery(List.copyOf(outcomes), groups(GsonHelper.getAsJsonArray(lo, "good", new JsonArray())),
+                    groups(GsonHelper.getAsJsonArray(lo, "bad", new JsonArray())));
+        }
+        return new Drug.Stim(GsonHelper.getAsDouble(st, "duration", 60), doses(GsonHelper.getAsJsonArray(st, "after", new JsonArray())),
+                GsonHelper.getAsDouble(st, "comedown", 1), GsonHelper.getAsDouble(st, "heart_load", 1), lottery);
+    }
+
+    private static List<List<Drug.Dose>> groups(JsonArray arr) {
+        List<List<Drug.Dose>> out = new ArrayList<>();
+        for (JsonElement el : arr) out.add(List.copyOf(doses(el.getAsJsonArray())));
+        return List.copyOf(out);
     }
 
     private static List<Drug.Dose> doses(JsonArray arr) {

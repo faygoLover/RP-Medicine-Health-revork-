@@ -1,0 +1,80 @@
+{
+  "items": [
+    "rpmedicine:stim_meldonium"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "stamina_cost",
+      "strength": 0.2,
+      "delay": 0,
+      "duration": 600
+    },
+    {
+      "effect": "stamina_regen",
+      "strength": 0.25,
+      "delay": 0,
+      "duration": 600
+    },
+    {
+      "effect": "strength",
+      "strength": 0.1,
+      "delay": 0,
+      "duration": 600
+    }
+  ],
+  "dose": {
+    "limit": 2,
+    "window_hours": 2.0
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 20,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "pressure",
+        "strength": 10,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.03,
+        "delay": 0,
+        "duration": 180
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.3,
+        "delay": 0,
+        "duration": 180
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 600,
+    "after": [
+      {
+        "effect": "thirst",
+        "strength": 0.5,
+        "delay": 30,
+        "duration": 600
+      },
+      {
+        "effect": "hunger",
+        "strength": 2,
+        "delay": 30,
+        "duration": 600
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 0.5
+  }
+}

@@ -1,6 +1,6 @@
 # RP Medicine — карта
 
-Версия на момент написания: 0.12.6 (16.11.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
+Версия на момент написания: 0.15.1 (26.11.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
 
 ## 1. Что делает и чего не делает
 
@@ -20,7 +20,7 @@
 
 ## 2. Как течёт работа
 
-**Урон → рана.** `LivingHurtEvent` → `server/DamageHandler` (перехват: ванильное здоровье не трогается) →
+**Урон → рана.** `LivingHurtEvent` → `server/DamageHandler` (перехват: ванильное здоровье не трогается; `applyInjury` — единая воронка, тут урон делится на живучесть: ключ `toughness` × `MedicalState.toughness`, команда `/rpmedicine toughness`) →
 `server/HitResolver` + `core/HitLocator` (точка удара → часть тела) → правило источника из датапака
 (`data/DamageRules` → `core/InjuryProfile`) → `core/Injuries` (тип раны, тяжесть, осложнения: перелом,
 кровотечение, органы) → `MedicalData.markDirty` → `server/Feedback` (что почувствовал) → при тяжёлом —
@@ -37,7 +37,7 @@
 (`data/ItemRules` из датапака `items`, `core/TreatmentAction`) → `server/TreatmentService`: `core/Treatments.check`
 (нужно ли; предмет не тратится зря) → в бою `server/ActionManager` (полоса), вне боя `server/MinigameService` →
 клиент `client/screen/MinigameScreen` или `SurgeryMinigameScreen` → результат → `Treatments.apply` → опыт.
-Лекарства: `core/Drugs` + `DrugLevels` (препараты — датапак `drugs`). Действия с панели осмотра — `server/PanelActions`.
+Лекарства: `core/Drugs` + `DrugLevels` (препараты — датапак `drugs`). Боевые стимуляторы (поле `stim` в `drugs`, ручки `stim_*`) — `core/Stims`: действие по времени с укола, повторная доза продлевает, общий откат, нагрузка на сердце, исходы Обдолбоса; в мире — `server/StimService` (голод, галлюцинации). Действия с панели осмотра — `server/PanelActions`.
 
 **Осмотр.** клавиша H → `server/ExamService` → `core/Examination` (что видно по уровню «Медицины») + строки
 других модов (`StatusLines` RP Core) → клиент `client/screen/…` панели. Приборы — `core/Diagnostics`. Цифры ГМу —
@@ -94,7 +94,8 @@
 | настройку слоя Minecraft (не физиология) | обычное поле `ForgeConfigSpec` в `ServerConfig` | `SEARCH_SECONDS` | — |
 | какой урон во что превращается | датапак `data/<ns>/rpmedicine/damage_sources/` | `docs/datapack.md`, `docs/11_anomalies.md` | кода не нужно; урон чужого мода — так же |
 | предмет чужого мода как лечебный | датапак `items`, `item_aliases` | `docs/datapack.md` | — |
-| новое лекарство | датапак `drugs` (`core/Drug`); новый вид действия — значение в `core/DrugEffect` и его учёт в `Physiology` | существующие препараты | модульный тест на эффект |
+| новое лекарство | датапак `drugs` (`core/Drug`); новый вид действия — значение в `core/DrugEffect` (в конец) и его учёт в `Physiology` или `GameplayEffects` | существующие препараты | модульный тест на эффект |
+| боевой стимулятор | датапак `drugs` с полем `stim` (`scripts/gen_data.py`, `STIMS`) + id в `ModItems.STIM_IDS` + тексты | `stim_st1`, лотерея — `stim_obdolbos` | `StimsTest`; формат — `docs/datapack.md` |
 | новое действие лечения | значение в `core/TreatmentAction` + ветки в `core/Treatments.check` и `apply` (по имени действия) + привязка предмета в датапаке `items` | `TOURNIQUET` | модульный тест `core`; мини-игра вне боя — `core/Minigames` |
 | новый тип раны | `core/WoundType` + числа по типам в `MedicalSettings` (`bindMap`) | `BURN` | id типа — в NBT и конфиге, не переименовывать |
 | новое поле состояния | `core/MedicalState` (или `BodyPartState`) + `reset` + запись и чтение в `capability/MedicalNbt` (метод своего раздела: органы / вещества и лекарства / части тела) | `sepsis` | что с ним при смерти — `ModSetup.copyOnClone`; тест `NbtCoverage` найдёт несохранённое; заглушка и лаборатория пишут тем же `MedicalNbt` |
@@ -165,6 +166,8 @@
 - **`Treatments.apply` и `check` — разбор по действию** (37 веток): искать по имени `TreatmentAction`.
 - **Ритмы сердца:** `Heart` пишется в NBT числом, новые значения только в конец; «сердце бьётся» проверять `MedicalState.beating()`, а не `heart == NORMAL` (ЖТ с пульсом тоже бьётся). Шансы запуска и разряда считает `Physiology.restartChance` и `shockChance` (docs/17). Асистолия под СЛР переходит в ФЖ (`asystoleToFibrillationChance`), все шансы множит навык реаниматора (`resusSkillFactor`, уровень в `MedicalState.resusLevel`). Поля `ventChargeSeconds` (заряд лёгких от Амбу), `cprQuality`, `resusLevel` в NBT не пишутся. Одиночная реанимация проверяется симуляцией `SoloResuscitationTest` — менять числа раздела `circulation`, глядя на её таблицу.
 - **Боль как поведение** (docs/19): решает `core/PainEffects` (броски прострела и стона — только когда боль дотягивает, чтобы не сдвигать ряд случайных чисел остальной физиологии), последствия в мире — `server/PainService` по событиям `PAIN_FLINCH`/`PAIN_MOAN` (стон от ног) и по ударам, блокам и предметам в руке (стон от руки); голос боли общий по откату (`Feedback.voiceReady`). Звуки боли — папки `sounds/pain/*`, `gen_data.py` подхватывает их сам.
+- **Стимуляторы не в крови:** их эффекты складывает `Stims.tick` в `MedicalState.pkEffects` после `DrugLevels.tick` (тот очищает набор) — читать через `m.effect(...)`. Запись `MedicalState.stims` (NBT `stims`), исход «смерть» Обдолбоса — `doomSeconds`/`doomOnset` (как цианид: настоящая смерть, не лечится).
+- **Пуля навылет:** `Wound.entries`/`exits` ставит `Injuries.hitPart` по броску инородного тела; осмотр — `Examination.noviceWound`, `channelLines`.
 - **Числа физиологии** покрыты модульными тестами: правка ядра не должна требовать правки ожиданий в тестах.
 - **`ServerChatEvent` — не из главного потока:** речь лежачего обрабатывается с переносом в поток сервера.
 - **Грузовая тележка — тот же `MedCartEntity`** (`cargo()`), а не отдельный класс: общие `PUSHING`, ручки, выносливость, выход игрока.
@@ -181,7 +184,7 @@
 ## 10. Тесты
 
 - Модульные, ядро без игры: `gradlew.bat test` (`src/test`). Меняешь `core/` — сначала они.
-- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 63 (`MedicalGameTests`,
+- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 65 (`MedicalGameTests`,
   `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
 - Руками в игре — `docs/testing_checklist.md` (то, что без клиента не проверить). Живой тест — `docs/CLAUDE_old.md`.
 

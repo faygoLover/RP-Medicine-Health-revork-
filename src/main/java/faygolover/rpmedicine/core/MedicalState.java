@@ -194,6 +194,13 @@ public final class MedicalState {
     public double seizureSeconds;
     /** Капсула с цианидом (замечание 9): секунд с момента, как раскусил; меньше 0 — не было. */
     public double cyanideSeconds = -1;
+    /** Обдолбос, исход «смерть» (запрос 26.11): секунд с укола (меньше 0 — нет) и когда начнётся тошнота. Не лечится. */
+    public double doomSeconds = -1;
+    public double doomOnset;
+    /** Жажда от стимуляторов без RP Culinary: накопленные доли очка воды LSO (не сохраняется). */
+    public transient double stimThirstAcc;
+    /** Свой множитель живучести игрока (запрос 26.11, команда {@code toughness}): урон делится на конфиг × этот. Переживает смерть. */
+    public double toughness = 1;
     /** Жгут на шее (замечание 35): какой (NONE — нет) и сколько секунд затянут. */
     public BodyPartState.Tourniquet neckTourniquet = BodyPartState.Tourniquet.NONE;
     public double neckTourniquetSeconds;
@@ -268,6 +275,8 @@ public final class MedicalState {
     public final LinkedHashMap<String, DrugLevels.Level> drugLevels = new LinkedHashMap<>();
     /** Эффекты от препаратов в крови — пересчитываются каждый шаг. */
     public final EnumMap<DrugEffect, Double> pkEffects = new EnumMap<>(DrugEffect.class);
+    /** Действующие боевые стимуляторы (запрос 26.11): id препарата → время с укола, продление, передозировка. */
+    public final LinkedHashMap<String, Stims.Active> stims = new LinkedHashMap<>();
     /** Непрерывный урон одного правила (Жарка, Иней): какое правило, когда начался и когда был последний удар, секунды. Не сохраняется. */
     public String exposureRule;
     public double exposureStart;
@@ -407,6 +416,8 @@ public final class MedicalState {
         stimulantSeconds = 0;
         seizureSeconds = 0;
         cyanideSeconds = -1;
+        doomSeconds = -1;
+        doomOnset = 0;
         neckTourniquet = BodyPartState.Tourniquet.NONE;
         neckTourniquetSeconds = 0;
         Arrays.fill(nutrients, 60);
@@ -418,6 +429,7 @@ public final class MedicalState {
         effects.clear();
         drugLevels.clear();
         pkEffects.clear();
+        stims.clear();
         diseases.clear();
     }
 
@@ -465,6 +477,7 @@ public final class MedicalState {
         if (pain > 0 || shockAccum > 0 || painShock || healBoostSeconds > 0) return false;
         if (bloodDripRemaining > 0 || transfusionReactionSeconds > 0) return false;
         if (opioidSeconds > 0 || !doses.isEmpty() || acutePainSeconds > 0) return false;
+        if (!stims.isEmpty() || doomSeconds >= 0) return false;
         if (nauseaSeconds > 0 || deafSeconds > 0 || dizzySeconds > 0 || spinVomitCooldown > 0) return false;
         if (organsMissing != 0 || intubated || !diseases.isEmpty()) return false;
         // Вещества идут шагом (А7): трезвеет, толерантность спадает, ломка.
@@ -598,6 +611,9 @@ public final class MedicalState {
         stimulantSeconds = o.stimulantSeconds;
         seizureSeconds = o.seizureSeconds;
         cyanideSeconds = o.cyanideSeconds;
+        doomSeconds = o.doomSeconds;
+        doomOnset = o.doomOnset;
+        toughness = o.toughness;
         neckTourniquet = o.neckTourniquet;
         neckTourniquetSeconds = o.neckTourniquetSeconds;
         System.arraycopy(o.nutrients, 0, nutrients, 0, nutrients.length);
@@ -618,6 +634,8 @@ public final class MedicalState {
         for (var e : o.drugLevels.entrySet()) drugLevels.put(e.getKey(), e.getValue().copy());
         pkEffects.clear();
         pkEffects.putAll(o.pkEffects);
+        stims.clear();
+        for (var e : o.stims.entrySet()) stims.put(e.getKey(), e.getValue().copy());
         diseases.clear();
         for (var e : o.diseases.entrySet()) diseases.put(e.getKey(), e.getValue().copy());
     }

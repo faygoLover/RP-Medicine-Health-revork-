@@ -242,6 +242,8 @@ public final class ModSetup {
             n.heightCm = o.heightCm;
             n.bloodType = o.bloodType;
             n.reset(s);
+            // Живучесть, выставленная ГМом, смертью не снимается (запрос 26.11).
+            n.toughness = o.toughness;
             // Зависимость, толерантность, след и отметка перка переживают смерть, как вес (слои 06.11): смерть не лечит.
             System.arraycopy(o.tolerance, 0, n.tolerance, 0, n.tolerance.length);
             System.arraycopy(o.sinceDose, 0, n.sinceDose, 0, n.sinceDose.length);

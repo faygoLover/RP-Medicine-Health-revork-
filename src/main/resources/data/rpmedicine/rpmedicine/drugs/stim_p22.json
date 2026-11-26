@@ -1,0 +1,80 @@
+{
+  "items": [
+    "rpmedicine:stim_p22"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "wound_resist",
+      "strength": 0.3,
+      "delay": 0,
+      "duration": 60
+    },
+    {
+      "effect": "coagulation",
+      "strength": 0.3,
+      "delay": 0,
+      "duration": 60
+    },
+    {
+      "effect": "stress_resist",
+      "strength": 0.3,
+      "delay": 0,
+      "duration": 60
+    }
+  ],
+  "dose": {
+    "limit": 1,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 30,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "pressure",
+        "strength": 15,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.1,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.4,
+        "delay": 0,
+        "duration": 60
+      }
+    ],
+    "arrest_chance": 0.0
+  },
+  "stim": {
+    "duration": 60,
+    "after": [
+      {
+        "effect": "stamina_cost",
+        "strength": -0.3,
+        "delay": 60,
+        "duration": 60
+      },
+      {
+        "effect": "stamina_regen",
+        "strength": -0.3,
+        "delay": 60,
+        "duration": 60
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.0
+  }
+}

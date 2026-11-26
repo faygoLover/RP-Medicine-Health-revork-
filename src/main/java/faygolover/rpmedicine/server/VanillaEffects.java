@@ -3,6 +3,7 @@ package faygolover.rpmedicine.server;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.core.Stims;
 import faygolover.rpmedicine.core.Physiology;
 import faygolover.rpmedicine.integration.Integrations;
 import faygolover.rpmedicine.integration.lso.LsoCompat;
@@ -149,8 +150,10 @@ public final class VanillaEffects {
             LsoCompat.loseThirst(sp, lsoThirstLoss);
         if (sp.isSleeping()) sp.stopSleepInBed(true, true);
         var look = sp.getLookAngle();
-        // Брызги зелёно-жёлтого цвета и лужа, которая пару минут лежит на земле.
-        var color = new DustParticleOptions(new Vector3f(0.62f, 0.66f, 0.18f), 1.4f);
+        // Брызги зелёно-жёлтого цвета и лужа, которая пару минут лежит на земле. Обдолбос — кровавая (запрос 26.11).
+        boolean blood = Stims.bloodyVomit(m, s);
+        var color = blood ? new DustParticleOptions(new Vector3f(0.55f, 0.05f, 0.05f), 1.4f)
+                : new DustParticleOptions(new Vector3f(0.62f, 0.66f, 0.18f), 1.4f);
         sp.serverLevel().sendParticles(color, sp.getX() + look.x * 0.5, sp.getEyeY() - 0.25, sp.getZ() + look.z * 0.5,
                 24, 0.12, 0.08, 0.12, 0.02);
         sp.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, sp.getX() + look.x * 0.5, sp.getEyeY() - 0.25, sp.getZ() + look.z * 0.5,
@@ -158,11 +161,13 @@ public final class VanillaEffects {
         var puddle = ModEntities.VOMIT.get().create(sp.serverLevel());
         if (puddle != null) {
             puddle.moveTo(sp.getX() + look.x * 0.8, sp.getEyeY() - 0.4, sp.getZ() + look.z * 0.8, 0, 0);
+            puddle.setBloody(blood);
             sp.serverLevel().addFreshEntity(puddle);
         }
         sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp, ModSounds.VOMIT, ModSounds.VOMIT_F),
                 SoundSource.VOICE, 0.9f, 1f);
-        sp.displayClientMessage(Component.translatable("rpmedicine.msg.vomit").withStyle(ChatFormatting.DARK_GREEN), true);
+        sp.displayClientMessage(Component.translatable(blood ? "rpmedicine.msg.vomit_blood" : "rpmedicine.msg.vomit")
+                .withStyle(blood ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GREEN), true);
         Medical.changed(sp);
     }
 

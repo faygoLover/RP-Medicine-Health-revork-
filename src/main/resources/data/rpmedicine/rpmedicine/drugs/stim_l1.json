@@ -1,0 +1,92 @@
+{
+  "items": [
+    "rpmedicine:stim_l1"
+  ],
+  "form": "injection",
+  "min_level": 0,
+  "seconds": 2,
+  "effects": [
+    {
+      "effect": "stamina_max",
+      "strength": 0.3,
+      "delay": 0,
+      "duration": 120
+    },
+    {
+      "effect": "strength",
+      "strength": 0.2,
+      "delay": 0,
+      "duration": 120
+    },
+    {
+      "effect": "stamina_cost",
+      "strength": 0.15,
+      "delay": 0,
+      "duration": 120
+    },
+    {
+      "effect": "pressure",
+      "strength": 15,
+      "delay": 0,
+      "duration": 120
+    },
+    {
+      "effect": "heart_rate",
+      "strength": 15,
+      "delay": 0,
+      "duration": 120
+    }
+  ],
+  "dose": {
+    "limit": 1,
+    "window_hours": 0.5
+  },
+  "overdose": {
+    "effects": [
+      {
+        "effect": "heart_rate",
+        "strength": 35,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "pressure",
+        "strength": 30,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "arrhythmia",
+        "strength": 0.1,
+        "delay": 0,
+        "duration": 120
+      },
+      {
+        "effect": "tremor",
+        "strength": 0.5,
+        "delay": 0,
+        "duration": 120
+      }
+    ],
+    "arrest_chance": 0.1
+  },
+  "stim": {
+    "duration": 120,
+    "after": [
+      {
+        "effect": "thirst",
+        "strength": 2,
+        "delay": 0,
+        "duration": 60
+      },
+      {
+        "effect": "hunger",
+        "strength": 6,
+        "delay": 0,
+        "duration": 60
+      }
+    ],
+    "comedown": 1.0,
+    "heart_load": 1.5
+  }
+}

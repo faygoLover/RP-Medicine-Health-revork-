@@ -108,6 +108,7 @@ public final class PatientTicker {
             Integrations.addStamina(sp, (float) m.pendingStamina);
             m.pendingStamina = 0;
         }
+        StimService.step(sp, m, in.dt);
         if (t % 600 < step) TraitService.amputeeReminder(sp, d, m, in.traits);
         // «Лицо со шрамом»: стартовые следы — сразу, и здоровому (П11).
         if (in.traits.scarred && !m.scarredApplied) {

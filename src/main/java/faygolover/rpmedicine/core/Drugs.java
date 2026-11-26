@@ -15,6 +15,8 @@ public final class Drugs {
 
     /** null — можно; иначе ключ отказа {@code rpmedicine.refuse.<key>}. */
     public static String check(MedicalState m, BodyPart part, Drug d, MedicalSettings s) {
+        // Боевой стимулятор колют всегда: лежачему, без сознания, без показаний (docs/14_combat_stims.md).
+        if (d.combat()) return null;
         if (d.form() == Drug.Form.PILL && m.down != Down.NONE) return "must_be_conscious";
         if (d.special() == Drug.Special.OPIOID_ANTIDOTE && !opioidsActive(m)) return "no_opioids";
         if (d.special() == Drug.Special.REGENERINE) {
@@ -179,6 +181,7 @@ public final class Drugs {
     /** Ввести препарат: доза идёт в кровь по пути введения (решения, п. 1.16), дальше действует уровень в крови. */
     public static Treatments.Result apply(MedicalState m, BodyPart part, Drug d, boolean error, RandomGenerator rnd, MedicalSettings s,
                                           double amount, DrugLevels.Route route) {
+        if (d.combat()) return Stims.inject(m, d, error, rnd, s);
         double eff = effectiveDose(m, d, amount, s);
         double k = (error ? 0.5 : 1.0) * eff;
         if (d.substance() != null) Substances.dose(m, d.substance(), d.substanceAmount() * amount, PatientTraits.NONE, rnd, s);

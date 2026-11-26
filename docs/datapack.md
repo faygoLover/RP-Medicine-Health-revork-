@@ -139,6 +139,23 @@
 - `opioid`: вместе с седацией угнетает дыхание; снимается налоксоном.
 - `special`: `opioid_antidote` (налоксон: снимает морфин, опиаты, обезболивание и угнетение дыхания), `antiseptic` (шанс заражения ран части ×0,3), `antibiotic_ointment` (лечит заражение неглубокой раны или ожога).
 
+**Боевой стимулятор** (с 0.15.1, docs/14_combat_stims.md) — тот же файл с полем `stim`: одноразовая ручка, без выбора дозы и мини-игры, действие по времени с укола.
+```json
+{
+  "items": ["rpmedicine:stim_st1"], "form": "injection", "min_level": 0,
+  "effects": [{"effect": "strength", "strength": 0.25, "delay": 0, "duration": 180}],
+  "dose": {"limit": 2, "window_hours": 0.5},
+  "overdose": {"effects": [{"effect": "heart_rate", "strength": 30, "delay": 0, "duration": 120}], "arrest_chance": 0},
+  "stim": {"duration": 180, "comedown": 1, "heart_load": 1,
+           "after": [{"effect": "hunger", "strength": 6, "delay": 100, "duration": 180}]}
+}
+```
+- `stim.duration` — обычная длительность; повторная доза, пока действует, продлевает действие на её половину (`stimRepeatExtend`). `effects` — основное действие, `after` — свой откат (задержка от укола, сдвигается продлением), `comedown` — доля общего отката (0 — нет), `heart_load` — нагрузка на сердце.
+- Сверх `dose.limit` за окно — `overdose.effects` (сила × число лишних доз, до 3) и шанс фибрилляции `arrest_chance`.
+- Привыкание — поле `substance` (например `{"id": "stimulant", "amount": 2.8}`): толерантность укорачивает действие.
+- `stim.lottery` — исходы как у Обдолбоса: `outcomes` (`weight`, `good`, `bad` или `"death": true`), `good` и `bad` — списки наборов эффектов.
+- Эффекты стимуляторов: `stamina_cost` (доля экономии, 1 — не тратится), `stamina_max`, `stamina_regen` (прибавка долей), `strength` (урон в ближнем бою и ломание блоков), `stress_resist` (ждёт розетку Core), `wound_resist` (новые раны легче), `healing` (заживление), `action_speed`, `steady_aim`, `tremor`, `tunnel_vision` (0–1), `thirst` (% воды в минуту), `hunger` (ккал в минуту), `cooling`, `warming` (0–1), `body_temp` (°C), `burden` (вес брони и тел), `oxygen` (мозг при кровопотере), `arrhythmia` (шанс ЖТ в минуту), `nausea`, `hallucination` (рассудок в минуту, RP Psyche). Отрицательная сила — обратное действие.
+
 ## Теги
 - `rpmedicine:medical_items` (предметы) — что кладётся в подсумок и аптечку.
 - `rpmedicine:finishing_weapons` (предметы) — чем ещё можно добивать (оружие TaCZ уже там).

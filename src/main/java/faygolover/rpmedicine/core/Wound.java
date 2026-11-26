@@ -47,6 +47,22 @@ public final class Wound {
     public boolean surgical;
     /** Рана была заражена (шрам больше, П11). */
     public boolean wasInfected;
+    /**
+     * Пуля навылет или слепое (запрос 26.11): сколько попаданий в эту рану и у скольких есть выходное отверстие.
+     * У осколочной «выход» — осколок не остался (поверхностно). 0 и 0 — не огнестрел или рана до 0.15.1.
+     */
+    public int entries;
+    public int exits;
+
+    /** Все попадания прошли навылет. */
+    public boolean through() {
+        return entries > 0 && exits >= entries;
+    }
+
+    /** Отверстий на коже: входные и выходные. */
+    public int holes() {
+        return entries + exits;
+    }
 
     /** Раны, которые зашивают. */
     public boolean canBeSutured() {
@@ -140,6 +156,8 @@ public final class Wound {
         w.sutured = sutured;
         w.sutureQuality = sutureQuality;
         w.wasInfected = wasInfected;
+        w.entries = entries;
+        w.exits = exits;
         w.surgical = surgical;
         return w;
     }

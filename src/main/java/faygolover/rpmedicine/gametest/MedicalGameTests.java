@@ -443,4 +443,40 @@ public final class MedicalGameTests {
             h.succeed();
         });
     }
+
+    /** Боевой стимулятор (запрос 26.11): укол себе полосой без мини-игры, ручка становится пустой, действие идёт. */
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void stimPenInjectsWithoutMinigame(GameTestHelper h) {
+        noErrors();
+        ServerPlayer p = player(h, 2.5, 2.5);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, new ItemStack(ModItems.STIMS.get(ModItems.STIM_IDS.indexOf("stim_st1")).get()));
+        MedicalState m = state(p);
+        TreatmentService.startWithItem(p, p, 0, null);
+        h.assertTrue(ActionManager.current(p) != null, "полоса укола пошла");
+        h.assertTrue(faygolover.rpmedicine.server.MinigameService.currentSession(p) <= 0, "без мини-игры");
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(m.stims.containsKey("rpmedicine:stim_st1"), "стимулятор действует: " + m.stims.keySet());
+            h.assertTrue(p.getInventory().contains(new ItemStack(ModItems.USED_PEN.get())), "пустая ручка осталась");
+            remove(h, p);
+            h.succeed();
+        });
+    }
+
+    /** Живучесть (запрос 26.11): свой множитель ×2 — то же попадание даёт вдвое меньшую рану. */
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void toughnessHalvesWounds(GameTestHelper h) {
+        noErrors();
+        ServerPlayer a = player(h, 1.5, 1.5);
+        ServerPlayer b = player(h, 3.5, 3.5);
+        state(b).toughness = 2;
+        var gun = new faygolover.rpmedicine.core.InjuryProfile("test/gunshot", WoundType.GUNSHOT,
+                faygolover.rpmedicine.core.InjuryProfile.Location.HIT_POINT);
+        faygolover.rpmedicine.server.DamageHandler.applyInjury(a, state(a), gun, 8, BodyPart.LEFT_ARM, 0, null);
+        faygolover.rpmedicine.server.DamageHandler.applyInjury(b, state(b), gun, 8, BodyPart.LEFT_ARM, 0, null);
+        double sa = severity(state(a), BodyPart.LEFT_ARM), sb = severity(state(b), BodyPart.LEFT_ARM);
+        h.assertTrue(sa > 0 && Math.abs(sb - sa / 2) < 1e-6, "рана вдвое легче: " + sa + " / " + sb);
+        remove(h, a, b);
+        h.succeed();
+    }
 }

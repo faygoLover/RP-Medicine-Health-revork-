@@ -15,7 +15,14 @@ import java.util.Optional;
  */
 public record Drug(String id, Form form, List<Dose> effects, int doseLimit, double doseWindowSeconds, List<Dose> overdose,
                    double overdoseArrestChance, boolean opioid, Special special, Substance substance, double substanceAmount,
-                   Kinetics kinetics) implements Treatments.Extra {
+                   Kinetics kinetics, Stim stim) implements Treatments.Extra {
+
+    public Drug(String id, Form form, List<Dose> effects, int doseLimit, double doseWindowSeconds, List<Dose> overdose,
+                double overdoseArrestChance, boolean opioid, Special special, Substance substance, double substanceAmount,
+                Kinetics kinetics) {
+        this(id, form, effects, doseLimit, doseWindowSeconds, overdose, overdoseArrestChance, opioid, special, substance, substanceAmount,
+                kinetics, null);
+    }
 
     public Drug(String id, Form form, List<Dose> effects, int doseLimit, double doseWindowSeconds, List<Dose> overdose,
                 double overdoseArrestChance, boolean opioid, Special special, Substance substance, double substanceAmount) {
@@ -81,4 +88,25 @@ public record Drug(String id, Form form, List<Dose> effects, int doseLimit, doub
 
     /** Эффект дозы: сила, задержка до начала и длительность, секунды. */
     public record Dose(DrugEffect effect, double strength, double delay, double seconds) {}
+
+    /** Боевой стимулятор: одноразовая ручка без выбора дозы и мини-игры, действие по времени, а не по уровню в крови. */
+    public boolean combat() {
+        return stim != null;
+    }
+
+    /**
+     * Боевой стимулятор (docs/14_combat_stims.md, запрос 26.11). Основное действие — {@link #effects()} (задержка и
+     * длительность от укола), свой откат — {@code after} (задержка от укола, сдвигается продлением), общий откат
+     * «отходняк» — доля {@code comedown} от настроек, нагрузка на сердце — {@code heartLoad}. Предел доз, окно и
+     * передозировка — обычные поля препарата. {@code lottery} — исходы Обдолбоса (null — нет).
+     *
+     * @param seconds обычная длительность действия, с: повторная доза продлевает на её долю
+     */
+    public record Stim(double seconds, List<Dose> after, double comedown, double heartLoad, Lottery lottery) {}
+
+    /** Исходы Обдолбоса: таблица шансов и свои списки хороших и плохих эффектов (каждый — набор доз). */
+    public record Lottery(List<Outcome> outcomes, List<List<Dose>> good, List<List<Dose>> bad) {}
+
+    /** Исход: вес в таблице, сколько хороших и плохих, или смерть. */
+    public record Outcome(double weight, int good, int bad, boolean death) {}
 }

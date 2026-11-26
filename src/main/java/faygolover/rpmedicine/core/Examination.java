@@ -134,12 +134,13 @@ public final class Examination {
         }
         for (Wound w : ps.wounds) {
             if (lvl <= 0) {
-                out.add(new Line("wound"));
+                out.add(new Line(noviceWound(w)));
             } else if (lvl == 1) {
                 out.add(new Line("wound_type", new int[]{w.type.ordinal()}));
             } else {
                 out.add(new Line("wound_typed_severity", new int[]{w.type.ordinal(), severityWord(w.severity)}));
             }
+            channelLines(out, ps, w, lvl);
             if (w.type == WoundType.BURN && lvl >= 1) out.add(new Line("burn_degree", new int[]{w.burnDegree(s)}));
             if (w.type == WoundType.FROSTBITE && lvl >= 1) out.add(new Line("frostbite_degree", new int[]{w.burnDegree(s)}));
             // Признаки инфекции раны — с уровня 4 (второй этап, п. 3).
@@ -201,9 +202,10 @@ public final class Examination {
         if (ps.localAnesthesiaSeconds > 0 && lvl >= 1) out.add(new Line("local_anesthesia"));
         if (lvl >= 2 && ps.internalBleed > 0) out.add(new Line("suspect_internal"));
         if (lvl >= 2 && ps.part == BodyPart.CHEST && m.pneumo != Pneumo.NONE) out.add(new Line("suspect_pneumothorax"));
+        // С уровня 3 — точно, сколько пуль и осколков (запрос 26.11).
         if (lvl >= 3 && ps.hasForeignBodies()) {
-            if (ps.bullets > 0) out.add(new Line("bullet_inside"));
-            if (ps.fragments > 0) out.add(new Line("fragments_inside"));
+            if (ps.bullets > 0) out.add(new Line("bullet_inside", new int[]{ps.bullets}));
+            if (ps.fragments > 0) out.add(new Line("fragments_inside", new int[]{ps.fragments}));
         }
         // Шрамы и следы травм (П11): видно всем; опытный медик понимает, что было.
         int mark = Scars.mark(ps, s);
@@ -213,6 +215,32 @@ public final class Examination {
             if (lvl >= 4 && ps.dislocations > 0) out.add(new Line("old_dislocation", new int[]{ps.dislocations}));
         }
         return out;
+    }
+
+    /**
+     * Новичок видит отверстия, а не тип раны (запрос 26.11): огнестрел — «одна рана» или «две раны», осколки —
+     * «посечён осколками». Рана без данных об отверстиях (до 0.15.1) — просто «рана».
+     */
+    static String noviceWound(Wound w) {
+        if (w.type == WoundType.SHRAPNEL) return "wound_shrapnel";
+        if (w.type != WoundType.GUNSHOT || w.entries <= 0) return "wound";
+        int h = w.holes();
+        return h <= 1 ? "wound_holes_1" : h == 2 ? "wound_holes_2" : "wound_holes_many";
+    }
+
+    /**
+     * Навылет или слепое (запрос 26.11). Огнестрел: с уровня 1 — «прошла навылет» или «выходного нет, пуля, похоже,
+     * внутри» (пулю достали — не пишется); осколки: с уровня 2 — «осколки, похоже, остались» или «поверхностно».
+     * С уровня 3 точное число — строкой части ({@code bullet_inside}, {@code fragments_inside}).
+     */
+    static void channelLines(List<Line> out, BodyPartState ps, Wound w, int lvl) {
+        if (w.entries <= 0 || lvl <= 0) return;
+        if (w.type == WoundType.GUNSHOT) {
+            if (w.exits > 0) out.add(new Line("shot_through"));
+            if (w.exits < w.entries && ps.bullets > 0 && lvl < 3) out.add(new Line("shot_blind"));
+        } else if (w.type == WoundType.SHRAPNEL && lvl == 2) {
+            out.add(new Line(ps.fragments > 0 ? "fragments_likely" : "fragments_superficial"));
+        }
     }
 
     /** Тяжесть словами 0–3: лёгкая, средняя, тяжёлая, критическая. */

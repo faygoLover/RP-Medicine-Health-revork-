@@ -28,7 +28,7 @@ public final class Physiology {
         double hungerFactor = in.satiety < s.hungerThreshold ? s.hungerHealFactor : 1.0;
         if (in.slow()) Healing.advance(m, in.bodyDt() * in.healFactor * hungerFactor * (Body.underweight(m) ? s.underweightHeal : 1.0)
                 * Body.balanceFactor(in.energyBalance, s)
-                * NutritionConditions.healFactor(m, s) * m.dsHeal, rnd, s);
+                * NutritionConditions.healFactor(m, s) * m.dsHeal * healingEffect(m), rnd, s);
         m.satiety = in.satiety;
         Scars.tick(m, in, in.traits.scarred, s);
         Infections.tick(m, in, s, r);
@@ -102,6 +102,11 @@ public final class Physiology {
     static void tickDrugTimers(MedicalState m, double dt, double windowDt, MedicalSettings s, RandomGenerator rnd) {
         m.opioidSeconds = dec(m.opioidSeconds, dt);
         DrugLevels.tick(m, dt, s, rnd);
+        // Боевые стимуляторы (запрос 26.11): эффекты по времени с укола — в тот же набор, что от препаратов в крови.
+        Stims.tick(m, dt, s);
+        if (m.effect(DrugEffect.NAUSEA) > 0) m.nauseaSeconds = Math.max(m.nauseaSeconds, 2 * dt + 1);
+        double thirst = m.effect(DrugEffect.THIRST);
+        if (thirst > 0) m.thirst = Math.max(0, m.thirst - thirst * dt / 60.0);
         // Окна доз — в RP-времени (датапак: «24 ч» = RP-сутки, слои 06.11), вне сети и на паузе стоят.
         if (windowDt > 0) Drugs.tickDoses(m, windowDt);
         m.stimulantSeconds = dec(m.stimulantSeconds, dt);
@@ -550,6 +555,10 @@ public final class Physiology {
                 // Высокий уровень адреналина в крови (передозировка, а не число уколов) тоже срывает ритм.
                 double over = adrenalineLevel(m, s) - s.adrenalineToxicLevel;
                 boolean toxic = over > 0 && rnd.nextDouble() < over * s.adrenalineToxicVtPerSecond * dt;
+                // Стимуляторы: нагрузка на сердце и передозировка — аритмия (больное сердце — фибрилляция).
+                Heart stim = Stims.arrhythmia(m, dt, rnd);
+                if (stim == Heart.FIBRILLATION) septicArrhythmia = true;
+                else if (stim == Heart.VT) toxic = true;
                 if (fibrillates || septicArrhythmia) {
                     m.heart = Heart.FIBRILLATION;
                     m.fibrillationSeconds = 0;
@@ -985,6 +994,7 @@ public final class Physiology {
         else if (m.sepsis >= 30) c = Math.min(c, s.sepsisConsciousnessLimit);
         c = Math.min(c, Metabolism.consciousnessCap(m, s));
         c = Math.min(c, Substances.consciousnessCap(m, s));
+        c = Math.min(c, Stims.consciousnessCap(m, s));
         return clamp(c, 0, 100);
     }
 
@@ -1005,12 +1015,22 @@ public final class Physiology {
         return lerp(1.0, clamp(s.cprBrainSlowFactor, 0, 1), cprQuality(m) * oxygen);
     }
 
+    /** Стимуляторы (запрос 26.11): заживление быстрее или медленнее (только в шаге, не при прокрутке времени). */
+    static double healingEffect(MedicalState m) {
+        return Math.max(0.1, 1 + m.effect(DrugEffect.HEALING));
+    }
+
+    /** Перфторан (запрос 26.11): кровезаменитель держит кислород, мозг при кровопотере гибнет медленнее. */
+    static double oxygenFactor(MedicalState m) {
+        return 1 - clamp(m.effect(DrugEffect.OXYGEN), 0, 0.9);
+    }
+
     public static double knockdownBrainRate(MedicalState m, MedicalSettings s, PatientTraits traits) {
         double severity = 1 - oxygenDelivery(m, s);
         double factor = traits.knockdownFactor(s);
         double slow = 100.0 / (s.knockdownMaxSeconds * factor);
         double fast = 100.0 / (s.knockdownMinSeconds * factor);
-        double rate = lerp(slow, fast, clamp(severity, 0, 1));
+        double rate = lerp(slow, fast, clamp(severity, 0, 1)) * oxygenFactor(m);
         return m.stabilizedSeconds > 0 ? rate * s.stabilizationFactor : rate;
     }
 
@@ -1027,7 +1047,7 @@ public final class Physiology {
             case CLINICAL -> m.brain = Math.max(1, m.brain);
             default -> {
                 // Гипоксия у бодрствующего или в обмороке.
-                if (delivery < 0.6) m.brain -= s.hypoxiaBrainLossPerSecond * (0.6 - delivery) / 0.6 * 2 * dt;
+                if (delivery < 0.6) m.brain -= s.hypoxiaBrainLossPerSecond * (0.6 - delivery) / 0.6 * 2 * dt * oxygenFactor(m);
             }
         }
         if (m.down == Down.NONE && delivery >= 0.9 && in.slow() && m.brain < 100 && !Organs.toxicBrain(m))
@@ -1042,6 +1062,12 @@ public final class Physiology {
         }
         // Цианид — так же: настоящая смерть, клиническая смерть и режим «без смерти» не спасают (замечание 9).
         if (m.cyanideSeconds >= s.cyanideDeathSeconds) {
+            m.brain = 0;
+            r.add(Event.DIED);
+            return;
+        }
+        // Обдолбос, исход «смерть»: мозг гибнет и при запущенном сердце, режим «без смерти» не спасает (запрос 26.11).
+        if (Stims.tickDoom(m, dt, s, r)) {
             m.brain = 0;
             r.add(Event.DIED);
             return;
