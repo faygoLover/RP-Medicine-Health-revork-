@@ -117,21 +117,22 @@ public final class DrugLevels {
                 it.remove();
                 continue;
             }
+            // «Стойкий организм» — лекарства слабее, и передозировка наступает позже (решение 26.11).
+            double res = Substances.resistance(m, s);
             if (l.plasma >= min) {
-                // «Стойкий организм» — лекарства слабее (передозировка — нет).
-                double res = Substances.resistance(m, s);
                 for (Drug.Dose dose : d.effects()) {
                     if (dose.effect() == DrugEffect.LOCAL_ANESTHESIA) continue;
                     m.pkEffects.merge(dose.effect(), dose.strength() * response(l.plasma) * res, Double::sum);
                 }
                 if (d.opioid()) opioidLeft = Math.max(opioidLeft, half * Math.log(l.plasma / min) / Math.log(2));
             }
-            boolean over = l.plasma > d.overdoseLevel();
+            double overLevel = d.overdoseLevel() / res;
+            boolean over = l.plasma > overLevel;
             if (over) {
                 for (Drug.Dose dose : d.overdose()) m.pkEffects.merge(dose.effect(), dose.strength(), Double::sum);
                 if (!l.overdosed && rnd.nextDouble() < d.overdoseArrestChance()) m.respiratoryArrest = true;
                 l.overdosed = true;
-            } else if (l.plasma < d.overdoseLevel() * 0.8) {
+            } else if (l.plasma < overLevel * 0.8) {
                 l.overdosed = false;
             }
         }
@@ -140,13 +141,17 @@ public final class DrugLevels {
 
     /**
      * Сила от уровня (модель Emax): 1 доза — 1, меньше — слабее, больше — сильнее, но с насыщением
-     * (2 дозы — 1,2; дальше рост медленный, опасность — от эффектов передозировки).
+     * (0,5 дозы — 0,75; 1,5 — 1,2; 2 — 1,33; опасность — от эффектов передозировки). С 26.11 выше одной дозы
+     * насыщение мягче (было: 2 дозы — лишь 1,2), чтобы объём укола заметно менял силу; ниже — как было,
+     * спад действия к концу срока не меняется.
      */
     public static double response(double level) {
-        return level * (1 + EMAX_K) / (level + EMAX_K);
+        double k = level > 1 ? EMAX_K_ABOVE : EMAX_K;
+        return level * (1 + k) / (level + k);
     }
 
     private static final double EMAX_K = 0.5;
+    private static final double EMAX_K_ABOVE = 1.0;
 
     /** Пересчитать эффекты сразу (после укола в вену, антидота). */
     public static void refresh(MedicalState m, MedicalSettings s, RandomGenerator rnd) {

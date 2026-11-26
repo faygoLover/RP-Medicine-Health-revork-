@@ -38,6 +38,7 @@ import faygolover.rpmedicine.data.UseTimes;
 import faygolover.rpmedicine.integration.CoreCompat;
 import faygolover.rpmedicine.item.BloodBagItem;
 import faygolover.rpmedicine.item.DeviceScreen;
+import faygolover.rpmedicine.item.Dosing;
 import faygolover.rpmedicine.item.FilledSyringeItem;
 import faygolover.rpmedicine.item.OrganItem;
 import faygolover.rpmedicine.item.ProstheticItem;
@@ -103,15 +104,16 @@ public final class TreatmentService {
     private record PendingDose(int targetId, int slot, @Nullable BodyPart part, boolean forced, long tick) {}
     private static final Map<UUID, PendingDose> PENDING_DOSE = new HashMap<>();
 
-    /** Ответ на выбор дозы шприц-ручкой: 0 — отмена. */
-    public static void onDoseChoice(ServerPlayer actor, int targetId, int slot, @Nullable BodyPart part, float dose) {
+    /** Ответ на выбор объёма укола шприц-ручкой, мл: 0 — отмена. Дальше считается в стандартных дозах (Dosing). */
+    public static void onDoseChoice(ServerPlayer actor, int targetId, int slot, @Nullable BodyPart part, float ml) {
         PendingDose pd = PENDING_DOSE.remove(actor.getUUID());
-        if (dose <= 0 || slot < 0 || slot >= actor.getInventory().getContainerSize()) return;
+        if (ml <= 0 || slot < 0 || slot >= actor.getInventory().getContainerSize()) return;
         Entity e = targetId < 0 ? actor : actor.level().getEntity(targetId);
         if (!(e instanceof LivingEntity target) || !Medical.isPatient(target)) return;
         ItemStack st = actor.getInventory().getItem(slot);
-        double max = ModItems.isPen(st) ? ModItems.remainingDoses(st) : 3;
-        double d = Math.max(0.1, Math.min(max, Math.round(dose * 10) / 10.0));
+        double per = ModItems.isPen(st) ? ModItems.mlPerDose(st) : 1.0;
+        double maxMl = ModItems.isPen(st) ? ModItems.remainingMl(st) : 3;
+        double d = Math.max(0.1, Math.min(maxMl, Math.round(ml * 10) / 10.0)) / per;
         boolean same = pd != null && pd.targetId == targetId && pd.slot == slot && actor.level().getGameTime() - pd.tick < 20 * 60;
         startWithItem(actor, target, slot, same ? pd.part : part, d, same ? pd.forced : null);
     }
@@ -150,7 +152,7 @@ public final class TreatmentService {
         boolean pen = ModItems.isPen(stack);
         boolean filled = stack.getItem() instanceof FilledSyringeItem;
         // Набранный шприц: доза уже выбрана при наборе, вводится в вену.
-        if (filled) dose = FilledSyringeItem.ml(stack);
+        if (filled) dose = FilledSyringeItem.doses(stack);
         extra = withDose(extra, action, dose, filled);
         if (action.target == TreatmentAction.Target.HOLD) {
             hold(actor, target, action, spec.minLevel());
@@ -241,22 +243,30 @@ public final class TreatmentService {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.need_lancet").withStyle(ChatFormatting.YELLOW), true);
             return true;
         }
-        // Доза шприц-ручкой — после проверки «нужно ли» (решения, п. 1.16): опытный выбирает колёсиком,
-        // неопытный не умеет — колет случайно 0,75–1,25 дозы.
+        // Доза шприц-ручкой — после проверки «нужно ли» (решения, п. 1.16): опытный выбирает объём колёсиком,
+        // неопытный не умеет — колет случайно 0,75–1,25 дозы. Налоксон и циклоспорин — всегда целая доза (Dosing).
         if (pen && dose == null && (Treatments.drugOf(extra) != null || Treatments.DOSE_ACTIONS.contains(action))) {
             double left = ModItems.remainingDoses(stack);
-            if (Medical.medicineLevel(actor) >= s.dosingMinLevel) {
+            var dosing = Dosing.spec(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath());
+            int lvl = Medical.medicineLevel(actor);
+            if (dosing != null && !dosing.choose()) {
+                dose = Math.min(left, 1.0);
+            } else if (lvl >= s.dosingMinLevel) {
                 PENDING_DOSE.put(actor.getUUID(), new PendingDose(target == actor ? -1 : target.getId(), slot, part == null ? null : p, forced,
                         actor.level().getGameTime()));
-                double hint = 1.0;
-                if (Treatments.drugOf(extra) != null)
-                    hint = 1.0 / Math.max(0.1, Drugs.effectiveDose(m, Treatments.drugOf(extra), 1.0, s));
+                double per = ModItems.mlPerDose(stack);
+                double leftMl = ModItems.remainingMl(stack);
+                // До dosingHintLevel — только вес на глаз (±5 кг) и «на 70 кг - 2 мл»: считает сам (решение 26.11).
+                boolean hinted = lvl >= s.dosingHintLevel;
+                double hintMl = hinted ? Math.min(leftMl, Math.round(Drugs.neededDoses(m, s, lvl >= s.dosingExactHintLevel) * per * 10) / 10.0) : 0;
+                int kg = hinted ? (int) Math.round(m.weightKg) : 5 * (int) Math.round(m.weightKg / 5.0);
                 Network.send(actor, new DosePacket.Request(
-                        target == actor ? -1 : target.getId(), slot, part == null ? -1 : p.ordinal(), stack.getHoverName(), (int) Math.round(m.weightKg),
-                        (float) left, (float) Math.min(left, Math.round(hint * 10) / 10.0)));
+                        target == actor ? -1 : target.getId(), slot, part == null ? -1 : p.ordinal(), stack.getHoverName(), kg,
+                        (float) leftMl, (float) hintMl, stack.getMaxDamage() / 10f, (float) per));
                 return true;
+            } else {
+                dose = Math.min(left, 0.75 + actor.getRandom().nextDouble() * 0.5);
             }
-            dose = Math.min(left, 0.75 + actor.getRandom().nextDouble() * 0.5);
             extra = withDose(extraFor(stack, actor, target, action), action, dose, false);
         }
         int level = Medical.medicineLevel(actor);
@@ -780,13 +790,13 @@ public final class TreatmentService {
                 return;
             }
             if (stack.isDamageableItem()) {
-                // Ручки считают десятые доли дозы (1 мл = 1 доза).
-                boolean dosed = ModItems.isPen(stack);
-                int units = dosed ? Math.max(1, (int) Math.round((dose != null ? dose : 1.0) * 10)) : 1;
+                // Ручки считают десятые доли мл: доза × мл на дозу (Dosing).
                 boolean pen = ModItems.isPen(stack);
+                int units = pen ? Math.max(1, (int) Math.round((dose != null ? dose : 1.0) * ModItems.mlPerDose(stack) * 10)) : 1;
                 // Полные ручки и флаконы укладываются в стопку, а износ — один на всю стопку: тратим одну штуку,
                 // остальные остаются целыми (баг: лечили из стопки — страдала каждая).
                 ItemStack worn = stack.getCount() > 1 ? stack.split(1) : stack;
+                if (pen) ModItems.normalizeDoses(worn);
                 worn.hurtAndBreak(units, actor, p -> {
                     if (pen) giveWaste(actor, ModItems.USED_PEN.get());
                 });

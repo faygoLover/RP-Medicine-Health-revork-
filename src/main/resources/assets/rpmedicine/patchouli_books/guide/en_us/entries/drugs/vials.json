@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A vial is for the hospital: $(cfg)10$() ml (10 doses). It is not used by itself."
+      "text": "A vial is for the hospital: $(cfg)20$() ml, $(cfg)2$() ml for $(cfg)70$() kg (drip nutrition - $(cfg)10$() ml). It is not used by itself."
     },
     {
       "type": "patchouli:text",

@@ -453,7 +453,8 @@ public final class MedicalHud {
                     Math.round(be.clientVolume[i]), Math.round(be.clientMax[i]));
             if (!be.clientAdd[i].isEmpty())
                 line.append(Component.translatable("rpmedicine.stand.with", FilledSyringeItem.drugName(be.clientAdd[i]),
-                        String.format(Locale.ROOT, "%.1f", be.clientAddDoses[i]).replace('.', ',')));
+                        String.format(Locale.ROOT, "%.1f", be.clientAddDoses[i]
+                                * faygolover.rpmedicine.item.Dosing.mlPerDose(be.clientAdd[i])).replace('.', ',')));
             ChatFormatting c = be.clientVolume[i] <= 0.5 ? ChatFormatting.DARK_GRAY : i == be.clientActive ? ChatFormatting.GREEN : ChatFormatting.WHITE;
             lines.add((i == be.clientActive ? Component.literal("▶ ") : Component.literal("  ")).append(line).withStyle(c));
         }

@@ -36,6 +36,12 @@ uses = {m.group(1): int(m.group(2)) for m in re.finditer(r'tool\("([a-z0-9_]+)",
 pens = {m.group(1): "pen" for m in re.finditer(r'\bpen\("([a-z0-9_]+)"\)', src)}
 vials = {m.group(1): "vial" for m in re.finditer(r'\bvial\("([a-z0-9_]+)"\)', src)}
 
+# Объём, мл на дозу и выбор объёма — таблица Dosing.java (pen(), fixedPen(), drugVial(), foodVial()).
+dsrc = open(os.path.join(ROOT, "src/main/java/faygolover/rpmedicine/item/Dosing.java"), encoding="utf-8").read()
+kinds = {m.group(1): (int(m.group(2)), float(m.group(3)), m.group(4) == "true")
+         for m in re.finditer(r'private static Spec (\w+)\(\) \{\s*return new Spec\((\d+), ([\d.]+), (true|false)', dsrc)}
+dosing = {m.group(1): kinds[m.group(2)] for m in re.finditer(r'Map\.entry\("([a-z0-9_]+)", (\w+)\(\)\)', dsrc)}
+
 items = []
 for k in sorted(lang["ru_ru"]):
     m = re.fullmatch(r"(item|block)\.rpmedicine\.([a-z0-9_]+)", k)
@@ -50,7 +56,8 @@ for k in sorted(lang["ru_ru"]):
     kind = pens.get(iid) or vials.get(iid)
     items.append({"id": iid, "name": k, "desc": desc if desc in lang["ru_ru"] else None,
                   "info": [[lv, key] for lv, _, key in info], "level": levels.get(iid, 0),
-                  "uses": None if kind else uses.get(iid), "ml": {"pen": 4, "vial": 10}.get(kind),
+                  "uses": None if kind else uses.get(iid), "ml": dosing[iid][0] if kind and iid in dosing else None, "kind": kind,
+                  "per70": dosing[iid][1] if iid in dosing and dosing[iid][2] and dosing[iid][1] > 1 else None,
                   "label": f"item.rpmedicine.{iid}.label" if f"item.rpmedicine.{iid}.label" in lang["ru_ru"] else None})
 
 guide = {}

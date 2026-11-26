@@ -3,6 +3,7 @@ package faygolover.rpmedicine.registry;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.item.GmScannerItem;
 import faygolover.rpmedicine.item.MedicalContainerItem;
+import faygolover.rpmedicine.item.Dosing;
 import faygolover.rpmedicine.item.MedicalItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -169,9 +170,52 @@ public final class ModItems {
         return id != null && id.getNamespace().equals(RpMedicine.MODID) && PEN_IDS.contains(id.getPath());
     }
 
-    /** Сколько доз (= мл) осталось в ручке или флаконе. */
+    /** Сколько стандартных доз осталось в ручке или флаконе (мл / мл на дозу, {@link Dosing}). */
     public static double remainingDoses(ItemStack st) {
-        return st.isDamageableItem() ? (st.getMaxDamage() - st.getDamageValue()) / 10.0 : 0;
+        return remainingMl(st) / mlPerDose(st);
+    }
+
+    /** Мл в стандартной дозе этой ручки или флакона (1 — у остальных). */
+    public static double mlPerDose(ItemStack st) {
+        var id = ForgeRegistries.ITEMS.getKey(st.getItem());
+        return id == null ? 1.0 : Dosing.mlPerDose(id.getPath());
+    }
+
+    /** Отметка: остаток уже в новых мл (26.11). Начатая ручка без неё — старая, 1 мл = 1 доза. */
+    private static final String DOSE_V = "RpmDoseV";
+
+    @org.jetbrains.annotations.Nullable
+    private static Dosing.Spec legacySpec(ItemStack st) {
+        if (!st.isDamageableItem() || st.getDamageValue() <= 0) return null;
+        var id = ForgeRegistries.ITEMS.getKey(st.getItem());
+        Dosing.Spec sp = id == null || !id.getNamespace().equals(RpMedicine.MODID) ? null : Dosing.spec(id.getPath());
+        if (sp == null || !sp.migrates()) return null;
+        var tag = st.getTag();
+        return tag != null && tag.contains(DOSE_V) ? null : sp;
+    }
+
+    /** Начатая ручка или флакон до 26.11 — ещё не пересчитаны в новые мл. */
+    public static boolean needsDoseMigration(ItemStack st) {
+        return legacySpec(st) != null;
+    }
+
+    /** Сколько мл осталось; у начатой старой ручки — те же дозы в новых мл. */
+    public static double remainingMl(ItemStack st) {
+        if (!st.isDamageableItem()) return 0;
+        Dosing.Spec old = legacySpec(st);
+        if (old != null) return Math.max(0, old.oldVolumeMl() * 10 - st.getDamageValue()) / 10.0 * old.mlPerDose();
+        return (st.getMaxDamage() - st.getDamageValue()) / 10.0;
+    }
+
+    /** Перед тратой: старый остаток перевести в новые мл и отметить ручку. */
+    public static void normalizeDoses(ItemStack st) {
+        if (!st.isDamageableItem() || !(isPen(st) || isVial(st))) return;
+        Dosing.Spec old = legacySpec(st);
+        if (old != null) {
+            int left = (int) Math.round(remainingMl(st) * 10);
+            st.setDamageValue(Math.max(0, Math.min(st.getMaxDamage() - 1, st.getMaxDamage() - left)));
+        }
+        st.getOrCreateTag().putBoolean(DOSE_V, true);
     }
 
     public static boolean isVial(ItemStack st) {
@@ -286,19 +330,15 @@ public final class ModItems {
             "prosthetic_foot", "peg_leg", "prosthetic_hook", "organ_container", "organ", "severed_limb",
             "medcard", "gm_scanner"};
 
-    /** Шприц-ручка: 4 дозы (8 половинок), пустая становится использованной (решение 06.10). */
+    /** Шприц-ручка (решение 06.10): объём и мл на дозу — {@link Dosing}; пустая становится использованной. */
     private static RegistryObject<Item> pen(String name) {
-        // 4 мл = 4 дозы, в десятых долях (шаг дозы 0,1).
-        return tool(name, () -> new MedicalItem(new Item.Properties().durability(PEN_TENTHS)));
+        // Прочность — десятые доли мл (шаг укола 0,1 мл).
+        return tool(name, () -> new MedicalItem(new Item.Properties().durability(Dosing.spec(name).volumeMl() * 10)));
     }
 
-    public static final int PEN_TENTHS = 40;
-    public static final int VIAL_TENTHS = 100;
-
-    /** Флакон препарата: 2 дозы (4 половинки), набирается многоразовым шприцем. */
+    /** Флакон препарата: набирается многоразовым шприцем; объём — {@link Dosing}. */
     private static RegistryObject<Item> vial(String name) {
-        // 10 мл = 10 доз, в десятых долях.
-        return tool(name, () -> new MedicalItem(new Item.Properties().durability(VIAL_TENTHS)));
+        return tool(name, () -> new MedicalItem(new Item.Properties().durability(Dosing.spec(name).volumeMl() * 10)));
     }
 
     /** Банка таблеток: 16 штук, тратится по одной (замечание 10.10, Ф17). */

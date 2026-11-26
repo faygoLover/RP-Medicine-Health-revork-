@@ -152,9 +152,24 @@ public final class Drugs {
      * тяжёлому её мало, лёгкому много (решения, п. 1.13). Наружные средства от веса не зависят.
      */
     public static double effectiveDose(MedicalState m, Drug d, double dose, MedicalSettings s) {
-        if (d.form() == Drug.Form.TOPICAL || !s.doseByWeight) return dose;
+        if (d.form() == Drug.Form.TOPICAL) return dose;
+        return dose * weightFactor(m, s);
+    }
+
+    /** Во сколько раз стандартная доза действует на этого пациента по весу (лёгкому больше 1, тяжёлому меньше). */
+    public static double weightFactor(MedicalState m, MedicalSettings s) {
+        if (!s.doseByWeight) return 1.0;
         double f = Math.pow(s.doseReferenceWeight / Math.max(20, m.weightKg), s.doseWeightExponent);
-        return dose * Physiology.clamp(f, 0.5, 1.6);
+        return Physiology.clamp(f, 0.5, 1.6);
+    }
+
+    /**
+     * Сколько стандартных доз нужно этому пациенту для обычного действия (подсказка на экране дозы): по весу,
+     * {@code exact} — ещё и с поправкой на «Стойкий организм».
+     */
+    public static double neededDoses(MedicalState m, MedicalSettings s, boolean exact) {
+        double k = weightFactor(m, s) * (exact ? Substances.resistance(m, s) : 1.0);
+        return 1.0 / Math.max(0.1, k);
     }
 
     public static Treatments.Result apply(MedicalState m, BodyPart part, Drug d, boolean error, RandomGenerator rnd, MedicalSettings s, double amount) {

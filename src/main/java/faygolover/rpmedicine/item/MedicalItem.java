@@ -42,13 +42,14 @@ public class MedicalItem extends Item {
         if (tag != null && tag.contains(IvStandBlockEntity.ADD))
             tooltip.add(Component.translatable("rpmedicine.tooltip.bag_drug", FilledSyringeItem.drugName(
                     tag.getString(IvStandBlockEntity.ADD)),
-                    String.format(Locale.ROOT, "%.1f", tag.getFloat(IvStandBlockEntity.ADD_DOSES)).replace('.', ','))
+                    String.format(Locale.ROOT, "%.1f", tag.getFloat(IvStandBlockEntity.ADD_DOSES)
+                            * Dosing.mlPerDose(tag.getString(IvStandBlockEntity.ADD))).replace('.', ','))
                     .withStyle(ChatFormatting.GOLD));
         if (stack.isDamageableItem()) {
             int left = stack.getMaxDamage() - stack.getDamageValue();
             if (ModItems.isPen(stack) || ModItems.isVial(stack)) {
-                // 1 мл = 1 доза; полоса прочности — остаток (решения, п. 1.16).
-                String ml = String.format(Locale.ROOT, "%.1f", left / 10.0).replace('.', ',');
+                // Остаток в мл (объём и мл на дозу — Dosing); полоса прочности — остаток (решения, п. 1.16).
+                String ml = String.format(Locale.ROOT, "%.1f", ModItems.remainingMl(stack)).replace('.', ',');
                 tooltip.add(Component.translatable(ModItems.isPen(stack) ? "rpmedicine.tooltip.pen_doses"
                         : "rpmedicine.tooltip.vial_doses", ml, stack.getMaxDamage() / 10).withStyle(ChatFormatting.DARK_GRAY));
                 String label = getDescriptionId() + ".label";
@@ -58,6 +59,12 @@ public class MedicalItem extends Item {
                 tooltip.add(Component.translatable("rpmedicine.tooltip.charges", left).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
+    }
+
+    /** Начатую до 26.11 ручку или флакон пересчитать в новые мл (те же дозы). */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide && stack.getDamageValue() > 0 && ModItems.needsDoseMigration(stack)) ModItems.normalizeDoses(stack);
     }
 
     /** 3D-модель в руке (если для предмета она есть в rpgeo/items.json) — {@code GeoItemRenderer}. */

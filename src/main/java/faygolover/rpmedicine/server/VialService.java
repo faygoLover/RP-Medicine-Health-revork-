@@ -45,24 +45,25 @@ public final class VialService {
         MedicalSettings s = MedicalSettings.get();
         int level = Medical.medicineLevel(sp);
         boolean skilled = level >= s.dosingMinLevel;
-        double left = ModItems.remainingDoses(vial);
+        double left = ModItems.remainingMl(vial);
+        double per = ModItems.mlPerDose(vial);
         PENDING.put(sp.getUUID(), sp.level().getGameTime());
-        float hint = skilled ? (float) Math.min(left, hint(d, s)) : 0;
-        Network.send(sp, new DrawPacket.Request(vial.getHoverName(), label(d), (float) left, hint, skilled, level));
+        float hint = skilled ? (float) Math.min(left, Math.round(hint(d, s) * per * 10) / 10.0) : 0;
+        Network.send(sp, new DrawPacket.Request(vial.getHoverName(), label(d, per), (float) left, hint, skilled, level));
     }
 
-    /** Сколько набрать: стандартная доза; для капельницы — чтобы держать уровень на время пакета. */
+    /** Сколько набрать, в стандартных дозах: одна; для капельницы — чтобы держать уровень на время пакета. */
     static double hint(Drug d, MedicalSettings s) {
         if (d.form() == Drug.Form.DRIP) {
-            double ml = Math.log(2) / d.halfLife() * s.ivAdditiveDripSeconds;
-            return Math.max(0.5, Math.round(ml * 10) / 10.0);
+            double doses = Math.log(2) / d.halfLife() * s.ivAdditiveDripSeconds;
+            return Math.max(0.5, doses);
         }
         return 1.0;
     }
 
-    /** Надпись на флаконе: концентрация (видна всем — это надпись). */
-    public static Component label(Drug d) {
-        double mg = d.kinetics().mgPerDose();
+    /** Надпись на флаконе: концентрация (видна всем — это надпись): мг на дозу / мл на дозу. */
+    public static Component label(Drug d, double mlPerDose) {
+        double mg = d.kinetics().mgPerDose() / Math.max(0.1, mlPerDose);
         if (mg <= 0) return Component.empty();
         String num = mg == Math.rint(mg) ? String.valueOf((long) mg) : String.format(Locale.ROOT, "%.1f", mg).replace('.', ',');
         return Component.translatable("rpmedicine.vial.label", num, Component.translatable("rpmedicine.unit." + d.kinetics().unit()));
@@ -75,17 +76,28 @@ public final class VialService {
         ItemStack vial = sp.getOffhandItem();
         Drug d = ItemRules.drugFor(vial);
         if (d == null) return;
-        double left = ModItems.remainingDoses(vial);
+        double left = ModItems.remainingMl(vial);
+        double per = ModItems.mlPerDose(vial);
+        // Неопытный набирает на глаз: 0,75–1,25 стандартной дозы.
         double amount = Medical.medicineLevel(sp) >= MedicalSettings.get().dosingMinLevel
-                ? ml : 0.75 + sp.getRandom().nextDouble() * 0.5;
+                ? ml : (0.75 + sp.getRandom().nextDouble() * 0.5) * per;
         amount = Math.max(0.1, Math.min(left, Math.round(amount * 10) / 10.0));
         if (!sp.getAbilities().instabuild) {
-            int units = (int) Math.round(amount * 10);
-            vial.hurtAndBreak(units, sp, p -> {});
+            // Полные флаконы лежат стопкой, а износ общий на стопку — тратим один, остальные в инвентарь
+            // (после набора: начатый уже не сложится с ними обратно).
+            ItemStack rest = ItemStack.EMPTY;
+            if (vial.getCount() > 1) {
+                rest = vial.copyWithCount(vial.getCount() - 1);
+                vial = vial.copyWithCount(1);
+                sp.setItemInHand(InteractionHand.OFF_HAND, vial);
+            }
+            ModItems.normalizeDoses(vial);
+            vial.hurtAndBreak((int) Math.round(amount * 10), sp, p -> {});
+            if (!rest.isEmpty() && !sp.getInventory().add(rest)) sp.drop(rest, false);
         }
         ItemStack syringe = sp.getMainHandItem();
         syringe.shrink(1);
-        ItemStack filled = FilledSyringeItem.of(d.id(), amount);
+        ItemStack filled = FilledSyringeItem.of(d.id(), amount, per);
         if (syringe.isEmpty()) sp.setItemInHand(InteractionHand.MAIN_HAND, filled);
         else if (!sp.getInventory().add(filled)) sp.drop(filled, false);
         sp.displayClientMessage(Component.translatable("rpmedicine.vial.drawn",

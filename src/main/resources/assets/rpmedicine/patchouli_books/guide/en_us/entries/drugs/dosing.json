@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The dose hint accounts for the patient's weight. Half a dose - weaker and shorter, one and a half - stronger, but closer to overdose."
+      "text": "The volume goes by weight: $(cfg)2$() ml for $(cfg)70$() kg, less for a light patient, more for a heavy one. Half - weaker and shorter, one and a half times - stronger and longer, but closer to overdose."
     },
     {
       "type": "patchouli:text",

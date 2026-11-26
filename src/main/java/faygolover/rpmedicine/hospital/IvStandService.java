@@ -51,7 +51,7 @@ public final class IvStandService {
                 msg(sp, "rpmedicine.iv.drug_not_for_drip", ChatFormatting.YELLOW);
                 return true;
             }
-            String why = be.inject(d.id(), FilledSyringeItem.ml(hand));
+            String why = be.inject(d.id(), FilledSyringeItem.doses(hand));
             if (why != null) {
                 msg(sp, why, ChatFormatting.YELLOW);
                 return true;

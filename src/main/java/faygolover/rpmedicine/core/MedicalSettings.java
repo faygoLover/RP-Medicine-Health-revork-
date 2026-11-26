@@ -957,6 +957,10 @@ public final class MedicalSettings {
     public double overdoseDoseFactor = 1.4;
     /** С какого уровня медицины шприц с ампулой позволяет выбрать дозу. */
     public int dosingMinLevel = 4;
+    /** С какого уровня экран дозы подсказывает, сколько мл нужно этому пациенту (раньше — только вес). */
+    public int dosingHintLevel = 6;
+    /** С какого уровня подсказка учитывает «Стойкий организм». */
+    public int dosingExactHintLevel = 8;
     /** Набор стабилизации: во сколько раз медленнее тает таймер нокдауна и сколько секунд. */
     public double stabilizationFactor = 0.5;
     public double stabilizationSeconds = 300.0;

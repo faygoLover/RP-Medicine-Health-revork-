@@ -77,7 +77,7 @@ public final class GeoItemRenderer extends BlockEntityWithoutLevelRenderer {
         // и после 0,1 дозы уровень прыгал на четверть).
         fill = -1;
         if (ModItems.isPen(stack)) {
-            fill = (float) Math.max(0, Math.min(1, ModItems.remainingDoses(stack) / 4.0));
+            fill = (float) Math.max(0, Math.min(1, ModItems.remainingMl(stack) * 10 / Math.max(1, stack.getMaxDamage())));
         } else if (stack.is(ModItems.USED_PEN.get())) {
             fill = 0;
         }

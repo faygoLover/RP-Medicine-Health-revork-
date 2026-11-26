@@ -13,16 +13,16 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Выбор дозы шприц-ручкой (замечание 06.10): как у настоящей ручки — колёсиком мыши вращаешь пятку поршня,
- * на счётчике в окошке растёт доза (шаг 0,1, не больше, чем осталось). ЛКМ или Enter — ввести, Esc — отмена.
- * Опытному медику подсказано, сколько нужно этому пациенту.
+ * Выбор объёма укола шприц-ручкой (замечание 06.10): как у настоящей ручки — колёсиком мыши вращаешь пятку
+ * поршня, на счётчике в окошке растут мл (шаг 0,1, с Shift — 1, не больше, чем осталось). ЛКМ или Enter — ввести,
+ * Esc — отмена. Медику видны вес пациента и «на 70 кг - 2 мл», опытному — сколько нужно этому пациенту.
  */
 public class DoseScreen extends Screen {
     private final DosePacket.Request req;
     @Nullable
     private final Screen back;
     private boolean sent;
-    /** Набранная доза, десятые доли. */
+    /** Набранный объём, десятые доли мл. */
     private int tenths;
     /** Угол пятки поршня для отрисовки. */
     private float spin;
@@ -40,7 +40,8 @@ public class DoseScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         int before = tenths;
-        tenths = Math.max(0, Math.min(maxTenths(), tenths + (delta > 0 ? 1 : -1)));
+        int step = hasShiftDown() ? 10 : 1;
+        tenths = Math.max(0, Math.min(maxTenths(), tenths + (delta > 0 ? step : -step)));
         if (tenths != before) {
             spin += delta > 0 ? 36 : -36;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
@@ -90,13 +91,16 @@ public class DoseScreen extends Screen {
         // Окошко со шкалой: заполнено препаратом, сколько осталось.
         int wl = l + 20, wr = l + 120;
         g.fill(wl, top + 5, wr, bot - 5, 0xFF3A3E44);
-        int fill = (int) Math.round((wr - wl) * Math.min(1, req.max() / 4.0));
+        float vol = Math.max(1f, req.volume());
+        int fill = (int) Math.round((wr - wl) * Math.min(1, req.max() / vol));
         g.fill(wl, top + 6, wl + fill, bot - 6, 0xFFE8D27A);
-        int dose = (int) Math.round((wr - wl) * (tenths / 40.0));
-        g.fill(wl, top + 6, wl + dose, bot - 6, 0xFFE07A3A);                  // набранная доза
-        for (int i = 0; i <= 40; i++) {
-            int x = wl + (wr - wl) * i / 40;
-            g.fill(x, top + 5, x + 1, top + (i % 10 == 0 ? 11 : 8), 0xFF1E2024);
+        int dose = (int) Math.round((wr - wl) * Math.min(1, tenths / (vol * 10)));
+        g.fill(wl, top + 6, wl + dose, bot - 6, 0xFFE07A3A);                  // набранный объём
+        // Шкала: деление на каждые 0,5 мл, длинное — на целый мл.
+        int marks = Math.round(vol * 2);
+        for (int i = 0; i <= marks; i++) {
+            int x = wl + (wr - wl) * i / marks;
+            g.fill(x, top + 5, x + 1, top + (i % 2 == 0 ? 11 : 8), 0xFF1E2024);
         }
         // Счётчик дозы.
         String counter = String.format(Locale.ROOT, "%.1f", tenths / 10f).replace('.', ',');
@@ -112,10 +116,17 @@ public class DoseScreen extends Screen {
             if (y < bot + 4) g.fill(kl, y, kl + kw, y + 1, 0xFF3E434A);
         }
         g.drawCenteredString(font, Component.translatable("rpmedicine.dose.left", fmt(req.max())).withStyle(ChatFormatting.GRAY), cx, bot + 14, 0xFFFFFF);
-        if (req.hint() > 0)
+        int y = bot + 26;
+        if (req.hint() > 0) {
             g.drawCenteredString(font, Component.translatable("rpmedicine.dose.hint", fmt(req.hint()), req.weightKg()).withStyle(ChatFormatting.AQUA),
-                    cx, bot + 26, 0xFFFFFF);
-        g.drawCenteredString(font, Component.translatable("rpmedicine.dose.howto").withStyle(ChatFormatting.DARK_GRAY), cx, bot + 42, 0xFFFFFF);
+                    cx, y, 0xFFFFFF);
+        } else {
+            g.drawCenteredString(font, Component.translatable("rpmedicine.dose.weight", req.weightKg()).withStyle(ChatFormatting.AQUA), cx, y, 0xFFFFFF);
+            y += 12;
+            g.drawCenteredString(font, Component.translatable("rpmedicine.tooltip.per_70kg", fmt(req.perDose())).withStyle(ChatFormatting.GRAY),
+                    cx, y, 0xFFFFFF);
+        }
+        g.drawCenteredString(font, Component.translatable("rpmedicine.dose.howto").withStyle(ChatFormatting.DARK_GRAY), cx, y + 16, 0xFFFFFF);
         super.render(g, mx, my, pt);
     }
 

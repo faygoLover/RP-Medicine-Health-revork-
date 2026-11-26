@@ -18,7 +18,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Weight$() matters: a dose is meant for $(cfg)70$() kg - too little for a heavy person, too much for a light one.$(br2)$(l)1 ml = 1 standard dose.$() The label shows the concentration (mg/ml).$(br2)Opioids, alcohol and nicotine build $(l)tolerance$() - they work weaker and shorter."
+      "text": "$(l)Weight$() matters: a dose is meant for $(cfg)70$() kg - too little for a heavy person, too much for a light one.$(br2)The label shows the concentration (mg/ml), the description - how many ml for $(cfg)70$() kg. $(l)Hardy constitution$(): drugs work weaker, inject more, overdose comes later too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Opioids, alcohol and nicotine build $(l)tolerance$() - they work weaker and shorter."
     }
   ]
 }

@@ -14,21 +14,30 @@ import faygolover.rpmedicine.data.DrugRules;
 import faygolover.rpmedicine.registry.ModItems;
 import net.minecraft.ChatFormatting;
 
-/** Шприц, набранный из флакона (решения, п. 1.16): препарат и объём в мл (1 мл = 1 стандартная доза). */
+/** Шприц, набранный из флакона (решения, п. 1.16): препарат, объём в мл и сколько мл в стандартной дозе (Dosing). */
 public class FilledSyringeItem extends MedicalItem {
     private static final String DRUG = "Drug";
     private static final String ML = "Ml";
+    private static final String ML_PER_DOSE = "MlPerDose";
 
     public FilledSyringeItem(Properties props) {
         super(props);
     }
 
-    public static ItemStack of(String drug, double ml) {
+    public static ItemStack of(String drug, double ml, double mlPerDose) {
         ItemStack st = new ItemStack(ModItems.FILLED_SYRINGE.get());
         CompoundTag t = st.getOrCreateTag();
         t.putString(DRUG, drug);
         t.putFloat(ML, (float) ml);
+        t.putFloat(ML_PER_DOSE, (float) mlPerDose);
         return st;
+    }
+
+    /** Сколько стандартных доз в шприце; набранный до 26.11 — 1 мл = 1 доза. */
+    public static double doses(ItemStack st) {
+        CompoundTag t = st.getTag();
+        double per = t != null && t.contains(ML_PER_DOSE) ? t.getFloat(ML_PER_DOSE) : 1.0;
+        return ml(st) / Math.max(0.1, per);
     }
 
     @Nullable

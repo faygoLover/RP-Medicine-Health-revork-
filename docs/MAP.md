@@ -74,7 +74,7 @@
 | `data` | правила из датапака | `DamageRules`, `ItemRules`, `MobRules` и др.; формат — `docs/datapack.md` |
 | `hospital` | функции чужих блоков, койка, монитор, капельница, стол | `HospitalBlocks`, `HospitalService` |
 | `entity` | тело вышедшего игрока, кресло, каталка и грузовая тележка | `BodyStubEntity`, `MedCartEntity` |
-| `item` | предметы мода (21 класс) | по имени предмета; действие предмета задаёт датапак, а не класс |
+| `item` | предметы мода (22 класса); `Dosing` — объём ручек и флаконов, мл на дозу | по имени предмета; действие предмета задаёт датапак, а не класс |
 | `medcard`, `stats` | медкарта и журнал ГМа (файлы в `world/rpmedicine/`) | `MedcardService`, `History` |
 | `menu` | контейнеры: обыск, лаборатория | `SearchMenu` |
 | `network` | 33 пакета | `Network` (канал и `PROTOCOL`) |

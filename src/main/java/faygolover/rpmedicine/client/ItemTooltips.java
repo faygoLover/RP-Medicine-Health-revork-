@@ -1,6 +1,8 @@
 package faygolover.rpmedicine.client;
 
 import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.core.MedicalSettings;
+import faygolover.rpmedicine.item.Dosing;
 import faygolover.rpmedicine.network.ItemInfoPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -74,6 +76,11 @@ public final class ItemTooltips {
                 t.add(at++, Component.translatable(key).withStyle(INFO_STYLE));
             }
         }
+        // Ручки и флаконы с выбором объёма: сколько мл на 70 кг — тому, кто умеет выбирать объём (Dosing, 26.11).
+        Dosing.Spec dosing = Dosing.spec(ourId.getPath());
+        if (dosing != null && dosing.choose() && dosing.mlPerDose() > 1 && lvl >= MedicalSettings.get().dosingMinLevel)
+            t.add(at++, Component.translatable("rpmedicine.tooltip.per_70kg",
+                    String.format(java.util.Locale.ROOT, "%.1f", dosing.mlPerDose()).replace(".0", "").replace('.', ',')).withStyle(INFO_STYLE));
         if (info != null && lvl < info.minLevel())
             t.add(Component.translatable("rpmedicine.tooltip.level", info.minLevel()).withStyle(LEVEL_STYLE));
     }

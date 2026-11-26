@@ -305,26 +305,30 @@ entry("drugs", "how", "minecraft:potion", "Как действуют препа�
       "A drug enters the **blood** and is cleared gradually - that is what sets its strength and duration.\n\n"
       "- A pen (into the muscle) and pills - absorbed in 1-2 min.\n- A syringe into a vein - immediately.\n- A drip - while it drips.\n\n"
       "Strength depends on the amount in the blood: about one dose - normal effect, more - stronger, but past a threshold - **overdose**. Two doses in a row or a dose on top of a drip easily cause it."),
-    T("**Вес** важен: доза рассчитана на {{70}} кг - тяжёлому мало, лёгкому много.\n\n**1 мл = 1 стандартная доза.** На этикетке написана концентрация (мг/мл).\n\n"
+    T("**Вес** важен: доза рассчитана на {{70}} кг - тяжёлому мало, лёгкому много.\n\nНа этикетке - концентрация (мг/мл), в описании - сколько мл на {{70}} кг. **Стойкий организм**: лекарства действуют слабее, колоть нужно больше, передозировка тоже позже.\n\n"
       "К опиатам, алкоголю и никотину вырабатывается **толерантность** - действуют слабее и короче.",
-      "**Weight** matters: a dose is meant for {{70}} kg - too little for a heavy person, too much for a light one.\n\n**1 ml = 1 standard dose.** The label shows the concentration (mg/ml).\n\n"
+      "**Weight** matters: a dose is meant for {{70}} kg - too little for a heavy person, too much for a light one.\n\nThe label shows the concentration (mg/ml), the description - how many ml for {{70}} kg. **Hardy constitution**: drugs work weaker, inject more, overdose comes later too.\n\n"
       "Opioids, alcohol and nicotine build **tolerance** - they work weaker and shorter."),
 ])
 entry("drugs", "pens", "rpmedicine:morphine", "Шприц-ручки", "Injector pens", [
-    T("Ручка - для боя и поля: в ней {{4}} мл (4 дозы), полоска показывает остаток, в окошке видно, сколько осталось. Пустая - использованная ручка, её выбрасывают.\n\n"
-      "- Уровень ниже {{4}}: дозу выбрать не умеете - уколете 0,75-1,25 дозы наугад.\n"
-      "- Уровень {{4}}+: сначала проверка, нужен ли укол (повтор за 5 с - уколете всё равно), потом выбор дозы колёсиком (шаг 0,1) с подсказкой, сколько нужно.",
-      "Pens are for combat and the field: {{4}} ml (4 doses), the bar shows what is left, the window shows the level. An empty pen is thrown away.\n\n"
-      "- Below Medicine {{4}}: you cannot pick a dose - you inject 0.75-1.25 dose at random.\n"
-      "- Medicine {{4}}+: first a check whether it is needed (repeat within 5 s to inject anyway), then pick the dose with the wheel (step 0.1) with a hint how much is needed."),
-    T("Потом мини-игра укола и анимация - ручка приставляется и вводится до конца.\n\nРучки: адреналин, морфин, ТХА, кеторолак, налоксон, диазепам, атропин, инсулин.",
-      "Then the injection minigame and the animation - the pen is pressed and emptied.\n\nPens: adrenaline, morphine, TXA, ketorolac, naloxone, diazepam, atropine, insulin."),
+    T("Ручка - для боя и поля: в ней {{10}} мл, на {{70}} кг нужно {{2}} мл. Полоска показывает остаток. Пустая - использованная ручка, её выбрасывают.\n\n"
+      "- Уровень ниже {{4}}: объём выбрать не умеете - уколете наугад, около {{2}} мл.\n"
+      "- Уровень {{4}}+: объём колёсиком (шаг 0,1 мл, с Shift - 1 мл). Видно вес пациента на глаз, считаете сами.\n"
+      "- Уровень {{6}}+: подсказка, сколько мл нужно этому пациенту. С {{8}} - с поправкой на стойкий организм.\n\n"
+      "Меньше - слабее и короче, больше - сильнее и дольше, но ближе к передозировке. Налоксон и циклоспорин - {{4}} мл, всегда {{1}} мл за укол.",
+      "Pens are for combat and the field: {{10}} ml, {{2}} ml for {{70}} kg. The bar shows what is left. An empty pen is thrown away.\n\n"
+      "- Below Medicine {{4}}: you cannot pick the volume - you inject about {{2}} ml at random.\n"
+      "- Medicine {{4}}+: pick the volume with the wheel (step 0.1 ml, Shift - 1 ml). You see the patient's rough weight and work it out yourself.\n"
+      "- Medicine {{6}}+: a hint of how many ml this patient needs. From {{8}} - adjusted for a hardy constitution.\n\n"
+      "Less - weaker and shorter, more - stronger and longer, but closer to overdose. Naloxone and cyclosporine - {{4}} ml, always {{1}} ml per shot."),
+    T("Потом мини-игра укола и анимация - ручка приставляется и вводится до конца.\n\nРучки: адреналин, морфин, ТХА, кеторолак, налоксон, диазепам, атропин, инсулин, циклоспорин.",
+      "Then the injection minigame and the animation - the pen is pressed and emptied.\n\nPens: adrenaline, morphine, TXA, ketorolac, naloxone, diazepam, atropine, insulin, cyclosporine."),
 ])
 entry("drugs", "vials", "rpmedicine:ceftriaxone", "Флаконы и шприц", "Vials and the syringe", [
-    T("Флакон - для госпиталя: {{10}} мл (10 доз). Сам не применяется.\n\n"
+    T("Флакон - для госпиталя: {{20}} мл, на {{70}} кг - {{2}} мл (питание для капельницы - {{10}} мл). Сам не применяется.\n\n"
       "**Шприц в руку, флакон во вторую, ПКМ** - мини-игра: проткнуть пробку (ЛКМ, когда она над иглой) и набрать мл колёсиком. Подсказка, сколько нужно, - только опытному, неопытный набирает на глаз.\n\n"
       "Набранный шприц - ПКМ по пациенту: в вену. Если стоит катетер - в порт, без мини-игры. После - использованный шприц: стерилизатор вернёт чистым.",
-      "A vial is for the hospital: {{10}} ml (10 doses). It is not used by itself.\n\n"
+      "A vial is for the hospital: {{20}} ml, {{2}} ml for {{70}} kg (drip nutrition - {{10}} ml). It is not used by itself.\n\n"
       "**Syringe in hand, vial in the other, right-click** - a minigame: pierce the stopper (LMB when it is over the needle) and draw ml with the wheel. The hint of how much is needed shows only to the experienced, others draw by eye.\n\n"
       "The filled syringe - right-click a patient: into a vein. With a catheter - into the port, no minigame. Afterwards it is a used syringe: the sterilizer cleans it."),
     T("Флаконы: цефтриаксон, лидокаин (местно, в нужную часть тела), кетамин. Норадреналин и пропофол - **в капельницу**: набранным шприцем ПКМ по стойке, в пакет физраствора.",
@@ -342,20 +346,20 @@ entry("drugs", "pills", "rpmedicine:painkillers", "Таблетки", "Pills", [
     T("Таблетки пьют только в сознании. Действуют через 1-2 минуты.", "Pills only while conscious. They act in 1-2 minutes."),
 ])
 DRUGLIST = [
-    ("morphine", "10 мг/мл. Сильное обезболивание, опиат: угнетает дыхание, особенно с диазепамом. Снимает налоксон.",
-     "10 mg/ml. Strong analgesia, an opioid: depresses breathing, especially with diazepam. Reversed by naloxone."),
-    ("txa", "ТХА, 1000 мг/мл: снижает кровотечение, особенно внутреннее.", "TXA, 1000 mg/ml: reduces bleeding, especially internal."),
-    ("ketorolac", "30 мг/мл: обезболивание без опиата. Передозировка - кровит сильнее.", "30 mg/ml: non-opioid analgesia. Overdose - more bleeding."),
+    ("morphine", "5 мг/мл. Сильное обезболивание, опиат: угнетает дыхание, особенно с диазепамом. Снимает налоксон.",
+     "5 mg/ml. Strong analgesia, an opioid: depresses breathing, especially with diazepam. Reversed by naloxone."),
+    ("txa", "ТХА, 500 мг/мл: снижает кровотечение, особенно внутреннее.", "TXA, 500 mg/ml: reduces bleeding, especially internal."),
+    ("ketorolac", "15 мг/мл: обезболивание без опиата. Передозировка - кровит сильнее.", "15 mg/ml: non-opioid analgesia. Overdose - more bleeding."),
     ("naloxone", "0,4 мг/мл: снимает действие опиатов сразу. Уровень 4.", "0.4 mg/ml: reverses opioids at once. Medicine 4."),
-    ("diazepam", "5 мг/мл: успокаивает, сонливость, пульс ниже. С опиатом угнетает дыхание.", "5 mg/ml: sedation, drowsiness, lower pulse. With an opioid depresses breathing."),
-    ("atropine", "1 мг/мл: учащает редкий пульс. Уровень 5.", "1 mg/ml: speeds up a slow pulse. Medicine 5."),
-    ("insulin", "10 ЕД/мл: снижает сахар (диабет). Много - гипогликемия.", "10 IU/ml: lowers blood sugar (diabetes). Too much - hypoglycemia."),
-    ("lidocaine", "20 мг/мл, флакон: местное обезболивание части тела - для швов и операций.", "20 mg/ml, vial: local anesthesia of a body part - for sutures and surgery."),
-    ("ketamine", "50 мг/мл, флакон: наркоз на несколько минут, дыхание сохраняет. Уровень 7.", "50 mg/ml, vial: anesthesia for a few minutes, keeps breathing. Medicine 7."),
-    ("ceftriaxone", "250 мг/мл, флакон: антибиотик уколом, сильнее таблеток. Уровень 5.", "250 mg/ml, vial: injected antibiotic, stronger than pills. Medicine 5."),
-    ("propofol", "10 мг/мл, в капельницу: наркоз держится, пока капает, угнетает дыхание - нужна интубация. Уровень 7.",
-     "10 mg/ml, into a drip: anesthesia lasts while it drips, depresses breathing - intubate. Medicine 7."),
-    ("norepinephrine", "1 мг/мл, в капельницу: держит давление при шоке. Уровень 6.", "1 mg/ml, into a drip: keeps blood pressure in shock. Medicine 6."),
+    ("diazepam", "2,5 мг/мл: успокаивает, сонливость, пульс ниже. С опиатом угнетает дыхание.", "2.5 mg/ml: sedation, drowsiness, lower pulse. With an opioid depresses breathing."),
+    ("atropine", "0,5 мг/мл: учащает редкий пульс. Уровень 5.", "0.5 mg/ml: speeds up a slow pulse. Medicine 5."),
+    ("insulin", "5 ЕД/мл: снижает сахар (диабет). Много - гипогликемия.", "5 IU/ml: lowers blood sugar (diabetes). Too much - hypoglycemia."),
+    ("lidocaine", "10 мг/мл, флакон: местное обезболивание части тела - для швов и операций.", "10 mg/ml, vial: local anesthesia of a body part - for sutures and surgery."),
+    ("ketamine", "25 мг/мл, флакон: наркоз на несколько минут, дыхание сохраняет. Уровень 7.", "25 mg/ml, vial: anesthesia for a few minutes, keeps breathing. Medicine 7."),
+    ("ceftriaxone", "125 мг/мл, флакон: антибиотик уколом, сильнее таблеток. Уровень 5.", "125 mg/ml, vial: injected antibiotic, stronger than pills. Medicine 5."),
+    ("propofol", "5 мг/мл, в капельницу: наркоз держится, пока капает, угнетает дыхание - нужна интубация. Уровень 7.",
+     "5 mg/ml, into a drip: anesthesia lasts while it drips, depresses breathing - intubate. Medicine 7."),
+    ("norepinephrine", "0,5 мг/мл, в капельницу: держит давление при шоке. Уровень 6.", "0.5 mg/ml, into a drip: keeps blood pressure in shock. Medicine 6."),
     ("iv_glucose", "В пакет физраствора: калории и сахар. Внутривенное питание - нужен RP Culinary.", "Into a saline bag: calories and sugar. IV feeding - needs RP Culinary."),
     ("iv_amino_acids", "В пакет физраствора: белок.", "Into a saline bag: protein."),
     ("iv_lipids", "В пакет физраствора: жиры, много калорий.", "Into a saline bag: fat, lots of calories."),
@@ -363,10 +367,10 @@ DRUGLIST = [
 ]
 entry("drugs", "list", "rpmedicine:atropine", "Справочник препаратов", "Drug list", [S(f"rpmedicine:{d}", ru, en) for d, ru, en in DRUGLIST])
 entry("drugs", "dosing", "rpmedicine:filled_syringe", "Дозы и передозировка", "Doses and overdose", [
-    T("Подсказка дозы учитывает вес пациента. Половина дозы - слабее и короче, полторы - сильнее, но ближе к передозировке.\n\n"
+    T("Объём считают по весу: на {{70}} кг - {{2}} мл, лёгкому меньше, тяжёлому больше. Вдвое меньше - слабее и короче, в полтора раза больше - сильнее и дольше, но ближе к передозировке.\n\n"
       "Передозировка: у опиатов - остановка дыхания, у диазепама - глубокий сон и угнетение дыхания, у парацетамола - печень, у НПВС - кровотечение, у норадреналина - пульс и давление зашкаливают.\n\n"
       "Налоксон снимает опиаты сразу.",
-      "The dose hint accounts for the patient's weight. Half a dose - weaker and shorter, one and a half - stronger, but closer to overdose.\n\n"
+      "The volume goes by weight: {{2}} ml for {{70}} kg, less for a light patient, more for a heavy one. Half - weaker and shorter, one and a half times - stronger and longer, but closer to overdose.\n\n"
       "Overdose: opioids - respiratory arrest, diazepam - deep sleep and depressed breathing, paracetamol - the liver, NSAIDs - bleeding, norepinephrine - racing pulse and pressure.\n\n"
       "Naloxone reverses opioids at once."),
 ], level=4)

@@ -6,15 +6,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Pens are for combat and the field: $(cfg)4$() ml (4 doses), the bar shows what is left, the window shows the level. An empty pen is thrown away."
+      "text": "Pens are for combat and the field: $(cfg)10$() ml, $(cfg)2$() ml for $(cfg)70$() kg. The bar shows what is left. An empty pen is thrown away.$(br2)- Below Medicine $(cfg)4$(): you cannot pick the volume - you inject about $(cfg)2$() ml at random."
     },
     {
       "type": "patchouli:text",
-      "text": "- Below Medicine $(cfg)4$(): you cannot pick a dose - you inject 0.75-1.25 dose at random.$(br)- Medicine $(cfg)4$()+: first a check whether it is needed (repeat within 5 s to inject anyway), then pick the dose with the wheel (step 0.1) with a hint how much is needed."
+      "text": "- Medicine $(cfg)4$()+: pick the volume with the wheel (step 0.1 ml, Shift - 1 ml). You see the patient's rough weight and work it out yourself.$(br)- Medicine $(cfg)6$()+: a hint of how many ml this patient needs. From $(cfg)8$() - adjusted for a hardy constitution."
     },
     {
       "type": "patchouli:text",
-      "text": "Then the injection minigame and the animation - the pen is pressed and emptied.$(br2)Pens: adrenaline, morphine, TXA, ketorolac, naloxone, diazepam, atropine, insulin."
+      "text": "Less - weaker and shorter, more - stronger and longer, but closer to overdose. Naloxone and cyclosporine - $(cfg)4$() ml, always $(cfg)1$() ml per shot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Then the injection minigame and the animation - the pen is pressed and emptied.$(br2)Pens: adrenaline, morphine, TXA, ketorolac, naloxone, diazepam, atropine, insulin, cyclosporine."
     }
   ]
 }

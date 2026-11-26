@@ -100,10 +100,10 @@ public final class Treatments {
     public static final Set<TreatmentAction> DOSE_ACTIONS = EnumSet.of(TreatmentAction.MORPHINE,
             TreatmentAction.ADRENALINE, TreatmentAction.TXA);
 
-    /** Действующая доза с поправкой на вес: стандартная рассчитана на 70 кг. */
-    static double effectiveDose(MedicalState m, Extra extra) {
-        if (!(extra instanceof ActionDose ad)) return 1.0;
-        return ad.dose() * 70.0 / Math.max(30.0, m.weightKg);
+    /** Действующая доза с поправкой на вес (как у препаратов, Drugs.weightFactor): стандартная рассчитана на 70 кг. */
+    static double effectiveDose(MedicalState m, Extra extra, MedicalSettings s) {
+        double dose = extra instanceof ActionDose ad ? ad.dose() : 1.0;
+        return dose * Drugs.weightFactor(m, s);
     }
 
     /** Препарат из «содержимого» предмета (с дозой или без). */
@@ -509,11 +509,13 @@ public final class Treatments {
                 return error ? Result.failed("dose_partial") : Result.ok("painkiller_taken");
             }
             case MORPHINE -> {
-                double dz = effectiveDose(m, extra);
+                double dz = effectiveDose(m, extra, s);
+                // «Стойкий организм»: та же доза действует слабее, но и передозировка — от большей (решение 26.11).
+                double felt = dz * Substances.resistance(m, s);
                 // Повторная доза или больше полуторной на вес пациента — передозировка.
-                boolean overdose = m.morphineSeconds > 0 || dz >= 1.5;
+                boolean overdose = m.morphineSeconds > 0 || felt >= 1.5;
                 m.morphineDelay = m.morphineSeconds > 0 ? 0 : s.morphineDelaySeconds;
-                m.morphineSeconds = s.morphineMinutes * 60.0 * (error ? 0.5 : 1.0) * Math.min(2.0, dz) * Substances.durationFactor(m, Substance.OPIOID);
+                m.morphineSeconds = s.morphineMinutes * 60.0 * (error ? 0.5 : 1.0) * Math.min(2.0, felt) * Substances.durationFactor(m, Substance.OPIOID);
                 Substances.dose(m, Substance.OPIOID, dz, PatientTraits.NONE, rnd, s);
                 if (overdose) {
                     m.morphineOverdoseSeconds = s.morphineMinutes * 30.0;
@@ -524,7 +526,7 @@ public final class Treatments {
             }
             case ADRENALINE -> {
                 boolean healthy = m.heart == Heart.NORMAL && m.down == Down.NONE && m.pressure >= 90;
-                double dz = effectiveDose(m, extra);
+                double dz = effectiveDose(m, extra, s);
                 // Дозы копятся в крови (уровень), потолок — adrenalineMaxLevel. Повтор не запрещён: вред только от
                 // высокого уровня (Physiology.tickCirculation), а не от числа уколов.
                 double cap = s.adrenalineInjectionSeconds * s.adrenalineMaxLevel;
@@ -541,7 +543,7 @@ public final class Treatments {
                 return error ? Result.failed("dose_partial") : Result.ok("adrenaline_injected");
             }
             case TXA -> {
-                m.txaSeconds = s.txaMinutes * 60.0 * (error ? 0.5 : 1.0) * Math.min(2.0, effectiveDose(m, extra));
+                m.txaSeconds = s.txaMinutes * 60.0 * (error ? 0.5 : 1.0) * Math.min(2.0, effectiveDose(m, extra, s));
                 return error ? Result.failed("dose_partial") : Result.ok("txa_injected");
             }
             case SURGICAL_KIT -> {
