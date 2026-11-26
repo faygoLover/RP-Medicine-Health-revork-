@@ -213,6 +213,12 @@ public class MedCartEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        // Чанк под каталкой ещё не пришёл (клиент после далёкого портала): без пола она падала и вставала в блок,
+        // а место кресла, которым правят сами, сервер берёт у клиента. Ждать на месте, пока чанк не загрузится.
+        if (!level().hasChunkAt(blockPosition())) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         Player pusher = pusher();
         if (!level().isClientSide && pusher != null && !canKeepPushing(pusher)) {
             release();

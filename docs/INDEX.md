@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.15.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.15.3-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 268 файлов, 44623 строк Java.
+Всего: 268 файлов, 44629 строк Java.
 
 ## 1. Пакеты
 
@@ -20,7 +20,7 @@
 | `faygolover.rpmedicine.config` | 2 | 1199 |
 | `faygolover.rpmedicine.core` | 47 | 10618 |
 | `faygolover.rpmedicine.data` | 6 | 734 |
-| `faygolover.rpmedicine.entity` | 3 | 1153 |
+| `faygolover.rpmedicine.entity` | 3 | 1159 |
 | `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1272 |
@@ -170,7 +170,7 @@
 
 ### `faygolover.rpmedicine.entity`
 - `BodyStubEntity`, 350 — Заглушка: тело игрока, который вышел из игры лежачим (п.
-- `MedCartEntity`, 727 — Инвалидное кресло и каталка (27.10.2026).
+- `MedCartEntity`, 733 — Инвалидное кресло и каталка (27.10.2026).
 - `VomitEntity`, 76 — Лужа рвоты на земле: лежит пару минут и исчезает.
 
 ### `faygolover.rpmedicine.gametest`
