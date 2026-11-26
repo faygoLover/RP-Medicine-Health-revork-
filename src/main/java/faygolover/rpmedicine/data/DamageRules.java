@@ -44,6 +44,9 @@ public final class DamageRules extends SimpleJsonResourceReloadListener {
     public static final ResourceLocation GUN_PLATE_HEAVY = new ResourceLocation(RpMedicine.MODID, "gun/plate_heavy");
     public static final ResourceLocation GUN_RICOCHET = new ResourceLocation(RpMedicine.MODID, "gun/ricochet");
     public static final ResourceLocation GUN_HELMET = new ResourceLocation(RpMedicine.MODID, "gun/helmet");
+    /** Пневматика (S5 Guns, docs/air_rifle.md): синяк; потяжелее — неглубокая колотая, изредка шарик под кожей. */
+    public static final ResourceLocation GUN_AIRGUN = new ResourceLocation(RpMedicine.MODID, "gun/airgun");
+    public static final ResourceLocation GUN_AIRGUN_OPEN = new ResourceLocation(RpMedicine.MODID, "gun/airgun_open");
     public static final ResourceLocation DEFAULT = new ResourceLocation(RpMedicine.MODID, "default");
 
     public static final class Rule {

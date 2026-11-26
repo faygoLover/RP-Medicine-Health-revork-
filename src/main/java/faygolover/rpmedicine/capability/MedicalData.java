@@ -30,6 +30,8 @@ public final class MedicalData {
     public int amputeeReminders;
     public int jumps;
     public double distance;
+    /** Капли крови на полу (BloodStains): доли капли. Не сохраняется. */
+    public double stainAcc;
     public double lastX = Double.NaN;
     public double lastZ;
 

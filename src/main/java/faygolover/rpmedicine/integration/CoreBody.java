@@ -254,6 +254,48 @@ public final class CoreBody implements BodyProvider {
         return null;
     }
 
+    /** Снимок медсостояния (RP Boss): то же, что пишет сохранение игрока, плюс формат. */
+    @Override
+    public net.minecraft.nbt.CompoundTag snapshot(ServerPlayer player) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return null;
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putString("body", "rpmedicine");
+        t.putInt("fmt", SNAPSHOT_FORMAT);
+        t.put("state", faygolover.rpmedicine.capability.MedicalNbt.write(m));
+        return t;
+    }
+
+    /** Вернуть снимок: поднять, если лежит, загрузить, отправить клиенту. Чужой формат — false. */
+    @Override
+    public boolean restore(ServerPlayer player, net.minecraft.nbt.CompoundTag snapshot) {
+        MedicalState m = Medical.state(player);
+        if (m == null || snapshot == null || !"rpmedicine".equals(snapshot.getString("body")) || snapshot.getInt("fmt") != SNAPSHOT_FORMAT
+                || !snapshot.contains("state")) return false;
+        MedicalSettings s = MedicalSettings.get();
+        boolean wasDown = m.isDown();
+        double tough = m.toughness;
+        faygolover.rpmedicine.capability.MedicalNbt.read(m, snapshot.getCompound("state"), s);
+        // Живучесть ГМа — не часть снимка: что выставлено сейчас, то и остаётся.
+        m.toughness = tough;
+        m.forbidden = 0;
+        faygolover.rpmedicine.server.Medical.changed(player);
+        if (wasDown && !m.isDown()) faygolover.rpmedicine.server.DownedService.onWokeUp(player);
+        else if (m.isDown()) faygolover.rpmedicine.server.DownedService.onWentDown(player, m);
+        faygolover.rpmedicine.server.SelfSync.forceSync(player);
+        return true;
+    }
+
+    /** Формат снимка {@link #snapshot}: поднять, если меняется смысл. */
+    private static final int SNAPSHOT_FORMAT = 1;
+
+    /** Боевые стимуляторы: стресс медленнее (читает мод психики). */
+    @Override
+    public double stressResist(Player player) {
+        MedicalState m = Medical.state(player);
+        return m == null ? 0 : Math.max(0, Math.min(1, m.effect(DrugEffect.STRESS_RESIST)));
+    }
+
     @Override
     public double antipsychotic(Player player) {
         MedicalState m = Medical.state(player);

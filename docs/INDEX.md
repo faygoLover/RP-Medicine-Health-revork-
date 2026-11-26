@@ -1,31 +1,31 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.15.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.15.2-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 264 файлов, 44144 строк Java.
+Всего: 268 файлов, 44623 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 443 |
-| `faygolover.rpmedicine.capability` | 3 | 708 |
+| `faygolover.rpmedicine.capability` | 3 | 710 |
 | `faygolover.rpmedicine.client` | 18 | 2707 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1074 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4895 |
 | `faygolover.rpmedicine.command` | 1 | 784 |
-| `faygolover.rpmedicine.config` | 2 | 1188 |
-| `faygolover.rpmedicine.core` | 46 | 10515 |
-| `faygolover.rpmedicine.data` | 6 | 731 |
-| `faygolover.rpmedicine.entity` | 3 | 1151 |
-| `faygolover.rpmedicine.gametest` | 8 | 2687 |
+| `faygolover.rpmedicine.config` | 2 | 1199 |
+| `faygolover.rpmedicine.core` | 47 | 10618 |
+| `faygolover.rpmedicine.data` | 6 | 734 |
+| `faygolover.rpmedicine.entity` | 3 | 1153 |
+| `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
-| `faygolover.rpmedicine.integration` | 12 | 1230 |
+| `faygolover.rpmedicine.integration` | 12 | 1272 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
-| `faygolover.rpmedicine.integration.tacz` | 1 | 202 |
+| `faygolover.rpmedicine.integration.tacz` | 1 | 214 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
 | `faygolover.rpmedicine.integration.zc` | 1 | 41 |
 | `faygolover.rpmedicine.item` | 22 | 1550 |
@@ -33,7 +33,7 @@
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1766 |
 | `faygolover.rpmedicine.registry` | 6 | 619 |
-| `faygolover.rpmedicine.server` | 45 | 7191 |
+| `faygolover.rpmedicine.server` | 47 | 7361 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -44,7 +44,7 @@
 
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
-- `MedicalData`, 118 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
+- `MedicalData`, 120 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
 - `MedicalNbt`, 543 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
 ### `faygolover.rpmedicine.client`
@@ -109,14 +109,15 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 1027 — Серверный конфиг (п.
+- `ServerConfig`, 1038 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
 - `Body`, 120 — Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
 - `BodyPart` (enum), 90 — Девять частей тела.
 - `BodyPartState`, 247 — Состояние одной части тела (п.
-- `Chance`, 29 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
+- `BodyRules`, 46 — Правила тела от других модов (розетка RP Core BodyRulesProvider, RP Boss): чего с этим игроком не бывает.
+- `Chance`, 34 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
 - `DiseaseEngine`, 512 — Движки болезней по группам (docs/18_diseases.md).
 - `Diseases`, 237 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
@@ -127,15 +128,15 @@
 - `Drugs`, 283 — Применение препаратов (ТЗ второго этапа, п.
 - `Examination`, 444 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
-- `GameplayEffects`, 273 — Последствия травм в игре (п.
+- `GameplayEffects`, 280 — Последствия травм в игре (п.
 - `Healing`, 137 — Заживление по времени игрока в сети (п.
 - `HitLocator`, 58 — Определение части тела по точке удара (п.
 - `Infections`, 173 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
-- `Injuries`, 580 — Превращение урона в раны и осложнения (п.
-- `InjuryProfile`, 107 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
+- `Injuries`, 584 — Превращение урона в раны и осложнения (п.
+- `InjuryProfile`, 119 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1196 — Все числа медицины.
-- `MedicalState`, 709 — Полное медицинское состояние человека: части тела и физиология.
+- `MedicalSettings`, 1201 — Все числа медицины.
+- `MedicalState`, 711 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 198 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
 - `Nutrition`, 69 — Питание глазами врача.
@@ -144,12 +145,12 @@
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PainEffects`, 93 — Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая обезболиванием травма, боль мешает работать.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1171 — Шаг пересчёта физиологии (п.
+- `Physiology`, 1191 — Шаг пересчёта физиологии (п.
 - `Scars`, 216 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
 - `StepInput`, 78 — Что слой Minecraft сообщает физиологии за шаг пересчёта.
-- `StepResult`, 47 — События шага физиологии, на которые реагирует слой Minecraft.
+- `StepResult`, 49 — События шага физиологии, на которые реагирует слой Minecraft.
 - `Stims`, 290 — Боевые стимуляторы (docs/14_combat_stims.md, запрос 26.11).
 - `Substance` (enum), 45 — Вещества с толерантностью, зависимостью и ломкой (ТЗ третьего этапа, п.
 - `Substances`, 241 — Толерантность, зависимость, ломка и опьянение (ТЗ третьего этапа, п.
@@ -160,7 +161,7 @@
 - `WoundType` (enum), 50 — Типы ран (п.
 
 ### `faygolover.rpmedicine.data`
-- `DamageRules`, 201 — Датапак data/ /rpmedicine/damage_sources/*.json: тип урона → тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела (п.
+- `DamageRules`, 204 — Датапак data/ /rpmedicine/damage_sources/*.json: тип урона → тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела (п.
 - `DrugRules`, 186 — Датапак rpmedicine/drugs (ТЗ второго этапа, п.
 - `ItemRules`, 146 — Датапаки rpmedicine/items (свойства наших предметов: время, действие, минимальный уровень) и rpmedicine/item_aliases (чужой предмет → наш предмет).
 - `MobRules`, 58 — Датапак rpmedicine/mobs: каким мобам включены упрощённые травмы (п.
@@ -168,7 +169,7 @@
 - `UseTimes`, 55 — Минимальное время применения предмета, секунды — длина анимации его 3D-модели: действие не может кончиться раньше, чем отыграет анимация.
 
 ### `faygolover.rpmedicine.entity`
-- `BodyStubEntity`, 348 — Заглушка: тело игрока, который вышел из игры лежачим (п.
+- `BodyStubEntity`, 350 — Заглушка: тело игрока, который вышел из игры лежачим (п.
 - `MedCartEntity`, 727 — Инвалидное кресло и каталка (27.10.2026).
 - `VomitEntity`, 76 — Лужа рвоты на земле: лежит пару минут и исчезает.
 
@@ -180,6 +181,7 @@
 - `MedicalGameTests`, 483 — Серверные сценарии из п.
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `OperatingGameTests`, 266 — Сценарии третьего этапа «Операционная» (п.
+- `SocketGameTests`, 134 — Розетки RP Core 0.17 со стороны Medicine (запросы 4 и 7 от 26.11): правила тела и живучесть от других модов, подмена смерти, снимок медсостояния, пятна без поставщика, правило пневматики.
 - `SubstanceGameTests`, 138 — Вещества по слоям персонажа (06.11): разовая установка перком, RP-время, фазы ломки, след.
 
 ### `faygolover.rpmedicine.hospital`
@@ -198,7 +200,7 @@
 
 ### `faygolover.rpmedicine.integration`
 - `CarryOnCompat`, 40 — Carry On: несёт ли игрок блок или существо.
-- `CoreBody`, 346 — RP Medicine — мод тела для RP Core.
+- `CoreBody`, 388 — RP Medicine — мод тела для RP Core.
 - `CoreCompat`, 116 — Навыки и черты через RP Core (обязательная зависимость).
 - `CoreInventory`, 68 — Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory: нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты Curios рук (inventory.curios_arms в конфиге: пов…
 - `CoreNutrition`, 97 — Питание из мода питания (RP Culinary) через RP Core.
@@ -214,7 +216,7 @@
 - `LsoCompat`, 56 — Legendary Survival Overhaul (необязательный): жажда и температура берутся из него, а лихорадка поднимает его температуру (ТЗ второго этапа, п.
 
 ### `faygolover.rpmedicine.integration.tacz`
-- `GunHits`, 202 — Пули TaCZ (п.
+- `GunHits`, 214 — Пули TaCZ (п.
 
 ### `faygolover.rpmedicine.integration.voice`
 - `MedicalVoicePlugin`, 47 — Плагин Simple Voice Chat (п.
@@ -304,11 +306,13 @@
 - `ActionManager`, 160 — Действия с прогресс-баром (лечение, обыск, добивание).
 - `AllergyTrigger`, 45 — Анафилаксия от препарата, на который у пациента указана аллергия в медкарте (docs/18_diseases.md, группа F).
 - `BloodService`, 74 — Кровь (ТЗ второго этапа, п.
-- `CarryService`, 234 — Переноска лежачего — волоком по земле (решения, п.
+- `BloodStains`, 50 — Капли крови на полу через розетку Core «оставить пятно» (RP Pollution, RP Pollution/docs/02_links.md).
+- `BodyRulesService`, 54 — Розетки RP Core 0.17 со стороны тела (запрос 4, RP Boss): правила тела других модов — маска MedicalState#forbidden для ядра, их живучесть — в воронке урона; событие RpDeathEvent перед клинической смертью и смертью — отменили, знач…
+- `CarryService`, 254 — Переноска лежачего — волоком по земле (решения, п.
 - `CharacterWipeService`, 32 — Вайп персонажа по слову ГМа: тело как у нового игрока, новая группа крови, старая медкарта уходит в архив.
 - `ChatHandler`, 80 — Чат лежачего (п.
-- `DamageHandler`, 290 — Перехват урона (п.
-- `DownedService`, 260 — Лежачий, клиническая смерть, смерть (п.
+- `DamageHandler`, 293 — Перехват урона (п.
+- `DownedService`, 273 — Лежачий, клиническая смерть, смерть (п.
 - `EffectsApplier`, 151 — Применяет последствия травм к игроку (п.
 - `ExamService`, 286 — Осмотр (п.
 - `FallService`, 263 — Бытовые падения (docs/16_falls.md), всё на сервере.
@@ -318,7 +322,7 @@
 - `GmPanelService`, 192 — Панель ГМа (ТЗ второго этапа, п.
 - `GuideBook`, 80 — Справочник медика — книга Patchouli (необязательна: без Patchouli книги нет).
 - `HitResolver`, 153 — Точка удара → часть тела (п.
-- `InteractionHandler`, 373 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
+- `InteractionHandler`, 385 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
 - `LabService`, 213 — Пробирка крови и лабораторный стол (ТЗ второго этапа, п.
 - `LimbDrops`, 26 — Отнятая конечность падает предметом рядом с телом (ТЗ третьего этапа, п.
 - `MedcardHooks`, 165 — События, после которых мод предлагает запись в медкарту (ТЗ второго этапа, п.
@@ -330,12 +334,12 @@
 - `NeckTourniquet`, 28 — Жгут на шею (замечание 35, решения брата 13.10.2026).
 - `PainService`, 78 — Боль как поведение на сервере (docs/19_pain.md): прострел сбивает действие (лук, еда, питьё, щит, лечение), обрывает бег, дёргает камеру и даёт вскрик; стон — когда игрок нагружает больную часть тела: ноги (шаг физиологии, событие…
 - `PanelActions`, 227 — Действия с панели осмотра (п.
-- `PatientTicker`, 182 — Пересчёт физиологии раз в stepTicks тиков.
+- `PatientTicker`, 194 — Пересчёт физиологии раз в stepTicks тиков.
 - `Profiler`, 51 — Замер нагрузки мода для /rpmedicine profile: время шагов физиологии за последние 20 секунд.
 - `RpClock`, 85 — Часы времени RP (/rptime RP Core) для сроков годности: органы, конечности, пакеты крови, пробирки.
 - `RpTimeService`, 146 — Время RP (/rptime RP Core, итоговый дизайн §6.2) — вместо прежних /rpmedicine time add и food add.
 - `SearchService`, 119 — Обыск лежачего (п.
-- `SelfSync`, 130 — Собирает, что игрок знает о себе (SelfView), и отправляет только при изменении.
+- `SelfSync`, 131 — Собирает, что игрок знает о себе (SelfView), и отправляет только при изменении.
 - `StimService`, 45 — Боевые стимуляторы в мире (запрос 26.11): голод и жажда через розетку питания Core (без RP Culinary — ванильный голод и вода LSO), галлюцинации через розетку психики (RP Psyche; без неё — голова кружится).
 - `StubRegistry`, 122 — Где лежат заглушки офлайн-игроков.
 - `StubService`, 213 — Заглушка — тело офлайн-игрока (п.
@@ -344,7 +348,7 @@
 - `SurvivalService`, 123 — Голод, жажда, температура среды.
 - `TraitService`, 111 — Особенности RP Perks 2.0, которым нужен мир (0.7.0): «Гемофоб» — видит кровь (своё кровотечение или кровоточащего рядом) — паника: руки трясутся, сердце колотится, лечит медленнее, мини-игры труднее; «Ампутант» — старт без конечно…
 - `TreatmentService`, 982 — Лечение (п.
-- `VanillaEffects`, 247 — Ванильные эффекты по решениям п.
+- `VanillaEffects`, 252 — Ванильные эффекты по решениям п.
 - `VialService`, 108 — Набор шприцем из флакона (решения, п.
 
 ### `faygolover.rpmedicine.stats`
@@ -352,7 +356,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 264.
+Классов без описания: 0 из 268.
 
 ## 3. Подписки на события
 
@@ -467,16 +471,16 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 36, привязок по имени поля 719
+- server: `ServerConfig`, вызовов define 38, привязок по имени поля 721
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 1, `SpeechChannel` 2, `asleep` 2, `body` 1, `bodyState` 1, `dayLengthSeconds` 4, `debugCommands` 1, `energyBalance` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `practice` 1, `profile` 4, `registerBody` 1, `registerCommand` 14, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `sanityHit` 1, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 2, `SpeechChannel` 2, `asleep` 2, `body` 1, `bodyForbids` 1, `bodyState` 1, `bodyToughness` 1, `dayLengthSeconds` 4, `debugCommands` 1, `energyBalance` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `posture` 1, `practice` 1, `profile` 4, `registerBody` 1, `registerCommand` 14, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `sanityHit` 1, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stain` 2, `stainsAvailable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 
-События Core: `FoodEatenEvent`, `PatientExaminedEvent`, `RpCharacterWipeEvent`, `RpConsumeEvent`, `RpHarmEvent`, `RpPostureWakeEvent`, `RpSleepCountEvent`, `RpTimeSkipEvent`, `RpTimeSkipOfflineEvent`.
+События Core: `FoodEatenEvent`, `PatientExaminedEvent`, `RpCharacterWipeEvent`, `RpConsumeEvent`, `RpDeathEvent`, `RpHarmEvent`, `RpPostureWakeEvent`, `RpSleepCountEvent`, `RpTimeSkipEvent`, `RpTimeSkipOfflineEvent`.
 
 ## 9. Связи с другими модами
 
@@ -491,7 +495,7 @@
 - `EmoteCompat` → `dev.kosmx.playerAnim.core.data.KeyframeAnimation`
 - `EmoteCompat` → `dev.kosmx.playerAnim.core.util.Pair`
 
-Пакеты других модов семейства в коде: `rpcore` — 40 файлов.
+Пакеты других модов семейства в коде: `rpcore` — 44 файлов.
 
 ## 10. Зарегистрированные id
 

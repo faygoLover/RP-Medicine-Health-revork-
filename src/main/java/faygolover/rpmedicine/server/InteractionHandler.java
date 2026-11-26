@@ -59,6 +59,18 @@ public final class InteractionHandler {
             cancel(event);
             return;
         }
+        // Чужое тело (труп RP Boss, розетка Core DraggableBody): Shift+ПКМ пустой рукой — волочь, как тело-заглушку.
+        if (event.getTarget() instanceof faygolover.rpcore.api.DraggableBody body && event.getHand() == InteractionHand.MAIN_HAND
+                && p.isShiftKeyDown() && p.getMainHandItem().isEmpty()) {
+            if (!event.getLevel().isClientSide && body.canDrag(p)) {
+                ServerPlayer sp = (ServerPlayer) p;
+                if (CarryService.isCarrying(sp) && CarryService.carried(sp) == event.getTarget()) CarryService.dropCarried(sp);
+                else CarryService.pickUpBody(sp, event.getTarget());
+            }
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.CONSUME);
+            return;
+        }
         if (!(event.getTarget() instanceof LivingEntity target) || !Medical.isPatient(target)) return;
         ItemStack main = p.getMainHandItem();
         boolean carryOnGesture = p.isShiftKeyDown() && main.isEmpty();

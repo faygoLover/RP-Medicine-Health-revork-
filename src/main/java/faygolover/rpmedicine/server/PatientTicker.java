@@ -120,6 +120,8 @@ public final class PatientTicker {
             in.random = RANDOM.split();
             Diseases.natural(m, in, s);
         }
+        // Правила тела других модов (RP Boss через RP Core): маска для ядра.
+        BodyRulesService.refresh(sp, m);
         boolean quiet = m.isQuiet(s) && d.distance < 0.01 && in.ambientTempShift == 0;
         if (!quiet) {
             long t0 = System.nanoTime();
@@ -139,6 +141,11 @@ public final class PatientTicker {
                         ModSounds.GASP, ModSounds.GASP_F), SoundSource.VOICE, 0.7f, 0.9f);
             DownedService.onStep(sp, m, r);
             PainService.onStep(sp, m, r);
+            // Кровь на полу (RP Pollution через Core): капли, лужа, лужа под лежачим.
+            BloodStains.drip(sp.serverLevel(), sp.getX(), sp.getY(), sp.getZ(), new BloodStains.Acc() {
+                public double get() { return d.stainAcc; }
+                public void set(double v) { d.stainAcc = v; }
+            }, r.externalBleedPerMin, in.dt, m.isDown() || RpCoreAPI.posture(sp) == RpCoreAPI.Posture.LAY, in.still, s, sp.getRandom());
             d.markDirty();
             Profiler.record(System.nanoTime() - t0);
         }
@@ -174,6 +181,11 @@ public final class PatientTicker {
         in.random = RANDOM.split();
         // Заглушка на койке: заживление у неё не идёт и так (online = false), множители не нужны.
         StepResult r = Physiology.step(m, in, s);
+        // Тело лежит всегда: кровь — лужей под ним.
+        BloodStains.drip((net.minecraft.server.level.ServerLevel) stub.level(), stub.getX(), stub.getY(), stub.getZ(), new BloodStains.Acc() {
+            public double get() { return stub.stainAcc; }
+            public void set(double v) { stub.stainAcc = v; }
+        }, r.externalBleedPerMin, in.dt, true, true, s, stub.getRandom());
         stub.markChanged();
         if (r.has(StepResult.Event.DIED)) StubService.onStubBrainDeath(stub);
         Profiler.record(System.nanoTime() - t0);

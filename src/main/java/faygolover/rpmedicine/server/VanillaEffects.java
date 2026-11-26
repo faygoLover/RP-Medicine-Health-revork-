@@ -158,11 +158,16 @@ public final class VanillaEffects {
                 24, 0.12, 0.08, 0.12, 0.02);
         sp.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, sp.getX() + look.x * 0.5, sp.getEyeY() - 0.25, sp.getZ() + look.z * 0.5,
                 8, 0.1, 0.1, 0.1, 0.05);
-        var puddle = ModEntities.VOMIT.get().create(sp.serverLevel());
-        if (puddle != null) {
-            puddle.moveTo(sp.getX() + look.x * 0.8, sp.getEyeY() - 0.4, sp.getZ() + look.z * 0.8, 0, 0);
-            puddle.setBloody(blood);
-            sp.serverLevel().addFreshEntity(puddle);
+        // Пятно на полу (RP Pollution через Core); без него — лужа-сущность на пару минут, как раньше.
+        double px = sp.getX() + look.x * 0.8, pz = sp.getZ() + look.z * 0.8;
+        if (!faygolover.rpcore.api.RpCoreAPI.stain(sp.serverLevel(), px, sp.getY() + 0.5, pz,
+                blood ? faygolover.rpcore.api.RpIds.STAIN_BLOODY_VOMIT : faygolover.rpcore.api.RpIds.STAIN_VOMIT, 0.85f, 0.45f)) {
+            var puddle = ModEntities.VOMIT.get().create(sp.serverLevel());
+            if (puddle != null) {
+                puddle.moveTo(px, sp.getEyeY() - 0.4, pz, 0, 0);
+                puddle.setBloody(blood);
+                sp.serverLevel().addFreshEntity(puddle);
+            }
         }
         sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp, ModSounds.VOMIT, ModSounds.VOMIT_F),
                 SoundSource.VOICE, 0.9f, 1f);

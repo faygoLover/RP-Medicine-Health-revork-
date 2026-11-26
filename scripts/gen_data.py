@@ -122,6 +122,11 @@ rules = {
     "gun/plate_heavy": {"wound": "bruise", "location": "hit_point",
                         "complications": {"fracture": ch(0, 0.03, 0.7), "internal": ch(0, 0.04, 0.9)}},
     "gun/ricochet": {"wound": "cut", "location": "hit_point", "severity_multiplier": 0.6},
+    # Пневматика S5 Guns (стальной шарик, S5 Guns/docs/air_rifle.md): без артерии, внутреннего, пневмоторакса и
+    # переломов. Синяк; потяжелее (airgun_open_severity) - неглубокая колотая, шарик под кожей около 10 %.
+    "gun/airgun": {"wound": "bruise", "location": "hit_point"},
+    "gun/airgun_open": {"wound": "stab", "location": "hit_point", "severity_multiplier": 0.7,
+                        "complications": {"foreign_body": dict(ch(0, 0.0, 0.1), count_min=1, count_max=1)}},
     "gun/helmet": {"wound": "bruise", "location": "hit_point",
                    "complications": {"concussion": dict(ch(0, 0.05, 1.0), amount_per_severity=3.0)}},
 }

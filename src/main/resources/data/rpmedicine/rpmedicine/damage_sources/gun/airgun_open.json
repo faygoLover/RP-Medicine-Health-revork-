@@ -1,0 +1,14 @@
+{
+  "wound": "stab",
+  "location": "hit_point",
+  "severity_multiplier": 0.7,
+  "complications": {
+    "foreign_body": {
+      "min_severity": 0,
+      "per_severity": 0.0,
+      "max": 0.1,
+      "count_min": 1,
+      "count_max": 1
+    }
+  }
+}

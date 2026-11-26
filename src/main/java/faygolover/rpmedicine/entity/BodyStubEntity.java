@@ -66,6 +66,8 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     private int selectedSlot;
     private int traitFlags;
     private boolean changed;
+    /** Капли крови на полу под телом (BloodStains): доли капли. Не сохраняется. */
+    public transient double stainAcc;
     /** Когда тело последний раз ранили (правило «в бою — прогресс-бар»). */
     public long lastHurtTick = Long.MIN_VALUE / 2;
     /** Койка, на которой лежит тело (второй этап: выход на койке оставляет тело на ней). */

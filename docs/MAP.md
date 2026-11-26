@@ -1,6 +1,6 @@
 # RP Medicine — карта
 
-Версия на момент написания: 0.15.1 (26.11.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
+Версия на момент написания: 0.15.2 (26.11.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
 
 ## 1. Что делает и чего не делает
 
@@ -128,6 +128,7 @@
 - Берёт из Core: `nutrition()` (`integration/CoreNutrition`), `stamina()`, `skill` и `grantXp`, `hasTrait`
   (`core/PatientTraits`), `profile`, время (`bodyScale`, события прокрутки и сна), `Photos` (фото медкарты),
   `StatusLines`, `Worn`, `Matcher`, `grantAdvancement`; `PlayerStore`, `SettingsBinder`; HUD — элементы общего HUD.
+- Розетки Core 0.17 (решения, п. 1.22): читает правила тела других модов (`server/BodyRulesService`, ядро — `core/BodyRules`, маска `MedicalState.forbidden`), шлёт `RpDeathEvent` (`DownedService`), волочёт `DraggableBody` (`CarryService.pickUpBody`), оставляет пятна `RpCoreAPI.stain` (`server/BloodStains`, рвота в `VanillaEffects`); `CoreBody.snapshot`/`restore`/`stressResist`.
 - Даёт в Core: `BodyProvider` (`integration/CoreBody` — единственное место, где тело отвечает другим модам),
   `InventoryModifier` (тело → ячейки), фильтр речи (пьяная речь); шлёт `RpHarmEvent`, `RpMoodEvent`,
   `PatientExaminedEvent` (осмотр другого — `ExamService`).
@@ -184,7 +185,7 @@
 ## 10. Тесты
 
 - Модульные, ядро без игры: `gradlew.bat test` (`src/test`). Меняешь `core/` — сначала они.
-- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 65 (`MedicalGameTests`,
+- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 72 (`MedicalGameTests`, `SocketGameTests`,
   `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
 - Руками в игре — `docs/testing_checklist.md` (то, что без клиента не проверить). Живой тест — `docs/CLAUDE_old.md`.
 

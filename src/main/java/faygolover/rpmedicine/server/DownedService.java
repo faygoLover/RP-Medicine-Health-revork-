@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import faygolover.rpcore.api.event.RpHarmEvent;
+import faygolover.rpcore.api.event.RpDeathEvent;
 import faygolover.rpmedicine.entity.MedCartEntity;
 import faygolover.rpmedicine.medcard.MedcardService;
 import faygolover.rpmedicine.registry.ModSounds;
@@ -63,9 +64,12 @@ public final class DownedService {
     public static void onStep(ServerPlayer sp, MedicalState m, StepResult r) {
         if (r.events.isEmpty()) return;
         if (r.has(StepResult.Event.DIED)) {
+            // Другой мод может отменить смерть (RP Boss: оглушение или труп) — розетка Core RpDeathEvent.
+            if (BodyRulesService.averted(sp, RpDeathEvent.Stage.DEATH, null, false)) return;
             kill(sp, BRAIN_DEATH, null);
             return;
         }
+        if (r.has(StepResult.Event.CLINICAL_DEATH) && BodyRulesService.averted(sp, RpDeathEvent.Stage.CLINICAL, null, false)) return;
         // Тотем бессмертия в руке поднимает из нокдауна и клинической смерти (второй этап, п. 13).
         if ((r.has(StepResult.Event.CLINICAL_DEATH) || (r.has(StepResult.Event.WENT_DOWN) && m.down == MedicalState.Down.KNOCKDOWN))
                 && VanillaEffects.tryTotem(sp, m)) return;
@@ -194,10 +198,19 @@ public final class DownedService {
      * Используется при добивании и мгновенно смертельном попадании.
      */
     public static void lethal(LivingEntity target, ResourceKey<DamageType> type, @Nullable Entity killer) {
+        lethal(target, type, killer, false);
+    }
+
+    /** {@code instant} — мгновенно смертельное попадание (для события RpDeathEvent). */
+    public static void lethal(LivingEntity target, ResourceKey<DamageType> type, @Nullable Entity killer, boolean instant) {
         MedicalState m = Medical.state(target);
         if (m == null) return;
         MedicalSettings s = MedicalSettings.get();
         if (target instanceof ServerPlayer tp && m.down != MedicalState.Down.CLINICAL && VanillaEffects.tryTotem(tp, m)) return;
+        // Другой мод может отменить смерть (RP Boss); сдаться и команды ГМа сюда не идут.
+        if (target instanceof ServerPlayer tp && type != SURRENDER && type != GM_KILL && !(s.noDeathMode && m.down == MedicalState.Down.CLINICAL)
+                && BodyRulesService.averted(tp, s.noDeathMode ? RpDeathEvent.Stage.CLINICAL : RpDeathEvent.Stage.DEATH,
+                source(tp.serverLevel(), type, killer), instant)) return;
         if (s.noDeathMode) {
             if (m.down == MedicalState.Down.CLINICAL) return;
             Physiology.enterClinical(m);

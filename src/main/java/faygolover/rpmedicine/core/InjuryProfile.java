@@ -4,7 +4,7 @@ package faygolover.rpmedicine.core;
  * Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений,
  * как выбирать часть тела. Читается из датапака {@code damage_sources}.
  */
-public final class InjuryProfile {
+public final class InjuryProfile implements Cloneable {
     /** Как выбрать часть тела. */
     public enum Location {
         /** По точке удара (высота и сторона). */
@@ -97,6 +97,18 @@ public final class InjuryProfile {
     public double highFallDamage = 10.0;
 
     public InjuryProfile() {}
+
+    /** Копия, где ожог заменён ушибом (правило тела «без ожогов», RP Boss). */
+    public InjuryProfile withoutBurn() {
+        try {
+            InjuryProfile p = (InjuryProfile) super.clone();
+            if (p.wound == WoundType.BURN) p.wound = WoundType.BRUISE;
+            if (p.secondaryWound == WoundType.BURN) p.secondaryWound = null;
+            return p;
+        } catch (CloneNotSupportedException e) {
+            return this;
+        }
+    }
 
     public InjuryProfile(String id, WoundType wound, Location location) {
         this.id = id;

@@ -96,6 +96,24 @@ public final class CarryService {
         return true;
     }
 
+    /** Волочь чужое тело ({@link faygolover.rpcore.api.DraggableBody}, труп RP Boss): как тело-заглушку, без медицины. */
+    public static boolean pickUpBody(ServerPlayer carrier, Entity body) {
+        if (!(body instanceof faygolover.rpcore.api.DraggableBody db) || !db.canDrag(carrier)) return false;
+        if (isCarrying(carrier) || isCarried(body) || Medical.isDown(carrier) || MedCartEntity.pushedBy(carrier) != null) return false;
+        MedicalData d = Medical.data(carrier);
+        if (d != null && d.lastMods.armsDisabled) {
+            carrier.displayClientMessage(Component.translatable("rpmedicine.refuse.arms_broken").withStyle(ChatFormatting.YELLOW), true);
+            return false;
+        }
+        if (carrier.distanceTo(body) > ServerConfig.INTERACT_DISTANCE.get() + 0.5) return false;
+        CARRIED.put(carrier.getUUID(), body);
+        ActionManager.cancel(carrier, null);
+        setCarrying(carrier, true);
+        broadcast(carrier, body.getId());
+        carrier.displayClientMessage(Component.translatable("rpmedicine.msg.carrying"), true);
+        return true;
+    }
+
     /** Сбросить тело, которое несёт игрок. */
     public static void dropCarried(ServerPlayer carrier) {
         Entity e = CARRIED.remove(carrier.getUUID());
@@ -141,8 +159,9 @@ public final class CarryService {
     public static void tickCarrier(ServerPlayer carrier) {
         Entity e = CARRIED.get(carrier.getUUID());
         if (e == null) return;
-        if (e.isRemoved() || e.level() != carrier.level() || Medical.isDown(carrier) || !Medical.isDown(e)
-                || e.distanceTo(carrier) > 4.5) {
+        boolean foreign = e instanceof faygolover.rpcore.api.DraggableBody;
+        if (e.isRemoved() || e.level() != carrier.level() || Medical.isDown(carrier) || !foreign && !Medical.isDown(e)
+                || foreign && !((faygolover.rpcore.api.DraggableBody) e).canDrag(carrier) || e.distanceTo(carrier) > 4.5) {
             dropCarried(carrier);
             return;
         }
@@ -163,6 +182,7 @@ public final class CarryService {
         float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
         if (cur.distanceToSqr(next) > 1e-4 || Math.abs(Mth.wrapDegrees(e.getYRot() - yaw)) > 2) {
             if (e instanceof ServerPlayer tp) tp.connection.teleport(next.x, next.y, next.z, yaw, tp.getXRot());
+            else if (e instanceof faygolover.rpcore.api.DraggableBody db) db.dragTo(next, yaw);
             else e.moveTo(next.x, next.y, next.z, yaw, e.getXRot());
             e.fallDistance = 0;
         }

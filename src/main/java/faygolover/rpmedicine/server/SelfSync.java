@@ -61,7 +61,8 @@ public final class SelfSync {
         v.blur = pct(Math.max((m.pain - 75) / 25.0, (m.concussion - 25) / 75.0));
         v.darken = pct((90 - m.pressure) / 50.0);
         // Туннельное зрение — и от стимуляторов (запрос 26.11).
-        v.tunnel = pct(Math.max((loss - 0.15) / 0.3, m.effect(DrugEffect.TUNNEL_VISION)));
+        v.tunnel = faygolover.rpmedicine.core.BodyRules.forbids(m, faygolover.rpmedicine.core.BodyRules.TUNNEL_VISION) ? 0
+                : pct(Math.max((loss - 0.15) / 0.3, m.effect(DrugEffect.TUNNEL_VISION)));
         // Пороги заметнее (замечание 28, решения 1.16): серость с сознания < 80, звон с контузии 25.
         v.gray = pct((s.grayConsciousness - m.consciousness) / 40.0);
         v.ringing = pct((m.concussion - s.ringingConcussion) / 50.0);

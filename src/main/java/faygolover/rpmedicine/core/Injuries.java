@@ -110,6 +110,9 @@ public final class Injuries {
         Report rep = new Report();
         if (damage <= 0 || prof.wound == null) return rep;
         part = Limbs.present(m, part);
+        // Правила тела (RP Boss): ожог запрещён — урон остаётся обычной раной (ушибом).
+        if (BodyRules.forbids(m, BodyRules.BURN) && (prof.wound == WoundType.BURN || prof.secondaryWound == WoundType.BURN))
+            prof = prof.withoutBurn();
         double sev = damage * s.severityPerDamage * prof.severityMultiplier * traits.damageFactor(s)
                 * (prof.wound == WoundType.BRUISE ? NutritionConditions.bruiseFactor(m, s) : 1.0);
         if (sev <= 0) return rep;
@@ -147,7 +150,7 @@ public final class Injuries {
 
         // Травматическая ампутация: огромный урон по сломанной конечности (третий этап, п. 6.1).
         double ampThreshold = prof.location == InjuryProfile.Location.EXPLOSION ? s.traumaticAmputationBlastDamage : s.traumaticAmputationDamage;
-        if (s.traumaticAmputation && part.isLimb() && ps.hasFracture() && damage > ampThreshold
+        if (s.traumaticAmputation && !BodyRules.forbids(m, BodyRules.AMPUTATION) && part.isLimb() && ps.hasFracture() && damage > ampThreshold
                 && rnd.nextDouble() < s.traumaticAmputationChance) {
             Limbs.traumatic(m, part, s);
             rep.outcomes.add(Outcome.AMPUTATION);
@@ -155,7 +158,8 @@ public final class Injuries {
             return rep;
         }
         // Перелом: рёбра в груди, кости рук, ног, стоп.
-        if (s.fracturesEnabled && (part.isLimb() || part == BodyPart.CHEST) && !ps.hasFracture()) {
+        boolean fractures = s.fracturesEnabled && !BodyRules.forbids(m, BodyRules.FRACTURE);
+        if (fractures && (part.isLimb() || part == BodyPart.CHEST) && !ps.hasFracture()) {
             double ch = prof.fracture.at(sev) * traits.fractureFactor(s);
             if (rnd.nextDouble() < ch) {
                 if (part == BodyPart.CHEST) {
@@ -170,7 +174,7 @@ public final class Injuries {
                 }
                 ps.fractureHeal = 0;
             }
-        } else if (s.fracturesEnabled && part.isLimb() && ps.fracture == Fracture.CLOSED
+        } else if (fractures && part.isLimb() && ps.fracture == Fracture.CLOSED
                 && rnd.nextDouble() < prof.fracture.at(sev) * prof.openFractureFraction) {
             // Новый удар по сломанной кости может сделать перелом открытым.
             ps.fracture = Fracture.OPEN;
@@ -178,21 +182,21 @@ public final class Injuries {
         }
 
         // Вывих: тупой удар по конечности без перелома (второй этап, п. 7).
-        if (s.dislocationsEnabled && prof.wound == WoundType.BRUISE && part.isLimb() && !ps.hasFracture() && !ps.dislocated
+        if (s.dislocationsEnabled && !BodyRules.forbids(m, BodyRules.DISLOCATION) && prof.wound == WoundType.BRUISE && part.isLimb() && !ps.hasFracture() && !ps.dislocated
                 && !rep.outcomes.contains(Outcome.FRACTURE) && rnd.nextDouble() < Math.min(0.5, sev * s.dislocationChancePerSeverity) * Scars.dislocationChanceFactor(ps, s)) {
             ps.dislocated = true;
             rep.outcomes.add(Outcome.DISLOCATION);
         }
 
         // Артериальное кровотечение: руки, ноги, голова (шея).
-        if (!ps.arterial && (part.isArm() || part.kind == BodyPart.Kind.LEG || part == BodyPart.HEAD)
+        if (!ps.arterial && !BodyRules.forbids(m, BodyRules.ARTERY) && (part.isArm() || part.kind == BodyPart.Kind.LEG || part == BodyPart.HEAD)
                 && rnd.nextDouble() < prof.arterial.at(sev)) {
             ps.arterial = true;
             rep.outcomes.add(Outcome.ARTERIAL);
         }
 
         // Внутреннее кровотечение: грудь и живот.
-        if (part.isTorso() && rnd.nextDouble() < prof.internal.at(sev)) {
+        if (part.isTorso() && !BodyRules.forbids(m, BodyRules.INTERNAL) && rnd.nextDouble() < prof.internal.at(sev)) {
             ps.internalBleed = Math.min(s.internalBleedMax, ps.internalBleed + sev * s.internalBleedPerSeverity * Scars.internalBleedFactor(ps, s));
             rep.outcomes.add(Outcome.INTERNAL);
         }
@@ -229,7 +233,7 @@ public final class Injuries {
 
         // Инородные тела: слепое огнестрельное, осколки.
         boolean stuck = false;
-        if (rnd.nextDouble() < prof.foreignBody.at(sev)) {
+        if (!BodyRules.forbids(m, BodyRules.FOREIGN_BODY) && rnd.nextDouble() < prof.foreignBody.at(sev)) {
             int n = prof.foreignBodyMin + (prof.foreignBodyMax > prof.foreignBodyMin
                     ? rnd.nextInt(prof.foreignBodyMax - prof.foreignBodyMin + 1) : 0);
             if (n > 0) {
@@ -259,7 +263,7 @@ public final class Injuries {
         }
 
         // Проникающая рана груди (или ударная волна, если так в правиле) — открытый пневмоторакс.
-        if (s.pneumothoraxEnabled && part == BodyPart.CHEST && (prof.wound.isPenetrating() || prof.pneumothoraxBlunt)
+        if (s.pneumothoraxEnabled && !BodyRules.forbids(m, BodyRules.PNEUMOTHORAX) && part == BodyPart.CHEST && (prof.wound.isPenetrating() || prof.pneumothoraxBlunt)
                 && m.pneumo == Pneumo.NONE && rnd.nextDouble() < prof.pneumothorax.at(sev)) {
             m.pneumo = Pneumo.OPEN;
             m.pneumoTimer = Physiology.lerp(s.pneumoSealMinSeconds, s.pneumoSealMaxSeconds, rnd.nextDouble());

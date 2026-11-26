@@ -168,6 +168,18 @@ public final class GunHits {
             case RICOCHET -> DamageRules.GUN_RICOCHET;
             case HELMET -> DamageRules.GUN_HELMET;
         };
+        // Пневматика (S5 Guns): шарик — синяк, потяжелее неглубокая рана; плита и шлем — отскок, максимум синяк.
+        boolean airgun = p.ammo != null && ServerConfig.AIRGUN_AMMO.get().contains(p.ammo.toString());
+        if (airgun) {
+            if (outcome != Outcome.PENETRATION) {
+                amount *= 0.3f;
+                outcome = Outcome.RICOCHET;
+                rule = DamageRules.GUN_AIRGUN;
+            } else {
+                double sev = amount * MedicalSettings.get().severityPerDamage;
+                rule = sev >= ServerConfig.AIRGUN_OPEN_SEVERITY.get() ? DamageRules.GUN_AIRGUN_OPEN : DamageRules.GUN_AIRGUN;
+            }
+        }
         InjuryProfile prof = DamageRules.INSTANCE.byId(rule);
         // Запреградная травма (замечание 24): удар — от силы пули, слабее, чем в жизни.
         if (outcome == Outcome.PLATE) amount = (float) Math.max(amount, p.originalBase * ServerConfig.ZC_PLATE_BLUNT_FACTOR.get());

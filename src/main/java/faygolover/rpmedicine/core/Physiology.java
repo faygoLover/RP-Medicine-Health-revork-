@@ -251,6 +251,20 @@ public final class Physiology {
         return wasDown;
     }
 
+    /**
+     * Смерть отменил другой мод (RP Boss, событие RpDeathEvent): поднять, как {@link #rescue}, и снять то, что убивает
+     * насмерть (цианид, исход Обдолбоса, мозг ниже половины). true — лежал.
+     */
+    public static boolean avert(MedicalState m, MedicalSettings s) {
+        boolean wasDown = rescue(m, s, 0.7);
+        m.cyanideSeconds = -1;
+        m.doomSeconds = -1;
+        m.brain = Math.max(m.brain, 50);
+        m.lowPressureSeconds = 0;
+        m.hypoxiaSeconds = 0;
+        return wasDown;
+    }
+
     /** Обезвоживание 0–1: насколько вода ниже порога. */
     public static double dehydration(StepInput in, MedicalSettings s) {
         if (in.hydration >= s.dehydrationThreshold || s.dehydrationThreshold <= 0) return 0;
@@ -284,6 +298,7 @@ public final class Physiology {
         external *= liver;
         internal *= liver;
         double perMin = (external + internal) * s.bleedMultiplier * in.traits.bleedFactor(s) * perfusionBleedFactor(m, s);
+        r.externalBleedPerMin = external * s.bleedMultiplier * in.traits.bleedFactor(s) * perfusionBleedFactor(m, s);
         double lost = perMin * dt / 60.0;
         if (lost > 0) {
             // Физраствор уходит вместе с кровью пропорционально.
@@ -472,7 +487,7 @@ public final class Physiology {
             if (m.shockLimit <= 0) m.shockLimit = lerp(s.painShockMinSeconds, s.painShockMaxSeconds, in.random.nextDouble());
             // Седация замедляет болевой шок.
             m.shockAccum += in.dt * (m.effect(DrugEffect.SEDATION) > 0 ? 0.5 : 1.0);
-            if (!m.painShock && m.shockAccum >= m.shockLimit) {
+            if (!m.painShock && m.shockAccum >= m.shockLimit && !BodyRules.forbids(m, BodyRules.PAIN_SHOCK)) {
                 m.painShock = true;
                 r.add(Event.PAIN_SHOCK);
             }
@@ -969,8 +984,11 @@ public final class Physiology {
     /** Сознание без учёта состояния «лежачий» — по ограничениям п. 4.5 ТЗ. */
     public static double rawConsciousness(MedicalState m, MedicalSettings s) {
         double c = 100;
-        c = Math.min(c, stepLimit(m.pressure, 90, 80, 60, 40));
-        c = Math.min(c, stepLimit(m.spo2, 90, 80, 60, 40));
+        // Правила тела (RP Boss): от кровопотери (давление, кислород) не падает.
+        if (!BodyRules.forbids(m, BodyRules.BLOOD_KNOCKOUT)) {
+            c = Math.min(c, stepLimit(m.pressure, 90, 80, 60, 40));
+            c = Math.min(c, stepLimit(m.spo2, 90, 80, 60, 40));
+        }
         if (m.pulseless()) c = 0;
         if (neckCompressed(m) && m.neckTourniquetSeconds >= s.neckTourniquetFaintSeconds) c = 0;
         if (m.painShock) c = Math.min(c, 10);
@@ -995,6 +1013,8 @@ public final class Physiology {
         c = Math.min(c, Metabolism.consciousnessCap(m, s));
         c = Math.min(c, Substances.consciousnessCap(m, s));
         c = Math.min(c, Stims.consciousnessCap(m, s));
+        // Правила тела: сознание не теряет, пока сердце бьётся (остановка — это смерть, её ведёт RpDeathEvent).
+        if (BodyRules.forbids(m, BodyRules.UNCONSCIOUS) && m.beating()) c = Math.max(c, s.downedConsciousness + 10);
         return clamp(c, 0, 100);
     }
 

@@ -215,6 +215,13 @@ public final class GameplayEffects {
         Nutrition.gameplay(m, r, s);
         Scars.gameplay(m, r, m.satiety, s);
         stims(m, r);
+        // Правила тела (RP Boss): без дрожи; выносливость травмы не режут.
+        if (BodyRules.forbids(m, BodyRules.TREMOR)) r.aimSway = 0;
+        if (BodyRules.forbids(m, BodyRules.STAMINA)) {
+            r.staminaCap = Math.max(1, r.staminaCap);
+            r.staminaRegen = Math.max(1, r.staminaRegen);
+            r.staminaCost = Math.min(1, r.staminaCost);
+        }
         return r;
     }
 

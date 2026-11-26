@@ -1026,6 +1026,11 @@ public final class MedicalSettings {
     public double doomBrainMaxSeconds = 120.0;
     public double doomArrestBrain = 40.0;
 
+    // ---------------- Пятна на полу (RP Pollution через Core, запрос 7) ----------------
+    /** Слабее этого наружного кровотечения (мл/мин) капель нет; столько мл крови — одна капля на полу. */
+    public double stainMinBleed = 5.0;
+    public double stainMlPerDrop = 15.0;
+
     // ---------------- Живучесть (запрос 26.11) ----------------
     /** Урон игрокам делится на это число (× свой множитель игрока): 2 — «вдвое больше здоровья». */
     public double toughness = 1.0;

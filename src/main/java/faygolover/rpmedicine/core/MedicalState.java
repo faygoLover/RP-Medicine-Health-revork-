@@ -197,6 +197,8 @@ public final class MedicalState {
     /** Обдолбос, исход «смерть» (запрос 26.11): секунд с укола (меньше 0 — нет) и когда начнётся тошнота. Не лечится. */
     public double doomSeconds = -1;
     public double doomOnset;
+    /** Правила тела от других модов (RP Boss через RP Core): маска {@link BodyRules}, ставит сервер, не сохраняется. */
+    public transient int forbidden;
     /** Жажда от стимуляторов без RP Culinary: накопленные доли очка воды LSO (не сохраняется). */
     public transient double stimThirstAcc;
     /** Свой множитель живучести игрока (запрос 26.11, команда {@code toughness}): урон делится на конфиг × этот. Переживает смерть. */

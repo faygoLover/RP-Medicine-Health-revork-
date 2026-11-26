@@ -184,11 +184,14 @@ public final class DamageHandler {
         // Стимуляторы «новые раны легче» — тут же.
         amount = amount / toughness(target, m, s) * woundFactor(m);
         if (amount <= 0) return;
+        // Правила тела других модов (RP Boss): что не накладывать — маска для ядра.
+        BodyRulesService.refresh(target, m);
         PatientTraits traits = Medical.traits(target);
         BodyPart part = hit.part();
-        if (part != null && Injuries.isInstantlyLethal(part, amount, s) && m.down != MedicalState.Down.CLINICAL) {
+        if (part != null && Injuries.isInstantlyLethal(part, amount, s) && m.down != MedicalState.Down.CLINICAL
+                && !faygolover.rpmedicine.core.BodyRules.forbids(m, faygolover.rpmedicine.core.BodyRules.HEADSHOT_DEATH)) {
             Injuries.apply(m, prof, amount, hit, traits, RANDOM.split(), s);
-            DownedService.lethal(target, DownedService.FINISHED, killer);
+            DownedService.lethal(target, DownedService.FINISHED, killer, true);
         } else {
             Injuries.Report rep = Injuries.apply(m, prof, amount, hit, traits, RANDOM.split(), s);
             // Ранен в воде — грязная рана, выше шанс заражения (второй этап, п. 5.1).
@@ -202,10 +205,10 @@ public final class DamageHandler {
         interrupt(target);
     }
 
-    /** Итоговая живучесть: конфиг (только игрокам) × свой множитель, от 0,05. */
+    /** Итоговая живучесть: конфиг (только игрокам) × свой множитель × правила тела других модов (RP Boss), от 0,05. */
     public static double toughness(LivingEntity target, MedicalState m, MedicalSettings s) {
         double cfg = target instanceof Player ? s.toughness : 1.0;
-        return Math.max(0.05, cfg * m.toughness);
+        return Math.max(0.05, cfg * m.toughness * BodyRulesService.toughness(target));
     }
 
     /** Стимуляторы: новые раны легче (или тяжелее при откате). */

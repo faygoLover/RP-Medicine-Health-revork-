@@ -50,6 +50,8 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue ZC_PENETRATION_RATIO;
     public static final ForgeConfigSpec.DoubleValue ZC_POWERFUL_ROUND_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue ZC_PLATE_BLUNT_FACTOR;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AIRGUN_AMMO;
+    public static final ForgeConfigSpec.DoubleValue AIRGUN_OPEN_SEVERITY;
     public static final ForgeConfigSpec.DoubleValue ZC_HELMET_CONCUSSION;
     // Мобы
     public static final ForgeConfigSpec.DoubleValue MOB_BLEED_DAMAGE_PER_SEVERITY;
@@ -402,6 +404,10 @@ public final class ServerConfig {
         ZC_PLATE_BLUNT_FACTOR = B.comment("Запреградная травма: пуля, остановленная плитой, бьёт как эта доля её урона (ушиб, у тяжёлой — шанс перелома ребра).")
                 .defineInRange("plate_blunt_factor", 0.5, 0.0, 1.0);
         ZC_HELMET_CONCUSSION = B.comment("Пуля в шлем без пробития: контузия.").defineInRange("helmet_concussion", 25.0, 0.0, 100.0);
+        AIRGUN_AMMO = B.comment("Патроны пневматики (id патрона TaCZ): правило gun/airgun вместо огнестрельного; плита и шлем - шарик отскакивает, максимум синяк.")
+                .defineListAllowEmpty(List.of("airgun_ammo"), () -> List.of("s5guns:steel_bb"), o -> o instanceof String);
+        AIRGUN_OPEN_SEVERITY = B.comment("Пневматика: с такой тяжести вместо синяка неглубокая рана (gun/airgun_open).")
+                .defineInRange("airgun_open_severity", 3.0, 0.0, 100.0);
         B.pop();
 
         B.comment("Упрощённые травмы мобов (п. 12). Список мобов — в датапаке rpmedicine/mobs.").push("mobs");
@@ -860,6 +866,11 @@ public final class ServerConfig {
         bind("doomBrainMinSeconds", "Обдолбос, смерть: мозг гибнет не быстрее, секунды.");
         bind("doomBrainMaxSeconds", "Обдолбос, смерть: мозг гибнет не дольше.");
         bind("doomArrestBrain", "Обдолбос, смерть: ниже этого мозга сердце останавливается.");
+        B.pop();
+
+        B.comment("Кровь на полу (RP Pollution через RP Core). Без RP Pollution ничего не делает.").push("stains");
+        bind("stainMinBleed", "Слабее этого наружного кровотечения, мл/мин, капель нет.");
+        bind("stainMlPerDrop", "Столько мл крови - одна капля на полу.");
         B.pop();
 
         B.comment("Живучесть: урон игрокам делится на это число (итог = это × свой множитель игрока, /rpmedicine toughness).").push("toughness");

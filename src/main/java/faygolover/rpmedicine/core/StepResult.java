@@ -35,6 +35,8 @@ public final class StepResult {
     }
 
     public final EnumSet<Event> events = EnumSet.noneOf(Event.class);
+    /** Наружное кровотечение за этот шаг, мл/мин, со всеми множителями (капли на полу, розетка Core «пятна»). */
+    public double externalBleedPerMin;
 
     public boolean has(Event e) {
         return events.contains(e);

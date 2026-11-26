@@ -30,6 +30,8 @@
 }
 ```
 
+- Шанс осложнения: `max(0, min(max, (тяжесть − min_severity) × per_severity))`; `per_severity: 0` при `max` больше 0 — ровный шанс `max` с тяжести `min_severity` (до 0.15.2 такой шанс был нулём).
+- Пневматика TaCZ: патроны из ключа `[guns] airgun_ammo` идут по правилам `gun/airgun` и `gun/airgun_open` (с тяжести `airgun_open_severity`).
 - Правило подходит, если тип урона есть в `damage_types` и (если заданы) предмет в главной руке атакующего — в `attacker_items`, атакующий — в `attacker_entities`. Из подходящих берётся правило с наибольшим `priority`. Ничего не подошло — `rpmedicine:default`.
 - `wound`: `bruise`, `cut`, `stab`, `gunshot`, `shrapnel`, `burn`, `bite`, `frostbite` или `none` (без ран, только `physiology` — утопление, голод, магия).
 - `location`: `hit_point` (по точке удара), `fall`, `explosion`, `fire`, `lava`, `random`, `head`, `legs`, `chest`, а для аномалий (с 0.4.0):

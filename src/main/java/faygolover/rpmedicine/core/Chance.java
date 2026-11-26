@@ -17,12 +17,17 @@ public final class Chance {
         this.max = max;
     }
 
+    /**
+     * Шанс при тяжести. {@code per_severity} 0 при {@code max} больше 0 — ровный шанс {@code max} с {@code min_severity}
+     * (так описано в docs/datapack.md; до 0.15.2 такой шанс был нулём — пули из ружей не застревали).
+     */
     public double at(double severity) {
-        if (perSeverity <= 0 || max <= 0) return 0;
+        if (max <= 0 || perSeverity < 0) return 0;
+        if (perSeverity == 0) return severity >= minSeverity ? max : 0;
         return Math.max(0, Math.min(max, (severity - minSeverity) * perSeverity));
     }
 
     public boolean isNever() {
-        return perSeverity <= 0 || max <= 0;
+        return max <= 0 || perSeverity < 0;
     }
 }
