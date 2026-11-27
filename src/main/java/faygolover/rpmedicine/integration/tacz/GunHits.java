@@ -11,6 +11,7 @@ import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.data.DamageRules;
 import faygolover.rpmedicine.integration.Integrations;
+import faygolover.rpmedicine.integration.zc.ZcBallistic;
 import faygolover.rpmedicine.integration.zc.ZcCompat;
 import faygolover.rpmedicine.server.DamageHandler;
 import faygolover.rpmedicine.server.HitResolver;
@@ -58,6 +59,8 @@ public final class GunHits {
         float receivedPiercing;
         boolean sawZc;
         ResourceLocation ammo;
+        DamageSource src;
+        ZcBallistic.Hit foreign;
     }
 
     private static final Map<Key, Pending> PENDING = new HashMap<>();
@@ -113,6 +116,7 @@ public final class GunHits {
         }
         if (p.part == null) p.part = HitResolver.locate(target, src, target.getRandom());
         if (src.typeHolder().is(ZC_DAMAGE)) p.sawZc = true;
+        p.src = src;
         if (src.is(DamageTypeTags.BYPASSES_ARMOR)) p.receivedPiercing += amount;
         else p.receivedArmorable += amount;
         return true;
@@ -135,6 +139,20 @@ public final class GunHits {
                 if (p.part == BodyPart.HEAD && Integrations.zeroContact() && ZcCompat.hasHelmet(p.target)) helmetStop(p);
                 continue;
             }
+            if (Integrations.zeroContact() && p.part != null && p.src != null) {
+                // Чужая броня из ballistic_armor: урон заново, как у предметов Zero Contact (шлем — без множителя хедшота).
+                float raw = p.part == BodyPart.HEAD && p.originalBase > 0 ? p.originalBase : received;
+                ZcBallistic.Hit h = ZcBallistic.resolve(p.target, p.part, p.src, raw, p.shooter);
+                if (h != null) {
+                    p.foreign = h;
+                    p.receivedArmorable = h.amount();
+                    p.receivedPiercing = 0;
+                    if (h.amount() <= 0) {
+                        if (p.part == BodyPart.HEAD) helmetStop(p);
+                        continue;
+                    }
+                }
+            }
             apply(p);
         }
     }
@@ -156,7 +174,10 @@ public final class GunHits {
         }
         Outcome outcome = Outcome.PENETRATION;
         double penRatio = ServerConfig.ZC_PENETRATION_RATIO.get();
-        if (zc && part == BodyPart.HEAD && ZcCompat.hasHelmet(target) && p.originalBase > 0 && p.finalBase >= 0) {
+        if (p.foreign != null) {
+            if (p.foreign.ricochet()) outcome = Outcome.RICOCHET;
+            else if (p.foreign.stopped()) outcome = part == BodyPart.HEAD ? Outcome.HELMET : Outcome.PLATE;
+        } else if (zc && part == BodyPart.HEAD && ZcCompat.hasHelmet(target) && p.originalBase > 0 && p.finalBase >= 0) {
             outcome = p.finalBase / p.originalBase >= penRatio ? Outcome.PENETRATION : Outcome.HELMET;
         } else if (zc && part != BodyPart.HEAD && p.sawZc && ZcCompat.hasBodyArmor(target) && p.originalBase > 0) {
             if (p.shooter != null && ZcCompat.ricochetAngle(target, p.shooter)) outcome = Outcome.RICOCHET;

@@ -1819,3 +1819,87 @@ TEXTS = {
     "rpmedicine.exam.fragments_likely": ("Осколки, похоже, остались", "Fragments seem to be inside"),
     "rpmedicine.exam.fragments_superficial": ("Поверхностно", "Superficial"),
 }
+
+
+# ---------------------------------------------------------------------------------------- передозировка (27.11)
+# Игроку не было видно, сколько можно и чем грозит лишняя доза. Строки собираются из data/.../drugs/*.json
+# (dose, overdose): предел доз и признаки передозировки, на том же уровне навыка, что и прочие подробности.
+def _overdose_lines():
+    import glob as _glob
+    import json as _json
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.join(here, "..", "src", "main", "resources", "data", "rpmedicine", "rpmedicine", "drugs")
+    sym = {   # эффект -> (рус, англ) по знаку силы
+        "heart_rate": (("сердцебиение", "racing heart"), ("редкий пульс", "slow pulse")),
+        "pressure": (("высокое давление", "high blood pressure"), ("падает давление", "blood pressure drops")),
+        "arrhythmia": (("перебои в сердце", "irregular heartbeat"),) * 2,
+        "tremor": (("дрожь", "tremor"),) * 2,
+        "nausea": (("тошнота", "nausea"),) * 2,
+        "sedation": (("сонливость", "drowsiness"),) * 2,
+        "resp_depression": (("слабое дыхание", "weak breathing"),) * 2,
+        "anesthesia": (("отключка", "blackout"),) * 2,
+        "coagulation": (("кровь не сворачивается", "blood stops clotting"), ("кровь не сворачивается", "blood stops clotting")),
+        "liver_toxicity": (("бьёт по печени", "harms the liver"),) * 2,
+        "insulin": (("резко падает сахар", "blood sugar crashes"),) * 2,
+    }
+
+    def window(h):
+        if h >= 24 and h % 24 == 0:
+            d = int(h // 24)
+            return ("в сутки", "a day") if d == 1 else (f"за {d} суток", f"in {d} days")
+        if h < 1:
+            m = int(round(h * 60))
+            return (f"за {m} минут", f"in {m} minutes")
+        if h == 1:
+            return ("в час", "an hour")
+        n = int(h) if h == int(h) else h
+        word = "час" if n == 1 else ("часа" if n in (2, 3, 4) else "часов")
+        return (f"за {n} {word}", f"in {n} hours")
+
+    out = {}
+    for f in sorted(_glob.glob(os.path.join(root, "*.json"))):
+        name = os.path.basename(f)[:-5]
+        d = _json.load(open(f, encoding="utf-8"))
+        dose, od = d.get("dose"), d.get("overdose")
+        if not dose or not od:
+            continue
+        pre = f"item.rpmedicine.{name}.info."
+        have = {k: v for k, v in TEXTS.items() if k.startswith(pre)}
+        dose_key = next((k for k, v in have.items() if re.match(r"^Не (больше|чаще)", v[0])), None)
+        stim = name.startswith("stim_")
+        lvl = int(dose_key.split(".")[-2]) if dose_key else (3 if stim else max(3, min(int(d.get("min_level", 0)), 7)))
+        used = [int(k.split(".")[-1]) for k in have if k.split(".")[-2] == str(lvl)]
+        n = max(used, default=0)
+        if not dose_key:
+            w = window(float(dose.get("window_hours", 24)))
+            lim = int(dose.get("limit", 1))
+            n += 1
+            out[f"{pre}{lvl}.{n}"] = (f"Не больше {lim} {w[0]}", f"No more than {lim} {w[1]}")
+        ru, en = [], []
+        for e in od.get("effects", []):
+            pair = sym.get(e["effect"])
+            if not pair:
+                continue
+            r, g = pair[0] if e.get("strength", 0) >= 0 else pair[1]
+            if r not in ru:
+                ru.append(r)
+                en.append(g)
+        if od.get("arrest_chance", 0) >= 0.05:
+            ru.append("может встать сердце")
+            en.append("the heart may stop")
+        if ru:
+            n += 1
+            out[f"{pre}{lvl}.{n}"] = ("Передозировка: " + ", ".join(ru), "Overdose: " + ", ".join(en))
+    return out
+
+
+import os  # noqa: E402
+import re  # noqa: E402
+
+TEXTS.update(_overdose_lines())
+
+# Названия болезней для бланка анализа (27.11): из строк осмотра без «Болезнь: ».
+for _k, (_ru, _en) in list(TEXTS.items()):
+    if _k.startswith("rpmedicine.exam.disease_"):
+        TEXTS["rpmedicine.disease." + _k[len("rpmedicine.exam.disease_"):]] = (_ru.replace("Болезнь: ", ""), _en.replace("Disease: ", ""))
+TEXTS["rpmedicine.labform.found"] = ("Найдено:", "Found:")

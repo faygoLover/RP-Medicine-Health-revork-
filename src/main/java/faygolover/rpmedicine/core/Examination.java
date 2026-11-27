@@ -318,7 +318,8 @@ public final class Examination {
         if (lvl >= 4 && !self) out.add(new Line("bmi", new int[]{(int) Math.round(Body.bmi(m)), (int) Math.round(m.bodyFat)}));
         if (!self && lvl >= 4 && m.effect(DrugEffect.ANESTHESIA) > 0) out.add(new Line("anesthesia"));
         // Болезни (docs/18): врач видит начавшиеся; инкубация скрыта. Строка на болезнь — ключ disease_<id>.
-        if (!self && lvl >= 2) for (Diseases.Case c : m.diseases.values()) if (c.started() && c.level > 0) out.add(new Line("disease_" + c.id));
+        // Болезни (docs/18): диагноз в осмотре не пишется (27.11) — видны только признаки и жалобы, диагноз — по анализу
+        // крови (LabService.bloodDiseases).
         if (m.bloodDripRemaining > 0) out.add(new Line("drip_blood"));
         if (m.salineDripRemaining > 0) out.add(new Line("drip_saline"));
         if (m.catheterPart >= 0) out.add(new Line(BodyPart.values()[m.catheterPart] == BodyPart.LEFT_ARM ? "catheter_left" : "catheter_right"));

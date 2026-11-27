@@ -2309,7 +2309,69 @@ def main(sheet=None):
         preview.sheet(sheet, built, size=150)
 
 
-PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g]
+def part_h():
+    """27.11 (Алекс): пачки галоперидола и нитразепама — как обезболивающее, свои цвета; амоксициллин LR перестаёт
+    быть копией обезболивающего; боевые стимуляторы — шприц-ручка (налоксон) своего цвета с полосками."""
+    label = hue_range(0.55, 0.75, 0.15)      # синяя этикетка коробки
+    pills = hue_range(0.93, 0.06, 0.25)      # красные таблетки
+
+    def box(lab_hue, lab_sat, lab_light, pill_rgb, body=None):
+        def fn(im):
+            im = recolor(im, to_hue(label, lab_hue, sat=lab_sat, light=lab_light))
+            im = recolor(im, lambda r, g, b, a: (tuple(round(c * (0.55 + 0.6 * hls(r, g, b)[1])) for c in pill_rgb) + (a,))
+                         if pills(r, g, b) else None)
+            if body:
+                im = recolor(im, lambda r, g, b, a: (tuple(min(255, round(c * hls(r, g, b)[1] * 1.6)) for c in body) + (a,))
+                             if hls(r, g, b)[2] < 0.1 and 0.2 < hls(r, g, b)[1] < 0.85 else None)
+            return im
+        return fn
+
+    # Галоперидол: этикетка янтарная, таблетки белые. Нитразепам: этикетка зелёная, таблетки бледно-голубые.
+    geo_like("haloperidol", "painkillers", tex_fn=box(0.1, 0.75, 1.1, (236, 232, 222)), note="пачка обезболивающего, янтарная этикетка")
+    geo_like("nitrazepam", "painkillers", tex_fn=box(0.36, 0.55, 0.95, (178, 206, 232)), note="пачка обезболивающего, зелёная этикетка")
+    # Амоксициллин LR: светлая коробка, бордовая этикетка, жёлтые капсулы; повыше и поуже.
+    geo_like("lr_amoxycillin", "painkillers", tex_fn=box(0.97, 0.6, 0.8, (232, 196, 70), body=(226, 222, 210)),
+             scale=(0.9, 1.2, 1.0), size=0.8, note="коробка обезболивающего, свои цвета, выше")
+
+    # Стимуляторы: тело ручки своего цвета (как пятна у декомпрессионной иглы), окошко с жидкостью того же тона,
+    # 1–2 поперечные полоски на корпусе. Текстура 64 px на сетку 32: бока корпуса — x 0–23, y 6–27.
+    STIMS = {   # цвет корпуса, цвет полосок, число полосок
+        "stim_propitol": ((90, 170, 80), (240, 240, 240), 1), "stim_st1": ((230, 120, 40), (30, 30, 30), 1),
+        "stim_st6": ((240, 200, 40), (30, 30, 30), 2), "stim_sgustin": ((150, 30, 40), (240, 240, 240), 1),
+        "stim_agf1": ((200, 80, 80), (240, 240, 240), 2), "stim_perftoran": ((60, 110, 220), (240, 240, 240), 1),
+        "stim_l1": ((220, 60, 120), (240, 240, 240), 2), "stim_meldonium": ((228, 228, 228), (200, 40, 40), 1),
+        "stim_trimafen": ((130, 90, 200), (240, 240, 240), 1), "stim_3b": ((60, 180, 200), (30, 30, 30), 2),
+        "stim_2a2": ((90, 200, 150), (30, 30, 30), 1), "stim_mule": ((120, 100, 70), (240, 210, 60), 2),
+        "stim_p22": ((200, 200, 90), (30, 30, 30), 1), "stim_p16": ((230, 60, 40), (30, 30, 30), 2),
+        "stim_regenerat": ((60, 200, 110), (240, 240, 240), 2), "stim_st9": ((120, 200, 240), (240, 240, 240), 2),
+        "stim_st12": ((240, 140, 60), (240, 240, 240), 2), "stim_obdolbos": ((190, 40, 200), (250, 230, 60), 2),
+    }
+
+    def pen(c, stripe, n):
+        def fn(im):
+            im = recolor(im, lambda r, g, b, a: None if hls(r, g, b)[1] > 0.88 else
+                         tuple(min(255, round(v * (0.35 + 0.75 * hls(r, g, b)[1]))) for v in c) + (a,) if hls(r, g, b)[2] > 0.12 else None)
+            px = im.load()
+            rows = (9, 10) if n == 1 else (9, 10, 25, 26)    # над окошком и под ним
+            for y in rows:
+                for x in range(24):
+                    p = px[x, y]
+                    if p[3] == 255:
+                        k = 0.85 if (x // 6) % 2 else 1.0
+                        px[x, y] = tuple(round(v * k) for v in stripe) + (255,)
+            liq = tuple(min(255, round(v * 0.6 + 90)) for v in c) + (200,)
+            for y in range(40, 60):
+                for x in range(40, 60):
+                    if px[x, y][3]:
+                        px[x, y] = liq
+            return im
+        return fn
+
+    for it, (c, stripe, n) in STIMS.items():
+        geo_like(it, "naloxone", tex_fn=pen(c, stripe, n), note="шприц-ручка, свой цвет и полоски")
+
+
+PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h]
 
 if __name__ == "__main__":
     main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--sheet" else None)

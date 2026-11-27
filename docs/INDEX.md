@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.15.3-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.16.0-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 268 файлов, 44629 строк Java.
+Всего: 269 файлов, 44901 строк Java.
 
 ## 1. Пакеты
 
@@ -15,25 +15,25 @@
 | `faygolover.rpmedicine.client` | 18 | 2707 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1074 |
-| `faygolover.rpmedicine.client.screen` | 16 | 4895 |
+| `faygolover.rpmedicine.client.screen` | 16 | 4904 |
 | `faygolover.rpmedicine.command` | 1 | 784 |
-| `faygolover.rpmedicine.config` | 2 | 1199 |
-| `faygolover.rpmedicine.core` | 47 | 10618 |
+| `faygolover.rpmedicine.config` | 2 | 1246 |
+| `faygolover.rpmedicine.core` | 47 | 10627 |
 | `faygolover.rpmedicine.data` | 6 | 734 |
 | `faygolover.rpmedicine.entity` | 3 | 1159 |
 | `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
 | `faygolover.rpmedicine.integration` | 12 | 1272 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
-| `faygolover.rpmedicine.integration.tacz` | 1 | 214 |
+| `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
-| `faygolover.rpmedicine.integration.zc` | 1 | 41 |
-| `faygolover.rpmedicine.item` | 22 | 1550 |
+| `faygolover.rpmedicine.integration.zc` | 2 | 166 |
+| `faygolover.rpmedicine.item` | 22 | 1556 |
 | `faygolover.rpmedicine.medcard` | 3 | 624 |
 | `faygolover.rpmedicine.menu` | 3 | 458 |
-| `faygolover.rpmedicine.network` | 33 | 1766 |
+| `faygolover.rpmedicine.network` | 33 | 1780 |
 | `faygolover.rpmedicine.registry` | 6 | 619 |
-| `faygolover.rpmedicine.server` | 47 | 7361 |
+| `faygolover.rpmedicine.server` | 47 | 7402 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -93,7 +93,7 @@
 - `DownedScreen`, 65 — Меню лежачего (нокдаун, обморок): кнопка «Сдаться» — настоящая смерть (п.
 - `DrawScreen`, 161 — Мини-игра набора из флакона (решения, п.
 - `GmPanelScreen`, 301 — Панель ГМа (ТЗ второго этапа, п.
-- `LabResultScreen`, 108 — Бланк анализа крови: показатель, результат, единицы, норма; вне нормы — красным со стрелкой (замечание 06.10: результаты в окне с настоящими значениями, а не в чате).
+- `LabResultScreen`, 117 — Бланк анализа крови: показатель, результат, единицы, норма; вне нормы — красным со стрелкой (замечание 06.10: результаты в окне с настоящими значениями, а не в чате).
 - `MedcardScreen`, 684 — Медкарта — книга по форме «Медицинская карта пациента» (решения, п.
 - `MedicalContainerScreen`, 72 — Подсумок и аптечка.
 - `MedicalPanelScreen`, 482 — Панель осмотра (п.
@@ -109,14 +109,14 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 1038 — Серверный конфиг (п.
+- `ServerConfig`, 1085 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `BloodType` (enum), 67 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
 - `Body`, 120 — Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
 - `BodyPart` (enum), 90 — Девять частей тела.
 - `BodyPartState`, 247 — Состояние одной части тела (п.
-- `BodyRules`, 46 — Правила тела от других модов (розетка RP Core BodyRulesProvider, RP Boss): чего с этим игроком не бывает.
+- `BodyRules`, 48 — Правила тела от других модов (розетка RP Core BodyRulesProvider, RP Boss): чего с этим игроком не бывает.
 - `Chance`, 34 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
 - `DiseaseEngine`, 512 — Движки болезней по группам (docs/18_diseases.md).
@@ -126,9 +126,9 @@
 - `DrugEffect` (enum), 132 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
 - `DrugLevels`, 166 — Препарат в крови (решения, п.
 - `Drugs`, 283 — Применение препаратов (ТЗ второго этапа, п.
-- `Examination`, 444 — Что видно при осмотре (п.
+- `Examination`, 445 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
-- `GameplayEffects`, 280 — Последствия травм в игре (п.
+- `GameplayEffects`, 286 — Последствия травм в игре (п.
 - `Healing`, 137 — Заживление по времени игрока в сети (п.
 - `HitLocator`, 58 — Определение части тела по точке удара (п.
 - `Infections`, 173 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
@@ -216,13 +216,14 @@
 - `LsoCompat`, 56 — Legendary Survival Overhaul (необязательный): жажда и температура берутся из него, а лихорадка поднимает его температуру (ТЗ второго этапа, п.
 
 ### `faygolover.rpmedicine.integration.tacz`
-- `GunHits`, 214 — Пули TaCZ (п.
+- `GunHits`, 235 — Пули TaCZ (п.
 
 ### `faygolover.rpmedicine.integration.voice`
 - `MedicalVoicePlugin`, 47 — Плагин Simple Voice Chat (п.
 - `VoiceState`, 65 — Состояние речи игроков для голосового чата (п.
 
 ### `faygolover.rpmedicine.integration.zc`
+- `ZcBallistic`, 125 — Баллистика чужой брони (27.11).
 - `ZcCompat`, 41 — Zero Contact (код GPL, не копируем — только публичные интерфейсы).
 
 ### `faygolover.rpmedicine.item`
@@ -236,7 +237,7 @@
 - `FilledSyringeItem`, 78 — Шприц, набранный из флакона (решения, п.
 - `GeoBlockItem`, 20 — Предмет блока с 3D-моделью (Health & Disease): в руке и в инвентаре — GeoItemRenderer.
 - `GmScannerItem`, 48 — ГМ-сканер: показывает всё цифрами, без проверок (п.
-- `LabReportItem`, 84 — Бланк анализа крови (замечание 06.10): выдаётся после анализа, ПКМ — перечитать.
+- `LabReportItem`, 90 — Бланк анализа крови (замечание 06.10): выдаётся после анализа, ПКМ — перечитать.
 - `MedCartItem`, 41 — Кресло или каталка в руке: ПКМ по полу — поставить (лицом туда, куда смотришь).
 - `MedcardItem`, 90 — Медкарта (ТЗ второго этапа, п.
 - `MedicalContainerItem`, 117 — Подсумок и аптечка: контейнер только для медицинских предметов (п.
@@ -275,7 +276,7 @@
 - `HoverInfoPacket` (record), 29 — Сервер → клиент: краткая сводка по игроку под прицелом (п.
 - `HoverRequestPacket` (record), 26 — Клиент → сервер: на кого смотрит игрок с медпредметом в руке (−1 — ни на кого).
 - `ItemInfoPacket` (record), 108 — Сервер → клиент: свойства медицинских предметов из датапака сервера (время, уровень, препарат) — для подробной подсказки по Shift.
-- `LabResultPacket` (record), 46 — Сервер → клиент: бланк анализа крови (замечание 06.10: результаты в окне, а не в чате).
+- `LabResultPacket` (record), 60 — Сервер → клиент: бланк анализа крови (замечание 06.10: результаты в окне, а не в чате).
 - `LimbsVisualPacket` (record), 33 — Сервер → клиенты: каких конечностей у игрока не видно (ТЗ третьего этапа, п.
 - `MedcardActionPacket` (record), 54 — Клиент → сервер: правка медкарты.
 - `MedcardDataPacket` (record), 57 — Сервер → клиент: медкарта целиком (открыть экран или обновить открытый).
@@ -306,7 +307,7 @@
 - `ActionManager`, 160 — Действия с прогресс-баром (лечение, обыск, добивание).
 - `AllergyTrigger`, 45 — Анафилаксия от препарата, на который у пациента указана аллергия в медкарте (docs/18_diseases.md, группа F).
 - `BloodService`, 74 — Кровь (ТЗ второго этапа, п.
-- `BloodStains`, 50 — Капли крови на полу через розетку Core «оставить пятно» (RP Pollution, RP Pollution/docs/02_links.md).
+- `BloodStains`, 70 — Капли крови на полу через розетку Core «оставить пятно» (RP Pollution, RP Pollution/docs/02_links.md).
 - `BodyRulesService`, 54 — Розетки RP Core 0.17 со стороны тела (запрос 4, RP Boss): правила тела других модов — маска MedicalState#forbidden для ядра, их живучесть — в воронке урона; событие RpDeathEvent перед клинической смертью и смертью — отменили, знач…
 - `CarryService`, 254 — Переноска лежачего — волоком по земле (решения, п.
 - `CharacterWipeService`, 32 — Вайп персонажа по слову ГМа: тело как у нового игрока, новая группа крови, старая медкарта уходит в архив.
@@ -323,7 +324,7 @@
 - `GuideBook`, 80 — Справочник медика — книга Patchouli (необязательна: без Patchouli книги нет).
 - `HitResolver`, 153 — Точка удара → часть тела (п.
 - `InteractionHandler`, 385 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
-- `LabService`, 213 — Пробирка крови и лабораторный стол (ТЗ второго этапа, п.
+- `LabService`, 234 — Пробирка крови и лабораторный стол (ТЗ второго этапа, п.
 - `LimbDrops`, 26 — Отнятая конечность падает предметом рядом с телом (ТЗ третьего этапа, п.
 - `MedcardHooks`, 165 — События, после которых мод предлагает запись в медкарту (ТЗ второго этапа, п.
 - `Medical`, 110 — Единая точка доступа к медицинскому состоянию игрока или заглушки на сервере.
@@ -356,7 +357,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 268.
+Классов без описания: 0 из 269.
 
 ## 3. Подписки на события
 
@@ -449,7 +450,7 @@
 
 ## 4. Сеть
 
-Канал: `faygolover/rpmedicine/network/Network.java`, имя `main`, версия протокола `20`.
+Канал: `faygolover/rpmedicine/network/Network.java`, имя `main`, версия протокола `21`.
 - пакеты регистрируются через свой помощник, см. файл
 
 Классы с обработчиками пакетов (32): `CarryPacket`, `ClientPrefsPacket`, `DosePacket`, `DownedActionPacket`, `DrawPacket`, `EntityDownedPacket`, `ExamResultPacket`, `GmActionPacket`, `GmEditPacket`, `GmPanelPacket`, `GmReportPacket`, `HospitalBlocksPacket`, `HoverInfoPacket`, `HoverRequestPacket`, `ItemInfoPacket`, `LabResultPacket`, `LimbsVisualPacket`, `MedcardActionPacket`, `MedcardDataPacket`, `MinigameResultPacket`, `MinigameStartPacket`, `MonitorPacket`, `MonitorRequestPacket`, `Network`, `OrganChoicePacket`, `PanelActionPacket`, `ProgressPacket`, `RequestExamPacket`, `RhythmPacket`, `RpClockPacket`, `SelfStatePacket`, `SpinPacket`.
@@ -471,7 +472,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 38, привязок по имени поля 721
+- server: `ServerConfig`, вызовов define 39, привязок по имени поля 721
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

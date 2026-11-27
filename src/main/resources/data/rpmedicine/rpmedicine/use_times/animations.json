@@ -34,6 +34,26 @@
     "rpmedicine:chlorhexidine_concentrate": 1.5,
     "rpmedicine:decompression_needle": 1.0,
     "rpmedicine:cyclosporine": 1.0,
-    "rpmedicine:painkillers": 7.22
+    "rpmedicine:painkillers": 7.22,
+    "rpmedicine:haloperidol": 7.22,
+    "rpmedicine:nitrazepam": 7.22,
+    "rpmedicine:stim_propitol": 1.0,
+    "rpmedicine:stim_st1": 1.0,
+    "rpmedicine:stim_st6": 1.0,
+    "rpmedicine:stim_sgustin": 1.0,
+    "rpmedicine:stim_agf1": 1.0,
+    "rpmedicine:stim_perftoran": 1.0,
+    "rpmedicine:stim_l1": 1.0,
+    "rpmedicine:stim_meldonium": 1.0,
+    "rpmedicine:stim_trimafen": 1.0,
+    "rpmedicine:stim_3b": 1.0,
+    "rpmedicine:stim_2a2": 1.0,
+    "rpmedicine:stim_mule": 1.0,
+    "rpmedicine:stim_p22": 1.0,
+    "rpmedicine:stim_p16": 1.0,
+    "rpmedicine:stim_regenerat": 1.0,
+    "rpmedicine:stim_st9": 1.0,
+    "rpmedicine:stim_st12": 1.0,
+    "rpmedicine:stim_obdolbos": 1.0
   }
 }

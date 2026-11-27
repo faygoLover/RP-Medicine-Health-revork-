@@ -15,7 +15,7 @@ public final class BodyRules {
     public static final List<String> IDS = List.of(
             "fracture", "dislocation", "amputation", "artery", "internal_bleeding",
             "burn", "foreign_body", "eyes", "pneumothorax", "headshot_death",
-            "blood_knockout", "pain_shock", "unconscious", "tunnel_vision", "tremor", "stamina", "stress");
+            "blood_knockout", "pain_shock", "unconscious", "tunnel_vision", "tremor", "stamina", "stress", "slowdown");
 
     public static final int FRACTURE = bit("fracture");
     public static final int DISLOCATION = bit("dislocation");
@@ -32,6 +32,8 @@ public final class BodyRules {
     public static final int TUNNEL_VISION = bit("tunnel_vision");
     public static final int TREMOR = bit("tremor");
     public static final int STAMINA = bit("stamina");
+    /** Травмы не замедляют и не запрещают бег и прыжок (27.11). */
+    public static final int SLOWDOWN = bit("slowdown");
 
     private static int bit(String id) {
         int i = IDS.indexOf(id);

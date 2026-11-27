@@ -32,7 +32,7 @@ public class LabResultScreen extends Screen {
     }
 
     private int formH() {
-        return 92 + LabResultPacket.ROWS.length * 12 + (r.compat() >= 0 ? 12 : 0) + 30;
+        return 92 + LabResultPacket.ROWS.length * 12 + (r.compat() >= 0 ? 12 : 0) + 30 + (r.diseases().isEmpty() ? 0 : 12 + 10 * r.diseases().size());
     }
 
     @Override
@@ -92,6 +92,15 @@ public class LabResultScreen extends Screen {
                 default -> Component.translatable("rpmedicine.labform.compat_unknown");
             };
             g.drawString(font, c, cName, y, r.compat() == 1 ? GREEN : r.compat() == 2 ? RED : GRAY, false);
+        }
+        // Найденные болезни (27.11): диагноз — только по анализу.
+        if (!r.diseases().isEmpty()) {
+            y += 14;
+            g.drawString(font, Component.translatable("rpmedicine.labform.found"), cName, y, INK, false);
+            for (String d : r.diseases()) {
+                y += 10;
+                g.drawString(font, Component.literal("  ").append(Component.translatable("rpmedicine.disease." + d)), cName, y, RED, false);
+            }
         }
         super.render(g, mx, my, pt);
     }

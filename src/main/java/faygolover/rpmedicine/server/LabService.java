@@ -143,7 +143,7 @@ public final class LabService {
             MedicalNbt.read(m, original.getTag().getCompound("Medical"), s);
             Diagnostics.Lab lab = Diagnostics.lab(m, s);
             // Бланк в окне и предметом — перечитать; в медкарту — только если вложить (замечание 06.10).
-            var form = form(original, lab, actor.getOffhandItem());
+            var form = form(original, lab, actor.getOffhandItem(), bloodDiseases(m));
             Network.send(actor, form);
             var t = original.getTag();
             ItemStack report = LabReportItem.of(form, t != null && t.hasUUID("PatientId") ? t.getUUID("PatientId") : null,
@@ -153,7 +153,28 @@ public final class LabService {
     }
 
     /** Бланк анализа для окна на клиенте. */
+    /**
+     * Болезни, которые видно по крови (27.11: в окне осмотра диагноза нет, он здесь). Только начавшиеся; травмы,
+     * приступы и состояния без следа в крови (сотрясение, мигрень, обморок, переохлаждение и т.п.) не пишутся.
+     */
+    static final java.util.Set<String> BLOOD_VISIBLE = java.util.Set.of("scurvy", "protein_deficiency", "anemia",
+            "dehydration", "flu", "pneumonia", "wound_infection", "sepsis", "appendicitis", "peritonitis", "cyanide",
+            "spoiled_blood", "overdose", "intoxication", "food_poisoning", "addiction_opioid", "addiction_benzo",
+            "addiction_alcohol", "addiction_nicotine", "addiction_caffeine", "addiction_stimulant", "transfusion_reaction",
+            "anaphylaxis", "glycemia", "hypoglycemia", "tetanus", "kidney_stones", "high_pressure");
+
+    public static List<String> bloodDiseases(MedicalState m) {
+        List<String> out = new ArrayList<>();
+        for (var c : m.diseases.values())
+            if (c.started() && c.level > 0 && BLOOD_VISIBLE.contains(c.id) && !out.contains(c.id)) out.add(c.id);
+        return out;
+    }
+
     public static LabResultPacket form(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand) {
+        return form(tube, lab, offhand, List.of());
+    }
+
+    public static LabResultPacket form(ItemStack tube, Diagnostics.Lab lab, ItemStack offhand, List<String> diseases) {
         String name = patientName(tube);
         byte compat = -1;
         String bagLabel = "";
@@ -168,7 +189,7 @@ public final class LabService {
         }
         return new LabResultPacket(name != null ? name : "", lab.bloodType() != null ? lab.bloodType().label : "",
                 new double[]{lab.hemoglobin(), lab.leukocytes(), lab.alt(), lab.creatinine(), lab.troponin(), lab.albumin(),
-                        lab.triglycerides(), lab.glucose(), lab.b12()}, lab.sepsis(), compat, bagLabel);
+                        lab.triglycerides(), lab.glucose(), lab.b12()}, lab.sepsis(), compat, bagLabel, diseases);
     }
 
     /** Строки результата анализа. */

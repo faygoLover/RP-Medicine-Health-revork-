@@ -12,7 +12,13 @@ import faygolover.rpmedicine.client.ClientHandlers;
  * Сервер → клиент: бланк анализа крови (замечание 06.10: результаты в окне, а не в чате).
  * values — в порядке {@link #ROWS}; compat: -1 пакета нет, 0 группа неизвестна, 1 совместим, 2 нет.
  */
-public record LabResultPacket(String patient, String bloodType, double[] values, boolean sepsis, byte compat, String bag) {
+public record LabResultPacket(String patient, String bloodType, double[] values, boolean sepsis, byte compat, String bag,
+                              java.util.List<String> diseases) {
+    /** Без найденных болезней (старые бланки). */
+    public LabResultPacket(String patient, String bloodType, double[] values, boolean sepsis, byte compat, String bag) {
+        this(patient, bloodType, values, sepsis, compat, bag, java.util.List.of());
+    }
+
     /** Показатели бланка: ключ, норма от, норма до, знаков после запятой. */
     public record Row(String key, double low, double high, int digits) {}
 
@@ -28,6 +34,8 @@ public record LabResultPacket(String patient, String bloodType, double[] values,
         buf.writeBoolean(p.sepsis);
         buf.writeByte(p.compat);
         buf.writeUtf(p.bag, 8);
+        buf.writeVarInt(p.diseases.size());
+        for (String d : p.diseases) buf.writeUtf(d, 64);
     }
 
     public static LabResultPacket decode(FriendlyByteBuf buf) {
@@ -35,7 +43,13 @@ public record LabResultPacket(String patient, String bloodType, double[] values,
         String type = buf.readUtf(8);
         double[] v = new double[ROWS.length];
         for (int i = 0; i < v.length; i++) v[i] = buf.readFloat();
-        return new LabResultPacket(patient, type, v, buf.readBoolean(), buf.readByte(), buf.readUtf(8));
+        boolean sepsis = buf.readBoolean();
+        byte compat = buf.readByte();
+        String bag = buf.readUtf(8);
+        int n = Math.min(buf.readVarInt(), 32);
+        java.util.List<String> dis = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) dis.add(buf.readUtf(64));
+        return new LabResultPacket(patient, type, v, sepsis, compat, bag, dis);
     }
 
     public static void handle(LabResultPacket p, Supplier<NetworkEvent.Context> ctx) {

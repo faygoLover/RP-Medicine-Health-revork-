@@ -481,5 +481,141 @@
       "lefthand_pos",
       "righthand_pos"
     ]
+  },
+  "rpmedicine:haloperidol": {
+    "geo": "rpmedicine:rpgeo/haloperidol.geo.json",
+    "texture": "rpmedicine:textures/geo/haloperidol.png",
+    "animations": "rpmedicine:rpgeo/haloperidol.anim.json",
+    "use": "use",
+    "fit": true,
+    "size": 0.4,
+    "hide": [
+      "lefthand",
+      "righthand",
+      "lefthand_pos",
+      "righthand_pos"
+    ]
+  },
+  "rpmedicine:nitrazepam": {
+    "geo": "rpmedicine:rpgeo/nitrazepam.geo.json",
+    "texture": "rpmedicine:textures/geo/nitrazepam.png",
+    "animations": "rpmedicine:rpgeo/nitrazepam.anim.json",
+    "use": "use",
+    "fit": true,
+    "size": 0.4,
+    "hide": [
+      "lefthand",
+      "righthand",
+      "lefthand_pos",
+      "righthand_pos"
+    ]
+  },
+  "rpmedicine:stim_propitol": {
+    "geo": "rpmedicine:rpgeo/stim_propitol.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_propitol.png",
+    "animations": "rpmedicine:rpgeo/stim_propitol.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_st1": {
+    "geo": "rpmedicine:rpgeo/stim_st1.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_st1.png",
+    "animations": "rpmedicine:rpgeo/stim_st1.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_st6": {
+    "geo": "rpmedicine:rpgeo/stim_st6.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_st6.png",
+    "animations": "rpmedicine:rpgeo/stim_st6.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_sgustin": {
+    "geo": "rpmedicine:rpgeo/stim_sgustin.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_sgustin.png",
+    "animations": "rpmedicine:rpgeo/stim_sgustin.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_agf1": {
+    "geo": "rpmedicine:rpgeo/stim_agf1.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_agf1.png",
+    "animations": "rpmedicine:rpgeo/stim_agf1.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_perftoran": {
+    "geo": "rpmedicine:rpgeo/stim_perftoran.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_perftoran.png",
+    "animations": "rpmedicine:rpgeo/stim_perftoran.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_l1": {
+    "geo": "rpmedicine:rpgeo/stim_l1.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_l1.png",
+    "animations": "rpmedicine:rpgeo/stim_l1.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_meldonium": {
+    "geo": "rpmedicine:rpgeo/stim_meldonium.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_meldonium.png",
+    "animations": "rpmedicine:rpgeo/stim_meldonium.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_trimafen": {
+    "geo": "rpmedicine:rpgeo/stim_trimafen.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_trimafen.png",
+    "animations": "rpmedicine:rpgeo/stim_trimafen.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_3b": {
+    "geo": "rpmedicine:rpgeo/stim_3b.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_3b.png",
+    "animations": "rpmedicine:rpgeo/stim_3b.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_2a2": {
+    "geo": "rpmedicine:rpgeo/stim_2a2.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_2a2.png",
+    "animations": "rpmedicine:rpgeo/stim_2a2.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_mule": {
+    "geo": "rpmedicine:rpgeo/stim_mule.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_mule.png",
+    "animations": "rpmedicine:rpgeo/stim_mule.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_p22": {
+    "geo": "rpmedicine:rpgeo/stim_p22.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_p22.png",
+    "animations": "rpmedicine:rpgeo/stim_p22.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_p16": {
+    "geo": "rpmedicine:rpgeo/stim_p16.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_p16.png",
+    "animations": "rpmedicine:rpgeo/stim_p16.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_regenerat": {
+    "geo": "rpmedicine:rpgeo/stim_regenerat.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_regenerat.png",
+    "animations": "rpmedicine:rpgeo/stim_regenerat.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_st9": {
+    "geo": "rpmedicine:rpgeo/stim_st9.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_st9.png",
+    "animations": "rpmedicine:rpgeo/stim_st9.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_st12": {
+    "geo": "rpmedicine:rpgeo/stim_st12.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_st12.png",
+    "animations": "rpmedicine:rpgeo/stim_st12.anim.json",
+    "use": "inject"
+  },
+  "rpmedicine:stim_obdolbos": {
+    "geo": "rpmedicine:rpgeo/stim_obdolbos.geo.json",
+    "texture": "rpmedicine:textures/geo/stim_obdolbos.png",
+    "animations": "rpmedicine:rpgeo/stim_obdolbos.anim.json",
+    "use": "inject"
   }
 }

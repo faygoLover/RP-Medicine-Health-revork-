@@ -359,6 +359,27 @@ SOFTWARE.
 | `rpgeo/painkillers.geo.json` | своя модель `rpgeo/lr_amoxycillin.geo.json` (блистер LR, меньше) | — | — |
 | `textures/item/m/ceftriaxone_0.png` | Survivor's Arsenal: Essentials 1.0.0: `textures/item/pineapple_juice_bottle.png` (однотонная этикетка, своя жидкость) | ogaba, titammods | All Rights Reserved |
 | `models/item/ceftriaxone.json` | Survivor's Arsenal: Essentials 1.0.0: `models/item/pineapple_juice_bottle.json` (однотонная этикетка, своя жидкость) | ogaba, titammods | All Rights Reserved |
+| `rpgeo/haloperidol.geo.json` | своя модель `rpgeo/painkillers.geo.json` (пачка обезболивающего, янтарная этикетка) | — | — |
+| `rpgeo/nitrazepam.geo.json` | своя модель `rpgeo/painkillers.geo.json` (пачка обезболивающего, зелёная этикетка) | — | — |
+| `rpgeo/lr_amoxycillin.geo.json` | своя модель `rpgeo/painkillers.geo.json` (коробка обезболивающего, свои цвета, выше) | — | — |
+| `rpgeo/stim_propitol.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_st1.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_st6.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_sgustin.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_agf1.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_perftoran.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_l1.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_meldonium.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_trimafen.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_3b.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_2a2.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_mule.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_p22.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_p16.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_regenerat.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_st9.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_st12.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
+| `rpgeo/stim_obdolbos.geo.json` | своя модель `rpgeo/naloxone.geo.json` (шприц-ручка, свой цвет и полоски) | — | — |
 <!-- item_models:end -->
 
 ### Кресло, каталка (27.10.2026, `scripts/cart_art.py`)

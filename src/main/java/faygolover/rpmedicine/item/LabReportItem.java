@@ -44,6 +44,9 @@ public class LabReportItem extends Item {
         t.putBoolean("Sepsis", r.sepsis());
         t.putByte("Compat", r.compat());
         t.putString("Bag", r.bag());
+        ListTag dis = new ListTag();
+        for (String d : r.diseases()) dis.add(net.minecraft.nbt.StringTag.valueOf(d));
+        t.put("Diseases", dis);
         t.putLong("Date", date);
         return st;
     }
@@ -55,7 +58,10 @@ public class LabReportItem extends Item {
         ListTag v = t.getList("Values", Tag.TAG_FLOAT);
         double[] values = new double[LabResultPacket.ROWS.length];
         for (int i = 0; i < values.length && i < v.size(); i++) values[i] = v.getFloat(i);
-        return new LabResultPacket(t.getString("Patient"), t.getString("Type"), values, t.getBoolean("Sepsis"), t.getByte("Compat"), t.getString("Bag"));
+        ListTag d = t.getList("Diseases", Tag.TAG_STRING);
+        List<String> dis = new java.util.ArrayList<>();
+        for (int i = 0; i < d.size(); i++) dis.add(d.getString(i));
+        return new LabResultPacket(t.getString("Patient"), t.getString("Type"), values, t.getBoolean("Sepsis"), t.getByte("Compat"), t.getString("Bag"), dis);
     }
 
     @Nullable

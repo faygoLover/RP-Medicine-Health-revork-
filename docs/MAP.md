@@ -62,6 +62,12 @@
 **Настройки.** числа — поля `core/MedicalSettings`; `config/ServerConfig` привязывает их (`bind`, `bindInt`,
 `bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
 
+- Чужая броня и пули (0.16.0, 27.11): `GunHits.flush` → `integration/zc/ZcBallistic.resolve` — предмет из
+  `ballistic_armor` на закрытой части: урон считает Zero Contact (`CaliberVariantDamageHelper`) с классом и множителями
+  из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — как у предметов Zero Contact.
+- Кровь в воздухе (27.11): `BloodStains.spray` — капли и брызги по силе наружного кровотечения, без RP Pollution.
+- Болезни (27.11): диагноз не в осмотре, а в бланке анализа (`LabService.bloodDiseases`, поле пакета `diseases`).
+
 ## 3. Карта пакетов
 
 | Пакет | За что отвечает | С чего начать читать |
@@ -150,11 +156,16 @@
 - `config/rpmedicine-client.toml` — `ClientConfig`.
 - Датапак `data/<ns>/rpmedicine/{damage_sources, items, item_aliases, drugs, drinks, hospital_blocks, mobs}`.
 
+- 0.16.0: `ballistic_armor` (чужая броня, запись `id=класс,рикошет,пробитие,тупой,прочность`); по умолчанию
+  `stainMlPerDrop` 4, `stainMinBleed` 2 (на живом сервере старые значения остаются в файле — менять руками).
+
 ## 8. Сеть
 
 Канал и версия — `network/Network` (`PROTOCOL`, поднимать при любом изменении состава или формата). Клиенту уходят
 только изменения и только то, что ему положено видеть (`SelfSync`, панель осмотра). От клиента сервер
 перепроверяет всё: результат мини-игры, правки медкарты (право, расстояние, частота), дозы, действия панели.
+
+- 0.16.0: протокол 21 — `LabResultPacket` несёт список болезней.
 
 ## 9. Ловушки
 

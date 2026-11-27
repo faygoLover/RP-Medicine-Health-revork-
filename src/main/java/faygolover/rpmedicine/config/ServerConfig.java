@@ -51,6 +51,7 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue ZC_POWERFUL_ROUND_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue ZC_PLATE_BLUNT_FACTOR;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AIRGUN_AMMO;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BALLISTIC_ARMOR;
     public static final ForgeConfigSpec.DoubleValue AIRGUN_OPEN_SEVERITY;
     public static final ForgeConfigSpec.DoubleValue ZC_HELMET_CONCUSSION;
     // Мобы
@@ -406,6 +407,52 @@ public final class ServerConfig {
         ZC_HELMET_CONCUSSION = B.comment("Пуля в шлем без пробития: контузия.").defineInRange("helmet_concussion", 25.0, 0.0, 100.0);
         AIRGUN_AMMO = B.comment("Патроны пневматики (id патрона TaCZ): правило gun/airgun вместо огнестрельного; плита и шлем - шарик отскакивает, максимум синяк.")
                 .defineListAllowEmpty(List.of("airgun_ammo"), () -> List.of("s5guns:steel_bb"), o -> o instanceof String);
+        BALLISTIC_ARMOR = B.comment("Баллистика чужой брони при Zero Contact (своих предметов он не знает, и пуля шла без защиты).",
+                        "Запись: id=класс,рикошет,пробитие,тупой,прочность. Множители и класс - как в предметах Zero Contact",
+                        "(protection_class, hurt_modifier). Прочность - сколько попаданий держит защита, износ на предмете (RpmBallisticWear).",
+                        "Шлем - слот головы, грудь и руки - нагрудник, ноги - поножи, ступни - ботинки.")
+                .defineListAllowEmpty(List.of("ballistic_armor"), () -> List.of(
+                        "marbledsarsenal:helmet_cm7m_gas_mask=6,0.35,0.70,0.32,192",
+                        "marbledsarsenal:un_helmet_cm7m_gas_mask=6,0.35,0.70,0.32,192",
+                        "marbledsarsenal:olive_helmet_cm7m_gas_mask=6,0.35,0.70,0.32,192",
+                        "marbledsarsenal:swat_armor_helmet=6,0.35,0.70,0.32,192",
+                        "marbledsarsenal:swat_armor_chestplate=6,0.35,0.98,0.20,144",
+                        "marbledsarsenal:swat_armor_leggings=6,0.35,0.98,0.20,144",
+                        "marbledsarsenal:swat_armor_boots=6,0.35,0.98,0.20,144",
+                        "marbledsarsenal:combat_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:un_combat_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:olive_combat_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:medical_combat_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:helmet_cm6m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:un_helmet_cm6m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:olive_helmet_cm6m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:helmet_cm8m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:un_helmet_cm8m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:olive_helmet_cm8m_gas_mask=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:winter_military_armor_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:desert_military_armor_helmet=4,0.35,0.95,0.55,192",
+                        "marbledsarsenal:black_plate_carrier_light=3,0.20,0.87,0.20,288",
+                        "marbledsarsenal:olive_plate_carrier_light=3,0.20,0.87,0.20,288",
+                        "marbledsarsenal:black_plate_carrier_heavy=5,0.15,0.85,0.33,288",
+                        "marbledsarsenal:olive_plate_carrier_heavy=5,0.15,0.85,0.33,288",
+                        "marbledsarsenal:winter_military_armor_chestplate=4,0.20,0.90,0.30,192",
+                        "marbledsarsenal:desert_military_armor_chestplate=4,0.20,0.90,0.30,192",
+                        "marbledsarsenal:winter_military_armor_leggings=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:winter_military_armor_boots=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:desert_military_armor_leggings=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:desert_military_armor_boots=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:riot_armor_helmet=3,0.35,1.0,0.60,144",
+                        "marbledsarsenal:riot_armor_chestplate=3,0.35,1.0,0.40,144",
+                        "marbledsarsenal:riot_armor_leggings=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:riot_armor_boots=2,0.35,1.0,0.50,96",
+                        "marbledsarsenal:olive_juggernaut_armor_helmet=9,0.35,0.84,0.33,288",
+                        "marbledsarsenal:black_juggernaut_armor_helmet=9,0.35,0.84,0.33,288",
+                        "marbledsarsenal:olive_juggernaut_armor_chestplate=7,0.15,0.80,0.08,288",
+                        "marbledsarsenal:black_juggernaut_armor_chestplate=7,0.15,0.80,0.08,288",
+                        "marbledsarsenal:olive_juggernaut_armor_leggings=6,0.35,0.90,0.20,192",
+                        "marbledsarsenal:olive_juggernaut_armor_boots=6,0.35,0.90,0.20,192",
+                        "marbledsarsenal:black_juggernaut_armor_leggings=6,0.35,0.90,0.20,192",
+                        "marbledsarsenal:black_juggernaut_armor_boots=6,0.35,0.90,0.20,192"), o -> o instanceof String);
         AIRGUN_OPEN_SEVERITY = B.comment("Пневматика: с такой тяжести вместо синяка неглубокая рана (gun/airgun_open).")
                 .defineInRange("airgun_open_severity", 3.0, 0.0, 100.0);
         B.pop();

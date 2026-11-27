@@ -217,6 +217,12 @@ public final class GameplayEffects {
         stims(m, r);
         // Правила тела (RP Boss): без дрожи; выносливость травмы не режут.
         if (BodyRules.forbids(m, BodyRules.TREMOR)) r.aimSway = 0;
+        if (BodyRules.forbids(m, BodyRules.SLOWDOWN)) {
+            r.speed = Math.max(1.0, r.speed);
+            r.crawl = false;
+            r.noSprint = false;
+            r.noJump = false;
+        }
         if (BodyRules.forbids(m, BodyRules.STAMINA)) {
             r.staminaCap = Math.max(1, r.staminaCap);
             r.staminaRegen = Math.max(1, r.staminaRegen);
