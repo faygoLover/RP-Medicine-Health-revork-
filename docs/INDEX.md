@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.16.0-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.16.1-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 269 файлов, 44901 строк Java.
+Всего: 269 файлов, 44883 строк Java.
 
 ## 1. Пакеты
 
@@ -33,7 +33,7 @@
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1780 |
 | `faygolover.rpmedicine.registry` | 6 | 619 |
-| `faygolover.rpmedicine.server` | 47 | 7402 |
+| `faygolover.rpmedicine.server` | 47 | 7384 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -307,7 +307,7 @@
 - `ActionManager`, 160 — Действия с прогресс-баром (лечение, обыск, добивание).
 - `AllergyTrigger`, 45 — Анафилаксия от препарата, на который у пациента указана аллергия в медкарте (docs/18_diseases.md, группа F).
 - `BloodService`, 74 — Кровь (ТЗ второго этапа, п.
-- `BloodStains`, 70 — Капли крови на полу через розетку Core «оставить пятно» (RP Pollution, RP Pollution/docs/02_links.md).
+- `BloodStains`, 52 — Капли крови на полу через розетку Core «оставить пятно» (RP Pollution, RP Pollution/docs/02_links.md).
 - `BodyRulesService`, 54 — Розетки RP Core 0.17 со стороны тела (запрос 4, RP Boss): правила тела других модов — маска MedicalState#forbidden для ядра, их живучесть — в воронке урона; событие RpDeathEvent перед клинической смертью и смертью — отменили, знач…
 - `CarryService`, 254 — Переноска лежачего — волоком по земле (решения, п.
 - `CharacterWipeService`, 32 — Вайп персонажа по слову ГМа: тело как у нового игрока, новая группа крови, старая медкарта уходит в архив.

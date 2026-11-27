@@ -65,7 +65,7 @@
 - Чужая броня и пули (0.16.0, 27.11): `GunHits.flush` → `integration/zc/ZcBallistic.resolve` — предмет из
   `ballistic_armor` на закрытой части: урон считает Zero Contact (`CaliberVariantDamageHelper`) с классом и множителями
   из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — как у предметов Zero Contact.
-- Кровь в воздухе (27.11): `BloodStains.spray` — капли и брызги по силе наружного кровотечения, без RP Pollution.
+- Кровь в воздухе убрана (27.11, Алекс: частицы висели и над лежащим) — только капли и лужи на полу через RP Pollution.
 - Болезни (27.11): диагноз не в осмотре, а в бланке анализа (`LabService.bloodDiseases`, поле пакета `diseases`).
 
 ## 3. Карта пакетов
