@@ -21,6 +21,8 @@ public record MedcardDataPacket(Medcard card) {
     public static MedcardDataPacket of(Medcard c) {
         Medcard copy = GSON.fromJson(GSON.toJson(c), Medcard.class);
         copy.uuid = c.uuid;
+        // Настоящая группа — только на сервере: в карте видна внесённая.
+        copy.bloodType = "";
         if (copy.entries.size() > MAX_ENTRIES) copy.entries = new ArrayList<>(copy.entries.subList(copy.entries.size() - MAX_ENTRIES, copy.entries.size()));
         // Старым картам без даты заведения — дата первой записи.
         if (copy.created <= 0 && !copy.entries.isEmpty()) copy.created = copy.entries.get(0).time;

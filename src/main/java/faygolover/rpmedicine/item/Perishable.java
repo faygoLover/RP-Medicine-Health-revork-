@@ -93,6 +93,14 @@ public final class Perishable {
         return st.hasTag() && st.getTag().getBoolean(COLD);
     }
 
+    /** Испорчен: отметка для других модов (RP Culinary: из испорченного — испорченные продукты). */
+    public static final String SPOILED = "Spoiled";
+
+    /** Отметить испорченным (один раз, отметка не снимается). */
+    public static void markSpoiled(ItemStack st, boolean spoiled) {
+        if (spoiled && st.hasTag() && !st.getTag().getBoolean(SPOILED)) st.getTag().putBoolean(SPOILED, true);
+    }
+
     /** В инвентаре — снова тепло. */
     public static void inventoryTick(ItemStack st, long now) {
         // Взяли из вкладки творческого — срок пошёл.

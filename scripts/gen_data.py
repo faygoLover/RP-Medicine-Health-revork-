@@ -434,6 +434,12 @@ HOSPITAL = {
     "iv_stands": {"function": "iv_stand", "blocks": ["rpmedicine:iv_stand"], "radius": 3},
     # Холодильник — пока чужой; термостат держит пробирки.
     "fridges": {"function": "fridge", "blocks": ["refurbished_furniture:light_fridge", "refurbished_furniture:dark_fridge",
+                                                 "refurbished_furniture:light_freezer", "refurbished_furniture:dark_freezer",
+                                                 "sa_decor:fridge", "sa_decor:fridge_green", "sa_decor:fridge_red",
+                                                 "sa_decor:refrigerator", "sa_decor:freezer",
+                                                 "doomsday_decoration:fridge", "doomsday_decoration:fridge_2",
+                                                 "doomsday_decoration:freezer", "survival_instinct:refrigerator",
+                                                 "zombie_extreme:fridge", "butchery:freezer",
                                                  "rpmedicine:thermostat"]},
     "labs": {"function": "lab", "blocks": ["moa_decor_science:microscopio", "rpmedicine:lab_table"]},
     "sterilizers": {"function": "sterilizer", "blocks": ["rpmedicine:sterilizer"]},
@@ -441,6 +447,13 @@ HOSPITAL = {
 }
 for name, obj in HOSPITAL.items():
     write(f"{DATA}/rpmedicine/rpmedicine/hospital_blocks/{name}.json", obj)
+
+# ---------------------------------------------------------------- вылить кровь крафтом (запрос 03.12)
+POUR = {"pour_blood_bag": ("rpmedicine:blood_bag", "rpmedicine:empty_blood_bag"),
+        "pour_blood_sample": ("rpmedicine:blood_sample", "rpmedicine:dirty_test_tube")}
+for name, (src, dst) in POUR.items():
+    write(f"{DATA}/rpmedicine/recipes/{name}.json",
+          {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": src}], "result": {"item": dst, "count": 1}})
 
 
 # ---------------------------------------------------------------- звуки (заглушки: ссылки на ванильные звуковые события)

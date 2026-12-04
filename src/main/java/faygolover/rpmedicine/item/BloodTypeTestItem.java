@@ -23,7 +23,8 @@ import java.util.List;
 import faygolover.rpmedicine.server.RpClock;
 
 /**
- * Экспресс-тест группы крови (Ж15, решение Алекса 03.11): тест в одной руке, пробирка крови в другой, ПКМ — около
+ * Экспресс-тест группы крови (Ж15, решение Алекса 03.11): тест в одной руке, пробирка крови или пакет крови (запрос
+ * 03.12: пакет после теста подписан группой) в другой, ПКМ — около
  * 20 секунд, и тест «(использован)» с группой крови в описании. Без даты, пациента и врача; в медкарту сам не
  * пишется — медик вносит руками. Пробирка остаётся (на тест нужна капля). Навык не нужен.
  */
@@ -55,6 +56,11 @@ public class BloodTypeTestItem extends Item {
         ServerPlayer sp = (ServerPlayer) player;
         InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack sample = sp.getItemInHand(other);
+        if (sample.is(ModItems.BLOOD_BAG.get()) && BloodBagItem.type(sample) != null) {
+            if (Medical.isDown(sp) || ActionManager.isBusy(sp)) return InteractionResultHolder.consume(test);
+            ActionManager.start(new TestAction(sp, hand, sample.copy()));
+            return InteractionResultHolder.consume(test);
+        }
         if (!sample.is(ModItems.BLOOD_SAMPLE.get()) || !sample.hasTag() || !sample.getTag().contains("Medical")) {
             sp.displayClientMessage(Component.translatable("rpmedicine.blood_test.need_sample").withStyle(ChatFormatting.YELLOW), true);
             return InteractionResultHolder.consume(test);
@@ -116,9 +122,15 @@ public class BloodTypeTestItem extends Item {
         @Override
         public void complete() {
             ItemStack test = actor.getItemInHand(hand);
-            MedicalState m = new MedicalState(MedicalSettings.get());
-            MedicalNbt.read(m, sample.getTag().getCompound("Medical"), MedicalSettings.get());
-            BloodType type = m.bloodType;
+            BloodType type;
+            if (sample.is(ModItems.BLOOD_BAG.get())) {
+                type = BloodBagItem.type(sample);
+                BloodBagItem.reveal(actor.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+            } else {
+                MedicalState m = new MedicalState(MedicalSettings.get());
+                MedicalNbt.read(m, sample.getTag().getCompound("Medical"), MedicalSettings.get());
+                type = m.bloodType;
+            }
             // Один тест из стопки — использованный, отдельно.
             ItemStack done = new ItemStack(ModItems.BLOOD_TYPE_TEST.get());
             done.getOrCreateTag().putString(RESULT, type != null ? type.label : "");

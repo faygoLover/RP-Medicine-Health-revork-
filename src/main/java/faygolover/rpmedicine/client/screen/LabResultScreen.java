@@ -24,11 +24,13 @@ public class LabResultScreen extends Screen {
     private static final int LINE = 0xFFD6CFBE;
 
     private final LabResultPacket r;
-    private final String date = new SimpleDateFormat("dd.MM.yy HH:mm").format(new Date());
+    private final String date;
 
-    public LabResultScreen(LabResultPacket r) {
+    /** {@code dateMillis} — когда сделан анализ (из бланка); 0 — только что. */
+    public LabResultScreen(LabResultPacket r, long dateMillis) {
         super(Component.translatable("rpmedicine.labform.title"));
         this.r = r;
+        this.date = new SimpleDateFormat("dd.MM.yy HH:mm").format(new Date(dateMillis > 0 ? dateMillis : System.currentTimeMillis()));
     }
 
     private int formH() {

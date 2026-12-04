@@ -145,6 +145,8 @@ public final class LabService {
             // Бланк в окне и предметом — перечитать; в медкарту — только если вложить (замечание 06.10).
             var form = form(original, lab, actor.getOffhandItem(), bloodDiseases(m));
             Network.send(actor, form);
+            // Пакет во второй руке сверен с кровью — теперь его группа известна.
+            if (actor.getOffhandItem().getItem() instanceof BloodBagItem) BloodBagItem.reveal(actor.getOffhandItem());
             var t = original.getTag();
             ItemStack report = LabReportItem.of(form, t != null && t.hasUUID("PatientId") ? t.getUUID("PatientId") : null,
                     System.currentTimeMillis());

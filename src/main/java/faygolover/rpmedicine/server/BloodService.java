@@ -60,13 +60,25 @@ public final class BloodService {
         }
     }
 
-    /** Кровь взята: пустой пакет становится полным, подписан группой донора. */
+    /**
+     * Группа донора, внесённая в его медкарту, или null (запрос 03.12): медик пишет на пакете то, что знает по карте,
+     * иначе пакет без подписи — группу проверяют тестом.
+     */
+    @javax.annotation.Nullable
+    public static BloodType notedType(net.minecraft.server.MinecraftServer server, LivingEntity donor) {
+        if (!(donor instanceof net.minecraft.world.entity.player.Player p)) return null;
+        var c = faygolover.rpmedicine.medcard.MedcardStore.get(server, p.getUUID());
+        return c.bloodNoted.isEmpty() ? null : BloodType.byId(c.bloodNoted).orElse(null);
+    }
+
+    /** Кровь взята: пустой пакет становится полным, подписан группой из медкарты донора (или не подписан). */
     public static void giveFilledBag(ServerPlayer medic, LivingEntity donor) {
         MedicalState m = Medical.state(donor);
         ItemStack bag = new ItemStack(ModItems.BLOOD_BAG.get());
-        BloodBagItem.fill(bag, m != null ? m.bloodType : null, RpClock.now(medic.level()), donor.getName().getString());
+        BloodType noted = notedType(medic.server, donor);
+        BloodBagItem.fill(bag, m != null ? m.bloodType : null, RpClock.now(medic.level()), donor.getName().getString(), noted);
         if (!medic.getInventory().add(bag)) medic.drop(bag, false);
-        BloodType t = m != null ? m.bloodType : null;
+        BloodType t = noted;
         medic.displayClientMessage(Component.translatable("rpmedicine.msg.bag_filled", t != null ? t.label : "?")
                 .withStyle(ChatFormatting.GREEN), true);
     }

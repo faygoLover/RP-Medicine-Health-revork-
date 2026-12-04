@@ -82,6 +82,8 @@ public class MedcardScreen extends Screen {
     private final Map<String, String> drafts = new HashMap<>();
     private String gender;
     private String department;
+    /** Внесённая группа крови (правит медик). */
+    private String bloodNoted;
     private int marks;
     private boolean closed;
     /** Титул в режиме правки (карандаш): видны поля ввода и кнопки (замечание 52). */
@@ -107,6 +109,7 @@ public class MedcardScreen extends Screen {
         this.card = c;
         this.gender = c.gender;
         this.department = c.department;
+        this.bloodNoted = c.bloodNoted;
         this.marks = c.marks;
         this.closed = c.closed;
     }
@@ -201,6 +204,14 @@ public class MedcardScreen extends Screen {
             department = Medcard.DEPARTMENTS[(i + 1) % Medcard.DEPARTMENTS.length];
             b.setMessage(departmentLabel());
         }).bounds(fx, t + 164, fw, 12).build());
+        // Группа крови: что внесено в карту (по анализу, тесту или со слов).
+        int bx = l + 10 + font.width(Component.translatable("rpmedicine.medcard.blood")) + 4;
+        addRenderableWidget(Button.builder(Component.literal(bloodLong(bloodNoted)), b -> {
+            String[] ids = {"", "o-", "o+", "a-", "a+", "b-", "b+", "ab-", "ab+"};
+            int i = Arrays.asList(ids).indexOf(bloodNoted);
+            bloodNoted = ids[(i + 1) % ids.length];
+            b.setMessage(Component.literal(bloodLong(bloodNoted)));
+        }).bounds(bx, t + 192, 80, 11).build());
 
         // Правая страница: медицинские сведения, отметки, комментарий.
         int rx = l + PAGE + 10;
@@ -227,7 +238,7 @@ public class MedcardScreen extends Screen {
                 {"birth_date", card.birthDate}, {"gender", genderLabel().getString()}, {"department", departmentLabel().getString()}};
         for (String[] f : info) blocks.add(block("rpmedicine.medcard." + f[0], f[1], w));
         blocks.add(new TitleBlock(Component.translatable("rpmedicine.medcard.vitals"),
-                font.split(Component.translatable("rpmedicine.medcard.blood").append(" " + bloodLong(card.bloodType) + "   ")
+                font.split(Component.translatable("rpmedicine.medcard.blood").append(" " + bloodLong(card.bloodNoted) + "   ")
                         .append(Component.translatable("rpmedicine.medcard.height")).append(" " + Math.round(card.height) + "   ")
                         .append(Component.translatable("rpmedicine.medcard.weight")).append(" " + Math.round(card.weight)), w), INK));
         // Медицинские сведения — с правой страницы.
@@ -344,6 +355,7 @@ public class MedcardScreen extends Screen {
         }
         if (!gender.equals(card.gender)) send(MedcardActionPacket.set(card.uuid, "gender", gender));
         if (!department.equals(card.department)) send(MedcardActionPacket.set(card.uuid, "department", department));
+        if (!bloodNoted.equals(card.bloodNoted)) send(MedcardActionPacket.set(card.uuid, "bloodNoted", bloodNoted));
         if (marks != card.marks) send(MedcardActionPacket.set(card.uuid, "marks", String.valueOf(marks)));
         drafts.clear();
     }
@@ -511,10 +523,10 @@ public class MedcardScreen extends Screen {
         for (int i = 0; i < labels.length; i++)
             text(g, Component.translatable("rpmedicine.medcard." + labels[i]), l + 10, t + 110 + i * 14, FADED, false);
         int vy = t + 194;
-        field(g, "rpmedicine.medcard.blood", bloodLong(card.bloodType), l + 10, vy);
+        text(g, Component.translatable("rpmedicine.medcard.blood"), l + 10, vy, FADED, false);
         field(g, "rpmedicine.medcard.height", String.valueOf(Math.round(card.height)), l + 10, vy + 11);
         field(g, "rpmedicine.medcard.weight", String.valueOf(Math.round(card.weight)), l + 110, vy + 11);
-        if (mx >= l + 10 && mx < l + PAGE - 10 && my >= vy && my < vy + 22)
+        if (mx >= l + 10 && mx < l + PAGE - 10 && my >= vy + 11 && my < vy + 22)
             g.renderTooltip(font, Component.translatable("rpmedicine.medcard.gm_only"), mx, my);
         int rx = l + PAGE + 10;
         text(g, Component.translatable("rpmedicine.medcard.medical_info").withStyle(ChatFormatting.BOLD), l + PAGE + PAGE / 2, t + 8, INK, true);

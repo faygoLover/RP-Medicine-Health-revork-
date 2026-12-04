@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "rpmedicine:blood_sample"
+    }
+  ],
+  "result": {
+    "item": "rpmedicine:dirty_test_tube",
+    "count": 1
+  }
+}

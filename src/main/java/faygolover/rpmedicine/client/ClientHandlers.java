@@ -169,6 +169,11 @@ public final class ClientHandlers {
 
     /** Бланк анализа крови. */
     public static void openLab(LabResultPacket p) {
-        Minecraft.getInstance().setScreen(new LabResultScreen(p));
+        openLab(p, 0);
+    }
+
+    /** Бланк из предмета: дата — когда сделан анализ. */
+    public static void openLab(LabResultPacket p, long dateMillis) {
+        Minecraft.getInstance().setScreen(new LabResultScreen(p, dateMillis));
     }
 }

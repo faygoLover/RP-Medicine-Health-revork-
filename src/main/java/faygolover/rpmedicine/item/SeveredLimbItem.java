@@ -52,7 +52,10 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
 
     @Override
     public void inventoryTick(ItemStack st, Level level, Entity entity, int slot, boolean selected) {
-        if (!level.isClientSide) Perishable.inventoryTick(st, RpClock.now(level));
+        if (!level.isClientSide) {
+            Perishable.inventoryTick(st, RpClock.now(level));
+            Perishable.markSpoiled(st, spoiled(st, RpClock.now(level)));
+        }
     }
 
     @Override

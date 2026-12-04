@@ -76,7 +76,7 @@ public class LabReportItem extends Item {
         LabResultPacket r = read(st);
         if (r != null && level.isClientSide)
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> ClientHandlers.openLab(r));
+                    () -> () -> ClientHandlers.openLab(r, st.getTag().getLong("Date")));
         return InteractionResultHolder.consume(st);
     }
 

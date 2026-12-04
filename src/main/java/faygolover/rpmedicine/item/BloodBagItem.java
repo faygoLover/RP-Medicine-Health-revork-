@@ -31,14 +31,27 @@ public class BloodBagItem extends MedicalItem {
     private static final String SEEN = "Seen";
     private static final String COLD = "Cold";
     private static final String DONOR = "Donor";
+    /** Подпись группы на пакете (что знает медик) и «группа не подписана» (запрос 03.12). Без обоих — старый пакет: подписан верно. */
+    private static final String LABEL = "Label", HIDDEN = "Hidden";
+    /** Испорчен: отметка для других модов (RP Culinary), ставится в инвентаре. */
+    public static final String SPOILED = "Spoiled";
 
     public BloodBagItem(Properties props) {
         super(props);
     }
 
-    /** Заполнить пакет кровью донора. */
+    /** Заполнить пакет кровью донора, подписан верной группой. */
     public static void fill(ItemStack stack, @Nullable BloodType type, long now, String donor) {
+        fill(stack, type, now, donor, type);
+    }
+
+    /** Заполнить пакет кровью донора; {@code label} — группа из медкарты донора, null — пакет не подписан. */
+    public static void fill(ItemStack stack, @Nullable BloodType type, long now, String donor, @Nullable BloodType label) {
         CompoundTag t = stack.getOrCreateTag();
+        t.remove(LABEL);
+        t.remove(HIDDEN);
+        if (label != null) t.putString(LABEL, label.id);
+        else t.putBoolean(HIDDEN, true);
         if (type != null) t.putString(TYPE, type.id);
         else t.remove(TYPE);
         t.putLong(COLLECTED, now);
@@ -52,6 +65,24 @@ public class BloodBagItem extends MedicalItem {
     public static BloodType type(ItemStack stack) {
         CompoundTag t = stack.getTag();
         return t != null && t.contains(TYPE) ? BloodType.byId(t.getString(TYPE)).orElse(null) : null;
+    }
+
+    /** Группа, подписанная на пакете (её видит медик), или null — не подписан. Для переливания — {@link #type}. */
+    @Nullable
+    public static BloodType shownType(ItemStack stack) {
+        CompoundTag t = stack.getTag();
+        if (t == null) return null;
+        if (t.contains(LABEL)) return BloodType.byId(t.getString(LABEL)).orElse(null);
+        return t.getBoolean(HIDDEN) ? null : type(stack);
+    }
+
+    /** Группу проверили (экспресс-тест, анализ): подписать верной. */
+    public static void reveal(ItemStack stack) {
+        BloodType real = type(stack);
+        CompoundTag t = stack.getTag();
+        if (t == null || real == null) return;
+        t.remove(HIDDEN);
+        t.putString(LABEL, real.id);
     }
 
     public static String donor(ItemStack stack) {
@@ -95,13 +126,15 @@ public class BloodBagItem extends MedicalItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         // Вынули из холодильника в инвентарь — с этого момента пакет снова «тёплый».
         if (!level.isClientSide && stack.hasTag() && stack.getTag().getBoolean(COLD)) setCold(stack, false, RpClock.now(level));
+        if (!level.isClientSide && stack.hasTag() && !stack.getTag().getBoolean(SPOILED) && isSpoiled(stack, RpClock.now(level)))
+            stack.getTag().putBoolean(SPOILED, true);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         if (!stack.hasTag() || !stack.getTag().contains(COLLECTED)) return;
-        BloodType type = type(stack);
+        BloodType type = shownType(stack);
         tooltip.add(Component.translatable("rpmedicine.tooltip.blood_type", type != null ? type.label : "?").withStyle(ChatFormatting.RED));
         if (level != null && isSpoiled(stack, RpClock.now(level))) {
             tooltip.add(Component.translatable("rpmedicine.tooltip.blood_spoiled").withStyle(ChatFormatting.DARK_RED));

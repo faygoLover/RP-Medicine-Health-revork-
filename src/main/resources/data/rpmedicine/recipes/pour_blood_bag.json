@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "rpmedicine:blood_bag"
+    }
+  ],
+  "result": {
+    "item": "rpmedicine:empty_blood_bag",
+    "count": 1
+  }
+}

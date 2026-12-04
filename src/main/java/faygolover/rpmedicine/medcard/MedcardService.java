@@ -141,7 +141,7 @@ public final class MedcardService {
 
     /** Поля титула, которые правят с экрана карты (рост, вес и группу — только ГМ командой). */
     private static final Set<String> EDITABLE = Set.of("fullName", "callsign", "serviceDate", "birthDate", "gender",
-            "department", "allergies", "chronic", "medications", "implants", "disability", "comment", "marks", "closed");
+            "department", "allergies", "chronic", "medications", "implants", "disability", "comment", "marks", "closed", "bloodNoted");
 
     /** Правка с экрана карты. Открыть и дописать может любой с картой (известная проблема 1.10). */
     public static void onAction(ServerPlayer sp, MedcardActionPacket p) {
@@ -189,6 +189,8 @@ public final class MedcardService {
                         continue;
                     var r = LabReportItem.read(st);
                     if (r == null) continue;
+                    // Анализ показал группу — она и вносится в карту.
+                    BloodType.byLabel(r.bloodType()).ifPresent(t -> c.bloodNoted = t.id);
                     double[] v = r.values();
                     c.add("lab", List.of(r.bloodType().isEmpty() ? "?" : r.bloodType(), String.valueOf(Math.round(v[0])),
                             String.format(Locale.ROOT, "%.1f", v[1]), r.sepsis() ? "#rpmedicine.medcard.yes" : "#rpmedicine.medcard.no"), "", me, false);
@@ -248,6 +250,7 @@ public final class MedcardService {
                 }
             }
             case "closed" -> c.closed = v.equals("1") || v.equalsIgnoreCase("true");
+            case "bloodNoted" -> c.bloodNoted = BloodType.byId(v).map(t -> t.id).orElse("");
             default -> { }
         }
     }
@@ -280,6 +283,7 @@ public final class MedcardService {
                 BloodType t = value.equalsIgnoreCase("random") ? BloodType.random(s.bloodTypeWeights, new SplittableRandom())
                         : BloodType.byId(value).orElseThrow(() -> new IllegalArgumentException("o-, o+, a-, a+, b-, b+, ab-, ab+, random"));
                 c.bloodType = t.id;
+                c.bloodNoted = t.id;
                 if (m != null) m.bloodType = t;
             }
             case "gender" -> {

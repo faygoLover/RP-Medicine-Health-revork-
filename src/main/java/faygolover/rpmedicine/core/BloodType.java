@@ -41,6 +41,14 @@ public enum BloodType {
         return !rhPositive() || recipient.rhPositive();
     }
 
+    /** По подписи ({@code A+}, {@code O−}) или id. */
+    public static Optional<BloodType> byLabel(String s) {
+        if (s == null) return Optional.empty();
+        String k = s.trim().replace('−', '-');
+        for (BloodType t : VALUES) if (t.label.replace('−', '-').equalsIgnoreCase(k)) return Optional.of(t);
+        return byId(k.toLowerCase(java.util.Locale.ROOT));
+    }
+
     public static Optional<BloodType> byId(String id) {
         String s = id.toLowerCase(Locale.ROOT).replace('−', '-');
         for (BloodType t : VALUES) if (t.id.equals(s)) return Optional.of(t);

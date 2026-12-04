@@ -51,8 +51,15 @@ public final class Medcard {
     public String birthDate = "";
     /** Пол: {@code m}, {@code f} или пусто. Задаёт голос стонов. */
     public String gender = "";
-    /** Группа крови: id ({@code a+}) или пусто. */
+    /** Группа крови: id ({@code a+}) или пусто. Настоящая группа персонажа, на клиент не уходит. */
     public String bloodType = "";
+    /**
+     * Группа, внесённая в карту (медиком, ГМом или вложенным анализом): id или пусто. Её видно в карте, ею подписан пакет
+     * при заборе крови (запрос 03.12). Может не совпадать с настоящей, если медик ошибся.
+     */
+    public String bloodNoted = "";
+    /** Внесённую группу уже взяли из старых анализов карты (один раз). */
+    public boolean bloodNotedChecked;
     public String department = "";
     public double height;
     public double weight;
@@ -120,6 +127,7 @@ public final class Medcard {
         if (birthDate == null) birthDate = "";
         if (gender == null) gender = "";
         if (bloodType == null) bloodType = "";
+        if (bloodNoted == null) bloodNoted = "";
         if (department == null) department = "";
         if (allergies == null) allergies = "";
         if (chronic == null) chronic = "";
@@ -137,6 +145,13 @@ public final class Medcard {
             if (e.key == null) e.key = "";
             if (e.author == null) e.author = "";
             if (e.args == null) e.args = new ArrayList<>();
+        }
+        // Старые карты: группа из последнего вложенного анализа (до 03.12 группа в карте была видна всегда).
+        if (!bloodNotedChecked) {
+            bloodNotedChecked = true;
+            for (Entry e : entries)
+                if (e.key.equals("lab") && !e.args.isEmpty())
+                    faygolover.rpmedicine.core.BloodType.byLabel(e.args.get(0)).ifPresent(t -> bloodNoted = t.id);
         }
     }
 }
