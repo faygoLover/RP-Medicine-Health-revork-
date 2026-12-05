@@ -141,7 +141,7 @@
 - Берёт из Core: `nutrition()` (`integration/CoreNutrition`), `stamina()`, `skill` и `grantXp`, `hasTrait`
   (`core/PatientTraits`), `profile`, время (`bodyScale`, события прокрутки и сна), `Photos` (фото медкарты),
   `StatusLines`, `Worn`, `Matcher`, `grantAdvancement`; `PlayerStore`, `SettingsBinder`; HUD — элементы общего HUD.
-- Розетки Core 0.17 (решения, п. 1.22): читает правила тела других модов (`server/BodyRulesService`, ядро — `core/BodyRules`, маска `MedicalState.forbidden`), шлёт `RpDeathEvent` (`DownedService`), волочёт `DraggableBody` (`CarryService.pickUpBody`), оставляет пятна `RpCoreAPI.stain` (`server/BloodStains`, рвота в `VanillaEffects`); `CoreBody.snapshot`/`restore`/`stressResist`.
+- Розетки Core 0.17 (решения, п. 1.22): читает правила тела других модов (`server/BodyRulesService`, ядро — `core/BodyRules`, маска `MedicalState.forbidden`), шлёт `RpDeathEvent` (`DownedService`), волочёт `DraggableBody` (`CarryService.pickUpBody`), оставляет пятна `RpCoreAPI.stain` (`server/BloodStains`, рвота в `VanillaEffects`); `CoreBody.snapshot`/`restore`/`stressResist`; `CoreBody.painSpike` (Core 0.17.4, 0.17.1) — боль без раны для RP Paranormal.
 - Даёт в Core: `BodyProvider` (`integration/CoreBody` — единственное место, где тело отвечает другим модам),
   `InventoryModifier` (тело → ячейки), фильтр речи (пьяная речь); шлёт `RpHarmEvent`, `RpMoodEvent`,
   `PatientExaminedEvent` (осмотр другого — `ExamService`).

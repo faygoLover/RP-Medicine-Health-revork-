@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.16.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.1-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 269 файлов, 45004 строк Java.
+Всего: 269 файлов, 45014 строк Java.
 
 ## 1. Пакеты
 
@@ -23,7 +23,7 @@
 | `faygolover.rpmedicine.entity` | 3 | 1159 |
 | `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
-| `faygolover.rpmedicine.integration` | 12 | 1272 |
+| `faygolover.rpmedicine.integration` | 12 | 1282 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
@@ -200,7 +200,7 @@
 
 ### `faygolover.rpmedicine.integration`
 - `CarryOnCompat`, 40 — Carry On: несёт ли игрок блок или существо.
-- `CoreBody`, 388 — RP Medicine — мод тела для RP Core.
+- `CoreBody`, 398 — RP Medicine — мод тела для RP Core.
 - `CoreCompat`, 116 — Навыки и черты через RP Core (обязательная зависимость).
 - `CoreInventory`, 68 — Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory: нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты Curios рук (inventory.curios_arms в конфиге: пов…
 - `CoreNutrition`, 97 — Питание из мода питания (RP Culinary) через RP Core.

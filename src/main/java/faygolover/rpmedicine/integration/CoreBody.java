@@ -121,6 +121,16 @@ public final class CoreBody implements BodyProvider {
         return true;
     }
 
+    /** Вспышка боли без раны (фантомные руки RP Paranormal): только боль, спадает за {@code seconds}. Core 0.17.4. */
+    @Override
+    public boolean painSpike(Player player, double pain, double seconds) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return false;
+        m.painSpike(Math.max(0, Math.min(100, pain)), Math.max(1, seconds));
+        Medical.changed(player);
+        return true;
+    }
+
     /** Перегрузка мышц: 1 — боль в мышцах, 2 — растяжение, 3 — надрыв (заживают по времени, см. {@code Body.strain}). */
     @Override
     public boolean strain(Player player, ResourceLocation partId, int stage) {
