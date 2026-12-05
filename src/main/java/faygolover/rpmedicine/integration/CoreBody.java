@@ -121,13 +121,21 @@ public final class CoreBody implements BodyProvider {
         return true;
     }
 
-    /** Вспышка боли без раны (фантомные руки RP Paranormal): только боль, спадает за {@code seconds}. Core 0.17.4. */
+    /**
+     * Вспышка боли без раны (фантомные руки RP Paranormal): только боль, спадает за {@code seconds}. Core 0.17.4.
+     * Сильная (от порога прострелов) — сразу прострел со вскриком, если игрок чувствует боль. 0.17.2.
+     */
     @Override
     public boolean painSpike(Player player, double pain, double seconds) {
         MedicalState m = Medical.state(player);
         if (m == null) return false;
-        m.painSpike(Math.max(0, Math.min(100, pain)), Math.max(1, seconds));
+        double p = Math.max(0, Math.min(100, pain));
+        m.painSpike(p, Math.max(1, seconds));
         Medical.changed(player);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && p >= MedicalSettings.get().painFlinchFrom
+                && faygolover.rpmedicine.core.PainEffects.feels(m)) {
+            faygolover.rpmedicine.server.PainService.flinchNow(sp);
+        }
         return true;
     }
 

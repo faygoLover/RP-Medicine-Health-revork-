@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.2-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 269 файлов, 45014 строк Java.
+Всего: 269 файлов, 45027 строк Java.
 
 ## 1. Пакеты
 
@@ -23,7 +23,7 @@
 | `faygolover.rpmedicine.entity` | 3 | 1159 |
 | `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
-| `faygolover.rpmedicine.integration` | 12 | 1282 |
+| `faygolover.rpmedicine.integration` | 12 | 1290 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
@@ -33,7 +33,7 @@
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1782 |
 | `faygolover.rpmedicine.registry` | 6 | 619 |
-| `faygolover.rpmedicine.server` | 47 | 7398 |
+| `faygolover.rpmedicine.server` | 47 | 7403 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -200,7 +200,7 @@
 
 ### `faygolover.rpmedicine.integration`
 - `CarryOnCompat`, 40 — Carry On: несёт ли игрок блок или существо.
-- `CoreBody`, 398 — RP Medicine — мод тела для RP Core.
+- `CoreBody`, 406 — RP Medicine — мод тела для RP Core.
 - `CoreCompat`, 116 — Навыки и черты через RP Core (обязательная зависимость).
 - `CoreInventory`, 68 — Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory: нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты Curios рук (inventory.curios_arms в конфиге: пов…
 - `CoreNutrition`, 97 — Питание из мода питания (RP Culinary) через RP Core.
@@ -333,7 +333,7 @@
 - `MinigameService`, 145 — Мини-игры (ТЗ второго этапа, п.
 - `MobInjuries`, 71 — Упрощённые травмы мобов из списка датапака (п.
 - `NeckTourniquet`, 28 — Жгут на шею (замечание 35, решения брата 13.10.2026).
-- `PainService`, 78 — Боль как поведение на сервере (docs/19_pain.md): прострел сбивает действие (лук, еда, питьё, щит, лечение), обрывает бег, дёргает камеру и даёт вскрик; стон — когда игрок нагружает больную часть тела: ноги (шаг физиологии, событие…
+- `PainService`, 83 — Боль как поведение на сервере (docs/19_pain.md): прострел сбивает действие (лук, еда, питьё, щит, лечение), обрывает бег, дёргает камеру и даёт вскрик; стон — когда игрок нагружает больную часть тела: ноги (шаг физиологии, событие…
 - `PanelActions`, 227 — Действия с панели осмотра (п.
 - `PatientTicker`, 194 — Пересчёт физиологии раз в stepTicks тиков.
 - `Profiler`, 51 — Замер нагрузки мода для /rpmedicine profile: время шагов физиологии за последние 20 секунд.

@@ -18,7 +18,7 @@ public final class PainEffects {
     }
 
     /** Чувствует ли боль сейчас: в сознании и не под наркозом. */
-    static boolean feels(MedicalState m) {
+    public static boolean feels(MedicalState m) {
         return m.down == Down.NONE && m.effect(DrugEffect.ANESTHESIA) <= 0;
     }
 

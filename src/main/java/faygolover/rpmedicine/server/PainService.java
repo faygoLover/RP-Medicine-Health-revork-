@@ -61,6 +61,11 @@ public final class PainService {
                 (float) MedicalSettings.get().painMoanVolume, 0.95f + sp.getRandom().nextFloat() * 0.1f);
     }
 
+    /** Прострел прямо сейчас (резкая боль снаружи, например через Core {@code painSpike}). */
+    public static void flinchNow(ServerPlayer sp) {
+        flinch(sp);
+    }
+
     private static void flinch(ServerPlayer sp) {
         // Камера вздрагивает, как от удара, — только у самого игрока (без урона и красной вспышки у других).
         sp.connection.send(new ClientboundHurtAnimationPacket(sp.getId(), sp.getRandom().nextFloat() * 360f));
