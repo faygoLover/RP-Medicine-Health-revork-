@@ -48,6 +48,18 @@ class PainEffectsTest {
     }
 
     @Test
+    void spikeFeltMinusPainkillers() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        assertEquals(50, PainEffects.feltSpike(m, 50, s), 1e-9, "без лекарств — вся вспышка");
+        m.morphineSeconds = 600;
+        assertEquals(Math.max(0, 50 - s.morphineStrength), PainEffects.feltSpike(m, 50, s), 1e-9, "морфин глушит");
+        MedicalState down = new MedicalState(s);
+        down.down = Down.KNOCKDOWN;
+        assertEquals(0, PainEffects.feltSpike(down, 90, s), "без сознания не чувствует");
+    }
+
+    @Test
     void moanComesFromUsingTheSorePart() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);

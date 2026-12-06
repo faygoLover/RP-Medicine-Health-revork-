@@ -4,7 +4,7 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 269 файлов, 45027 строк Java.
+Всего: 269 файлов, 45036 строк Java.
 
 ## 1. Пакеты
 
@@ -18,12 +18,12 @@
 | `faygolover.rpmedicine.client.screen` | 16 | 4918 |
 | `faygolover.rpmedicine.command` | 1 | 784 |
 | `faygolover.rpmedicine.config` | 2 | 1246 |
-| `faygolover.rpmedicine.core` | 47 | 10635 |
+| `faygolover.rpmedicine.core` | 47 | 10642 |
 | `faygolover.rpmedicine.data` | 6 | 734 |
 | `faygolover.rpmedicine.entity` | 3 | 1159 |
 | `faygolover.rpmedicine.gametest` | 9 | 2821 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
-| `faygolover.rpmedicine.integration` | 12 | 1290 |
+| `faygolover.rpmedicine.integration` | 12 | 1292 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
@@ -143,7 +143,7 @@
 - `NutritionConditions`, 87 — Долгие последствия питания (0.7.0): их считает RP Culinary и шлёт через розетку тела Core (BodyProvider.condition, тяжесть 0–1, 0 — прошло), а Medicine решает, что человек чувствует и что видно при осмотре (RP Stamina Sports, docs…
 - `Organ` (enum), 51 — Органы как отдельные шкалы повреждения 0–100 (ТЗ третьего этапа, п.
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
-- `PainEffects`, 93 — Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая обезболиванием травма, боль мешает работать.
+- `PainEffects`, 100 — Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая обезболиванием травма, боль мешает работать.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
 - `Physiology`, 1191 — Шаг пересчёта физиологии (п.
 - `Scars`, 216 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
@@ -200,7 +200,7 @@
 
 ### `faygolover.rpmedicine.integration`
 - `CarryOnCompat`, 40 — Carry On: несёт ли игрок блок или существо.
-- `CoreBody`, 406 — RP Medicine — мод тела для RP Core.
+- `CoreBody`, 408 — RP Medicine — мод тела для RP Core.
 - `CoreCompat`, 116 — Навыки и черты через RP Core (обязательная зависимость).
 - `CoreInventory`, 68 — Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory: нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты Curios рук (inventory.curios_arms в конфиге: пов…
 - `CoreNutrition`, 97 — Питание из мода питания (RP Culinary) через RP Core.

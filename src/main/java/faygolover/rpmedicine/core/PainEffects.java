@@ -18,7 +18,7 @@ public final class PainEffects {
     }
 
     /** Чувствует ли боль сейчас: в сознании и не под наркозом. */
-    public static boolean feels(MedicalState m) {
+    static boolean feels(MedicalState m) {
         return m.down == Down.NONE && m.effect(DrugEffect.ANESTHESIA) <= 0;
     }
 
@@ -27,6 +27,13 @@ public final class PainEffects {
         if (!feels(m)) return 0;
         double suppress = Physiology.analgesia(m, s) + (Physiology.adrenalineActive(m) ? s.adrenalinePainSuppression : 0);
         return Math.max(0, Physiology.partPain(m, m.part(part), s) - suppress);
+    }
+
+    /** Ощущаемая вспышка боли {@code pain} без раны: минус обезболивание и адреналин; 0 — без сознания или под наркозом. */
+    public static double feltSpike(MedicalState m, double pain, MedicalSettings s) {
+        if (!feels(m)) return 0;
+        double suppress = Physiology.analgesia(m, s) + (Physiology.adrenalineActive(m) ? s.adrenalinePainSuppression : 0);
+        return Math.max(0, pain - suppress);
     }
 
     /** Прострелов в секунду при этой боли (не чаще painFlinchMaxPerMinute). */
