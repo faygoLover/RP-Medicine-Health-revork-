@@ -3,8 +3,8 @@ package faygolover.rpmedicine.integration.zc;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.zerocontact.api.HelmetInfoProvider;
-import net.zerocontact.api.ICombatArmorItem;
+import net.zerocontact.api.armor.HelmetInfoProvider;
+import net.zerocontact.api.armor.ICombatArmorItem;
 
 /**
  * Zero Contact (код GPL, не копируем — только публичные интерфейсы). Загружается, только если мод

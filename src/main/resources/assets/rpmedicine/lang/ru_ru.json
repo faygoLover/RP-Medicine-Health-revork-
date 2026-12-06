@@ -1598,6 +1598,8 @@
   "rpmedicine.tooltip.analog": "Аналог: %s",
   "rpmedicine.tooltip.bag_drug": "С препаратом: %s, %s мл",
   "rpmedicine.tooltip.bag_left": "Начат: осталось %s мл",
+  "rpmedicine.tooltip.ballistic_left": "Прочность защиты: %s из %s попаданий",
+  "rpmedicine.tooltip.ballistic_worn": "Защита изношена",
   "rpmedicine.tooltip.blood_fresh": "Свежая",
   "rpmedicine.tooltip.blood_spoiled": "Испорчена!",
   "rpmedicine.tooltip.blood_type": "Группа: %s",

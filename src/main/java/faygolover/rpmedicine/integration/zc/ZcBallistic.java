@@ -14,8 +14,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.zerocontact.api.ICombatArmorItem;
-import net.zerocontact.caliber.CaliberVariantDamageHelper;
+import net.zerocontact.api.armor.ICombatArmorItem;
+import net.zerocontact.caliber.damage.DamageProcessor;
+import net.zerocontact.events.HitProcessEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -25,8 +26,8 @@ import java.util.Map;
 /**
  * Баллистика чужой брони (27.11). Zero Contact защищает только свои предметы, и пуля в бронежилет другого мода
  * проходила как в голое тело. Для предметов из {@code ballistic_armor} урон считает сам Zero Contact
- * ({@link CaliberVariantDamageHelper#generateDamageAmount}) с классом защиты и множителями из конфига, как у его
- * предметов. Поножи и ботинки тоже закрывают свою часть (у Zero Contact таких нет). Защита держит {@code прочность}
+ * ({@link DamageProcessor#getHurtAmount}, build-79: калибр, пробитие, рикошет по углу) с классом защиты и множителями
+ * из конфига, как у его предметов. Калибр, которого Zero Contact не знает, броню не встречает (как и его предметы). Поножи и ботинки тоже закрывают свою часть (у Zero Contact таких нет). Защита держит {@code прочность}
  * попаданий, износ — в NBT предмета ({@link #WEAR}); изношенная не защищает.
  */
 public final class ZcBallistic {
@@ -85,11 +86,12 @@ public final class ZcBallistic {
         if (sp == null || src == null || raw <= 0) return null;
         int wear = stack.getOrCreateTag().getInt(WEAR);
         if (wear >= sp.durability()) return null;
-        float amount = CaliberVariantDamageHelper.generateDamageAmount(raw, src, sp.cls(), provider(sp));
-        boolean ricochet = shooter != null && ZcCompat.ricochetAngle(target, shooter);
-        if (ricochet) amount *= sp.ricochet();
+        DamageProcessor.DamageCalcCtx c = DamageProcessor.getHurtAmount(target, src, raw, null, provider(sp), sp.cls());
+        if (c.outcome() == HitProcessEvent.ZHitOutcome.NO_OUTCOME) return null;
+        float amount = c.outputDamage();
+        boolean ricochet = c.outcome() == HitProcessEvent.ZHitOutcome.RICOCHET;
         if (!(target instanceof Player p && p.getAbilities().instabuild)) stack.getOrCreateTag().putInt(WEAR, wear + 1);
-        boolean stopped = amount < raw * ServerConfig.ZC_PENETRATION_RATIO.get();
+        boolean stopped = c.outcome() == HitProcessEvent.ZHitOutcome.NON_PEN || amount < raw * ServerConfig.ZC_PENETRATION_RATIO.get();
         return new Hit(amount, ricochet, stopped);
     }
 

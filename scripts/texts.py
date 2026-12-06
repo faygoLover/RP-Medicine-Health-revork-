@@ -1472,6 +1472,8 @@ TEXTS = {
     "rpmedicine.tooltip.analog": ("Аналог: %s", "Same as: %s"),
     "rpmedicine.tooltip.bag_drug": ("С препаратом: %s, %s мл", "With a drug: %s, %s ml"),
     "rpmedicine.tooltip.bag_left": ("Начат: осталось %s мл", "Opened: %s ml left"),
+    "rpmedicine.tooltip.ballistic_left": ("Прочность защиты: %s из %s попаданий", "Protection: %s of %s hits left"),
+    "rpmedicine.tooltip.ballistic_worn": ("Защита изношена", "Protection worn out"),
     "rpmedicine.tooltip.blood_fresh": ("Свежая", "Fresh"),
     "rpmedicine.tooltip.blood_spoiled": ("Испорчена!", "Spoiled!"),
     "rpmedicine.tooltip.blood_type": ("Группа: %s", "Blood type: %s"),

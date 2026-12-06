@@ -16,7 +16,7 @@
 | Мод | Версия | Лицензия | Gradle | Исходники |
 |---|---|---|---|---|
 | TaCZ (`tacz`) | 1.1.8-hotfix | GPL-3.0, ассеты отдельно | `maven.modrinth:timeless-and-classics-zero:1.1.8-hotfix` | github.com/MCModderAnchor/TACZ, ветка 1.20.1, коммит `b43eb84` (на нём делался разбор) |
-| Zero Contact (`zerocontact`) | 1.1.5-beta, сборка 72 | GPL-3.0-or-later, ассеты без лицензии | `maven.modrinth:zerocontact:1.1.5-beta` | github.com/TuDouNi92/ZeroContact, коммит `36c6a8f` (тот же, что у jar) |
+| Zero Contact (`zerocontact`) | 1.1.7-beta, сборка 79 (с 0.17.3; до неё 1.1.5, сборка 72) | GPL-3.0-or-later, ассеты без лицензии | `maven.modrinth:zerocontact:wQ2E8ykF` (id версии на Modrinth) | github.com/TuDouNi92/ZeroContact, коммит `60f5e95` (тот же, что у jar) |
 | Simple Voice Chat (`voicechat`) | 2.6.18 | все права защищены; API открыт | `de.maxhenkel.voicechat:voicechat-api:<версия>`, репозиторий `https://maven.maxhenkel.de/repository/public` | github.com/henkelmax/simple-voice-chat, ветка 1.20.1 |
 | Curios (`curios`) | 5.14.1+1.20.1 | LGPL-3.0 | `maven.modrinth:curios:5.14.1+1.20.1` или `top.theillusivec4.curios:curios-forge` с maven.theillusivec4.top | github.com/TheIllusiveC4/Curios, ветка 1.20.x |
 | Carry On (`carryon`) | 2.1.2.7 | LGPL-3.0 | `maven.modrinth:carry-on:2.1.2.7` | github.com/Tschipp/CarryOn |

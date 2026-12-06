@@ -63,8 +63,10 @@
 `bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
 
 - Чужая броня и пули (0.16.0, 27.11): `GunHits.flush` → `integration/zc/ZcBallistic.resolve` — предмет из
-  `ballistic_armor` на закрытой части: урон считает Zero Contact (`CaliberVariantDamageHelper`) с классом и множителями
-  из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — как у предметов Zero Contact.
+  `ballistic_armor` на закрытой части: урон считает Zero Contact (build-79: `caliber.damage.DamageProcessor.getHurtAmount`)
+  с классом и множителями из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — его `ZHitOutcome`.
+  Калибр, которого Zero Contact не знает, броню не встречает. Подсказка предмета (уровень защиты, снижения, остаток
+  прочности) — `integration/zc/ZcArmorTooltip`, зовётся из `client/ItemTooltips` (0.17.3, 06.12).
 - Кровь в воздухе убрана (27.11, Алекс: частицы висели и над лежащим) — только капли и лужи на полу через RP Pollution.
 - Болезни (27.11): диагноз не в осмотре, а в бланке анализа (`LabService.bloodDiseases`, поле пакета `diseases`).
 - Группа крови (03.12): настоящая — `MedicalState.bloodType` и `Medcard.bloodType` (на клиент не уходит,

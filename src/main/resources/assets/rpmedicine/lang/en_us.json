@@ -1598,6 +1598,8 @@
   "rpmedicine.tooltip.analog": "Same as: %s",
   "rpmedicine.tooltip.bag_drug": "With a drug: %s, %s ml",
   "rpmedicine.tooltip.bag_left": "Opened: %s ml left",
+  "rpmedicine.tooltip.ballistic_left": "Protection: %s of %s hits left",
+  "rpmedicine.tooltip.ballistic_worn": "Protection worn out",
   "rpmedicine.tooltip.blood_fresh": "Fresh",
   "rpmedicine.tooltip.blood_spoiled": "Spoiled!",
   "rpmedicine.tooltip.blood_type": "Blood type: %s",

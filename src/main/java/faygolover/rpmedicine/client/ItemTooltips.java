@@ -54,6 +54,7 @@ public final class ItemTooltips {
     public static void onTooltip(ItemTooltipEvent e) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(e.getItemStack().getItem());
         if (id == null) return;
+        if (faygolover.rpmedicine.integration.Integrations.zeroContact()) faygolover.rpmedicine.integration.zc.ZcArmorTooltip.add(e);
         ItemInfoPacket.Info info = INFO.get(id);
         boolean analog = info != null && info.analogOf() != null;
         ResourceLocation ourId = analog ? info.analogOf() : id;

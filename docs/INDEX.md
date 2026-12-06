@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.3-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 269 файлов, 45036 строк Java.
+Всего: 270 файлов, 45084 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 443 |
 | `faygolover.rpmedicine.capability` | 3 | 710 |
-| `faygolover.rpmedicine.client` | 18 | 2712 |
+| `faygolover.rpmedicine.client` | 18 | 2713 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1074 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4918 |
@@ -27,7 +27,7 @@
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
-| `faygolover.rpmedicine.integration.zc` | 2 | 166 |
+| `faygolover.rpmedicine.integration.zc` | 3 | 213 |
 | `faygolover.rpmedicine.item` | 22 | 1615 |
 | `faygolover.rpmedicine.medcard` | 3 | 643 |
 | `faygolover.rpmedicine.menu` | 3 | 458 |
@@ -60,7 +60,7 @@
 - `ExamText`, 77 — Перевод строк осмотра в текст.
 - `HoldPoses`, 79 — Как персонаж держит предметы двумя руками (assets/rpmedicine/hold.json; настраивается в галерее моделей, пишет scripts/item_models.py).
 - `ItemPoses`, 84 — Клиентская часть предметов мода: 3D-модели (GeoItemRenderer) и хват (замечание 06.10: инструменты держать как положено).
-- `ItemTooltips`, 88 — Подсказка медицинского предмета: под названием короткое описание (item.
+- `ItemTooltips`, 89 — Подсказка медицинского предмета: под названием короткое описание (item.
 - `MedicalHud`, 494 — HUD (п.
 - `PostEffects`, 130 — Постэффект мода (shaders/post/medical.json): размытие и обесцвечивание с плавной сменой силы, а под опиатами — «плывущие» цвета.
 - `Rhythm`, 153 — СЛР и мешок Амбу в ритм (решения, п.
@@ -223,7 +223,8 @@
 - `VoiceState`, 65 — Состояние речи игроков для голосового чата (п.
 
 ### `faygolover.rpmedicine.integration.zc`
-- `ZcBallistic`, 125 — Баллистика чужой брони (27.11).
+- `ZcArmorTooltip`, 45 — Подсказка чужой брони из ballistic_armor (06.12): те же строки, что у предметов Zero Contact (уровень защиты, снижение дробящего урона и пробития, его же ключи перевода), и остаток прочности защиты.
+- `ZcBallistic`, 127 — Баллистика чужой брони (27.11).
 - `ZcCompat`, 41 — Zero Contact (код GPL, не копируем — только публичные интерфейсы).
 
 ### `faygolover.rpmedicine.item`
@@ -357,7 +358,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 269.
+Классов без описания: 0 из 270.
 
 ## 3. Подписки на события
 
@@ -384,7 +385,7 @@
 | `GunShootEvent` | `GunHits.onShoot` |
 | `InputEvent.InteractionKeyMappingTriggered` | `ClientEvents.onClickInput` |
 | `InputEvent.Key` | `Rhythm.onKey` |
-| `ItemTooltipEvent` | `ItemTooltips.onTooltip` |
+| `ItemTooltipEvent` | `ItemTooltips.onTooltip`, `ZcArmorTooltip.add` |
 | `ItemTossEvent` | `InteractionHandler.onToss` |
 | `LivingAttackEvent` | `DamageHandler.onAttack` |
 | `LivingDeathEvent` | `DamageHandler.onDeath`, `ModSetup.onDeathCleanup` |
