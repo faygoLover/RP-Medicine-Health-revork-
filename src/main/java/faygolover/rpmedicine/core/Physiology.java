@@ -285,6 +285,8 @@ public final class Physiology {
             external += partExternalBleed(m, ps, s);
             internal += ps.internalBleed;
         }
+        // «Свернуть кровь» (Гемокинез): наружу не течёт, раны остаются
+        if (m.stanchedUntil > System.currentTimeMillis()) external = 0;
         if (m.txaSeconds > 0) {
             external *= s.txaExternalFactor;
             internal *= s.txaInternalFactor;

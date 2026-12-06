@@ -100,6 +100,11 @@ public final class MedicalState {
     public int resusLevel = -1;
     /** Прострел боли: ещё столько секунд не бежит, прицел дёргается (docs/19_pain.md). Не в NBT. */
     public double flinchSeconds;
+    /**
+     * До какого времени (мс настоящего времени) внешнее кровотечение ран остановлено: «Свернуть кровь» Гемокинеза
+     * RP Paranormal через {@code RpCoreAPI.stanchBleeding} (Core 0.17.7). Раны не заживают, внутреннее не трогается.
+     */
+    public long stanchedUntil;
     public double hypoxiaSeconds;
 
     // Боль
@@ -352,6 +357,7 @@ public final class MedicalState {
         cprQuality = -1;
         resusLevel = -1;
         flinchSeconds = 0;
+        stanchedUntil = 0;
         hypoxiaSeconds = 0;
         pain = 0;
         rawPain = 0;
@@ -544,6 +550,7 @@ public final class MedicalState {
         cprQuality = o.cprQuality;
         resusLevel = o.resusLevel;
         flinchSeconds = o.flinchSeconds;
+        stanchedUntil = o.stanchedUntil;
         hypoxiaSeconds = o.hypoxiaSeconds;
         pain = o.pain;
         rawPain = o.rawPain;

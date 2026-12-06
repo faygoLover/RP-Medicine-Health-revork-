@@ -130,4 +130,34 @@ public final class SocketGameTests {
         remove(h, p);
         h.succeed();
     }
+    /** Кровь для Гемокинеза (Core 0.17.7): списать 500 мл, вернуть, свернуть кровь — из раны не течёт 10 с. */
+    @GameTest(template = T, batch = "sockets", timeoutTicks = 40)
+    public static void bloodSockets(GameTestHelper h) {
+        noErrors();
+        ServerPlayer p = player(h, 2.5, 2.5);
+        var body = new CoreBody();
+        var s = faygolover.rpmedicine.core.MedicalSettings.get();
+        MedicalState m = state(p);
+        double normal = m.normalBlood(s);
+        h.assertTrue(body.bloodLoss(p) < 1e-6, "в начале потерь нет");
+        h.assertTrue(body.drawBlood(p, 500), "списано");
+        h.assertTrue(Math.abs(body.bloodLoss(p) - 500 / normal) < 1e-3, "потеря 500 мл: " + body.bloodLoss(p));
+        h.assertTrue(Math.abs(body.bloodLoss(p) - 0.1) < 0.02, "это около 10 %");
+        h.assertTrue(body.returnBlood(p, 800), "вернули");
+        h.assertTrue(Math.abs(m.bloodVolume - normal) < 1e-6, "не больше нормы");
+
+        m.part(BodyPart.LEFT_ARM).wounds.add(new faygolover.rpmedicine.core.Wound(WoundType.CUT, 30));
+        var in = new faygolover.rpmedicine.core.StepInput();
+        in.dt = 0.5;
+        double before = m.bloodVolume;
+        h.assertTrue(body.stanchBleeding(p, 600), "кровь свернулась");
+        for (int i = 0; i < 20; i++) faygolover.rpmedicine.core.Physiology.step(m, in, s);
+        h.assertTrue(m.bloodVolume >= before - 1e-6, "за 10 с из раны не ушло: " + (before - m.bloodVolume));
+        h.assertTrue(!m.part(BodyPart.LEFT_ARM).wounds.isEmpty(), "рана осталась");
+        m.stanchedUntil = 0;
+        for (int i = 0; i < 20; i++) faygolover.rpmedicine.core.Physiology.step(m, in, s);
+        h.assertTrue(m.bloodVolume < before, "без свёртывания течёт");
+        remove(h, p);
+        h.succeed();
+    }
 }

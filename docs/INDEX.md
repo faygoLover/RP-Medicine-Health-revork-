@@ -1,29 +1,29 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.3-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.4-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 270 файлов, 45084 строк Java.
+Всего: 270 файлов, 45167 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 443 |
-| `faygolover.rpmedicine.capability` | 3 | 710 |
+| `faygolover.rpmedicine.capability` | 3 | 712 |
 | `faygolover.rpmedicine.client` | 18 | 2713 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 9 | 1074 |
 | `faygolover.rpmedicine.client.screen` | 16 | 4918 |
 | `faygolover.rpmedicine.command` | 1 | 784 |
 | `faygolover.rpmedicine.config` | 2 | 1246 |
-| `faygolover.rpmedicine.core` | 47 | 10642 |
+| `faygolover.rpmedicine.core` | 47 | 10651 |
 | `faygolover.rpmedicine.data` | 6 | 734 |
 | `faygolover.rpmedicine.entity` | 3 | 1159 |
-| `faygolover.rpmedicine.gametest` | 9 | 2821 |
+| `faygolover.rpmedicine.gametest` | 9 | 2851 |
 | `faygolover.rpmedicine.hospital` | 12 | 2093 |
-| `faygolover.rpmedicine.integration` | 12 | 1292 |
+| `faygolover.rpmedicine.integration` | 12 | 1334 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
 | `faygolover.rpmedicine.integration.tacz` | 1 | 235 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
@@ -45,7 +45,7 @@
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
 - `MedicalData`, 120 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
-- `MedicalNbt`, 543 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
+- `MedicalNbt`, 545 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
 ### `faygolover.rpmedicine.client`
 - `AimSway`, 32 — Раскачка и дрожь прицела от боли, плохой руки, оглушения (п.
@@ -136,7 +136,7 @@
 - `InjuryProfile`, 119 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 181 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
 - `MedicalSettings`, 1201 — Все числа медицины.
-- `MedicalState`, 711 — Полное медицинское состояние человека: части тела и физиология.
+- `MedicalState`, 718 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 198 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
 - `Nutrition`, 69 — Питание глазами врача.
@@ -145,7 +145,7 @@
 - `Organs`, 112 — Органы (ТЗ третьего этапа, п.
 - `PainEffects`, 100 — Боль как поведение (docs/19_pain.md): редкие прострелы, стон при нагрузке на больную часть тела, заглушённая обезболиванием травма, боль мешает работать.
 - `PatientTraits`, 101 — Стойкость организма из перков RP Perks (п.
-- `Physiology`, 1191 — Шаг пересчёта физиологии (п.
+- `Physiology`, 1193 — Шаг пересчёта физиологии (п.
 - `Scars`, 216 — Шрамы и следы травм (П11, docs/15_scars_and_wear.md).
 - `Skill`, 33 — Навык «Медицина» 0–10 (п.
 - `Speech` (enum), 71 — Общий механизм речи для текстового чата и голоса (п.
@@ -181,7 +181,7 @@
 - `MedicalGameTests`, 483 — Серверные сценарии из п.
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `OperatingGameTests`, 266 — Сценарии третьего этапа «Операционная» (п.
-- `SocketGameTests`, 134 — Розетки RP Core 0.17 со стороны Medicine (запросы 4 и 7 от 26.11): правила тела и живучесть от других модов, подмена смерти, снимок медсостояния, пятна без поставщика, правило пневматики.
+- `SocketGameTests`, 164 — Розетки RP Core 0.17 со стороны Medicine (запросы 4 и 7 от 26.11): правила тела и живучесть от других модов, подмена смерти, снимок медсостояния, пятна без поставщика, правило пневматики.
 - `SubstanceGameTests`, 138 — Вещества по слоям персонажа (06.11): разовая установка перком, RP-время, фазы ломки, след.
 
 ### `faygolover.rpmedicine.hospital`
@@ -200,7 +200,7 @@
 
 ### `faygolover.rpmedicine.integration`
 - `CarryOnCompat`, 40 — Carry On: несёт ли игрок блок или существо.
-- `CoreBody`, 408 — RP Medicine — мод тела для RP Core.
+- `CoreBody`, 450 — RP Medicine — мод тела для RP Core.
 - `CoreCompat`, 116 — Навыки и черты через RP Core (обязательная зависимость).
 - `CoreInventory`, 68 — Тело → инвентарь (RP Inventory через Core), таблица §6 плана RP Inventory: нет руки, которая держит вторую руку (и нет крюка) — вторая рука снята; нет обеих — ещё и хотбар 1 и слоты Curios рук (inventory.curios_arms в конфиге: пов…
 - `CoreNutrition`, 97 — Питание из мода питания (RP Culinary) через RP Core.
@@ -478,7 +478,7 @@
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 2, `SpeechChannel` 2, `asleep` 2, `body` 1, `bodyForbids` 1, `bodyState` 1, `bodyToughness` 1, `dayLengthSeconds` 4, `debugCommands` 1, `energyBalance` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `posture` 1, `practice` 1, `profile` 4, `registerBody` 1, `registerCommand` 14, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `sanityHit` 1, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stain` 2, `stainsAvailable` 1, `stamina` 7, `staminaAttribute` 1, `stress` 2, `timeRunning` 4.
+Методы `RpCoreAPI` (сколько вызовов): `BODY_REFERENCE` 1, `Posture` 2, `SpeechChannel` 2, `asleep` 2, `body` 1, `bodyForbids` 1, `bodyState` 1, `bodyToughness` 1, `dayLengthSeconds` 4, `debugCommands` 1, `energyBalance` 1, `grantAdvancement` 1, `hasTrait` 5, `inventoryChanged` 1, `isSkillManaged` 1, `nutrition` 1, `posture` 1, `practice` 1, `profile` 4, `registerBody` 1, `registerCommand` 14, `registerInventoryModifier` 1, `registerModule` 1, `registerSpeechFilter` 1, `reportCompat` 8, `rpPerReal` 3, `sanityHit` 1, `setSkill` 1, `skill` 2, `sleepStage` 1, `slotOpen` 1, `slotUsable` 1, `stain` 2, `stainsAvailable` 1, `stamina` 7, `staminaAttribute` 1, `stanchBleeding` 1, `stress` 2, `timeRunning` 4.
 
 Реализует розетки: BodyProvider ← `CoreBody`; InventoryModifier ← `CoreInventory`.
 

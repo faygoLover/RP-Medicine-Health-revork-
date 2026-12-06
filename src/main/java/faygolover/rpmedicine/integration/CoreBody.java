@@ -404,4 +404,46 @@ public final class CoreBody implements BodyProvider {
         MedicalState m = Medical.state(player);
         return m != null ? m.bodyFat : Double.NaN;
     }
+    // ------------------------------------------------------------------ кровь для Гемокинеза (Core 0.17.7)
+
+    /** Доля потерянной крови 0…1. */
+    @Override
+    public double bloodLoss(Player player) {
+        MedicalState m = Medical.state(player);
+        if (m == null) return Double.NaN;
+        return Math.max(0, 1 - m.bloodFraction(MedicalSettings.get()));
+    }
+
+    /** Списать кровь как кровопотерю; физраствор уходит в той же доле. Остановка сердца — обычным путём. */
+    @Override
+    public boolean drawBlood(Player player, double ml) {
+        MedicalState m = Medical.state(player);
+        if (m == null || ml <= 0 || m.bloodVolume <= 0) return false;
+        double take = Math.min(ml, m.bloodVolume);
+        double frac = m.saline / m.bloodVolume;
+        m.saline = Math.max(0, m.saline - take * frac);
+        m.bloodVolume -= take;
+        Medical.changed(player);
+        return true;
+    }
+
+    /** Вернуть кровь, не больше нормы. */
+    @Override
+    public boolean returnBlood(Player player, double ml) {
+        MedicalState m = Medical.state(player);
+        if (m == null || ml <= 0) return false;
+        m.bloodVolume = Math.min(Math.max(m.bloodVolume, m.normalBlood(MedicalSettings.get())), m.bloodVolume + ml);
+        Medical.changed(player);
+        return true;
+    }
+
+    /** Внешнее кровотечение ран × 0 на срок (Physiology.tickBlood); раны не заживают, внутреннее идёт. */
+    @Override
+    public boolean stanchBleeding(Player player, int seconds) {
+        MedicalState m = Medical.state(player);
+        if (m == null || seconds <= 0) return false;
+        m.stanchedUntil = Math.max(m.stanchedUntil, System.currentTimeMillis() + seconds * 1000L);
+        Medical.changed(player);
+        return true;
+    }
 }

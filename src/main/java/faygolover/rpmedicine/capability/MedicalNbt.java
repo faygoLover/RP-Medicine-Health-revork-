@@ -39,6 +39,7 @@ public final class MedicalNbt {
         if (Math.abs(m.toughness - 1) > 1e-6) t.putFloat("tough", (float) m.toughness);
         t.putFloat("blood", (float) m.bloodVolume);
         putIf(t, "saline", m.saline);
+        if (m.stanchedUntil > 0) t.putLong("stanched", m.stanchedUntil);
         putIf(t, "dripLeft", m.salineDripRemaining);
         putIf(t, "dripRate", m.salineDripRate);
         if (m.heart != MedicalState.Heart.NORMAL) t.putByte("heart", (byte) m.heart.ordinal());
@@ -126,6 +127,7 @@ public final class MedicalNbt {
         if (m.heightCm <= 0) m.heightCm = s.defaultHeightCm;
         m.bloodVolume = t.contains("blood") ? t.getFloat("blood") : m.normalBlood(s);
         m.saline = t.getFloat("saline");
+        m.stanchedUntil = t.getLong("stanched");
         m.salineDripRemaining = t.getFloat("dripLeft");
         m.salineDripRate = t.getFloat("dripRate");
         m.heart = MedicalState.Heart.byOrdinal(t.getByte("heart"));
