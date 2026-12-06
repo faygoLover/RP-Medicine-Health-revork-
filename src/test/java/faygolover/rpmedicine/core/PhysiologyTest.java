@@ -24,7 +24,7 @@ class PhysiologyTest {
     void arterialBleedingCausesUnconsciousnessInAboutFourMinutes() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).arterial = true;
+        m.part(BodyPart.LEFT_THIGH).arterial = true;
         double t = runUntil(m, input(2), s, 900, st -> st.down != Down.NONE);
         assertTrue(t > 0, "должен потерять сознание");
         assertTrue(t >= 150 && t <= 330, "потеря сознания через ~4 минуты, было " + t);
@@ -38,8 +38,8 @@ class PhysiologyTest {
         BodyPartState foot = m.part(BodyPart.RIGHT_FOOT);
         foot.arterial = true;
         assertTrue(m.totalExternalBleed(s) > 300);
-        assertNull(Treatments.check(m, BodyPart.RIGHT_LEG, TreatmentAction.TOURNIQUET, s));
-        Treatments.apply(m, BodyPart.RIGHT_LEG, TreatmentAction.TOURNIQUET, false, new java.util.Random(1), s);
+        assertNull(Treatments.check(m, BodyPart.RIGHT_THIGH, TreatmentAction.TOURNIQUET, s));
+        Treatments.apply(m, BodyPart.RIGHT_THIGH, TreatmentAction.TOURNIQUET, false, new java.util.Random(1), s);
         assertEquals(0, m.totalExternalBleed(s), 1e-9, "жгут на ноге перекрывает и стопу");
     }
 
@@ -69,14 +69,14 @@ class PhysiologyTest {
     void fixingCauseStopsKnockdownTimerAndWakesUp() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).arterial = true;
+        m.part(BodyPart.LEFT_UPPER_ARM).arterial = true;
         StepInput in = input(5);
         runUntil(m, in, s, 600, st -> st.down == Down.KNOCKDOWN);
         run(m, in, s, 20);
         double brainBefore = m.brain;
         assertTrue(brainBefore < 100);
         // Жгут и физраствор: причина устранена.
-        Treatments.apply(m, BodyPart.LEFT_ARM, TreatmentAction.TOURNIQUET, false, in.random, s);
+        Treatments.apply(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.TOURNIQUET, false, in.random, s);
         Physiology.infuseSaline(m, 1500, s);
         double woke = runUntil(m, in, s, 300, st -> st.down == Down.NONE);
         assertTrue(woke > 0, "после устранения причины должен прийти в себя");
@@ -89,7 +89,7 @@ class PhysiologyTest {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         // Несколько тяжёлых ожогов: очень сильная боль, без кровотечения.
-        for (BodyPart p : new BodyPart[]{BodyPart.CHEST, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG})
+        for (BodyPart p : new BodyPart[]{BodyPart.CHEST, BodyPart.LEFT_UPPER_ARM, BodyPart.RIGHT_UPPER_ARM, BodyPart.LEFT_THIGH})
             m.part(p).wounds.add(new Wound(WoundType.BURN, 40));
         StepInput in = input(6);
         double t = runUntil(m, in, s, 120, st -> st.down != Down.NONE);

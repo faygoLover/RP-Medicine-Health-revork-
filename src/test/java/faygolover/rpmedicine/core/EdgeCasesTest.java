@@ -30,8 +30,8 @@ class EdgeCasesTest {
         cut.dressing = Dressing.BANDAGE;
         Wound gauze = new Wound(WoundType.GUNSHOT, 20);
         gauze.dressing = Dressing.HEMOSTATIC;
-        m.part(BodyPart.LEFT_LEG).wounds.add(cut);
-        m.part(BodyPart.RIGHT_LEG).wounds.add(gauze);
+        m.part(BodyPart.LEFT_THIGH).wounds.add(cut);
+        m.part(BodyPart.RIGHT_THIGH).wounds.add(gauze);
         StepInput in = input(1);
         in.sprintSeconds = 1;
         StepResult r = Physiology.step(m, in, s);
@@ -48,7 +48,7 @@ class EdgeCasesTest {
         Wound cut = new Wound(WoundType.CUT, 20);
         cut.dressing = Dressing.BANDAGE;
         cut.dressingAge = s.freshDressingMinutes * 60 + 1;
-        m.part(BodyPart.LEFT_ARM).wounds.add(cut);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(cut);
         StepInput in = input(2);
         in.sprintSeconds = 1;
         Physiology.step(m, in, s);
@@ -59,7 +59,7 @@ class EdgeCasesTest {
     void tourniquetHarmsAfterFifteenMinutes() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState arm = m.part(BodyPart.RIGHT_ARM);
+        BodyPartState arm = m.part(BodyPart.RIGHT_UPPER_ARM);
         arm.tourniquet = BodyPartState.Tourniquet.CAT;
         run(m, input(3), s, 14 * 60);
         assertEquals(0, arm.ischemia, 1e-9, "первые 15 минут жгут безопасен");
@@ -186,12 +186,12 @@ class EdgeCasesTest {
     void openFractureBleedsAndBandageHelps() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
         leg.fracture = BodyPartState.Fracture.OPEN;
         double before = Physiology.partExternalBleed(m, leg, s);
         assertTrue(before > 0);
         leg.wounds.add(new Wound(WoundType.CUT, 5));
-        Treatments.apply(m, BodyPart.LEFT_LEG, TreatmentAction.BANDAGE, false, new Random(1), s);
+        Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.BANDAGE, false, new Random(1), s);
         assertTrue(Physiology.partExternalBleed(m, leg, s) < before);
     }
 
@@ -199,7 +199,7 @@ class EdgeCasesTest {
     void sleepingModeAfterRecovery() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
         assertFalse(m.isQuiet(s));
         run(m, input(9), s, 40 * 60);
         assertTrue(m.isQuiet(s), "после заживления снова «спящий режим»");
@@ -209,10 +209,10 @@ class EdgeCasesTest {
     void stubDoesNotHeal() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
         StepInput offline = input(10);
         offline.online = false;
         run(m, offline, s, 3600);
-        assertEquals(10, m.part(BodyPart.LEFT_ARM).totalSeverity(), 1e-9);
+        assertEquals(10, m.part(BodyPart.LEFT_UPPER_ARM).totalSeverity(), 1e-9);
     }
 }

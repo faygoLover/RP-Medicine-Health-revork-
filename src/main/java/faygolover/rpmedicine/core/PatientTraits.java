@@ -94,7 +94,8 @@ public final class PatientTraits {
         return fragile ? s.fragileFractureFactor : 1.0;
     }
 
-    public BodyPart workingArm() {
-        return leftHanded ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM;
+    /** Рабочая рука. */
+    public BodyPart.Side workingSide() {
+        return leftHanded ? BodyPart.Side.LEFT : BodyPart.Side.RIGHT;
     }
 }

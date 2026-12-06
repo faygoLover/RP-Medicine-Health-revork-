@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.capability;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.BloodType;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.DrugEffect;
@@ -28,7 +29,8 @@ import net.minecraft.nbt.FloatTag;
 public final class MedicalNbt {
     private MedicalNbt() {}
 
-    private static final int VERSION = 2;
+    /** 3 — пятнадцать частей тела (до неё рука и нога были цельными, см. {@code Limbs.splitOldLimbs}). */
+    private static final int VERSION = 3;
 
     public static CompoundTag write(MedicalState m) {
         CompoundTag t = new CompoundTag();
@@ -536,6 +538,7 @@ public final class MedicalNbt {
             ps.fracturesHealed = p.getInt("frHealed");
             ps.dislocations = p.getInt("dislN");
         }
+        if (t.getInt("v") < 3) Limbs.splitOldLimbs(m);
     }
 
     private static void putIf(CompoundTag t, String key, double v) {

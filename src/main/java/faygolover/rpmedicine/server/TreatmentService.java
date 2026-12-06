@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.GameplayEffects;
@@ -404,7 +405,7 @@ public final class TreatmentService {
                 return OrganItem.donorOrgan(stack, now);
             }
             case REATTACH -> {
-                BodyPart lp = SeveredLimbItem.part(stack);
+                Limbs.Cut lp = SeveredLimbItem.cut(stack);
                 return lp != null ? new Treatments.Limb(lp, !SeveredLimbItem.spoiled(stack, now)) : null;
             }
             default -> { }
@@ -431,7 +432,7 @@ public final class TreatmentService {
     /** Часть, по которой объясняется отказ, если предмет нигде не нужен. */
     static BodyPart defaultPart(TreatmentAction a) {
         return switch (a) {
-            case SPLINT, TOURNIQUET, ESMARCH -> BodyPart.RIGHT_LEG;
+            case SPLINT, TOURNIQUET, ESMARCH -> BodyPart.RIGHT_THIGH;
             case SURGICAL_KIT -> BodyPart.ABDOMEN;
             default -> BodyPart.CHEST;
         };
@@ -709,8 +710,10 @@ public final class TreatmentService {
             double takenDamage = taken != null ? m.organ(taken) : 0;
             // Разряд: шанс зависит от навыка того, кто бьёт.
             if (spec.action() == TreatmentAction.DEFIBRILLATOR) m.resusLevel = level;
+            Limbs.Cut cut = Limbs.cut(m, part);
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
             if (Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
+            if (spec.action() == TreatmentAction.SCANNER && r.key.equals("scanner")) ExamService.scanned(actor, target, part);
             if (r.applied && target instanceof ServerPlayer tp)
                 AllergyTrigger.after(tp, extra, String.valueOf(ForgeRegistries.ITEMS.getKey(original.getItem())));
             // Опыт «Медицины» (рост навыков в RP Perks): удачное и нужное лечение.
@@ -758,7 +761,7 @@ public final class TreatmentService {
                 SurgicalInstrumentItem.setSterile(used, false);
             if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied && part != BodyPart.HEAD) consumeItem(actor, ModItems.OSTEOSYNTHESIS_KIT.get());
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
-            if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, part);
+            if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, cut);
             // Глюкометр и термометр: результат 30 с на экране прибора (Г7, Т2).
             if (r.applied && r.args.length > 0) {
                 if (spec.action() == TreatmentAction.GLUCOMETER && used.is(ModItems.GLUCOMETER.get()))

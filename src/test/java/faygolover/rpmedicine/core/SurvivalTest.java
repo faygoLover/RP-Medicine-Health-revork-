@@ -37,8 +37,8 @@ class SurvivalTest {
         MedicalState hungry = new MedicalState(s);
         Wound w1 = new Wound(WoundType.BRUISE, 40);
         Wound w2 = new Wound(WoundType.BRUISE, 40);
-        fed.part(BodyPart.LEFT_LEG).wounds.add(w1);
-        hungry.part(BodyPart.LEFT_LEG).wounds.add(w2);
+        fed.part(BodyPart.LEFT_THIGH).wounds.add(w1);
+        hungry.part(BodyPart.LEFT_THIGH).wounds.add(w2);
         StepInput a = input(2);
         StepInput b = input(2);
         b.satiety = 0.1;

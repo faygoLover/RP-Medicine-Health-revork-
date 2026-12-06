@@ -26,7 +26,7 @@ class OrgansTest {
         assertTrue(w.isInfected(), "огнестрел в живот — брюшная полость заражена");
         // Порез в руку органы не трогает.
         MedicalState arm = new MedicalState(s);
-        Injuries.apply(arm, p, 10, BodyPart.LEFT_ARM, 0, PatientTraits.NONE, new Random(3), s);
+        Injuries.apply(arm, p, 10, BodyPart.LEFT_UPPER_ARM, 0, PatientTraits.NONE, new Random(3), s);
         assertEquals(0, Organs.worst(arm));
     }
 
@@ -88,7 +88,7 @@ class OrgansTest {
         MedicalSettings s = settings();
         MedicalState a = new MedicalState(s);
         MedicalState b = new MedicalState(s);
-        for (MedicalState m : new MedicalState[]{a, b}) m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.CUT, 40));
+        for (MedicalState m : new MedicalState[]{a, b}) m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.CUT, 40));
         b.setOrgan(Organ.LIVER, 85);
         run(a, input(3), s, 60);
         run(b, input(3), s, 60);
@@ -135,7 +135,7 @@ class OrgansTest {
         m.setOrgan(Organ.KIDNEYS, 10);
         var words = Diagnostics.scanPart(m, BodyPart.ABDOMEN);
         assertTrue(words.contains("scan_liver_severe") && words.contains("scan_kidneys_bruise"), words.toString());
-        assertFalse(Diagnostics.scanPart(m, BodyPart.LEFT_ARM).stream().anyMatch(w -> w.startsWith("scan_organs")), "на руке органов нет");
+        assertFalse(Diagnostics.scanPart(m, BodyPart.LEFT_UPPER_ARM).stream().anyMatch(w -> w.startsWith("scan_organs")), "на руке органов нет");
         Diagnostics.Lab lab = Diagnostics.lab(m, s);
         assertTrue(lab.alt() > 40 && lab.creatinine() <= 180 && lab.troponin() <= 14);
         var exam = Examination.examine(m, 5, false, s);

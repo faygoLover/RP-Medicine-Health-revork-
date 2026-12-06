@@ -111,7 +111,7 @@ public final class MedCommand {
         root.then(Commands.literal("profile").requires(s -> s.hasPermission(2) && RpCoreAPI.debugCommands()).executes(MedCommand::profile));
         // «Ампутант»: выбор, какой конечности нет (кликом из чата; сам себе и один раз).
         LiteralArgumentBuilder<CommandSourceStack> amputee = Commands.literal("amputee");
-        for (BodyPart p : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
+        for (BodyPart p : TraitService.AMPUTEE_CHOICES) {
             amputee.then(Commands.literal(p.id).executes(c -> {
                 ServerPlayer sp = c.getSource().getPlayerOrException();
                 if (!TraitService.chooseAmputation(sp, p)) {
@@ -119,7 +119,7 @@ public final class MedCommand {
                     return 0;
                 }
                 c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.amputee.done",
-                        Component.translatable("rpmedicine.part." + p.id)), false);
+                        Component.translatable(p.cutKey())), false);
                 return 1;
             }));
         }
@@ -721,7 +721,7 @@ public final class MedCommand {
         return lit;
     }
 
-    /** {@code amputate} / {@code restore}: только рука, нога (со стопой), стопа. */
+    /** {@code amputate} / {@code restore}: часть руки или ноги вместе со всем, что дальше. */
     private static int limbs(CommandContext<CommandSourceStack> c, boolean amputate) throws CommandSyntaxException {
         BodyPart part = BodyPart.byId(StringArgumentType.getString(c, "part")).orElseThrow(() -> BAD_PART.create());
         if (!part.isLimb()) throw BAD_PART.create();
@@ -732,18 +732,12 @@ public final class MedCommand {
                 Limbs.removePart(m, part);
             } else {
                 // Новая часть — своя история: следов травм нет (П11).
-                m.part(part).clear();
-                m.part(part).clearHistory();
-                if (part.kind == BodyPart.Kind.LEG) {
-                    m.part(part.pairedLowerLimb()).clear();
-                    m.part(part.pairedLowerLimb()).clearHistory();
-                }
-                if (part.kind == BodyPart.Kind.FOOT) m.part(part.pairedLowerLimb()).missing = false;
+                Limbs.restore(m, part);
             }
             Medical.changed(t);
             n++;
             c.getSource().sendSuccess(() -> Component.translatable(amputate ? "rpmedicine.cmd.amputated" : "rpmedicine.cmd.restored",
-                    t.getDisplayName(), Component.translatable(part.translationKey())), true);
+                    t.getDisplayName(), Component.translatable(part.cutKey())), true);
         }
         return n;
     }

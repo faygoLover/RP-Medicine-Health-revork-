@@ -75,8 +75,8 @@ public final class RpTimeService {
         MedicalState m = Medical.state(sp);
         if (m == null) return;
         BodyPart[] parts = {BodyPart.CHEST, BodyPart.CHEST,
-                BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM,
-                BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG};
+                BodyPart.RIGHT_UPPER_ARM, BodyPart.LEFT_UPPER_ARM,
+                BodyPart.RIGHT_SHIN, BodyPart.LEFT_SHIN};
         BodyPartState ps = m.part(parts[sp.getRandom().nextInt(parts.length)]);
         if (ps.missing || ps.prosthesis != BodyPartState.Prosthesis.NONE || ps.muscle > 0) return;
         ps.muscle = 1;

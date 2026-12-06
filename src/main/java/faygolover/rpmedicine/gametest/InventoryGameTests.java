@@ -5,6 +5,7 @@ import faygolover.rpcore.api.InventoryProvider.Part;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.integration.CoreInventory;
 import net.minecraft.gametest.framework.GameTest;
@@ -77,33 +78,32 @@ public final class InventoryGameTests {
         MedicalState m = MedicalGameTests.state(p);
         check(h, record(p).limits.isEmpty() && record(p).frozen.isEmpty(), "у здорового есть поправки");
 
-        m.part(BodyPart.LEFT_ARM).missing = true;
+        Limbs.removePart(m, BodyPart.LEFT_UPPER_ARM);
         Recorder r = record(p);
         check(h, r.limits.getOrDefault(Part.OFFHAND, 1) == 0, "без левой руки вторая рука не снята");
         check(h, !r.limits.containsKey(Part.HOTBAR), "без одной руки тронут хотбар");
 
-        m.part(BodyPart.LEFT_ARM).prosthesis = BodyPartState.Prosthesis.HOOK;
+        m.part(BodyPart.LEFT_UPPER_ARM).prosthesis = BodyPartState.Prosthesis.HOOK;
         check(h, !record(p).limits.containsKey(Part.OFFHAND), "с крюком вторая рука снята");
-        m.part(BodyPart.LEFT_ARM).prosthesis = BodyPartState.Prosthesis.NONE;
+        m.part(BodyPart.LEFT_UPPER_ARM).prosthesis = BodyPartState.Prosthesis.NONE;
 
-        m.part(BodyPart.RIGHT_ARM).missing = true;
+        Limbs.removePart(m, BodyPart.RIGHT_UPPER_ARM);
         r = record(p);
         check(h, r.limits.getOrDefault(Part.HOTBAR, 9) == 1, "без обеих рук хотбар не 1");
         check(h, r.curios.getOrDefault("ring", 1) == 0 && r.curios.getOrDefault("hands", 1) == 0, "без обеих рук Curios рук: " + r.curios);
 
-        m.part(BodyPart.LEFT_LEG).missing = true;
+        Limbs.removePart(m, BodyPart.LEFT_THIGH);
         check(h, !record(p).limits.containsKey(Part.LEGS), "без одной ноги сняты поножи");
-        m.part(BodyPart.RIGHT_LEG).missing = true;
+        Limbs.removePart(m, BodyPart.RIGHT_THIGH);
         r = record(p);
         check(h, r.limits.getOrDefault(Part.LEGS, 1) == 0 && r.limits.getOrDefault(Part.FEET, 1) == 0,
                 "без обеих ног не сняты поножи и ботинки");
         check(h, r.curios.getOrDefault("belt", 1) == 0 && r.curios.getOrDefault("boots", 1) == 0, "без обеих ног Curios ног: " + r.curios);
-        m.part(BodyPart.RIGHT_LEG).prosthesis = BodyPartState.Prosthesis.PEG_LEG;
+        m.part(BodyPart.RIGHT_THIGH).prosthesis = BodyPartState.Prosthesis.PEG_LEG;
         check(h, !record(p).limits.containsKey(Part.LEGS), "с протезом ноги сняты поножи");
 
-        for (BodyPart bp : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
-            m.part(bp).missing = false;
-            m.part(bp).prosthesis = BodyPartState.Prosthesis.NONE;
+        for (BodyPart bp : new BodyPart[]{BodyPart.LEFT_UPPER_ARM, BodyPart.RIGHT_UPPER_ARM, BodyPart.LEFT_THIGH, BodyPart.RIGHT_THIGH}) {
+            Limbs.restore(m, bp);
         }
         MedicalGameTests.remove(h, p);
         h.succeed();
@@ -114,7 +114,7 @@ public final class InventoryGameTests {
     public static void fracturesFreezeSlots(GameTestHelper h) {
         ServerPlayer p = MedicalGameTests.player(h, 1.5, 1.5);
         MedicalState m = MedicalGameTests.state(p);
-        m.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
         Recorder r = record(p);
         check(h, r.frozen.contains(Part.OFFHAND) && !r.frozen.contains(Part.HOTBAR), "перелом левой руки: " + r.frozen);
         check(h, r.limits.isEmpty(), "перелом снял ячейки: " + r.limits);
@@ -125,7 +125,7 @@ public final class InventoryGameTests {
         check(h, r.frozen.contains(Part.HOTBAR) && r.frozen.contains(Part.OFFHAND), "руки не работают: " + r.frozen);
         d.lastMods.armsDisabled = false;
 
-        m.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.NONE;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.NONE;
         MedicalGameTests.remove(h, p);
         h.succeed();
     }

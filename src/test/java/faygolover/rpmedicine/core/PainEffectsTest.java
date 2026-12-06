@@ -33,7 +33,7 @@ class PainEffectsTest {
     void flinchHappensAndBlocksSprint() {
         MedicalSettings s = settings();
         MedicalState m = inPain(s, 95);
-        m.part(BodyPart.LEFT_ARM).fracture = Fracture.OPEN;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = Fracture.OPEN;
         StepInput in = input(3);
         boolean seen = false;
         for (int i = 0; i < 2400 && !seen; i++) {
@@ -63,14 +63,14 @@ class PainEffectsTest {
     void moanComesFromUsingTheSorePart() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.RIGHT_ARM).fracture = Fracture.CLOSED;
-        assertEquals(s.painMoanChance, PainEffects.moanChance(m, BodyPart.RIGHT_ARM, s), 1e-9, "больная рука — стон при действии");
-        assertEquals(0, PainEffects.moanChance(m, BodyPart.LEFT_ARM, s), "здоровая — нет");
+        m.part(BodyPart.RIGHT_UPPER_ARM).fracture = Fracture.CLOSED;
+        assertEquals(s.painMoanChance, PainEffects.moanChance(m, BodyPart.RIGHT_UPPER_ARM, s), 1e-9, "больная рука — стон при действии");
+        assertEquals(0, PainEffects.moanChance(m, BodyPart.LEFT_UPPER_ARM, s), "здоровая — нет");
         m.morphineSeconds = 600;
-        assertEquals(0, PainEffects.moanChance(m, BodyPart.RIGHT_ARM, s), "под морфином не чувствует");
+        assertEquals(0, PainEffects.moanChance(m, BodyPart.RIGHT_UPPER_ARM, s), "под морфином не чувствует");
 
         MedicalState leg = new MedicalState(s);
-        leg.part(BodyPart.LEFT_LEG).fracture = Fracture.CLOSED;
+        leg.part(BodyPart.LEFT_THIGH).fracture = Fracture.CLOSED;
         StepInput still = input(1);
         assertEquals(0, PainEffects.legMoanChance(leg, still, s), "стоит — не стонет");
         StepInput run = input(1);
@@ -97,7 +97,7 @@ class PainEffectsTest {
         for (int seed = 0; seed < 200; seed++) {
             for (boolean masked : new boolean[]{false, true}) {
                 MedicalState m = new MedicalState(s);
-                BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+                BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
                 leg.fracture = Fracture.CLOSED;
                 if (masked) m.morphineSeconds = 600;
                 StepInput in = input(seed);

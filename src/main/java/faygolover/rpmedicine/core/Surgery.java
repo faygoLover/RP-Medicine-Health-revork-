@@ -63,7 +63,7 @@ public final class Surgery {
             if (!ps.missing) return "not_missing";
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE) return "prosthesis_already";
             if (extra instanceof Treatments.Limb l) {
-                if (l.part() != part) return "limb_wrong_part";
+                if (l.cut().from() != part || Limbs.stump(m, part) != part) return "limb_wrong_part";
                 if (!l.fresh()) return "limb_spoiled";
             }
             return m.down != Down.NONE || m.restrained ? null : "patient_moves";
@@ -231,16 +231,13 @@ public final class Surgery {
                 return Result.ok(d.spoiled() ? "organ_transplanted_dead" : "organ_transplanted");
             }
             case REATTACH -> {
-                ps.missing = false;
-                ps.prosthesis = BodyPartState.Prosthesis.NONE;
-                ps.wounds.clear();
+                Limbs.attach(m, extra instanceof Treatments.Limb l ? l.cut() : new Limbs.Cut(part, part.limb().get(2)));
                 Wound w = new Wound(WoundType.CUT, s.reattachSeverity);
                 w.surgical = true;
                 w.sutured = true;
                 w.sutureQuality = error ? 0.4 : 0.6 + 0.4 * quality;
                 w.infectionStage = Wound.Infection.CLEAN;
                 ps.wounds.add(w);
-                if (part.kind == BodyPart.Kind.LEG) m.part(part.pairedLowerLimb()).missing = false;
                 return error ? Result.failed("limb_reattached_poor") : Result.ok("limb_reattached");
             }
             default -> {

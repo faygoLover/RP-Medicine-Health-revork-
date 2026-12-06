@@ -39,7 +39,7 @@ class DrugsTest {
     void effectStartsAfterDelayAndEnds() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.BRUISE, 40));
+        m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.BRUISE, 40));
         run(m, input(1), s, 5);
         double rawPain = m.pain;
         give(m, PARACETAMOL, s);
@@ -146,7 +146,7 @@ class DrugsTest {
         MedicalSettings s = settings();
         MedicalState a = new MedicalState(s);
         MedicalState b = new MedicalState(s);
-        for (MedicalState m : new MedicalState[]{a, b}) m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.CUT, 40));
+        for (MedicalState m : new MedicalState[]{a, b}) m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 40));
         b.addEffect(DrugEffect.COAGULATION, -0.3, 0, 3600);
         run(a, input(4), s, 60);
         run(b, input(4), s, 60);

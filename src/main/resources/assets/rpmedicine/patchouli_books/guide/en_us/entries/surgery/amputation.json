@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "rpmedicine:bone_saw",
-      "text": "For necrosis or crushed limbs. Saw evenly without leaving the cut."
+      "text": "For necrosis or crushed limbs. Takes everything below the cut. Saw evenly."
     },
     {
       "type": "patchouli:text",

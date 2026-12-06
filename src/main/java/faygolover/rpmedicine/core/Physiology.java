@@ -198,12 +198,18 @@ public final class Physiology {
 
     // ------------------------------------------------------------------ кровь
 
+    /** На той же конечности ближе к туловищу уже открыта артерия. */
+    private static boolean arterialAbove(MedicalState m, BodyPart part) {
+        for (BodyPart p = part.proximal(); p != null; p = p.proximal()) if (m.part(p).arterial) return true;
+        return false;
+    }
+
     /** Наружное кровотечение части с учётом жгута, мл/мин (без множителей перфузии и перков). */
     public static double partExternalBleed(MedicalState m, BodyPartState ps, MedicalSettings s) {
         if (isUnderTourniquet(m, ps.part)) return 0;
         double sum = 0;
         for (Wound w : ps.wounds) sum += w.bleed(s);
-        if (ps.arterial) sum += s.arterialBleedRate;
+        if (ps.arterial) sum += s.arterialBleedRate * (arterialAbove(m, ps.part) ? s.arterialSecondFactor : 1.0);
         sum += Surgery.openBleed(ps, s);
         if (ps.fracture == Fracture.OPEN) {
             boolean dressed = ps.anyDressing();
@@ -462,8 +468,8 @@ public final class Physiology {
     private static void tickPain(MedicalState m, StepInput in, MedicalSettings s, StepResult r) {
         double max = 0;
         double sum = 0;
-        for (BodyPartState ps : m.parts) {
-            double p = partPain(m, ps, s);
+        for (BodyPart.Zone z : BodyPart.Zone.VALUES) {
+            double p = Limbs.zonePain(m, z, s);
             sum += p;
             max = Math.max(max, p);
         }

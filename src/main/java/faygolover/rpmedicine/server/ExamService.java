@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.Examination;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -46,6 +47,21 @@ public final class ExamService {
     }
 
     private static final Map<UUID, Sub> PANELS = new HashMap<>();
+    /** Снимки сканера: помнятся, пока смотрящий не откроет панель заново (решение Алекса, 07.12). */
+    private record Scans(UUID target, int parts) {}
+
+    private static final Map<UUID, Scans> SCANS = new HashMap<>();
+
+    /** Сканер показал часть: её кости и органы видны на рисунке панели. */
+    public static void scanned(ServerPlayer viewer, LivingEntity target, BodyPart part) {
+        SCANS.put(viewer.getUUID(), new Scans(target.getUUID(), scans(viewer, target) | 1 << part.ordinal()));
+    }
+
+    private static int scans(ServerPlayer viewer, LivingEntity target) {
+        Scans sc = SCANS.get(viewer.getUUID());
+        return sc != null && sc.target.equals(target.getUUID()) ? sc.parts : 0;
+    }
+
     private static final Map<UUID, Sub> HOVERS = new HashMap<>();
 
     @Nullable
@@ -60,9 +76,9 @@ public final class ExamService {
     /** Общее состояние 0–100: целостность частей (голова и грудь вдвое весомее) с поправкой на кровь. */
     public static double overall(MedicalState m, MedicalSettings s) {
         double sum = 0, weight = 0;
-        for (BodyPartState ps : m.parts) {
-            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
-            sum += ps.integrity() * w;
+        for (BodyPart.Zone z : BodyPart.Zone.VALUES) {
+            double w = z == BodyPart.Zone.HEAD || z == BodyPart.Zone.CHEST ? 2 : 1;
+            sum += Limbs.zoneIntegrity(m, z) * w;
             weight += w;
         }
         return sum / weight * Math.min(1.0, m.bloodFraction(s) / 0.9);
@@ -71,15 +87,16 @@ public final class ExamService {
     /** Максимум общего состояния: среднее максимумов частей (меньше 100 — следы травм, П11). */
     public static double overallMax(MedicalState m, MedicalSettings s) {
         double sum = 0, weight = 0;
-        for (BodyPartState ps : m.parts) {
-            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
-            sum += (ps.missing ? 100 : ps.maxIntegrity()) * w;
+        for (BodyPart.Zone z : BodyPart.Zone.VALUES) {
+            double w = z == BodyPart.Zone.HEAD || z == BodyPart.Zone.CHEST ? 2 : 1;
+            sum += Limbs.zoneMaxIntegrity(m, z) * w;
             weight += w;
         }
         return sum / weight;
     }
 
-    public static void request(ServerPlayer viewer, int targetId, boolean open) {
+    public static void request(ServerPlayer viewer, int targetId, boolean open, boolean resume) {
+        if (open && !resume) SCANS.remove(viewer.getUUID());
         if (!open) {
             PANELS.remove(viewer.getUUID());
             return;
@@ -113,7 +130,7 @@ public final class ExamService {
         MedicalSettings s = MedicalSettings.get();
         boolean self = viewer == target;
         int level = Medical.medicineLevel(viewer);
-        Examination.View view = Examination.examine(m, level, self, s);
+        Examination.View view = Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target));
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
         if (target instanceof Player tp) {
             // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
@@ -122,7 +139,7 @@ public final class ExamService {
             if (!extra.isEmpty()) {
                 List<Examination.Line> general = new ArrayList<>(view.general());
                 for (var l : extra) general.add(new Examination.Line("@" + l.key(), l.args()));
-                view = new Examination.View(view.parts(), general, view.level());
+                view = view.withGeneral(general);
             }
             // Диетолог (RP Perks) по тем же жалобам понимает, чего у пациента мало или много.
             if (!self && RpCoreAPI.hasTrait(viewer, RpIds.DIETITIAN)) {
@@ -130,11 +147,11 @@ public final class ExamService {
                 if (!diet.isEmpty()) {
                     List<Examination.Line> general = new ArrayList<>(view.general());
                     general.addAll(diet);
-                    view = new Examination.View(view.parts(), general, view.level());
+                    view = view.withGeneral(general);
                 }
             }
         }
-        byte[] removable = new byte[9];
+        byte[] removable = new byte[BodyPart.VALUES.length];
         for (BodyPartState ps : m.parts) {
             int b = 0;
             if (ps.anyDressing()) b |= 1;
@@ -149,18 +166,14 @@ public final class ExamService {
         // Заглушка — всегда лежачее тело (её можно обыскать, даже если обморок прошёл).
         byte down = (byte) (Medical.isDown(target) ? Math.max(1, m.down.ordinal()) : 0);
         // Полоски частей: целостность ступенями по 5; общая — среднее, голова и грудь вдвое весомее.
-        byte[] bars = new byte[9];
-        byte[] maxBars = new byte[9];
-        byte[] scarMarks = new byte[9];
-        double sum = 0, weight = 0;
+        byte[] bars = new byte[BodyPart.VALUES.length];
+        byte[] maxBars = new byte[BodyPart.VALUES.length];
+        byte[] scarMarks = new byte[BodyPart.VALUES.length];
         for (BodyPartState ps : m.parts) {
             double integ = ps.integrity();
             bars[ps.part.ordinal()] = (byte) (Math.round(integ / 5.0) * 5);
             maxBars[ps.part.ordinal()] = (byte) Math.min(100, Math.max(bars[ps.part.ordinal()], Math.round(ps.maxIntegrity())));
             scarMarks[ps.part.ordinal()] = (byte) Scars.mark(ps, s);
-            double w = ps.part == BodyPart.HEAD || ps.part == BodyPart.CHEST ? 2 : 1;
-            sum += integ * w;
-            weight += w;
         }
         double overall = overall(m, s);
         boolean gm = viewer.hasPermissions(2) && viewer.isCreative();
@@ -275,11 +288,13 @@ public final class ExamService {
 
     public static void onLogout(ServerPlayer sp) {
         PANELS.remove(sp.getUUID());
+        SCANS.remove(sp.getUUID());
         HOVERS.remove(sp.getUUID());
     }
 
     public static void clear() {
         PANELS.clear();
+        SCANS.clear();
         HOVERS.clear();
     }
 }

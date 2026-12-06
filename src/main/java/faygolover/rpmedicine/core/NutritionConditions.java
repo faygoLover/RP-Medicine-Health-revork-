@@ -56,8 +56,8 @@ public final class NutritionConditions {
         if (m.hematuriaSeconds > 0) m.hematuriaSeconds = Math.max(0, m.hematuriaSeconds - dt);
         // Тяжёлая цинга: зажившие раны открываются — свежая небольшая рана на руке или ноге.
         if (m.cond[SCURVY] >= 1 && in.random.nextDouble() < s.scurvyReopenPerHour * dt / 3600.0) {
-            BodyPart[] limbs = {BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG};
-            BodyPartState ps = m.part(limbs[in.random.nextInt(limbs.length)]);
+            BodyPart.Zone[] limbs = {BodyPart.Zone.LEFT_ARM, BodyPart.Zone.RIGHT_ARM, BodyPart.Zone.LEFT_LEG, BodyPart.Zone.RIGHT_LEG};
+            BodyPartState ps = m.part(Limbs.pick(limbs[in.random.nextInt(limbs.length)], in.random));
             if (!ps.missing) ps.wounds.add(new Wound(WoundType.CUT, s.scurvyReopenSeverity));
         }
     }

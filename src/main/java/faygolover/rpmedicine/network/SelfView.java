@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.network;
 
+import faygolover.rpmedicine.core.BodyPart;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ public final class SelfView {
     /** Секунд до конца нокдауна (−1 — таймера нет). */
     public short knockdownSeconds = -1;
     /** Цвета частей тела 0–4, как видит их сам игрок. */
-    public final byte[] partColors = new byte[9];
+    public final byte[] partColors = new byte[BodyPart.VALUES.length];
     /** Сильнейшее кровотечение 0–4. */
     public byte bleed;
     /** Боль 0–3: нет, от 30, от 60, от 85. */
@@ -49,7 +50,7 @@ public final class SelfView {
     /** Максимум общего состояния: меньше 100 — следы травм (серая штриховка, П11). */
     public byte overallMax = 100;
     /** Шрамы по частям: 0 — нет, 1 — есть, 2 — от первого порога, 3 — от второго (П11). */
-    public final byte[] partScars = new byte[9];
+    public final byte[] partScars = new byte[BodyPart.VALUES.length];
     /** Глухота после взрыва, секунд осталось. */
     public byte deaf;
     /** Стук сердца: 0 — не слышно, 1–3 — учащённый … очень частый. */

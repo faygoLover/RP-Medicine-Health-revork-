@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BloodType;
 import faygolover.rpmedicine.core.Diagnostics;
@@ -98,7 +99,7 @@ public final class MedcardHooks {
         if (rep.has(Injuries.Outcome.ARTERIAL)) find(target, "arterial", List.of(part(p)), "", circ);
         if (rep.has(Injuries.Outcome.PNEUMOTHORAX)) find(target, "pneumothorax", List.of(), "", circ);
         if (rep.has(Injuries.Outcome.INTERNAL)) find(target, "internal", List.of(part(p)), "", circ);
-        for (BodyPart a : rep.amputated) find(target, "traumatic_amputation", List.of(part(a)), "", circ);
+        for (Limbs.Cut a : rep.amputated) find(target, "traumatic_amputation", List.of("#" + a.from().cutKey()), "", circ);
         if (rep.has(Injuries.Outcome.DISLOCATION)) find(target, "dislocation", List.of(part(p)), "", circ);
         // Третий этап: травма органа.
         for (Organ o : rep.organs) find(target, "organ", List.of("#" + o.translationKey()), "", circ);

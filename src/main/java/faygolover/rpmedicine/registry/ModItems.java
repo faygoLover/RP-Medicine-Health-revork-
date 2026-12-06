@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.registry;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.item.GmScannerItem;
 import faygolover.rpmedicine.item.MedicalContainerItem;
@@ -295,9 +296,9 @@ public final class ModItems {
                         continue;
                     }
                     if (id.equals("severed_limb") && shown.add(id)) {
-                        for (var p : new BodyPart[]{BodyPart.LEFT_ARM,
-                                BodyPart.LEFT_LEG, BodyPart.LEFT_FOOT})
-                            out.accept(unstarted(SeveredLimbItem.create(SEVERED_LIMB.get(), p, new UUID(0, 0), "", 0)));
+                        for (var p : new BodyPart[]{BodyPart.LEFT_UPPER_ARM, BodyPart.LEFT_FOREARM, BodyPart.LEFT_HAND,
+                                BodyPart.LEFT_THIGH, BodyPart.LEFT_SHIN, BodyPart.LEFT_FOOT})
+                            out.accept(unstarted(SeveredLimbItem.create(SEVERED_LIMB.get(), new Limbs.Cut(p, p.limb().get(2)), new UUID(0, 0), "", 0)));
                         continue;
                     }
                     for (RegistryObject<? extends Item> ro : ALL) {

@@ -46,6 +46,8 @@ public final class MedicalSettings {
     /** Слабое кровотечение останавливается само за столько минут. */
     public double clotMinutes = 4.0;
     public double arterialBleedRate = 550.0;
+    /** Вторая артерия на той же конечности: доля обычной потери (кровь уже уходит выше). */
+    public double arterialSecondFactor = 0.25;
     /** Внутреннее кровотечение: мл/мин на единицу тяжести вызвавшей раны и потолок. */
     public double internalBleedPerSeverity = 3.0;
     public double internalBleedMax = 200.0;
@@ -369,6 +371,10 @@ public final class MedicalSettings {
     // ---------------- Последствия в игре ----------------
     public double limbIntegrityThreshold = 50.0;
     public double speedPenaltyPerLeg = 0.4;
+    /** Сломанное бедро без шины не держит: только ползком. */
+    public boolean thighFractureCrawl = true;
+    /** Перелом или вывих предплечья мешает слабее, чем плеча и кисти. */
+    public double forearmPenaltyShare = 0.6;
     public double minSpeedFactor = 0.15;
     public double crawlSpeedFactor = 0.25;
     public double painLimpSpeedPenalty = 0.1;

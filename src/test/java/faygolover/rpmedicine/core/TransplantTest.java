@@ -73,11 +73,11 @@ class TransplantTest {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         m.down = MedicalState.Down.FAINT;
-        Limbs.removePart(m, BodyPart.RIGHT_LEG);
-        assertEquals("limb_wrong_part", Treatments.check(m, BodyPart.RIGHT_LEG, TreatmentAction.REATTACH, s, new Treatments.Limb(BodyPart.LEFT_LEG, true)));
-        assertEquals("limb_spoiled", Treatments.check(m, BodyPart.RIGHT_LEG, TreatmentAction.REATTACH, s, new Treatments.Limb(BodyPart.RIGHT_LEG, false)));
-        apply(m, BodyPart.RIGHT_LEG, TreatmentAction.REATTACH, s, new Treatments.Limb(BodyPart.RIGHT_LEG, true));
-        assertFalse(m.part(BodyPart.RIGHT_LEG).missing || m.part(BodyPart.RIGHT_FOOT).missing, "нога со стопой на месте");
-        assertTrue(m.part(BodyPart.RIGHT_LEG).wounds.stream().allMatch(w -> w.sutured), "шов");
+        Limbs.removePart(m, BodyPart.RIGHT_THIGH);
+        assertEquals("limb_wrong_part", Treatments.check(m, BodyPart.RIGHT_THIGH, TreatmentAction.REATTACH, s, new Treatments.Limb(new Limbs.Cut(BodyPart.LEFT_THIGH, BodyPart.LEFT_THIGH.limb().get(2)), true)));
+        assertEquals("limb_spoiled", Treatments.check(m, BodyPart.RIGHT_THIGH, TreatmentAction.REATTACH, s, new Treatments.Limb(new Limbs.Cut(BodyPart.RIGHT_THIGH, BodyPart.RIGHT_THIGH.limb().get(2)), false)));
+        apply(m, BodyPart.RIGHT_THIGH, TreatmentAction.REATTACH, s, new Treatments.Limb(new Limbs.Cut(BodyPart.RIGHT_THIGH, BodyPart.RIGHT_THIGH.limb().get(2)), true));
+        assertFalse(m.part(BodyPart.RIGHT_THIGH).missing || m.part(BodyPart.RIGHT_FOOT).missing, "нога со стопой на месте");
+        assertTrue(m.part(BodyPart.RIGHT_THIGH).wounds.stream().allMatch(w -> w.sutured), "шов");
     }
 }

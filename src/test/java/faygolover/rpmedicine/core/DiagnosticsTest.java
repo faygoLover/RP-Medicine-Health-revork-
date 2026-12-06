@@ -41,9 +41,9 @@ class DiagnosticsTest {
         assertTrue(words.contains("scan_internal_bleeding"));
         assertTrue(words.contains("scan_bullets_2"));
         assertTrue(words.contains("scan_no_fracture"));
-        m.part(BodyPart.LEFT_LEG).fracture = BodyPartState.Fracture.OPEN;
-        assertTrue(Diagnostics.scanPart(m, BodyPart.LEFT_LEG).contains("scan_fracture_open"));
-        assertTrue(Diagnostics.scanPart(m, BodyPart.LEFT_LEG).contains("scan_no_foreign"));
+        m.part(BodyPart.LEFT_THIGH).fracture = BodyPartState.Fracture.OPEN;
+        assertTrue(Diagnostics.scanPart(m, BodyPart.LEFT_THIGH).contains("scan_fracture_open"));
+        assertTrue(Diagnostics.scanPart(m, BodyPart.LEFT_THIGH).contains("scan_no_foreign"));
     }
 
     @Test
@@ -72,7 +72,7 @@ class DiagnosticsTest {
         Wound w = new Wound(WoundType.BURN, 20);
         w.infectionStage = Wound.Infection.INFECTED;
         w.infection = 80;
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         m.sepsis = 30;
         m.bloodVolume = m.normalBlood(s) * 0.6;
         Diagnostics.Lab sick = Diagnostics.lab(m, s);

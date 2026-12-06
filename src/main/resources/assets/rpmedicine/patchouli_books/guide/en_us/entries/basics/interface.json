@@ -6,11 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)HUD$(): body silhouette (part colour shows its state), overall condition bar, sensations as text, treatment progress."
+      "text": "$(l)HUD$(): body silhouette (part colour shows its state), overall condition bar, sensations as text, treatment progress.$(br2)$(l)H$() - examination panel: your own or the one you look at."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)H$() - examination panel: your own or the one you look at. It shows body parts, wounds, what is applied, and your medical items - drag them straight onto a body part.$(br2)$(l)K$() - nutrition (the RP Culinary mod).$(br)$(l)G$() (hold) - finish off a downed player."
+      "text": "The body is on the left: wounds, bones, organs and everything applied. Grey means unknown, not healthy. \"Hindered\" on the right tells what slows you and spoils aim. Drag items from the bottom onto the body, suitable places light up."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)K$() - nutrition (the RP Culinary mod).$(br)$(l)G$() (hold) - finish off a downed player."
     },
     {
       "type": "patchouli:text",

@@ -124,8 +124,8 @@ class StimsTest {
         InjuryProfile gun = new InjuryProfile();
         gun.wound = WoundType.GUNSHOT;
         MedicalState through = new MedicalState(s);
-        Injuries.apply(through, gun, 6, BodyPart.LEFT_ARM, 0, PatientTraits.NONE, new Random(1), s);
-        Wound w = through.part(BodyPart.LEFT_ARM).wounds.get(0);
+        Injuries.apply(through, gun, 6, BodyPart.LEFT_UPPER_ARM, 0, PatientTraits.NONE, new Random(1), s);
+        Wound w = through.part(BodyPart.LEFT_UPPER_ARM).wounds.get(0);
         assertTrue(w.through());
         assertEquals("wound_holes_2", Examination.noviceWound(w), "новичок видит две раны");
 
@@ -133,8 +133,8 @@ class StimsTest {
         blind.wound = WoundType.GUNSHOT;
         blind.foreignBody = new Chance(0, 1, 1);
         MedicalState inside = new MedicalState(s);
-        Injuries.apply(inside, blind, 6, BodyPart.LEFT_ARM, 0, PatientTraits.NONE, new Random(1), s);
-        BodyPartState ps = inside.part(BodyPart.LEFT_ARM);
+        Injuries.apply(inside, blind, 6, BodyPart.LEFT_UPPER_ARM, 0, PatientTraits.NONE, new Random(1), s);
+        BodyPartState ps = inside.part(BodyPart.LEFT_UPPER_ARM);
         assertFalse(ps.wounds.get(0).through());
         assertEquals("wound_holes_1", Examination.noviceWound(ps.wounds.get(0)), "одна рана");
         List<Examination.Line> l1 = new java.util.ArrayList<>();

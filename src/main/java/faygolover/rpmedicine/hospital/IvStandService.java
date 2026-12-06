@@ -140,7 +140,7 @@ public final class IvStandService {
 
     /** Часть тела катетера — для подсказок. */
     public static BodyPart arm(int ordinal) {
-        return ordinal >= 0 && ordinal < BodyPart.values().length ? BodyPart.values()[ordinal] : BodyPart.RIGHT_ARM;
+        return ordinal >= 0 && ordinal < BodyPart.values().length ? BodyPart.values()[ordinal] : BodyPart.RIGHT_UPPER_ARM;
     }
 
     private static void msg(ServerPlayer sp, String key, ChatFormatting color) {

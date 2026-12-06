@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "There are no hearts here: vanilla health is hidden and always full. Damage becomes $(l)wounds$() on nine body parts: head, chest, abdomen, arms, legs and feet."
+      "text": "There are no hearts here: vanilla health is hidden and always full. Damage becomes $(l)wounds$() on fifteen body parts: head, chest, abdomen, upper arms, forearms, hands, thighs, shins and feet."
     },
     {
       "type": "patchouli:text",

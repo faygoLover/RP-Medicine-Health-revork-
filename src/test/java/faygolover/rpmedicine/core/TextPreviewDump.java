@@ -24,12 +24,12 @@ class TextPreviewDump {
 
     static {
         CASES.put("Огнестрел в бедро, сильное кровотечение", m -> {
-            Injuries.mergeWound(m.part(BodyPart.LEFT_LEG), WoundType.GUNSHOT, 45, settings());
+            Injuries.mergeWound(m.part(BodyPart.LEFT_THIGH), WoundType.GUNSHOT, 45, settings());
             m.bloodVolume = m.normalBlood(settings()) * 0.78;
         });
         CASES.put("Закрытый перелом руки, порез", m -> {
-            m.part(BodyPart.RIGHT_ARM).fracture = Fracture.CLOSED;
-            Injuries.mergeWound(m.part(BodyPart.RIGHT_ARM), WoundType.CUT, 20, settings());
+            m.part(BodyPart.RIGHT_UPPER_ARM).fracture = Fracture.CLOSED;
+            Injuries.mergeWound(m.part(BodyPart.RIGHT_UPPER_ARM), WoundType.CUT, 20, settings());
         });
         CASES.put("Без сознания, кровопотеря 35%", m -> {
             Injuries.mergeWound(m.part(BodyPart.ABDOMEN), WoundType.STAB, 50, settings());
@@ -47,7 +47,7 @@ class TextPreviewDump {
             m.tensionProgress = 0.7;
         });
         CASES.put("Ожог и обморожение", m -> {
-            Injuries.mergeWound(m.part(BodyPart.LEFT_ARM), WoundType.BURN, 30, settings());
+            Injuries.mergeWound(m.part(BodyPart.LEFT_UPPER_ARM), WoundType.BURN, 30, settings());
             Injuries.mergeWound(m.part(BodyPart.RIGHT_FOOT), WoundType.FROSTBITE, 25, settings());
         });
         CASES.put("Здоров", m -> { });

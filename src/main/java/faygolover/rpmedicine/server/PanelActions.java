@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import faygolover.rpmedicine.core.MedicalState;
@@ -169,12 +170,12 @@ public final class PanelActions {
     }
 
     private static void removeProsthesis(ServerPlayer sp, LivingEntity target, MedicalState m, BodyPart part) {
-        var ps = m.part(part);
+        // Выбрали часть дальше по конечности — протез всё равно стоит на культе.
+        var ps = m.part(Limbs.stump(m, part));
         if (ps.prosthesis == BodyPartState.Prosthesis.NONE) return;
         // Себе протез руки снимают другой, живой рукой; с единственной руки — нечем (замечание живого теста 25).
         if (target == sp && part.isArm()) {
-            var other = m.part(part == BodyPart.RIGHT_ARM ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);
-            if (other.missing) {
+            if (m.part(BodyPart.arm(part.side.opposite()).get(2)).missing) {
                 sp.displayClientMessage(Component.translatable("rpmedicine.refuse.need_other_hand").withStyle(ChatFormatting.YELLOW), true);
                 return;
             }

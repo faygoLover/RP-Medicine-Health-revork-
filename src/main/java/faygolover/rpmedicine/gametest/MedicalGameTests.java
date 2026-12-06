@@ -146,10 +146,10 @@ public final class MedicalGameTests {
         arrow.setDeltaMovement(0, 0, -1.5);
         p.hurt(p.damageSources().arrow(arrow, null), 5f);
         MedicalState m = state(p);
-        boolean leg = severity(m, BodyPart.LEFT_LEG) + severity(m, BodyPart.RIGHT_LEG) > 0;
+        boolean leg = severity(m, BodyPart.LEFT_THIGH) + severity(m, BodyPart.RIGHT_THIGH) > 0;
         h.assertTrue(leg, "стрела на высоте 0,5 должна попасть в ногу");
-        boolean stab = m.part(BodyPart.LEFT_LEG).wounds.stream().anyMatch(w -> w.type == WoundType.STAB)
-                || m.part(BodyPart.RIGHT_LEG).wounds.stream().anyMatch(w -> w.type == WoundType.STAB);
+        boolean stab = m.part(BodyPart.LEFT_THIGH).wounds.stream().anyMatch(w -> w.type == WoundType.STAB)
+                || m.part(BodyPart.RIGHT_THIGH).wounds.stream().anyMatch(w -> w.type == WoundType.STAB);
         h.assertTrue(stab, "стрела даёт колотую рану");
         remove(h, p);
         h.succeed();
@@ -167,7 +167,7 @@ public final class MedicalGameTests {
         arrow.setDeltaMovement(0, 0, -1.5);
         p.hurt(p.damageSources().arrow(arrow, null), 6f);
         MedicalState m = state(p);
-        double legs = severity(m, BodyPart.LEFT_LEG) + severity(m, BodyPart.RIGHT_LEG);
+        double legs = severity(m, BodyPart.LEFT_THIGH) + severity(m, BodyPart.RIGHT_THIGH);
         h.assertTrue(Math.abs(legs - 30) < 0.5, "нога не закрыта бронёй: полный урон (30), было " + legs);
         remove(h, p);
         h.succeed();
@@ -219,7 +219,7 @@ public final class MedicalGameTests {
         medic.getInventory().setItem(0, new ItemStack(ModItems.TOURNIQUET.get()));
         h.assertTrue(TreatmentService.startWithItem(medic, patient, 0, null), "лечение должно начаться");
         h.succeedWhen(() -> {
-            h.assertTrue(m.part(BodyPart.LEFT_LEG).hasTourniquet(), "жгут на левой ноге");
+            h.assertTrue(m.part(BodyPart.LEFT_THIGH).hasTourniquet(), "жгут на левой ноге");
             h.assertTrue(m.totalExternalBleed(MedicalSettings.get()) == 0, "кровотечение перекрыто");
             h.assertTrue(medic.getInventory().getItem(0).isEmpty(), "жгут потрачен");
             remove(h, patient, medic);
@@ -472,9 +472,9 @@ public final class MedicalGameTests {
         state(b).toughness = 2;
         var gun = new faygolover.rpmedicine.core.InjuryProfile("test/gunshot", WoundType.GUNSHOT,
                 faygolover.rpmedicine.core.InjuryProfile.Location.HIT_POINT);
-        faygolover.rpmedicine.server.DamageHandler.applyInjury(a, state(a), gun, 8, BodyPart.LEFT_ARM, 0, null);
-        faygolover.rpmedicine.server.DamageHandler.applyInjury(b, state(b), gun, 8, BodyPart.LEFT_ARM, 0, null);
-        double sa = severity(state(a), BodyPart.LEFT_ARM), sb = severity(state(b), BodyPart.LEFT_ARM);
+        faygolover.rpmedicine.server.DamageHandler.applyInjury(a, state(a), gun, 8, BodyPart.LEFT_UPPER_ARM, 0, null);
+        faygolover.rpmedicine.server.DamageHandler.applyInjury(b, state(b), gun, 8, BodyPart.LEFT_UPPER_ARM, 0, null);
+        double sa = severity(state(a), BodyPart.LEFT_UPPER_ARM), sb = severity(state(b), BodyPart.LEFT_UPPER_ARM);
         h.assertTrue(sa > 0 && Math.abs(sb - sa / 2) < 1e-6, "рана вдвое легче: " + sa + " / " + sb);
         remove(h, a, b);
         h.succeed();

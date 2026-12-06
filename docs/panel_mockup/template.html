@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет панели осмотра</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap">
+<style>
+/* VOICE рабочий макет игрового экрана
+   IDEA больничный коридор: побелка сверху, крашеная зелёная панель снизу, на ней висит экран осмотра
+   PICTURE сама панель, живая
+   COLOUR побелка, масляная зелёная краска, тёмный экран, цвета состояний из мода
+   TYPE шрифт игры на панели, Golos Text вокруг
+   LAYOUT заголовок, панель во всю ширину, пульт под ней; на телефоне панель складывается в столбик */
+@font-face{font-family:MC;src:url(data:font/woff;base64,@@FONT@@) format("woff")}
+:root{color-scheme:light dark;--bg:light-dark(#f1f2ec,#141a18);--ink:light-dark(#18211e,#e6ebe6);--dim:light-dark(#55625c,#9caaa3);--paint:light-dark(#3c6b5b,#1f3d34);--line:light-dark(#c9d0c8,#31403a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(2.5vw,16px)}
+header{padding-block:22px 16px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 10px;max-width:68ch}
+header p{color:var(--dim);margin:0}
+.wall{background:linear-gradient(var(--bg) 0 64px,var(--line) 64px 67px,var(--paint) 67px);padding-bottom:22px}
+.box{container-type:inline-size;max-width:1080px;margin:auto}
+.gui{--u:calc(100cqw/432);position:relative;width:calc(432*var(--u));height:calc(236*var(--u));background:#101418;color:#fff;border:var(--u) solid #505860;font:calc(8*var(--u))/1.25 MC,monospace;font-synthesis:none;text-shadow:var(--u) var(--u) #0009;user-select:none;-webkit-user-select:none}
+.gui>*{position:absolute}
+.gui button{font:inherit;color:#fff;background:#4b5157;border:0;box-shadow:inset 0 calc(-1*var(--u)) #2b3034,inset 0 var(--u) #79828a;padding:calc(2.6*var(--u)) calc(6*var(--u));cursor:pointer}
+.gui button:hover{background:#5d6a80}
+.gui :focus-visible,.pult :focus-visible{outline:2px solid #fff;outline-offset:1px}
+.who{left:calc(134*var(--u));top:calc(7*var(--u));font-weight:600}
+.kd{right:calc(8*var(--u));top:calc(7*var(--u));color:#ff5555;font-weight:600}
+.fig{left:calc(8*var(--u));top:calc(20*var(--u));width:calc(120*var(--u));height:calc(210*var(--u))}
+.fig svg{width:100%;height:100%;display:block;overflow:visible}
+.tabs{left:calc(8*var(--u));top:calc(5*var(--u));display:flex;gap:calc(2*var(--u))}
+.gui .tabs button{padding:calc(1.4*var(--u)) calc(5*var(--u));background:none;box-shadow:none;color:#8b969b}
+.gui .tabs button[aria-pressed=true]{background:#2a3237;color:#fff}
+.det{left:calc(134*var(--u));top:calc(22*var(--u));width:calc(150*var(--u));height:calc(182*var(--u));display:flex;flex-direction:column}
+.gen{left:calc(294*var(--u));top:calc(22*var(--u));width:calc(130*var(--u));height:calc(182*var(--u));display:flex;flex-direction:column}
+.list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#505860 transparent}
+.h{display:flex;justify-content:space-between;font-weight:600;margin-bottom:calc(2*var(--u))}
+.bar{height:calc(4*var(--u));background:#262d32;margin-bottom:calc(5*var(--u));flex:none}
+.bar i{display:block;height:100%}
+.w{display:grid;grid-template-columns:calc(13*var(--u)) 1fr;background:#1b2227;padding:calc(3*var(--u)) calc(4*var(--u));margin-bottom:calc(2*var(--u))}
+.w svg{width:calc(10*var(--u));height:calc(10*var(--u));overflow:visible}
+.w small,.sub{font-size:1em;color:#a3adb1;display:block}
+.gui .r{color:#ff6b5e}.gui .o{color:#f0a04b}.gui .y{color:#e3d36a}.gui .g{color:#a3adb1}.gui .b{color:#8ec5e8}
+.why{margin-top:calc(5*var(--u));padding-top:calc(4*var(--u));border-top:var(--u) solid #2a3237}
+.acts{display:flex;flex-wrap:wrap;gap:calc(2*var(--u));padding-top:calc(3*var(--u))}
+.items{left:calc(134*var(--u));right:calc(6*var(--u));bottom:calc(5*var(--u));display:flex;align-items:center;gap:calc(2*var(--u))}
+.items img{width:calc(18*var(--u));height:calc(18*var(--u));padding:var(--u);background:#303840;image-rendering:pixelated;cursor:grab;touch-action:none;display:block}
+.items img.on{background:#62758a}
+.items span{color:#a3adb1;margin-left:calc(5*var(--u))}
+#drag{position:fixed;width:44px;height:44px;margin:-22px;pointer-events:none;z-index:9;image-rendering:pixelated}
+.seg{cursor:pointer}
+@keyframes drip{0%,100%{opacity:1}50%{opacity:.25}}
+.drip{animation:drip 1s infinite}
+@media(prefers-reduced-motion:reduce){.drip{animation:none}}
+.pult{max-width:1080px;margin:20px auto 0;color:#fff;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 32px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.pult b{display:block;font-weight:500;margin-bottom:6px}
+.pult .row button{min-height:44px;font:500 15px "Golos Text",sans-serif;color:#fff;background:#0003;border:1px solid #ffffff4d;border-radius:4px;padding:0 14px;cursor:pointer}
+.pult .row button:hover{background:#0005}
+.pult .row button[aria-pressed=true]{background:#fff;color:#1c3a31;border-color:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
+section{padding-block:30px 6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--dim)}
+ul,ol{margin:0 0 10px;padding-left:20px}
+li{margin-bottom:6px}
+.hud{display:flex;gap:26px;align-items:flex-end;background:linear-gradient(#87a7c7,#b9cbd2 58%,#6d8a4e 58%,#587340);padding:20px;margin-bottom:10px}
+.hud div{color:#fff;font:16px MC,monospace;text-shadow:2px 2px #000a}
+.hud svg{display:block;background:#0006;padding:4px;margin-bottom:6px}
+footer{padding-block:10px 40px;color:var(--dim)}
+@media(max-width:640px){
+.wall{background:var(--paint);padding-top:16px}
+.gui{--u:calc(100cqw/212);width:100%;height:auto;display:grid;grid-template-columns:minmax(0,118fr) minmax(0,94fr);gap:calc(5*var(--u));padding:calc(5*var(--u))}
+.gui>*{position:static;width:auto;height:auto}
+.gui .who,.gui .kd:not(:empty),.gui .det,.gui .items,.gui .tabs{grid-column:1/-1}
+.gui .kd:empty{display:none}
+.gui .tabs button{padding-block:calc(5*var(--u))}
+.gui .fig{height:calc(196*var(--u))}
+.gui .items{flex-wrap:wrap}
+.gui .items img{width:calc(25*var(--u));height:calc(25*var(--u))}
+.gui .items span{flex-basis:100%;margin:0}
+.pult,.two{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}
+}
+</style></head><body>
+<header class="wrap"><h1>Новая панель осмотра</h1><p>Жми на части тела, перетаскивай предметы, меняй уровень медицины. Размер как в игре: 432×236 точек интерфейса.</p></header>
+<div class="wall"><div class="wrap">
+<div class="box"><div class="gui" id="gui">
+<div class="tabs" id="tabs"></div><div class="who" id="who"></div><div class="kd" id="kd"></div>
+<div class="fig" id="fig"></div><div class="gen" id="gen"></div><div class="det" id="det"></div><div class="items" id="items"></div>
+</div></div>
+<div class="pult">
+<div><b>Пациент (примеры придуманы)</b><div class="row" id="scen"></div></div>
+<div><label for="lvl"><b>Медицина осматривающего: <span id="lv"></span></b></label><input type="range" id="lvl" min="0" max="10" value="5"></div>
+<div><b>Тело</b><div class="row" id="look"></div></div>
+<div><b>Кто смотрит</b><div class="row" id="self"></div></div>
+</div></div></div>
+
+<main class="wrap">
+<section><h2>Что видит медик</h2>
+<p>Кости и органы нарисованы всегда, но серые. Серый значит «не знаю», а не «цело». Цвет появляется только у того, что персонаж вправе знать. Строки и уровни взяты из мода, новые здесь только отметки на теле.</p>
+<table><thead><tr><th>Уровень</th><th>На теле</th><th>В тексте</th></tr></thead><tbody>
+<tr><td>0</td><td>Цвет раненого места, кровь, повязки, жгут, сломанная конечность</td><td>«Рана», «Кровит», «Сломано»</td></tr>
+<tr><td>1</td><td>Вид раны: отверстие, порез, ожог, ушиб</td><td>Тип раны, навылет или нет, вид перелома</td></tr>
+<tr><td>2</td><td>Рёбра, знак «?» при подозрении на травму внутри</td><td>Тяжесть, качество повязки, подозрения</td></tr>
+<tr><td>3</td><td>Пули внутри</td><td>Число пуль, вид кровотечения, пульс</td></tr>
+<tr><td>4</td><td>Воспаление раны</td><td>Цифры: состояние части, мл/мин</td></tr>
+<tr><td>Сканер</td><td>Цвет органов и костей той части, которую просканировали</td><td>Состояние органов словами</td></tr>
+</tbody></table></section>
+<section class="two">
+<div><h2>HUD в том же стиле</h2><div class="hud" id="hud"></div><p>Без костей и органов: на 32×60 точках они превращаются в кашу. Только контуры и цвет.</p></div>
+<div><h2>Чего нет в панели сейчас</h2><ul>
+<li>Тело на всю высоту окна вместо 150 точек. Колонка из девяти полосок убрана: полоска есть у выбранной части</li>
+<li>Рана стоит на своём месте: бедро или голень, плечо или кисть</li>
+<li>Повязка, жгут, шина, швы и наклейка видны на теле</li>
+<li>Взял предмет, и подсветились места, куда он годится</li>
+<li>Блок «Мешает»: что именно замедляет и сбивает прицел</li></ul></div>
+</section>
+<section class="two">
+<div><h2>Что это значит для мода</h2><ul>
+<li>Частей остаётся девять. Броня, протезы и операции не меняются</li>
+<li>У раны и перелома появляется место внутри части. Старые раны без места встанут на середину</li>
+<li>Панели нужно больше данных от сервера, значит поднимется версия сети</li>
+<li>Рисунок свой, белые слои под покраску кодом. Из GoreBox взята только идея</li></ul></div>
+<div><h2>Что решить тебе</h2><ol>
+<li>Здоровое тело серое, как здесь, или зелёное, как сейчас</li>
+<li>Показывать новичку серые кости и органы или прятать совсем</li>
+<li>Нужны ли вкладки «Кости» и «Органы» или хватит одного вида</li>
+<li>Помнить снимок сканера, пока открыта панель, или дольше</li></ol></div>
+</section></main>
+<footer class="wrap">На панели настоящий шрифт игры, поэтому длина строк и переносы такие же, как будут в моде.</footer>
+<script>
+{
+const ICON=@@ICONS@@;
+const $=i=>document.getElementById(i);
+const COL=['#8b969b','#d8c650','#e58e36','#dd4034','#b3201c','#6a6a6a'];
+const BG='#101418';
+// ---------- геометрия: правая половина экрана = левая сторона тела ----------
+const MID={head:'49,2 71,2 74,5 74,21 70,27 50,27 46,21 46,5',neck:'54,29 66,29 67,35 53,35',chest:'41,37 79,37 82,41 80,60 77,66 43,66 40,60 38,41',abU:'44,68 76,68 74.5,84 45.5,84',abL:'45.5,86 74.5,86 76,97 44,97',pelvis:'44,99 76,99 77,104 68,113 62,117 58,117 52,113 43,104'};
+const SIDE={Up:'84,38 91,39 96,44 98,68 88,70 84,48',Fore:'88.4,72 98.4,70 103,92 102,97 94,98 91,90',Hand:'94,100 103,99 106,106 104,115 99,118 95,114 93,106',Thigh:'78.6,106 80,112 79,134 77,148 65,148 62.6,132 62.4,119 69,115',Shin:'65,150 77,150 79,160 77,180 74,190 67,190 65,176 64,160',Foot:'67,192 74,192 77,197 82,202 82,206 66,206 65,198'};
+const CEN={head:[60,15],neck:[60,32],chest:[60,52],abU:[60,76],abL:[60,91.5],pelvis:[60,106],Up:[91.5,55],Fore:[96,84],Hand:[99.5,108],Thigh:[71.5,129],Shin:[71.5,169],Foot:[72,200]};
+const flip=s=>s.split(' ').map(p=>{const[x,y]=p.split(',');return(120-x)+','+y}).join(' ');
+const SEG={...MID};for(const k in SIDE){SEG['l'+k]=SIDE[k];SEG['r'+k]=flip(SIDE[k])}
+const cen=s=>CEN[s]||(c=>s[0]=='l'?c:[120-c[0],c[1]])(CEN[s.slice(1)]);
+const PART={head:['head','neck'],chest:['chest'],abdomen:['abU','abL','pelvis'],ra:['rUp','rFore','rHand'],la:['lUp','lFore','lHand'],rl:['rThigh','rShin'],ll:['lThigh','lShin'],rf:['rFoot'],lf:['lFoot']};
+const PN={head:'Голова',chest:'Грудь',abdomen:'Живот',ra:'Правая рука',la:'Левая рука',rl:'Правая нога',ll:'Левая нога',rf:'Правая стопа',lf:'Левая стопа'};
+const SN={head:'голова',neck:'шея',chest:'грудь',abU:'верх живота',abL:'низ живота',pelvis:'таз',Up:'плечо',Fore:'предплечье',Hand:'кисть',Thigh:'бедро',Shin:'голень',Foot:'стопа'};
+const key=s=>MID[s]?s:s.slice(1),sn=s=>SN[key(s)];
+const partOf=s=>Object.keys(PART).find(p=>PART[p].includes(s));
+const limb=p=>!['head','chest','abdomen'].includes(p),foot=p=>p=='lf'||p=='rf';
+const bone=(a,b,c,d,w)=>`<path d="M${a} ${b}L${c} ${d}" stroke="currentColor" stroke-width="${w}"/><circle cx="${a}" cy="${b}" r="${w*.78}"/><circle cx="${c}" cy="${d}" r="${w*.78}"/>`;
+const ln=(d,w)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mir=s=>s+`<g transform="matrix(-1 0 0 1 120 0)">${s}</g>`;
+const vert=ys=>ys.map(y=>`<rect x="57" y="${y}" width="6" height="2.6" rx=".6"/><rect x="54.6" y="${y+.8}" width="10.8" height="1"/>`).join('');
+const BONE={
+head:`<path fill-rule="evenodd" d="M51 5H69L72 8V17L69 20V25H51V20L48 17V8ZM51.6 11.2h5.6v3.6l-1.4 1.2h-4.2zM68.4 11.2h-5.6v3.6l1.4 1.2h4.2zM60 15.6l1.7 3.2h-3.4z"/><path d="M53 21.6h14M55 20.4v3M57.5 20.4v3M60 20.4v3M62.5 20.4v3M65 20.4v3" stroke="${BG}" stroke-width=".6"/>`,
+neck:[29.8,32.4].map(y=>`<rect x="57.4" y="${y}" width="5.2" height="1.9" rx=".5"/>`).join(''),
+chest:`<path d="M58.2 41h3.6l.6 3-.9 15-1.5 2-1.5-2-.9-15z"/>`+mir(ln('M62 40.6L69 39.4L78 41',1.5)+[14,16,17.5,17.8,17,14].map((w,i)=>ln(`M62 ${44.4+i*2.6}C${62+w*.35} ${43+i*2.6} ${60+w} ${43.4+i*2.9} ${60+w} ${47.6+i*2.9}`,1.15)).join('')),
+abU:vert([69.6,73.4,77.2,81]),abL:vert([87,90.6,94.2]),
+pelvis:mir('<path d="M62.5 102L70 100.4L75 101.6L74.6 105L70 109.4L64.6 114L62 112.6L65.4 108.4L63 106Z"/>')+'<path d="M57.4 100h5.2l-1.4 9h-2.4z"/>',
+Up:bone(89,43.6,93,65.6,2.8),Fore:ln('M92.4 74L97 94',2)+ln('M96.4 73.4L100.2 93',1.5),Hand:ln('M96.4 102.4h5',2.2)+ln('M96.6 105v6.6M99 105l.4 9M101.4 105l.6 7M102.6 104.4l1.6 3.6',1.1),
+Thigh:ln('M69.6 119.4L74.2 113',2.4)+bone(74.2,114,71,144,3),Shin:'<circle cx="71" cy="153.4" r="2"/>'+bone(70.2,158.4,70.4,187,2.4)+ln('M75.2 159L73.6 186',1.2),
+Foot:'<path d="M68 194h5l2 3.4-3 2h-5.4z"/>'+ln('M68.6 201.4v2.6M71.2 201.4l.4 2.6M74 200.6l1 3.4M76.4 199.4l2.8 4.2',1.1)};
+const coil='M53.6 90.4h12.4a1.4 1.4 0 0 1 0 2.8h-12a1.4 1.4 0 0 0 0 2.8h12.4';
+const ORG={
+brain:['head','<path d="M59.4 5.4C54 4 49.4 7 49.6 11.8C49.4 16 53.4 18.6 57 17.4L59.4 19.6Z"/><path d="M60.6 5.4C66 4 70.6 7 70.4 11.8C70.6 16 66.6 18.6 63 17.4L60.6 19.6Z"/><path d="M52 8.6q3-1 3.4 1.6t3 1.6M51.4 13q2.6-1 4 1M68 8.6q-3-1-3.4 1.6t-3 1.6M68.6 13q-2.6-1-4 1" fill="none" stroke="'+BG+'" stroke-width=".7"/>','Мозг'],
+lungs:['chest',mir('<path d="M63.6 46.6C63.6 43 66 41 69 41.8C75 43.6 78.4 51 78 61.4C77.8 64.4 72 63.4 68.4 61.6C65.4 60.4 63.8 58.6 63.8 55.6Z"/>')+ln('M60 37.6V45L63.6 48.4M60 45L56.4 48.4',1.6),'Лёгкие'],
+heart:['chest','<path d="M58.6 51C60 48.2 63 48.6 64.4 49.8C67.6 49.8 69 53 67.6 56.4C66.4 59.6 64 62 62.2 63.4C58.8 61 56.6 55.4 58.6 51Z" stroke="'+BG+'" stroke-width=".8"/>','Сердце'],
+liver:['abU','<path d="M46.6 70.4C52 68.6 61 69 67 71.6C62 74.8 56 75 50 77.6C47.4 77 46 73.6 46.6 70.4Z"/>','Печень'],
+spleen:['abU','<ellipse cx="71" cy="74" rx="2.2" ry="3.8" transform="rotate(-18 71 74)"/>','Селезёнка'],
+kidneys:['abU',mir('<path d="M65.4 77.6c3-.8 4.2 5 1.2 5.6c-1.6.2-1.4-1.4-2.4-2.4c-.8-1-.2-2.8 1.2-3.2z"/>'),'Почки'],
+intestines:['abL',ln('M49.4 95.6V88.4H70.6V95.6',2.2)+ln(coil,1.7),'Кишечник']};
+// ---------- пациенты ----------
+const W=(seg,type,sev,o={})=>({seg,type,sev,ml:0,...o});
+const mk=()=>[
+{n:'Перестрелка',who:'Виктор Лаптев',kd:'4:12',p:{ll:{i:46,w:[W('lThigh','gunshot',52,{ml:320,art:1,ent:1,ex:1})]},chest:{i:38,fr:'ribs',frs:'chest',pneumo:1,bul:1,w:[W('chest','gunshot',48,{ml:70,ent:1,at:[-12,6]})]},ra:{i:88,w:[W('rFore','cut',12,{ml:8})]}},o:{lungs:58},g:{cons:2,skin:2,ml:1700,pct:33,br:2,pu:'Пульс частый, слабый',c:[]},slow:[],aim:[]},
+{n:'Упал с крыши',who:'Анна Ремизова',p:{rl:{i:41,fr:'open',frs:'rShin',w:[W('rShin','cut',38,{ml:110})]},la:{i:72,fr:'closed',frs:'lFore',w:[W('lFore','bruise',20)]},head:{i:84,w:[W('head','bruise',18,{at:[-6,-7]})]},abdomen:{i:70,int:1,w:[W('abU','bruise',30,{at:[8,-2]})]}},o:{spleen:62},g:{cons:1,skin:1,ml:800,pct:16,br:2,pu:'Пульс частый',c:['Болит правая нога','Кружится голова','Звенит в ушах']},slow:['перелом ноги','боль','оглушение'],aim:['перелом левой руки','боль']},
+{n:'После перевязки',who:'Игорь Савин',p:{ll:{i:58,tq:16,w:[W('lThigh','gunshot',40,{ml:60,dr:'bandage',q:2,ent:1,ex:1})]},ra:{i:66,w:[W('rHand','bite',26,{inf:1}),W('rUp','cut',22,{sut:1})]},lf:{i:78,fr:'closed',frs:'lFoot',spl:1,w:[]},chest:{i:82,sc:1,w:[]}},o:{},g:{cons:0,skin:1,ml:900,pct:18,br:1,pu:'Пульс частый',hot:1,drip:1,c:['Знобит, жарко','Слабость']},slow:['рана ноги','перелом стопы'],aim:['рана правой руки']},
+{n:'Ожоги и протез',who:'Пётр Гусев',p:{ra:{i:52,w:[W('rFore','burn',46,{deg:2}),W('rHand','burn',60,{deg:3})]},chest:{i:74,w:[W('chest','burn',24,{deg:1,at:[-9,-6]})]},lf:{i:0,miss:1,w:[]},abdomen:{i:86,sc:1,w:[]}},o:{lungs:34},g:{cons:0,skin:0,ml:0,br:2,pu:'Пульс частый',c:['Болит правая рука','Кашель']},slow:['протез стопы','боль'],aim:['ожог правой руки','боль']},
+{n:'Здоров',who:'Мария Кольцова',p:{},o:{},g:{cons:0,skin:0,ml:0,br:1,pu:'Пульс ровный',c:[]},slow:[],aim:[]}];
+const TN={gunshot:'Огнестрельная рана',cut:'Порез',bruise:'Ушиб',burn:'Ожог',bite:'Укус'},SV=['лёгкая','средняя','тяжёлая','критическая'],SM=['лёгкий','средний','тяжёлый','критический'];
+let P=mk(),cur=0,lvl=5,view='all',look='new',self=false,sel='ll',held=null,scan=new Set(),msg='';
+const S=()=>P[cur],L=()=>self?Math.min(lvl,1):lvl;
+const st=p=>S().p[p]||{i:100,w:[]};
+const sev=w=>w.sev<15?0:w.sev<35?1:w.sev<60?2:3;
+const ml=(w,s)=>s.tq||w.sut?0:w.dr?w.ml*.15*w.q:w.ml;
+const cls=m=>m<=1?0:m<=30?1:m<=150?2:m<=300?3:4;
+const bleed=p=>st(p).w.reduce((a,w)=>a+(w.dr?0:ml(w,st(p))),0);
+const color=p=>{const s=st(p);if(s.miss)return 5;let c=s.i<20?4:s.i<45?3:s.i<70?2:s.i<95?1:0;if(s.sc&&!s.w.length)c=0;c=Math.max(c,cls(bleed(p)));if(s.fr)c=Math.max(c,s.fr=='open'?3:2);return c};
+const knowFr=p=>{const s=st(p);return s.fr&&(s.fr!='ribs'||L()>=2||scan.has(p))};
+const suspect=p=>{const s=st(p);return L()>=2&&!scan.has(p)&&(s.int||s.pneumo)};
+const oc=v=>v>=80?4:v>=55?3:v>=30?2:v>0?1:0;
+// ---------- рисунок ----------
+const glyph=(w,x,y,k=1)=>{const c=COL[sev(w)+1],l=L();
+ const any=`<circle r="2.6" fill="${BG}" stroke="${c}" stroke-width="1.1"/>`;
+ const d=l<1?any:{gunshot:any+`<circle r=".9" fill="${c}"/>`+(w.ex?`<path d="M2.6 0h3" stroke="${c}" stroke-width=".9"/><circle cx="7" r="1.7" fill="${BG}" stroke="${c}"/>`:''),
+ cut:`<path d="M-4.4 2.6L4.4-2.6" stroke="${BG}" stroke-width="3.4"/><path d="M-4.4 2.6L4.4-2.6" stroke="${w.sut?'#e8dcc8':c}" stroke-width="1.5"/>`+(w.sut?`<path d="M-3.4 .2l1.6 2.8M-.8-1.2l1.6 2.8M1.8-2.8l1.6 2.8" stroke="#e8dcc8" stroke-width=".8"/>`:''),
+ bruise:`<ellipse rx="4.4" ry="3.2" fill="#8a5fa8" opacity=".6"/><ellipse rx="2.3" ry="1.6" fill="#b184cc" opacity=".8"/>`,
+ burn:`<path d="M-5-1l2.4-3 2 1.6L2-4.6l1 2.8 2.6.6-1.8 2.4L4.4 4 1 3l-1.8 2L-2.4 2.6-5.4 3z" fill="${c}" opacity=".9"/>`,
+ bite:`<path d="M-3.8-.8q3.8-3.8 7.6 0M-3.8 1.2q3.8 3.8 7.6 0" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="1.6 .8"/>`}[w.type];
+ return`<g transform="translate(${x} ${y}) scale(${k})">${d}${w.inf&&l>=4?'<circle r="5.6" fill="none" stroke="#b9cf3e" stroke-width=".9" stroke-dasharray="1.4 1"/>':''}</g>`};
+const open=s=>s.w.filter(w=>!w.dr&&w.type!='bruise').sort((a,b)=>b.ml-a.ml)[0];
+const sew=s=>s.w.find(w=>['cut','gunshot','bite'].includes(w.type)&&!w.sut);
+const fits=p=>{const s=st(p);if(!held||s.miss)return false;return!!{bandage:open(s),pressure_dressing:open(s),tourniquet:limb(p)&&!foot(p)&&!s.tq,splint:limb(p)&&s.fr&&!s.spl,occlusive_dressing:p=='chest'&&s.w.some(w=>w.type=='gunshot')&&!s.occ,suture_kit:sew(s),portable_scanner:!scan.has(p)}[held]};
+function segSvg(s){const p=partOf(s),q=st(p),c=color(p),here=c==5||q.w.some(w=>w.seg==s)||q.frs==s&&knowFr(p),f=fits(p),k=sel==p;
+ return`<g class="seg" data-s="${s}" data-p="${p}"><polygon points="${SEG[s]}" fill="${f?'#7fb3dd':COL[c]}" fill-opacity="${f?.36:c==5?.12:c?(here?.38:.13):.1}" stroke="${k?'#fff':f?'#9fd0f5':COL[c]}" stroke-width="${k?1.5:1}" ${c==5?'stroke-dasharray="2.4 1.8"':''} stroke-linejoin="round"/></g>`}
+function boneSvg(s){const p=partOf(s),q=st(p);if(q.miss)return'';const kn=knowFr(p)&&q.frs==s,sc=scan.has(p),col=kn?COL[q.fr=='open'?3:2]:sc?'#dfe6e2':'#8b969b';
+ let op=kn?1:sc?.85:view=='bone'?.8:.5;if(view=='org')op=kn?.6:.14;else if(['chest','abU','abL'].includes(s)&&view=='all'&&!kn)op*=.6;
+ const k=key(s),[x,y]=CEN[k],g=BONE[k]+(kn&&s!='chest'?`<path d="M${x-6} ${y+1.6}l3.4-2.6 2 2.4 2.6-3 1.6 2 3-1.8" fill="none" stroke="${BG}" stroke-width="1.7"/>`:'');
+ return`<g color="${col}" fill="${col}" opacity="${op}" ${!MID[s]&&s[0]=='r'?'transform="matrix(-1 0 0 1 120 0)"':''}>${g}</g>`}
+function orgSvg(id){const[s,d]=ORG[id],v=S().o[id]||0,sc=scan.has(partOf(s));if(view=='bone'||id=='brain'&&view=='all')return'';
+ const col=sc?(v?COL[oc(v)]:'#dfe6e2'):'#8b969b';return`<g color="${col}" fill="${col}" opacity="${sc?(v?1:.55):view=='org'?.85:.3}">${d}</g>`}
+function overSvg(){let h='';for(const p in S().p){const s=st(p);
+ for(const w of s.w){let[x,y]=cen(w.seg);if(w.at){x+=w.at[0];y+=w.at[1]}else if(s.frs==w.seg&&limb(p))y-=9;
+  if(w.dr)h+=`<g clip-path="url(#c-${w.seg})"><rect x="${x-14}" y="${y-5}" width="28" height="10" fill="#e9e4d6"/><path d="M${x-14} ${y-1}l28-3M${x-14} ${y+3}l28-3" stroke="#b9b19c" stroke-width=".7"/>${ml(w,s)>1?`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="#b3201c" opacity=".85"/>`:''}</g>`;
+  else{h+=glyph(w,w.ex&&L()?x-3:x,y);const c=cls(ml(w,s));if(c>=2)h+=`<path class="${c>=3?'drip':''}" d="M${x} ${y+4.4}c1.7 2.4 2.3 3.4 2.3 4.6a2.3 2.3 0 0 1-4.6 0c0-1.2.6-2.2 2.3-4.6z" fill="#e5352b"/>`}}
+ if(s.occ)h+=`<rect x="43" y="53" width="10" height="10" rx="1" fill="#a9d3e6" fill-opacity=".5" stroke="#d7eef8" stroke-width=".7"/>`;
+ if(s.tq){const g=PART[p][0],y=key(g)=='Up'?45:119;h+=`<g clip-path="url(#c-${g})"><rect y="${y}" width="120" height="4.6" fill="#e07b28"/><path d="M0 ${y+2.3}h120" stroke="#8a4310" stroke-width=".7"/></g>`}
+ if(s.spl){const[x,y]=cen(s.frs),a=key(s.frs)=='Foot'?6:12;h+=`<path d="M${x-6} ${y-a}V${y+a}M${x+6} ${y-a}V${y+a}" stroke="#d9b98a" stroke-width="1.8"/><path d="M${x-6.6} ${y-a+3}h13.2M${x-6.6} ${y+a-3}h13.2" stroke="#e9e4d6" stroke-width="1.6"/>`}
+ if(s.bul&&(L()>=3||scan.has(p)))h+=`<path d="M54 52l3.4-3.4 1.8 1.8-3.4 3.4z" fill="#f2cf63" stroke="${BG}" stroke-width=".5"/>`;
+ if(s.sc){const[x,y]=cen(PART[p][0]);h+=`<path d="M${x-9} ${y-3}l8 3M${x+3} ${y+4}l6-3" stroke="#e8dcc8" stroke-width=".9" opacity=".8"/>`}
+ if(suspect(p)){const[x,y]=p=='chest'?[72,46]:[70,91];h+=`<circle cx="${x}" cy="${y}" r="4.6" fill="${BG}" stroke="#e3d36a" stroke-width=".9"/><text x="${x}" y="${y+2.8}" text-anchor="middle" font-size="8" fill="#e3d36a">?</text>`}}
+ return h}
+const RECT={head:[6,0,4,4],chest:[5,5,6,6],abdomen:[5,11,6,4],ra:[2,5,3,10],la:[11,5,3,10],rl:[5,15,3,13],ll:[8,15,3,13],rf:[4,28,4,2],lf:[8,28,4,2]},OLD=['#5E8C5A','#C9B84A','#D98634','#C8392E','#8E1414','#4A4A4A'];
+const oldBody=(u,x0,y0,cl)=>Object.entries(RECT).map(([p,[x,y,w,h]])=>`<g class="${cl}" data-p="${p}"><rect x="${x0+x*u}" y="${y0+y*u}" width="${w*u-(u>2?1:0)}" height="${h*u-(u>2?1:0)}" fill="${OLD[color(p)]}" ${cl&&sel==p?'stroke="#fff"':''}/></g>`).join('');
+const clips='<defs>'+Object.keys(SEG).map(s=>`<clipPath id="c-${s}"><polygon points="${SEG[s]}"/></clipPath>`).join('')+'</defs>';
+function body(){if(look=='old')return`<svg viewBox="0 0 120 210" role="img" aria-label="Нынешний силуэт">${oldBody(5,20,6,'seg')}</svg>`;
+ const ks=Object.keys(SEG).sort((a,b)=>(partOf(a)==sel)-(partOf(b)==sel));return`<svg viewBox="0 0 120 210" role="img" aria-label="Тело пациента">${clips}${ks.map(segSvg).join('')}<g pointer-events="none">${Object.keys(ORG).map(orgSvg).join('')}${ks.map(boneSvg).join('')}${overSvg()}</g></svg>`}
+// ---------- текст: те же строки и уровни, что в core/Examination ----------
+const BC=['','Слабое кровотечение','Среднее кровотечение','Сильное кровотечение','Артериальное кровотечение!'],BS=['','Слабое','Среднее','Сильное','Обильное'],BK=['капиллярное','венозное','артериальное'];
+function wounds(p){const s=st(p),l=L();return s.w.map(w=>{const sub=[`<small>${sn(w.seg)}</small>`];let t=l<1?(w.type=='gunshot'?(w.ex?'Две раны':'Одна рана'):'Рана'):TN[w.type];
+ if(l>=2)t+=', '+(w.type=='gunshot'?SV:SM)[sev(w)];
+ if(l>=1&&w.type=='gunshot'){if(w.ex)sub.push('<small>Прошла навылет</small>');else if(l<3)sub.push('<small>Выходного нет, пуля, похоже, внутри</small>')}
+ if(l>=1&&w.deg)sub.push(`<small>ожог ${w.deg} степени</small>`);if(w.inf&&l>=4)sub.push('<small class="y">рана воспалена: покраснение, отёк</small>');
+ if(w.dr){sub.push(`<small>${w.dr=='bandage'?'бинт':'давящая повязка'}${l>=2&&w.q==2?', наложено плохо':''}</small>`);if(ml(w,s)>1)sub.push(`<small class="o">${l<1?'повязка промокает':'под повязкой: '+BC[cls(ml(w,s))].toLowerCase()}</small>`)}
+ if(w.sut)sub.push('<small>зашито</small>');
+ return`<div class="w"><svg viewBox="-6 -6 12 12">${w.dr?'<rect x="-5" y="-3" width="10" height="6" fill="#e9e4d6"/>':glyph(w,w.ex&&l?-2.6:0,0,w.ex&&l?.75:1)}</svg><div>${t}${sub.join('')}</div></div>`}).join('')}
+function rest(p){const s=st(p),l=L(),o=[],b=bleed(p),art=!s.tq&&s.w.some(w=>w.art&&!w.dr&&!w.sut),c=art?4:cls(b);const add=(t,k='')=>o.push(`<div class="${k}">${t}</div>`);
+ if(s.miss)add('Культя зажила'),add('протез стопы','g');
+ if(c){const k=c>=3?'r':'o';if(l<1)add(c>=3?'Сильно кровит':'Кровит',k);else if(l<3)add(BC[c],k);else{add(`${BS[c]} ${BK[art?2:c>=2?1:0]} кровотечение`,k);if(l>=4)add(`≈ ${Math.round(b)} мл/мин`,'g')}}
+ if(s.fr){const x=scan.has(p);if(s.fr=='ribs')add(l>=2||x?'Перелом рёбер':l?'Боль в груди при дыхании':'Сломано','o');else add((l<1&&!x?'Сломано':s.fr=='open'?'Открытый перелом':'Закрытый перелом')+': '+sn(s.frs),s.fr=='open'?'r':'o');if(s.spl)add('наложена шина','g')}
+ if(s.tq)add(`Турникет (${s.tq} мин)`,s.tq>=15?'r':'');if(s.occ)add('Окклюзионная наклейка','g');
+ if(l>=2&&s.int)add('Подозрение на внутреннее кровотечение','y');if(l>=2&&s.pneumo)add('Подозрение на пневмоторакс','y');if(l>=3&&s.bul)add(`Пуль внутри: ${s.bul}`);if(s.sc)add(l>=2?'Старые шрамы':'Шрамы','g');
+ if(scan.has(p)){const a=Object.keys(ORG).filter(i=>partOf(ORG[i][0])==p);o.push('<div class="b" style="margin-top:.5em">Сканер</div>');if(s.int)add('внутреннее кровотечение','r');a.forEach(i=>{const v=S().o[i]||0;add(`${ORG[i][2]}: ${v>=80?'тяжёлое повреждение':v>=30?'повреждение':v?'ушиб':'норма'}`,v>=30?'r':'g')});if(!a.length)add(s.fr?'виден перелом':'перелома нет','g')}
+ return o.join('')}
+const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c?COL[c]:'#5E8C5A'}"></i></div>`;
+function detail(){const s=st(sel),acts=[['dr','Снять повязку',s.w.some(w=>w.dr)],['tq','Снять жгут',s.tq],['spl','Снять шину',s.spl],['occ','Снять наклейку',s.occ]].filter(a=>a[2]),t=wounds(sel)+rest(sel);
+ return`<div class="h"><span>${PN[sel]}</span>${L()>=4?`<span>${s.i}</span>`:''}</div>${bar(s.i,color(sel))}<div class="list">${t||'<div class="g">Ничего не видно</div>'}</div><div class="acts">${acts.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join('')}</div>`}
+const overall=()=>{const v=Object.keys(PART).map(p=>st(p).miss?70:st(p).i);return Math.round(.5*Math.min(...v)+.5*v.reduce((a,b)=>a+b)/9)};
+function general(){const g=S().g,l=L(),o=[],add=(t,k='')=>o.push(`<div class="${k}">${t}</div>`),v=overall();
+ if(!self){add(['В сознании','Оглушён','Без сознания'][g.cons],['','o','r'][g.cons]);if(g.skin)add(['','Бледный','Очень бледный, холодный пот'][g.skin],g.skin>1?'r':'o');
+  if(g.ml){if(l>=9)add(`Кровопотеря ${g.ml} мл (${g.pct}%)`,'r');else if(l>=7)add(`Кровопотеря ~${Math.max(1,Math.round(g.ml/500))*500} мл`,'r');else if(l>=5)add('Кровопотеря: около '+(g.ml<750?'полулитра':g.ml<1500?'литра':'двух литров'),'r');else if(l>=3)add(g.pct<20?'Потерял немного крови':'Потерял много крови','r')}
+  add(l>=3?['','Дыхание ровное','Дыхание частое'][g.br]:'Дышит',g.br>1&&l>=3?'o':'');if(l>=3)add(g.pu,g.pu.includes('слабый')?'r':g.pu.includes('частый')?'o':'');if(g.hot&&l>=4)add('На ощупь горячий','o')}
+ if(g.drip)add('Капельница: физраствор','b');g.c.forEach(c=>add(c,'g'));if(g.cons==2&&l>=2&&!self)add('Состояние угрожает жизни','r');
+ const y=(S().slow.length?`<div>Замедляет: <span class="g">${S().slow.join(', ')}</span></div>`:'')+(S().aim.length?`<div>Сбивает прицел: <span class="g">${S().aim.join(', ')}</span></div>`:'');
+ return`<div class="h"><span>Общее</span>${l>=4?`<span>${v}%</span>`:''}</div>${bar(v,v>=80?0:v>=60?1:v>=40?2:3)}<div class="list">${o.join('')||'<div class="g">Ничего не беспокоит</div>'}${y?`<div class="why"><div class="y">Мешает</div>${y}</div>`:''}</div>${!self&&g.cons==2?'<div class="acts"><button data-a="search">Обыскать</button></div>':''}`}
+const IT={bandage:'Бинт',pressure_dressing:'Давящая повязка',tourniquet:'Турникет',splint:'Шина',occlusive_dressing:'Окклюзионная повязка',suture_kit:'Набор для швов',portable_scanner:'Портативный сканер'};
+const btn=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+// Предметы рисуются один раз: перерисовка под пальцем обрывает перетаскивание.
+$('items').innerHTML=Object.keys(IT).map(k=>`<img draggable="false" tabindex="0" role="button" data-i="${k}" src="${ICON[k]}" alt="${IT[k]}" title="${IT[k]}">`).join('')+'<span id="hint"></span>';
+function draw(){$('tabs').innerHTML=look=='old'?'':[['all','Всё'],['bone','Кости'],['org','Органы']].map(a=>btn('v',a[0],a[1],view==a[0])).join('');
+ $('who').textContent=self?'Осмотр себя':'Осмотр: '+S().who;$('kd').textContent=S().kd&&!self?'Нокдаун '+S().kd:'';$('fig').innerHTML=body();$('det').innerHTML=detail();$('gen').innerHTML=general();
+ document.querySelectorAll('.items img').forEach(i=>i.classList.toggle('on',held==i.dataset.i));$('hint').textContent=msg||(held?IT[held]:'Перетащите на тело');
+ $('scen').innerHTML=P.map((s,i)=>btn('c',i,s.n,i==cur)).join('')+'<button data-reset="1">Сбросить</button>';$('lv').textContent=lvl+(self&&lvl>1?' (себя видно как с 1)':'');
+ $('look').innerHTML=btn('l','new','Новое',look=='new')+btn('l','old','Как сейчас',look=='old');$('self').innerHTML=btn('m','0','Медик',!self)+btn('m','1','Сам себя',self);
+ const mini=Object.keys(SEG).map(s=>{const c=color(partOf(s));return`<polygon points="${SEG[s]}" fill="${COL[c]}" fill-opacity="${c?.95:.6}" stroke="#0009" stroke-width="1.6"/>`}).join('');
+ $('hud').innerHTML=`<div><svg width="104" height="188" viewBox="0 0 32 60">${oldBody(2,0,0,'')}</svg>Сейчас</div><div><svg width="104" height="188" viewBox="8 0 104 208">${mini}</svg>Станет</div>`}
+function use(p){const s=st(p),k=held;if(!fits(p)){msg='Здесь не поможет';held=null;return draw()}
+ sel=p;msg=IT[k]+': готово';S().p[p]=s;
+ if(k=='bandage'||k=='pressure_dressing'){const w=open(s);w.dr=k=='bandage'?k:'pressure';w.q=k=='bandage'?1:.2}
+ if(k=='tourniquet')s.tq=1;if(k=='splint')s.spl=1;if(k=='occlusive_dressing')s.occ=1;if(k=='suture_kit')sew(s).sut=1;if(k=='portable_scanner')scan.add(p);
+ held=null;draw()}
+$('gui').addEventListener('click',e=>{const g=e.target.closest('.seg'),a=e.target.closest('[data-a]'),v=e.target.closest('[data-v]');
+ if(v){view=v.dataset.v;draw()}else if(g){if(held)use(g.dataset.p);else{sel=g.dataset.p;msg='';draw()}}
+ else if(a){const s=st(sel),k=a.dataset.a;if(k=='search')msg='Откроется обыск';else if(k=='dr')s.w.forEach(w=>w.dr=0);else s[k]=0;draw()}});
+let ghost=null,moved=false,start=null;
+const end=()=>{start=null;if(ghost){ghost.remove();ghost=null}};
+$('items').addEventListener('pointerdown',e=>{const i=e.target.dataset.i;if(!i)return;e.preventDefault();start=[e.clientX,e.clientY,i,held];moved=false;msg='';held=i;draw()});
+addEventListener('pointermove',e=>{if(!start||!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<6)return;moved=true;if(!ghost){ghost=new Image;ghost.id='drag';ghost.src=ICON[start[2]];document.body.append(ghost)}ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'});
+addEventListener('pointerup',e=>{if(!start)return;const was=start;end();if(moved){const t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest('.seg');if(g)use(g.dataset.p);else{held=null;draw()}}else if(was[3]==was[2]){held=null;draw()}});
+addEventListener('pointercancel',()=>{if(start){end();held=null;draw()}});
+$('items').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.i){held=e.target.dataset.i;msg='';draw()}});
+document.querySelector('.pult').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.c){cur=+d.c;scan=new Set();held=null;msg='';sel=Object.keys(S().p)[0]||'chest'}else if(d.reset){P=mk();scan=new Set();held=null;msg=''}else if(d.l)look=d.l;else if(d.m)self=d.m=='1';else return;draw()});
+$('lvl').addEventListener('input',e=>{lvl=+e.target.value;draw()});
+draw();
+}
+</script></body></html>

@@ -31,7 +31,7 @@ class ScarsTest {
     void bruiseAndSmallCutLeaveNoScar() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState arm = m.part(BodyPart.RIGHT_ARM);
+        BodyPartState arm = m.part(BodyPart.RIGHT_UPPER_ARM);
         healedWound(arm, WoundType.BRUISE, 60);
         healedWound(arm, WoundType.CUT, 10);
         healAll(m, s);
@@ -60,7 +60,7 @@ class ScarsTest {
     void healedWoundBecomesScarAndLowersMaximum() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
         healedWound(leg, WoundType.GUNSHOT, 70);
         healAll(m, s);
         assertTrue(leg.wounds.isEmpty());
@@ -76,9 +76,9 @@ class ScarsTest {
     void gmHealAndDeathResetKeepHistoryWipeClearsIt() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState arm = m.part(BodyPart.RIGHT_ARM);
+        BodyPartState arm = m.part(BodyPart.RIGHT_UPPER_ARM);
         Scars.set(arm, 50);
-        m.healPart(BodyPart.RIGHT_ARM);
+        m.healPart(BodyPart.RIGHT_UPPER_ARM);
         assertEquals(50, arm.trauma, 1e-9, "лечение части ГМом следы не снимает");
         m.resetKeepingHistory(s);
         assertEquals(50, arm.trauma, 1e-9, "лечение всего — тоже");
@@ -90,10 +90,10 @@ class ScarsTest {
     void amputationClearsHistory() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        Scars.set(m.part(BodyPart.LEFT_LEG), 80);
+        Scars.set(m.part(BodyPart.LEFT_THIGH), 80);
         Scars.set(m.part(BodyPart.LEFT_FOOT), 60);
-        Limbs.removePart(m, BodyPart.LEFT_LEG);
-        assertFalse(m.part(BodyPart.LEFT_LEG).hasHistory());
+        Limbs.removePart(m, BodyPart.LEFT_THIGH);
+        assertFalse(m.part(BodyPart.LEFT_THIGH).hasHistory());
         assertFalse(m.part(BodyPart.LEFT_FOOT).hasHistory());
     }
 
@@ -115,7 +115,7 @@ class ScarsTest {
     @Test
     void repeatFractureHealsSlowerAndLeavesTrace() {
         MedicalSettings s = settings();
-        BodyPartState leg = new BodyPartState(BodyPart.RIGHT_LEG);
+        BodyPartState leg = new BodyPartState(BodyPart.RIGHT_THIGH);
         leg.fracture = BodyPartState.Fracture.CLOSED;
         leg.splint = true;
         double first = Healing.fractureHealSeconds(leg, s);
@@ -132,7 +132,7 @@ class ScarsTest {
     void repeatDislocationAndConcussion() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState arm = m.part(BodyPart.LEFT_ARM);
+        BodyPartState arm = m.part(BodyPart.LEFT_UPPER_ARM);
         assertEquals(1.0, Scars.dislocationChanceFactor(arm, s), 1e-9);
         for (int i = 0; i < 6; i++) Scars.onDislocationReduced(arm, s);
         assertEquals(2.0, Scars.dislocationChanceFactor(arm, s), 1e-9, "не больше ×2");
@@ -162,7 +162,7 @@ class ScarsTest {
     void oldWoundsAcheInCold() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState leg = m.part(BodyPart.RIGHT_LEG);
+        BodyPartState leg = m.part(BodyPart.RIGHT_THIGH);
         Scars.set(leg, 50);
         assertFalse(m.isQuiet(s), "часть со следами от порога — шаг нужен");
         StepInput in = input(1);

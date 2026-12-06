@@ -139,6 +139,7 @@ public final class ServerConfig {
         bind("heavyBleedMax", "Сильное кровотечение — до, мл/мин; выше — как артериальное.");
         bind("clotMinutes", "Слабое кровотечение останавливается само за столько минут.");
         bind("arterialBleedRate", "Артериальное кровотечение, мл/мин (без помощи до потери сознания около 4 минут).");
+        bind("arterialSecondFactor", "Вторая артерия на той же руке или ноге: доля обычной потери крови.");
         bind("internalBleedPerSeverity", "Внутреннее кровотечение, мл/мин на единицу тяжести вызвавшей раны.");
         bind("internalBleedMax", "Потолок внутреннего кровотечения, мл/мин.");
         bind("internalBleedDecayPerMinute", "Внутреннее кровотечение само спадает на эту долю в минуту.");
@@ -368,7 +369,9 @@ public final class ServerConfig {
 
         B.comment("Последствия в игре (п. 2.4).").push("gameplay");
         bind("limbIntegrityThreshold", "Конечность хуже работает при целостности ниже.");
-        bind("speedPenaltyPerLeg", "Хромота: минус скорость за каждую плохую ногу или стопу.");
+        bind("speedPenaltyPerLeg", "Хромота: минус скорость за каждую плохую ногу (бедро, голень или стопа).");
+        bind("thighFractureCrawl", "Сломанное бедро без шины: только ползком.");
+        bind("forearmPenaltyShare", "Перелом или вывих предплечья: доля помех от такой же травмы плеча или кисти.");
         bind("minSpeedFactor", "Скорость не ниже этой доли.");
         bind("crawlSpeedFactor", "Скорость ползком (обе ноги сломаны).");
         bind("painLimpSpeedPenalty", "Боль от 30: хромота, минус скорость.");
@@ -385,7 +388,7 @@ public final class ServerConfig {
         bind("maskedArmPenaltyShare", "Под обезболиванием сломанная рука всё равно хуже: доля штрафа (0–1).");
         bind("legPainLimpThreshold", "Боль ноги или стопы (после обезболивания), с которой нога хромает и бег недоступен.");
         bind("legPainNoJumpThreshold", "Боль ноги или стопы, с которой нельзя прыгать.");
-        bind("legPainLimpPenalty", "Минус скорость за каждую больную ногу или стопу.");
+        bind("legPainLimpPenalty", "Минус скорость за каждую больную ногу.");
         bind("armBreakSpeedMain", "Плохая рабочая рука: скорость ломания блоков (множитель).");
         bind("armBreakSpeedOff", "Плохая вторая рука: скорость ломания блоков.");
         bind("armsDisabledBreakSpeed", "Обе руки сломаны: скорость ломания блоков.");

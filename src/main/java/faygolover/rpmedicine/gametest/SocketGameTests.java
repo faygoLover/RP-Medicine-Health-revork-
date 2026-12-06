@@ -57,11 +57,11 @@ public final class SocketGameTests {
         try {
             InjuryProfile club = new InjuryProfile("test/club", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
             club.fracture = new Chance(0, 0, 1.0);
-            DamageHandler.applyInjury(a, state(a), club, 12, BodyPart.LEFT_ARM, 0, null);
-            DamageHandler.applyInjury(b, state(b), club, 12, BodyPart.LEFT_ARM, 0, null);
-            h.assertTrue(state(a).part(BodyPart.LEFT_ARM).hasFracture(), "без правил — перелом");
-            h.assertFalse(state(b).part(BodyPart.LEFT_ARM).hasFracture(), "перелом запрещён");
-            double sa = severity(state(a), BodyPart.LEFT_ARM), sb = severity(state(b), BodyPart.LEFT_ARM);
+            DamageHandler.applyInjury(a, state(a), club, 12, BodyPart.LEFT_UPPER_ARM, 0, null);
+            DamageHandler.applyInjury(b, state(b), club, 12, BodyPart.LEFT_UPPER_ARM, 0, null);
+            h.assertTrue(state(a).part(BodyPart.LEFT_UPPER_ARM).hasFracture(), "без правил — перелом");
+            h.assertFalse(state(b).part(BodyPart.LEFT_UPPER_ARM).hasFracture(), "перелом запрещён");
+            double sa = severity(state(a), BodyPart.LEFT_UPPER_ARM), sb = severity(state(b), BodyPart.LEFT_UPPER_ARM);
             h.assertTrue(Math.abs(sb - sa / 2) < 1e-6, "живучесть ×2: " + sa + " / " + sb);
         } finally {
             RpCoreAPI.registerBodyRules(id, null);
@@ -100,14 +100,14 @@ public final class SocketGameTests {
         ServerPlayer p = player(h, 2.5, 2.5);
         var body = new CoreBody();
         InjuryProfile cut = new InjuryProfile("test/cut", WoundType.CUT, InjuryProfile.Location.HIT_POINT);
-        DamageHandler.applyInjury(p, state(p), cut, 4, BodyPart.LEFT_LEG, 0, null);
-        double before = severity(state(p), BodyPart.LEFT_LEG);
+        DamageHandler.applyInjury(p, state(p), cut, 4, BodyPart.LEFT_THIGH, 0, null);
+        double before = severity(state(p), BodyPart.LEFT_THIGH);
         var snap = body.snapshot(p);
         h.assertTrue(snap != null, "снимок есть");
-        DamageHandler.applyInjury(p, state(p), cut, 6, BodyPart.RIGHT_ARM, 0, null);
+        DamageHandler.applyInjury(p, state(p), cut, 6, BodyPart.RIGHT_UPPER_ARM, 0, null);
         h.assertTrue(body.restore(p, snap), "вернули");
         MedicalState m = state(p);
-        h.assertTrue(Math.abs(severity(m, BodyPart.LEFT_LEG) - before) < 1e-3 && severity(m, BodyPart.RIGHT_ARM) == 0, "состояние как в снимке");
+        h.assertTrue(Math.abs(severity(m, BodyPart.LEFT_THIGH) - before) < 1e-3 && severity(m, BodyPart.RIGHT_UPPER_ARM) == 0, "состояние как в снимке");
         h.assertFalse(body.restore(p, new net.minecraft.nbt.CompoundTag()), "чужой снимок — отказ");
         remove(h, p);
         h.succeed();
@@ -146,14 +146,14 @@ public final class SocketGameTests {
         h.assertTrue(body.returnBlood(p, 800), "вернули");
         h.assertTrue(Math.abs(m.bloodVolume - normal) < 1e-6, "не больше нормы");
 
-        m.part(BodyPart.LEFT_ARM).wounds.add(new faygolover.rpmedicine.core.Wound(WoundType.CUT, 30));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new faygolover.rpmedicine.core.Wound(WoundType.CUT, 30));
         var in = new faygolover.rpmedicine.core.StepInput();
         in.dt = 0.5;
         double before = m.bloodVolume;
         h.assertTrue(body.stanchBleeding(p, 600), "кровь свернулась");
         for (int i = 0; i < 20; i++) faygolover.rpmedicine.core.Physiology.step(m, in, s);
         h.assertTrue(m.bloodVolume >= before - 1e-6, "за 10 с из раны не ушло: " + (before - m.bloodVolume));
-        h.assertTrue(!m.part(BodyPart.LEFT_ARM).wounds.isEmpty(), "рана осталась");
+        h.assertTrue(!m.part(BodyPart.LEFT_UPPER_ARM).wounds.isEmpty(), "рана осталась");
         m.stanchedUntil = 0;
         for (int i = 0; i < 20; i++) faygolover.rpmedicine.core.Physiology.step(m, in, s);
         h.assertTrue(m.bloodVolume < before, "без свёртывания течёт");

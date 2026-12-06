@@ -262,7 +262,7 @@ public class IvStandBlockEntity extends BlockEntity {
             // Отошёл дальше шланга, не вынув катетер: катетер вырван.
             detach();
             m.catheterPart = -1;
-            BodyPart part = BodyPart.values()[arm < 0 ? BodyPart.RIGHT_ARM.ordinal() : arm];
+            BodyPart part = BodyPart.values()[arm < 0 ? BodyPart.RIGHT_UPPER_ARM.ordinal() : arm];
             Injuries.mergeWound(m.part(part), WoundType.CUT, s.ivTearWoundSeverity, s);
             Medical.markHurt(p);
             Medical.changed(p);

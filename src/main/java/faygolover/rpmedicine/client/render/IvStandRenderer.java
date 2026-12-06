@@ -90,7 +90,7 @@ public class IvStandRenderer implements BlockEntityRenderer<IvStandBlockEntity> 
     /** Где катетер: кисть нужной руки (у лежачего — у тела). */
     private static Vec3 armPos(LivingEntity p, int arm, float pt) {
         Vec3 base = p.getPosition(pt);
-        boolean left = arm == BodyPart.LEFT_ARM.ordinal();
+        boolean left = BodyPart.byOrdinal(arm).side == BodyPart.Side.LEFT;
         double side = left ? 0.36 : -0.36;
         // Лежачий и на койке: тело лежит вдоль взгляда, руки вдоль тела — кисть у бедра, сбоку.
         if (p instanceof Player pl && DownedPose.isDowned(pl)) {

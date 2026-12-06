@@ -40,8 +40,8 @@ class VanillaTest {
     void rescueRestoresLifeAndKeepsWounds() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.CUT, 50));
-        m.part(BodyPart.LEFT_LEG).arterial = true;
+        m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.CUT, 50));
+        m.part(BodyPart.LEFT_THIGH).arterial = true;
         m.bloodVolume = m.normalBlood(s) * 0.3;
         m.heart = MedicalState.Heart.ARREST;
         m.down = MedicalState.Down.CLINICAL;
@@ -49,7 +49,7 @@ class VanillaTest {
         assertEquals(MedicalState.Down.NONE, m.down);
         assertEquals(MedicalState.Heart.NORMAL, m.heart);
         assertEquals(0.6, m.bloodFraction(s), 1e-9);
-        assertFalse(m.part(BodyPart.LEFT_LEG).wounds.isEmpty(), "раны остаются");
+        assertFalse(m.part(BodyPart.LEFT_THIGH).wounds.isEmpty(), "раны остаются");
         m.bloodVolume = m.normalBlood(s) * 0.9;
         Physiology.rescue(m, s, 0.6);
         assertEquals(0.9, m.bloodFraction(s), 1e-9, "кровь не уменьшается");

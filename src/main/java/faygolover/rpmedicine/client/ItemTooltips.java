@@ -43,6 +43,13 @@ public final class ItemTooltips {
         INFO = Map.copyOf(m);
     }
 
+    /** Действие предмета по правилам сервера; null — не медицинский. */
+    @org.jetbrains.annotations.Nullable
+    public static faygolover.rpmedicine.core.TreatmentAction action(net.minecraft.world.item.ItemStack st) {
+        ItemInfoPacket.Info info = INFO.get(ForgeRegistries.ITEMS.getKey(st.getItem()));
+        return info == null ? null : faygolover.rpmedicine.core.TreatmentAction.byId(info.action()).orElse(null);
+    }
+
     /** Свой уровень медицины; в творческом режиме — всё видно. */
     private static int level() {
         Minecraft mc = Minecraft.getInstance();

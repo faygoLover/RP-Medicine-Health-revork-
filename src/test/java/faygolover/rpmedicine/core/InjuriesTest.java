@@ -15,10 +15,10 @@ class InjuriesTest {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         InjuryProfile p = new InjuryProfile("t", WoundType.CUT, InjuryProfile.Location.HIT_POINT);
-        Injuries.hitPart(m, BodyPart.LEFT_ARM, 4, p, PatientTraits.NONE, new Random(1), s);
-        assertEquals(1, m.part(BodyPart.LEFT_ARM).wounds.size());
-        assertEquals(20, m.part(BodyPart.LEFT_ARM).wounds.get(0).severity, 1e-9);
-        assertEquals(80, m.part(BodyPart.LEFT_ARM).integrity(), 1e-9);
+        Injuries.hitPart(m, BodyPart.LEFT_UPPER_ARM, 4, p, PatientTraits.NONE, new Random(1), s);
+        assertEquals(1, m.part(BodyPart.LEFT_UPPER_ARM).wounds.size());
+        assertEquals(20, m.part(BodyPart.LEFT_UPPER_ARM).wounds.get(0).severity, 1e-9);
+        assertEquals(80, m.part(BodyPart.LEFT_UPPER_ARM).integrity(), 1e-9);
     }
 
     @Test
@@ -53,10 +53,10 @@ class InjuriesTest {
         p.fracture = new Chance(0, 1, 1);
         p.arterial = new Chance(0, 1, 1);
         p.foreignBody = new Chance(0, 1, 1);
-        Injuries.Report r = Injuries.hitPart(m, BodyPart.RIGHT_LEG, 5, p, PatientTraits.NONE, new Random(1), s);
+        Injuries.Report r = Injuries.hitPart(m, BodyPart.RIGHT_THIGH, 5, p, PatientTraits.NONE, new Random(1), s);
         assertTrue(r.has(Injuries.Outcome.FRACTURE) || r.has(Injuries.Outcome.OPEN_FRACTURE));
-        assertTrue(m.part(BodyPart.RIGHT_LEG).arterial);
-        assertEquals(1, m.part(BodyPart.RIGHT_LEG).bullets);
+        assertTrue(m.part(BodyPart.RIGHT_THIGH).arterial);
+        assertEquals(1, m.part(BodyPart.RIGHT_THIGH).bullets);
     }
 
     @Test
@@ -103,11 +103,13 @@ class InjuriesTest {
     @Test
     void hitLocatorHeightsAndSides() {
         assertEquals(BodyPart.RIGHT_FOOT, HitLocator.locate(0.05, 0.3, Posture.STANDING));
-        assertEquals(BodyPart.LEFT_LEG, HitLocator.locate(0.3, -0.2, Posture.STANDING));
+        assertEquals(BodyPart.LEFT_THIGH, HitLocator.locate(0.3, -0.2, Posture.STANDING));
         assertEquals(BodyPart.ABDOMEN, HitLocator.locate(0.5, 0.1, Posture.STANDING));
         assertEquals(BodyPart.CHEST, HitLocator.locate(0.7, -0.1, Posture.STANDING));
-        assertEquals(BodyPart.RIGHT_ARM, HitLocator.locate(0.7, 0.9, Posture.STANDING));
-        assertEquals(BodyPart.LEFT_ARM, HitLocator.locate(0.55, -0.8, Posture.STANDING));
+        assertEquals(BodyPart.RIGHT_UPPER_ARM, HitLocator.locate(0.7, 0.9, Posture.STANDING));
+        assertEquals(BodyPart.LEFT_FOREARM, HitLocator.locate(0.55, -0.8, Posture.STANDING));
+        assertEquals(BodyPart.LEFT_HAND, HitLocator.locate(0.48, -0.8, Posture.STANDING));
+        assertEquals(BodyPart.RIGHT_SHIN, HitLocator.locate(0.2, 0.2, Posture.STANDING));
         assertEquals(BodyPart.HEAD, HitLocator.locate(0.9, 0, Posture.STANDING));
         assertEquals(BodyPart.HEAD, HitLocator.locate(0.95, 0, Posture.HORIZONTAL));
     }
@@ -127,12 +129,12 @@ class InjuriesTest {
     void woundsHealWithTime() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.BRUISE, 20));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.BRUISE, 20));
         // Ушиб тяжестью 20 заживает за 15 + 15×0,2 = 18 минут.
         Healing.fastForward(m, 17 * 60, s);
-        assertFalse(m.part(BodyPart.LEFT_ARM).wounds.isEmpty());
+        assertFalse(m.part(BodyPart.LEFT_UPPER_ARM).wounds.isEmpty());
         Healing.fastForward(m, 2 * 60, s);
-        assertTrue(m.part(BodyPart.LEFT_ARM).wounds.isEmpty());
+        assertTrue(m.part(BodyPart.LEFT_UPPER_ARM).wounds.isEmpty());
     }
 
     @Test
@@ -141,7 +143,7 @@ class InjuriesTest {
         // Заражение случайно и останавливает заживление — здесь проверяется только пуля.
         s.infectionChance.replaceAll((k, v) -> 0.0);
         MedicalState m = new MedicalState(s);
-        BodyPartState ps = m.part(BodyPart.LEFT_LEG);
+        BodyPartState ps = m.part(BodyPart.LEFT_THIGH);
         Wound w = new Wound(WoundType.GUNSHOT, 20);
         w.dressing = Dressing.PRESSURE;
         ps.wounds.add(w);
@@ -158,7 +160,7 @@ class InjuriesTest {
     void fractureHealsOnlyWithSplint() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState ps = m.part(BodyPart.RIGHT_LEG);
+        BodyPartState ps = m.part(BodyPart.RIGHT_THIGH);
         ps.fracture = BodyPartState.Fracture.CLOSED;
         Healing.fastForward(m, 10 * 3600, s);
         assertTrue(ps.hasFracture(), "без шины не заживает");

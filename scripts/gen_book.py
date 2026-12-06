@@ -111,10 +111,10 @@ def S(item, ru, en, title=None):
 
 # ---------------------------------------------------------- Основы
 entry("basics", "intro", "minecraft:book", "Как устроено здоровье", "How health works", [
-    T("Обычных сердечек здесь нет: ванильное здоровье скрыто и всегда полное. Урон превращается в **раны** на девяти частях тела: голова, грудь, живот, руки, ноги и стопы.\n\n"
+    T("Обычных сердечек здесь нет: ванильное здоровье скрыто и всегда полное. Урон превращается в **раны** на пятнадцати частях тела: голова, грудь, живот, у рук плечо, предплечье и кисть, у ног бедро, голень и стопа.\n\n"
       "Настоящая жизнь - **мозг**. Он страдает, когда не хватает кислорода: при большой кровопотере, низком давлении, остановке сердца или дыхания. Мозг на нуле - смерть.\n\n"
       "Вы чувствуете тело, а не цифры: «кружится голова», «трудно дышать», «рука не слушается». Точные числа дают приборы и опыт: с уровня медицины {{4}} в панели видны цифры.",
-      "There are no hearts here: vanilla health is hidden and always full. Damage becomes **wounds** on nine body parts: head, chest, abdomen, arms, legs and feet.\n\n"
+      "There are no hearts here: vanilla health is hidden and always full. Damage becomes **wounds** on fifteen body parts: head, chest, abdomen, upper arms, forearms, hands, thighs, shins and feet.\n\n"
       "Your real life is the **brain**. It suffers without oxygen: heavy blood loss, low pressure, cardiac or respiratory arrest. Brain at zero means death.\n\n"
       "You feel your body, not numbers: \"dizzy\", \"hard to breathe\", \"the arm won't obey\". Exact numbers come from devices and experience: from Medicine {{4}} the panel shows numbers."),
     T("Что убивает:\n- **кровопотеря** - потеря {{50 %}} крови останавливает сердце;\n- **удушье** - пневмоторакс, остановка дыхания, перекрытые пути;\n"
@@ -126,10 +126,10 @@ entry("basics", "intro", "minecraft:book", "Как устроено здоров
 ])
 entry("basics", "interface", "rpmedicine:portable_scanner", "Интерфейс и клавиши", "Interface and keys", [
     T("**HUD**: силуэт тела (цвет части - её состояние), общая полоса состояния, ощущения текстом, прогресс лечения.\n\n"
-      "**H** - панель осмотра: своя или того, на кого смотрите. В ней части тела, раны, что стоит на теле, и список ваших медицинских предметов - их можно тащить прямо на часть тела.\n\n"
+      "**H** - панель осмотра: своя или того, на кого смотрите. Слева тело: раны, кости, органы и всё, что наложено. Серое - неизвестно, а не цело. Справа «Мешает»: что замедляет и сбивает прицел. Предметы снизу тащите на тело, подходящие места подсветятся.\n\n"
       "**K** - питание (мод RP Culinary).\n**G** (удерживать) - добить лежачего.",
       "**HUD**: body silhouette (part colour shows its state), overall condition bar, sensations as text, treatment progress.\n\n"
-      "**H** - examination panel: your own or the one you look at. It shows body parts, wounds, what is applied, and your medical items - drag them straight onto a body part.\n\n"
+      "**H** - examination panel: your own or the one you look at. The body is on the left: wounds, bones, organs and everything applied. Grey means unknown, not healthy. \"Hindered\" on the right tells what slows you and spoils aim. Drag items from the bottom onto the body, suitable places light up.\n\n"
       "**K** - nutrition (the RP Culinary mod).\n**G** (hold) - finish off a downed player."),
     T("Положение элементов HUD меняется командой **/rphud** (общий редактор RP Core).\n\nКлиентские настройки (эффекты экрана, звуки, громкость, «без мини-игр») - Esc → «Моды» → RP Medicine → «Настройки».\n\n"
       "Взгляд на пациента с медицинским предметом в руке показывает короткую сводку: кровит ли, в сознании ли.",
@@ -189,8 +189,8 @@ entry("wounds", "dressings", "rpmedicine:bandage", "Повязки", "Dressings"
       "A dressing cuts infection risk by {{80%}}. Remove it with an empty hand in the **H** panel."),
 ])
 entry("wounds", "tourniquet", "rpmedicine:tourniquet", "Жгут и Эсмарх", "Tourniquet", [
-    S("rpmedicine:tourniquet", "Турникет на руку или ногу: останавливает любое кровотечение ниже, даже артериальное.",
-      "On an arm or leg: stops any bleeding below it, even arterial."),
+    S("rpmedicine:tourniquet", "На плечо, предплечье, бедро или голень: останавливает любое кровотечение там и ниже, даже артериальное.",
+      "On an upper arm, forearm, thigh or shin: stops any bleeding there and below, even arterial."),
     S("rpmedicine:esmarch", "Резиновый жгут Эсмарха: то же, но может порваться ({{15 %}}).", "Esmarch rubber tourniquet: the same, may snap ({{15%}})."),
     T("Безопасно жгут держится {{15}} мин игрового времени в сети. Дальше конечность страдает от ишемии ({{2}} в минуту), а потом начинается **некроз** - её придётся ампутировать.\n\n"
       "Жгут - временная мера: перевязать, ушить, снять (пустой рукой в панели **H**).",
@@ -207,9 +207,9 @@ entry("wounds", "chest", "rpmedicine:occlusive_dressing", "Ранения гру
 ])
 entry("wounds", "fractures", "rpmedicine:splint", "Переломы и вывихи", "Fractures and dislocations", [
     S("rpmedicine:splint", "Шина: обездвиживает перелом, боль меньше в {{2,5}} раза.", "Immobilizes a fracture, pain {{2.5}} times lower."),
-    T("Перелом бывает закрытым и **открытым** (кровит, ~{{60}} мл/мин). Срастается {{4-5}} ч в сети, рёбра - ~{{4,5}} ч. Хирург ускоряет остеосинтезом.\n\n"
+    T("Перелом бывает закрытым и **открытым** (кровит, ~{{60}} мл/мин). Срастается {{4-5}} ч в сети, рёбра - ~{{4,5}} ч. Хирург ускоряет остеосинтезом.\n\nСо сломанным бедром без шины только ползут. Сломаны плечо или кисть - рука не держит оружие, предплечье мешает слабее.\n\n"
       "**Вывих**: боль и слабость конечности. Вправляется пустой рукой в панели **H** - очень больно ({{70}}), обезбольте заранее. Иногда при вправлении ломается кость ({{10 %}}).",
-      "A fracture can be closed or **open** (bleeds ~{{60}} ml/min). Heals {{4-5}} h online, ribs ~{{4.5}} h. A surgeon speeds it up with osteosynthesis.\n\n"
+      "A fracture can be closed or **open** (bleeds ~{{60}} ml/min). Heals {{4-5}} h online, ribs ~{{4.5}} h. A surgeon speeds it up with osteosynthesis.\n\nA broken thigh without a splint means crawling. A broken upper arm or hand cannot hold a weapon, a forearm hinders less.\n\n"
       "**Dislocation**: pain and a weak limb. Reduce it with an empty hand in the **H** panel - very painful ({{70}}), give painkillers first. Sometimes the bone breaks ({{10%}})."),
 ])
 entry("wounds", "foreign", "rpmedicine:surgical_tweezers", "Пули и осколки", "Bullets and fragments", [
@@ -510,7 +510,7 @@ entry("surgery", "organs", "rpmedicine:organ_container", "Органы", "Organs
       "**Transplant**: place the donor organ and suture the vessel. A different blood type - **rejection**: cyclosporine every 12 h. An organ spoils in {{1}} h when warm, never in a fridge."),
 ], level=7)
 entry("surgery", "amputation", "rpmedicine:bone_saw", "Ампутация и протезы", "Amputation and prostheses", [
-    S("rpmedicine:bone_saw", "Ампутация при некрозе или раздроблении. Пилить ровно, не выходя из распила.", "For necrosis or crushed limbs. Saw evenly without leaving the cut."),
+    S("rpmedicine:bone_saw", "Ампутация при некрозе или раздроблении. Отнимает всё ниже распила. Пилить ровно.", "For necrosis or crushed limbs. Takes everything below the cut. Saw evenly."),
     T("Культя заживает, потом можно поставить протез: стопа, деревянная нога, крюк. Протез стопы - только на живую голень.\n\n"
       "Отрубленную конечность можно пришить в течение {{6}} ч.\n\nСильный взрыв может оторвать конечность сам.",
       "The stump heals, then a prosthesis fits: a foot, a peg leg, a hook. A foot prosthesis only on a living shin.\n\n"

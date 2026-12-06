@@ -2,6 +2,7 @@ package faygolover.rpmedicine.network;
 
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Examination;
+import faygolover.rpmedicine.core.Organ;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
@@ -49,7 +50,18 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
             buf.writeByte(pv.part().ordinal());
             buf.writeByte(pv.color());
             writeLines(buf, pv.lines());
+            buf.writeVarInt(pv.marks().size());
+            for (Examination.Mark w : pv.marks()) {
+                buf.writeByte(w.type());
+                buf.writeByte(w.color());
+                buf.writeByte(w.bleed());
+                buf.writeByte(w.flags());
+            }
+            buf.writeVarInt(pv.flags());
         }
+        for (int o : p.view.organs()) buf.writeByte(o);
+        buf.writeCollection(p.view.slow(), FriendlyByteBuf::writeUtf);
+        buf.writeCollection(p.view.aim(), FriendlyByteBuf::writeUtf);
         writeLines(buf, p.view.general());
         buf.writeByteArray(p.removable);
         buf.writeByte(p.downState);
@@ -68,25 +80,33 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         boolean self = buf.readBoolean();
         Component name = buf.readComponent();
         int level = buf.readVarInt();
-        int n = Math.min(9, buf.readVarInt());
+        int n = buf.readVarInt();
         List<Examination.PartView> parts = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             BodyPart part = BodyPart.byOrdinal(buf.readByte());
             int color = buf.readByte();
-            parts.add(new Examination.PartView(part, color, readLines(buf)));
+            List<Examination.Line> lines = readLines(buf);
+            List<Examination.Mark> marks = new ArrayList<>();
+            for (int k = buf.readVarInt(); k > 0; k--)
+                marks.add(new Examination.Mark(buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte()));
+            parts.add(new Examination.PartView(part, color, lines, marks, buf.readVarInt()));
         }
+        List<Integer> organs = new ArrayList<>();
+        for (int i = 0; i < Organ.COUNT; i++) organs.add((int) buf.readByte());
+        List<String> slow = buf.readList(FriendlyByteBuf::readUtf);
+        List<String> aim = buf.readList(FriendlyByteBuf::readUtf);
         List<Examination.Line> general = readLines(buf);
-        byte[] removable = buf.readByteArray(9);
+        byte[] removable = buf.readByteArray(BodyPart.VALUES.length);
         byte down = buf.readByte();
-        byte[] bars = buf.readByteArray(9);
+        byte[] bars = buf.readByteArray(BodyPart.VALUES.length);
         byte overall = buf.readByte();
         boolean numbers = buf.readBoolean();
         short kd = buf.readShort();
         byte gen = buf.readByte();
-        byte[] maxBars = buf.readByteArray(9);
-        byte[] scarMarks = buf.readByteArray(9);
+        byte[] maxBars = buf.readByteArray(BodyPart.VALUES.length);
+        byte[] scarMarks = buf.readByteArray(BodyPart.VALUES.length);
         byte overallMax = buf.readByte();
-        return new ExamResultPacket(id, self, name, new Examination.View(parts, general, level), removable, down, bars, overall, numbers, kd, gen,
+        return new ExamResultPacket(id, self, name, new Examination.View(parts, general, level, organs, slow, aim), removable, down, bars, overall, numbers, kd, gen,
                 maxBars, scarMarks, overallMax);
     }
 

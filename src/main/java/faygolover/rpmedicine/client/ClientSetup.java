@@ -92,14 +92,16 @@ public final class ClientSetup {
         e.registerBlockEntityRenderer(ModBlocks.HOSPITAL_STORAGE_BE.get(), HospitalGeoRenderer::new);
     }
 
-    /** Стетоскоп в руке: трубки от ушей к руке. */
+    /** Стетоскоп в руке: трубки от ушей к руке. Остаток отнятой по частям конечности. */
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onLayers(EntityRenderersEvent.AddLayers e) {
         for (String skin : e.getSkins()) {
             var r = e.getSkin(skin);
-            if (r instanceof PlayerRenderer pr)
+            if (r instanceof PlayerRenderer pr) {
                 pr.addLayer(new StethoscopeLayer(pr));
+                pr.addLayer(new faygolover.rpmedicine.client.render.StumpLayer(pr, skin.equals("slim")));
+            }
         }
     }
 

@@ -99,6 +99,8 @@ dependencies {
 
     // RP Core — обязательная зависимость: навыки и черты (от RP Perks), общий HUD и редактор.
     implementation fg.deobf("blank:rpcore:${rpcore_version}")
+    // Клиенту RP Core нужен FL Render: ./gradlew runClient -Pflrender_version=0.4.0-1.20.1-forge
+    if (project.hasProperty('flrender_version')) runtimeOnly fg.deobf("blank:flrender:${flrender_version}")
     // RP Perks, RP Stamina и RP Culinary — необязательные: связь с ними только через RP Core.
     // В разработке по умолчанию стоят оба; проверить мод отдельно: -Pno_perks=true, -Pno_stamina=true.
     if (!(project.findProperty('no_perks') ?: 'false').toString().toBoolean()) runtimeOnly fg.deobf("blank:rpperks:${rpperks_version}")

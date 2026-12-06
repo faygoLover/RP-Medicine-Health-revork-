@@ -13,10 +13,10 @@ class TreatmentAndViewTest {
     void treatmentRefusedWhenNotNeeded() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
-        assertEquals("nothing_to_dress", Treatments.check(m, BodyPart.LEFT_ARM, TreatmentAction.BANDAGE, s));
-        assertEquals("tourniquet_not_needed", Treatments.check(m, BodyPart.LEFT_ARM, TreatmentAction.TOURNIQUET, s));
-        assertEquals("no_fracture", Treatments.check(m, BodyPart.LEFT_ARM, TreatmentAction.SPLINT, s));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.BRUISE, 10));
+        assertEquals("nothing_to_dress", Treatments.check(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.BANDAGE, s));
+        assertEquals("tourniquet_not_needed", Treatments.check(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.TOURNIQUET, s));
+        assertEquals("no_fracture", Treatments.check(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.SPLINT, s));
         assertEquals("splint_ribs", Treatments.check(m, BodyPart.CHEST, TreatmentAction.SPLINT, s));
         assertEquals("pulse_present", Treatments.check(m, BodyPart.CHEST, TreatmentAction.CPR, s));
         assertNull(Treatments.bestPart(m, TreatmentAction.BANDAGE, s));
@@ -26,11 +26,11 @@ class TreatmentAndViewTest {
     void quickUsePicksMostNeededPart() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.CUT, 5));
-        m.part(BodyPart.RIGHT_LEG).wounds.add(new Wound(WoundType.CUT, 40));
-        assertEquals(BodyPart.RIGHT_LEG, Treatments.bestPart(m, TreatmentAction.BANDAGE, s));
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 5));
+        m.part(BodyPart.RIGHT_THIGH).wounds.add(new Wound(WoundType.CUT, 40));
+        assertEquals(BodyPart.RIGHT_THIGH, Treatments.bestPart(m, TreatmentAction.BANDAGE, s));
         m.part(BodyPart.LEFT_FOOT).arterial = true;
-        assertEquals(BodyPart.LEFT_LEG, Treatments.bestPart(m, TreatmentAction.TOURNIQUET, s));
+        assertEquals(BodyPart.LEFT_THIGH, Treatments.bestPart(m, TreatmentAction.TOURNIQUET, s));
     }
 
     @Test
@@ -38,11 +38,11 @@ class TreatmentAndViewTest {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         Wound w = new Wound(WoundType.CUT, 30); // 60 мл/мин — среднее
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
-        Treatments.apply(m, BodyPart.LEFT_ARM, TreatmentAction.BANDAGE, false, new Random(1), s);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
+        Treatments.apply(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.BANDAGE, false, new Random(1), s);
         assertTrue(w.bleed(s) < 10);
         w.removeDressing();
-        Treatments.apply(m, BodyPart.LEFT_ARM, TreatmentAction.BANDAGE, true, new Random(1), s);
+        Treatments.apply(m, BodyPart.LEFT_UPPER_ARM, TreatmentAction.BANDAGE, true, new Random(1), s);
         assertTrue(w.bleed(s) > 20, "плохая повязка держит хуже");
     }
 
@@ -98,11 +98,11 @@ class TreatmentAndViewTest {
     void brokenLegLimpsAndPainkillerMasksIt() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.LEFT_SHIN).fracture = BodyPartState.Fracture.CLOSED;
         var mods = GameplayEffects.compute(m, PatientTraits.NONE, s);
         assertEquals(0.6, mods.speed, 1e-9);
         assertTrue(mods.noSprint && mods.noJump);
-        m.part(BodyPart.RIGHT_LEG).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.RIGHT_SHIN).fracture = BodyPartState.Fracture.CLOSED;
         assertTrue(GameplayEffects.compute(m, PatientTraits.NONE, s).crawl, "обе ноги сломаны — только ползком");
         m.morphineSeconds = 600;
         var masked = GameplayEffects.compute(m, PatientTraits.NONE, s);
@@ -114,8 +114,8 @@ class TreatmentAndViewTest {
     void bothArmsBrokenDisableShootingAndTreating() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.CLOSED;
-        m.part(BodyPart.RIGHT_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.RIGHT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
         assertTrue(GameplayEffects.compute(m, PatientTraits.NONE, s).armsDisabled);
     }
 

@@ -20,7 +20,7 @@ class InfectionAndBloodTest {
     /** Ожог на руке: не кровит и заживает долго — удобно смотреть на инфекцию отдельно от кровопотери. */
     private static Wound burnOnArm(MedicalState m, double severity) {
         Wound w = new Wound(WoundType.BURN, severity);
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         return w;
     }
 
@@ -289,7 +289,7 @@ class InfectionAndBloodTest {
         assertEquals(12, c.sepsis);
         assertEquals(38.2, c.bodyTemp);
         assertEquals(30, c.effects.get(DrugEffect.SEDATION).strength);
-        assertEquals(42, c.part(BodyPart.LEFT_ARM).wounds.get(0).infection);
+        assertEquals(42, c.part(BodyPart.LEFT_UPPER_ARM).wounds.get(0).infection);
         c.effects.get(DrugEffect.SEDATION).strength = 1;
         assertEquals(30, m.effects.get(DrugEffect.SEDATION).strength, "копия эффектов независима");
     }

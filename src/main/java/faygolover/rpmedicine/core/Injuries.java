@@ -28,7 +28,7 @@ public final class Injuries {
         /** Задетые органы (третий этап). */
         public final List<Organ> organs = new ArrayList<>();
         /** Отнятые травмой части (третий этап, п. 6.1). */
-        public final List<BodyPart> amputated = new ArrayList<>();
+        public final List<Limbs.Cut> amputated = new ArrayList<>();
         public double totalSeverity;
 
         public boolean has(Outcome o) {
@@ -41,7 +41,7 @@ public final class Injuries {
             totalSeverity += o.totalSeverity;
             for (Wound w : o.wounds) if (!wounds.contains(w)) wounds.add(w);
             for (Organ g : o.organs) if (!organs.contains(g)) organs.add(g);
-            for (BodyPart p : o.amputated) if (!amputated.contains(p)) amputated.add(p);
+            for (Limbs.Cut p : o.amputated) if (!amputated.contains(p)) amputated.add(p);
         }
     }
 
@@ -132,8 +132,9 @@ public final class Injuries {
                 rep.outcomes.add(Outcome.DRESSING_REOPENED);
             }
         }
-        // Разрушенная часть больше не принимает урон: излишек уходит дальше (решения, п. 1.13).
-        double avail = ps.integrity();
+        // Разрушенная часть больше не принимает урон: излишек уходит дальше (решения, п. 1.13). Запас — на всю зону:
+        // рука из трёх частей выдерживает столько же, сколько цельная.
+        double avail = Math.min(ps.integrity(), Limbs.zoneIntegrity(m, part.zone));
         double partSev = s.overflowEnabled ? Math.min(sev, Math.max(0, avail)) : sev;
         double overflow = sev - partSev;
         boolean wasIntact = avail > 0;
@@ -152,9 +153,9 @@ public final class Injuries {
         double ampThreshold = prof.location == InjuryProfile.Location.EXPLOSION ? s.traumaticAmputationBlastDamage : s.traumaticAmputationDamage;
         if (s.traumaticAmputation && !BodyRules.forbids(m, BodyRules.AMPUTATION) && part.isLimb() && ps.hasFracture() && damage > ampThreshold
                 && rnd.nextDouble() < s.traumaticAmputationChance) {
+            rep.amputated.add(Limbs.cut(m, part));
             Limbs.traumatic(m, part, s);
             rep.outcomes.add(Outcome.AMPUTATION);
-            rep.amputated.add(part);
             return rep;
         }
         // Перелом: рёбра в груди, кости рук, ног, стоп.
@@ -188,8 +189,8 @@ public final class Injuries {
             rep.outcomes.add(Outcome.DISLOCATION);
         }
 
-        // Артериальное кровотечение: руки, ноги, голова (шея).
-        if (!ps.arterial && !BodyRules.forbids(m, BodyRules.ARTERY) && (part.isArm() || part.kind == BodyPart.Kind.LEG || part == BodyPart.HEAD)
+        // Артериальное кровотечение: плечо, предплечье, бедро, голень, голова (шея).
+        if (!ps.arterial && !BodyRules.forbids(m, BodyRules.ARTERY) && (part.acceptsTourniquet() || part == BodyPart.HEAD)
                 && rnd.nextDouble() < prof.arterial.at(sev)) {
             ps.arterial = true;
             rep.outcomes.add(Outcome.ARTERIAL);
@@ -292,15 +293,16 @@ public final class Injuries {
             }
             default -> {
                 double mult = part.isArm() ? s.overflowArm : part == BodyPart.ABDOMEN ? s.overflowAbdomen : s.overflowLeg;
-                List<BodyPartState> alive = new ArrayList<>();
-                for (BodyPartState o : m.parts) if (o.part != part && o.integrity() > 0) alive.add(o);
+                List<BodyPart.Zone> alive = new ArrayList<>();
+                for (BodyPart.Zone z : BodyPart.Zone.VALUES) if (z != part.zone && Limbs.zoneIntegrity(m, z) > 0) alive.add(z);
                 if (alive.isEmpty()) {
                     m.brain = Math.max(0.5, m.brain - sev * mult * s.destroyedHeadBrainPerSeverity);
                     return;
                 }
                 double each = sev * mult / alive.size();
-                for (BodyPartState o : alive) {
-                    Wound w = mergeWound(o, WoundType.BRUISE, Math.min(each, o.integrity()), s);
+                for (BodyPart.Zone z : alive) {
+                    BodyPartState o = m.part(Limbs.pick(z, rnd));
+                    Wound w = mergeWound(o, WoundType.BRUISE, Math.min(each, Limbs.zoneIntegrity(m, z)), s);
                     if (w != null && !rep.wounds.contains(w)) rep.wounds.add(w);
                     if (!rep.parts.contains(o.part)) rep.parts.add(o.part);
                 }
@@ -431,23 +433,23 @@ public final class Injuries {
             case HEAD -> out.add(new Share(BodyPart.HEAD, 1.0));
             case CHEST -> out.add(new Share(BodyPart.CHEST, 1.0));
             case LEGS -> {
-                BodyPart leg = rnd.nextBoolean() ? BodyPart.RIGHT_LEG : BodyPart.LEFT_LEG;
-                out.add(new Share(leg, 0.6));
-                out.add(new Share(leg.pairedLowerLimb(), 0.4));
+                List<BodyPart> leg = BodyPart.leg(rnd.nextBoolean() ? BodyPart.Side.RIGHT : BodyPart.Side.LEFT);
+                out.add(new Share(Limbs.pick(leg.get(0).zone, rnd), 0.6));
+                out.add(new Share(leg.get(2), 0.4));
             }
             case FALL -> {
                 if (damage >= prof.highFallDamage) {
                     out.add(new Share(BodyPart.RIGHT_FOOT, 0.22));
                     out.add(new Share(BodyPart.LEFT_FOOT, 0.22));
-                    out.add(new Share(BodyPart.RIGHT_LEG, 0.16));
-                    out.add(new Share(BodyPart.LEFT_LEG, 0.16));
+                    out.add(new Share(Limbs.pick(BodyPart.Zone.RIGHT_LEG, rnd), 0.16));
+                    out.add(new Share(Limbs.pick(BodyPart.Zone.LEFT_LEG, rnd), 0.16));
                     out.add(new Share(BodyPart.ABDOMEN, 0.14));
                     out.add(new Share(BodyPart.HEAD, 0.10));
                 } else {
                     out.add(new Share(BodyPart.RIGHT_FOOT, 0.3));
                     out.add(new Share(BodyPart.LEFT_FOOT, 0.3));
-                    out.add(new Share(BodyPart.RIGHT_LEG, 0.2));
-                    out.add(new Share(BodyPart.LEFT_LEG, 0.2));
+                    out.add(new Share(Limbs.pick(BodyPart.Zone.RIGHT_LEG, rnd), 0.2));
+                    out.add(new Share(Limbs.pick(BodyPart.Zone.LEFT_LEG, rnd), 0.2));
                 }
             }
             case EXPLOSION -> {
@@ -476,11 +478,11 @@ public final class Injuries {
             case LOWER_LEGS -> {
                 out.add(new Share(BodyPart.RIGHT_FOOT, 0.3));
                 out.add(new Share(BodyPart.LEFT_FOOT, 0.3));
-                out.add(new Share(BodyPart.RIGHT_LEG, 0.2));
-                out.add(new Share(BodyPart.LEFT_LEG, 0.2));
+                out.add(new Share(BodyPart.RIGHT_SHIN, 0.2));
+                out.add(new Share(BodyPart.LEFT_SHIN, 0.2));
             }
-            case BOTTOM_UP -> layered(out, BOTTOM_UP_LEVELS, reach(prof, hit));
-            case EXTREMITIES -> layered(out, EXTREMITY_LEVELS, reach(prof, hit));
+            case BOTTOM_UP -> layered(out, BOTTOM_UP_LEVELS, reach(prof, hit), rnd);
+            case EXTREMITIES -> layered(out, EXTREMITY_LEVELS, reach(prof, hit), rnd);
             case FOCUS -> {
                 int n = Math.max(1, prof.focusPartsMin);
                 if (prof.focusPartsMax > n) n += rnd.nextInt(prof.focusPartsMax - n + 1);
@@ -494,46 +496,58 @@ public final class Injuries {
                 for (BodyPart p : chosen) out.add(new Share(p, share / chosen.size()));
             }
             case EXPOSED -> {
-                List<BodyPart> open = new ArrayList<>();
-                for (BodyPart p : BodyPart.VALUES) if (hit.exposed() == null || hit.exposed().contains(p)) open.add(p);
-                for (BodyPart p : open) out.add(new Share(p, 1.0 / open.size()));
+                // Броня закрывает зону целиком: доля — на зону, рана — в одну её часть.
+                List<BodyPart.Zone> open = new ArrayList<>();
+                for (BodyPart.Zone z : BodyPart.Zone.VALUES) if (hit.exposed() == null || hit.exposed().contains(z.parts().get(0))) open.add(z);
+                for (BodyPart.Zone z : open) out.add(new Share(Limbs.pick(z, rnd), 1.0 / open.size()));
             }
             case NONE -> { }
         }
         return out;
     }
 
-    /** Слой тела: с какой высоты (доля роста) он начинается и какие части в нём. */
-    private record Level(double from, BodyPart... parts) {}
+    /** Слой тела: с какой высоты (доля роста) он начинается и какие зоны в нём. */
+    private record Level(double from, BodyPart.Zone... zones) {}
 
     /** Снизу вверх: стопы, ноги, живот с опущенными руками, грудь, голова. */
     private static final Level[] BOTTOM_UP_LEVELS = {
-            new Level(0, BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT),
-            new Level(0.10, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG),
-            new Level(0.45, BodyPart.ABDOMEN, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM),
-            new Level(0.60, BodyPart.CHEST),
-            new Level(0.80, BodyPart.HEAD)};
+            new Level(0, BodyPart.Zone.RIGHT_FOOT, BodyPart.Zone.LEFT_FOOT),
+            new Level(0.10, BodyPart.Zone.RIGHT_LEG, BodyPart.Zone.LEFT_LEG),
+            new Level(0.45, BodyPart.Zone.ABDOMEN, BodyPart.Zone.RIGHT_ARM, BodyPart.Zone.LEFT_ARM),
+            new Level(0.60, BodyPart.Zone.CHEST),
+            new Level(0.80, BodyPart.Zone.HEAD)};
     /** Холод: кисти и стопы, потом ноги, туловище, голова (та же шкала 0–1). */
     private static final Level[] EXTREMITY_LEVELS = {
-            new Level(0, BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM),
-            new Level(0.45, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG),
-            new Level(0.60, BodyPart.ABDOMEN, BodyPart.CHEST),
-            new Level(0.80, BodyPart.HEAD)};
+            new Level(0, BodyPart.Zone.RIGHT_FOOT, BodyPart.Zone.LEFT_FOOT, BodyPart.Zone.RIGHT_ARM, BodyPart.Zone.LEFT_ARM),
+            new Level(0.45, BodyPart.Zone.RIGHT_LEG, BodyPart.Zone.LEFT_LEG),
+            new Level(0.60, BodyPart.Zone.ABDOMEN, BodyPart.Zone.CHEST),
+            new Level(0.80, BodyPart.Zone.HEAD)};
 
     private static double reach(InjuryProfile prof, Hit hit) {
         return hit.reach() >= 0 ? hit.reach() : Physiology.clamp(prof.spreadStart, 0, 1);
     }
 
     /** Слои ниже {@code reach}; нижний получает больше всех (вес слоя — сколько слоёв задето от него и выше). */
-    private static void layered(List<Share> out, Level[] levels, double reach) {
+    private static void layered(List<Share> out, Level[] levels, double reach, RandomGenerator rnd) {
         int k = 1;
         while (k < levels.length && levels[k].from < reach) k++;
         double total = 0;
         for (int i = 0; i < k; i++) total += k - i;
         for (int i = 0; i < k; i++) {
-            double w = (k - i) / total / levels[i].parts.length;
-            for (BodyPart p : levels[i].parts) out.add(new Share(p, w));
+            double w = (k - i) / total / levels[i].zones.length;
+            for (BodyPart.Zone z : levels[i].zones) out.add(new Share(reached(z, levels[i].from, reach, rnd), w));
         }
+    }
+
+    /**
+     * Докуда по конечности дошёл слой: сначала дальняя часть (кисть, голень), через 0,15 роста — следующая.
+     * Из тех, до которых дошло, — случайная.
+     */
+    private static BodyPart reached(BodyPart.Zone zone, double from, double reach, RandomGenerator rnd) {
+        List<BodyPart> parts = zone.parts();
+        int n = Math.min(parts.size(), 1 + (int) Math.max(0, (reach - from) / 0.15));
+        BodyPart p = Limbs.pick(zone, rnd);
+        return parts.indexOf(p) >= parts.size() - n ? p : parts.get(parts.size() - 1);
     }
 
     /** Случайная часть с весом по площади: туловище и ноги чаще. */
@@ -542,14 +556,14 @@ public final class Injuries {
         double x = rnd.nextDouble();
         for (int i = 0; i < w.length; i++) {
             x -= w[i];
-            if (x <= 0) return BodyPart.VALUES[i];
+            if (x <= 0) return Limbs.pick(BodyPart.Zone.VALUES[i], rnd);
         }
         return BodyPart.CHEST;
     }
 
     private static BodyPart lowerPart(RandomGenerator rnd) {
-        BodyPart[] lower = {BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG};
-        return lower[rnd.nextInt(lower.length)];
+        BodyPart.Zone[] lower = {BodyPart.Zone.RIGHT_FOOT, BodyPart.Zone.LEFT_FOOT, BodyPart.Zone.RIGHT_LEG, BodyPart.Zone.LEFT_LEG};
+        return Limbs.pick(lower[rnd.nextInt(lower.length)], rnd);
     }
 
     /** Часть, обращённая к взрыву: {@code sideRight} от −1 (слева) до 1 (справа). */
@@ -563,7 +577,7 @@ public final class Injuries {
             };
             if (p.side == BodyPart.Side.RIGHT) base *= 1 + sideRight * 0.75;
             else if (p.side == BodyPart.Side.LEFT) base *= 1 - sideRight * 0.75;
-            w[p.ordinal()] = Math.max(0.05, base);
+            w[p.ordinal()] = Math.max(0.05, base) * p.share;
         }
         double sum = 0;
         for (double v : w) sum += v;

@@ -5,6 +5,16 @@ import faygolover.rpmedicine.capability.MedicalCapability;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.capability.MedicalNbt;
 import faygolover.rpmedicine.core.BloodType;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
+import faygolover.rpmedicine.core.Examination;
+import faygolover.rpmedicine.core.PatientTraits;
+import faygolover.rpmedicine.core.Wound;
+import faygolover.rpmedicine.core.WoundType;
+import faygolover.rpmedicine.network.ExamResultPacket;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import net.minecraft.gametest.framework.GameTest;
@@ -69,6 +79,51 @@ public final class MedicalEdgeTests {
 
     /** Поля, которые пишутся, но после чтения и повторной записи дают другой тег (чтение их правит). */
     static final Set<String> NOT_RESTORED = Set.of();
+
+    /** Сохранение из девяти частей (версия 2): раны и переломы руки и ноги расходятся по их частям, потери целые. */
+    @GameTest(template = T, batch = "medical_edge_nbt")
+    public static void oldSaveSplitsLimbs(GameTestHelper h) {
+        MedicalSettings s = MedicalSettings.get();
+        MedicalState old = new MedicalState(s);
+        for (int i = 0; i < 3; i++) old.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 20));
+        old.part(BodyPart.RIGHT_THIGH).fracture = BodyPartState.Fracture.CLOSED;
+        old.part(BodyPart.LEFT_THIGH).missing = true;
+        old.part(BodyPart.LEFT_FOOT).missing = true;
+        CompoundTag t = MedicalNbt.write(old);
+        t.putInt("v", 2);
+        MedicalState m = new MedicalState(s);
+        MedicalNbt.read(m, t, s);
+        for (BodyPart p : BodyPart.arm(BodyPart.Side.LEFT)) h.assertTrue(m.part(p).wounds.size() == 1, "раны руки разошлись: " + p);
+        h.assertTrue(m.part(BodyPart.RIGHT_SHIN).hasFracture() && !m.part(BodyPart.RIGHT_THIGH).hasFracture(), "старый перелом ноги — голень");
+        for (BodyPart p : BodyPart.leg(BodyPart.Side.LEFT)) h.assertTrue(m.part(p).missing, "старая потеря ноги — вся нога: " + p);
+        MedicalState again = new MedicalState(s);
+        MedicalNbt.read(again, MedicalNbt.write(m), s);
+        h.assertTrue(again.part(BodyPart.LEFT_FOREARM).wounds.size() == 1 && again.part(BodyPart.RIGHT_SHIN).hasFracture(), "второе чтение ничего не двигает");
+        h.succeed();
+    }
+
+    /** Пакет осмотра доходит целиком: отметки ран, признаки, органы, причины. */
+    @GameTest(template = T, batch = "medical_edge_nbt")
+    public static void examPacketRoundTrip(GameTestHelper h) {
+        MedicalSettings s = MedicalSettings.get();
+        MedicalState m = new MedicalState(s);
+        for (BodyPart p : BodyPart.VALUES) {
+            m.part(p).wounds.add(new Wound(WoundType.GUNSHOT, 45));
+            m.part(p).fracture = BodyPartState.Fracture.OPEN;
+            m.part(p).bullets = 1;
+        }
+        int n = BodyPart.VALUES.length;
+        var view = Examination.examine(m, 10, false, s, (1 << n) - 1, PatientTraits.NONE);
+        var a = new ExamResultPacket(7, false, Component.literal("x"), view, new byte[n], (byte) 0, new byte[n], (byte) 50, true, (short) -1, (byte) 0,
+                new byte[n], new byte[n], (byte) 100);
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        ExamResultPacket.encode(a, buf);
+        ExamResultPacket b = ExamResultPacket.decode(buf);
+        h.assertTrue(buf.readableBytes() == 0, "в пакете не осталось лишнего");
+        h.assertTrue(a.sameAs(b), "пакет прочитан как записан");
+        h.assertTrue(!b.view().slow().isEmpty() && b.view().parts().size() == n, "части и причины на месте");
+        h.succeed();
+    }
 
     /** Каждое простое поле состояния тела попадает в NBT и читается обратно. */
     @GameTest(template = T, batch = "medical_edge_nbt")

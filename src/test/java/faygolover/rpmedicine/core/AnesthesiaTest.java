@@ -33,24 +33,24 @@ class AnesthesiaTest {
     void lidocaineNumbsOnlyThatPart() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.CUT, 60));
-        m.part(BodyPart.RIGHT_ARM).wounds.add(new Wound(WoundType.CUT, 30));
-        assertEquals(BodyPart.LEFT_LEG, Treatments.bestPart(m, TreatmentAction.DRUG, s, LIDOCAINE), "в самую больную часть");
-        double legBefore = Physiology.partPain(m, m.part(BodyPart.LEFT_LEG), s);
-        double armBefore = Physiology.partPain(m, m.part(BodyPart.RIGHT_ARM), s);
-        give(m, BodyPart.LEFT_LEG, LIDOCAINE, s);
-        assertEquals(legBefore * s.localAnesthesiaPainFactor, Physiology.partPain(m, m.part(BodyPart.LEFT_LEG), s), 1e-9);
-        assertEquals(armBefore, Physiology.partPain(m, m.part(BodyPart.RIGHT_ARM), s), 1e-9, "рука болит как раньше");
+        m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.CUT, 60));
+        m.part(BodyPart.RIGHT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 30));
+        assertEquals(BodyPart.LEFT_THIGH, Treatments.bestPart(m, TreatmentAction.DRUG, s, LIDOCAINE), "в самую больную часть");
+        double legBefore = Physiology.partPain(m, m.part(BodyPart.LEFT_THIGH), s);
+        double armBefore = Physiology.partPain(m, m.part(BodyPart.RIGHT_UPPER_ARM), s);
+        give(m, BodyPart.LEFT_THIGH, LIDOCAINE, s);
+        assertEquals(legBefore * s.localAnesthesiaPainFactor, Physiology.partPain(m, m.part(BodyPart.LEFT_THIGH), s), 1e-9);
+        assertEquals(armBefore, Physiology.partPain(m, m.part(BodyPart.RIGHT_UPPER_ARM), s), 1e-9, "рука болит как раньше");
         assertFalse(m.hasEffect(DrugEffect.LOCAL_ANESTHESIA), "не общий эффект");
         run(m, input(1), s, 1201);
-        assertEquals(0, m.part(BodyPart.LEFT_LEG).localAnesthesiaSeconds);
+        assertEquals(0, m.part(BodyPart.LEFT_THIGH).localAnesthesiaSeconds);
     }
 
     @Test
     void propofolPutsUnderWithoutPainAndDepressesBreathing() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.CUT, 50));
+        m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.CUT, 50));
         give(m, BodyPart.CHEST, PROPOFOL, s);
         run(m, input(2), s, 5);
         assertEquals(MedicalState.Down.FAINT, m.down, "под наркозом лежит");

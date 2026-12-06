@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpcore.api.StaminaProvider;
 import faygolover.rpmedicine.capability.MedicalData;
@@ -89,8 +90,7 @@ public final class EffectsApplier {
         // Нет руки (и нет крюка) — в ней ничего не удержать: предмет в рюкзак или на землю (замечание 83).
         for (InteractionHand hand : InteractionHand.values()) {
             boolean right = (hand == InteractionHand.MAIN_HAND) == (sp.getMainArm() == HumanoidArm.RIGHT);
-            var arm = m.part(right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM);
-            if (!arm.missing || arm.prosthesis == BodyPartState.Prosthesis.HOOK) continue;
+            if (!Limbs.handGone(m, right ? BodyPart.Side.RIGHT : BodyPart.Side.LEFT)) continue;
             var held = sp.getItemInHand(hand);
             if (held.isEmpty()) continue;
             sp.setItemInHand(hand, ItemStack.EMPTY);

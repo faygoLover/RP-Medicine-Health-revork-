@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.integration;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpcore.api.InventoryModifier;
 import faygolover.rpcore.api.InventoryProvider.Part;
 import faygolover.rpmedicine.capability.MedicalData;
@@ -31,37 +32,27 @@ public final class CoreInventory implements InventoryModifier {
         MedicalState m = Medical.state(player);
         if (m == null) return;
         MedicalSettings s = MedicalSettings.get();
-        BodyPart offSide = player.getMainArm() == HumanoidArm.RIGHT ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM;
-        BodyPartState off = m.part(offSide);
-        BodyPartState main = m.part(offSide.mirror());
+        BodyPart.Side off = player.getMainArm() == HumanoidArm.RIGHT ? BodyPart.Side.LEFT : BodyPart.Side.RIGHT;
 
-        boolean offGone = armGone(off);
+        boolean offGone = Limbs.handGone(m, off);
         if (offGone) ch.close(Part.OFFHAND);
-        if (offGone && armGone(main)) {
+        if (offGone && Limbs.handGone(m, off.opposite())) {
             ch.limit(Part.HOTBAR, 1);
             for (String type : ServerConfig.INVENTORY_CURIOS_ARMS.get()) ch.limitCurios(type, 0);
         }
-        if (legGone(m.part(BodyPart.LEFT_LEG)) && legGone(m.part(BodyPart.RIGHT_LEG))) {
+        if (Limbs.legGone(m, BodyPart.Side.LEFT) && Limbs.legGone(m, BodyPart.Side.RIGHT)) {
             ch.close(Part.LEGS);
             ch.close(Part.FEET);
             for (String type : ServerConfig.INVENTORY_CURIOS_LEGS.get()) ch.limitCurios(type, 0);
         }
 
         boolean masked = Physiology.analgesia(m, s) >= s.fractureMaskAnalgesia || m.adrenalineInjectionSeconds > 0;
-        if (!offGone && off.hasFracture() && !masked) ch.freeze(Part.OFFHAND);
+        if (!offGone && Limbs.armUseless(m, off) && !masked) ch.freeze(Part.OFFHAND);
         MedicalData d = Medical.data(player);
         boolean armsDisabled = d != null && d.lastMods != null && d.lastMods.armsDisabled;
         if (armsDisabled || Integrations.cuffed(player)) {
             ch.freeze(Part.HOTBAR);
             ch.freeze(Part.OFFHAND);
         }
-    }
-
-    private static boolean armGone(BodyPartState arm) {
-        return arm.missing && arm.prosthesis != BodyPartState.Prosthesis.HOOK;
-    }
-
-    private static boolean legGone(BodyPartState leg) {
-        return leg.missing && leg.prosthesis == BodyPartState.Prosthesis.NONE;
     }
 }

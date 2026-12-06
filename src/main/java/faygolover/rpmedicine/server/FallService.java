@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.Body;
 import faygolover.rpmedicine.core.BodyPart;
@@ -125,14 +126,10 @@ public final class FallService {
         if (sp.isInWater() || sp.onClimbable() || sp.isPassenger() || sp.isFallFlying() || sp.getAbilities().flying) return false;
         if (Medical.isDown(sp) || Medical.placedByOthers(sp) || Integrations.cuffed(sp)) return false;
         MedicalState m = Medical.state(sp);
-        if (s.fallHangNeedsArm && m != null && !armWorks(m, BodyPart.RIGHT_ARM, s) && !armWorks(m, BodyPart.LEFT_ARM, s)) return false;
+        if (s.fallHangNeedsArm && m != null && !Limbs.armWorks(m, BodyPart.Side.RIGHT, s) && !Limbs.armWorks(m, BodyPart.Side.LEFT, s)) return false;
         return !StaminaCompat.exhausted(sp);
     }
 
-    private static boolean armWorks(MedicalState m, BodyPart arm, MedicalSettings s) {
-        BodyPartState ps = m.part(arm);
-        return !ps.missing && !ps.hasFracture() && !ps.dislocated && ps.integrity() >= s.limbIntegrityThreshold;
-    }
 
     /** Кто смотрит на падающего в этот тик. */
     private static void watch(ServerPlayer faller, Track t, long now, MedicalSettings s) {
@@ -244,7 +241,7 @@ public final class FallService {
         if (pt != null && pt.hSpeed > s.fallCatchMaxSpeed) return false;
         // Ловят двумя руками.
         MedicalState m = Medical.state(p);
-        return m == null || (armWorks(m, BodyPart.RIGHT_ARM, s) && armWorks(m, BodyPart.LEFT_ARM, s));
+        return m == null || (Limbs.armWorks(m, BodyPart.Side.RIGHT, s) && Limbs.armWorks(m, BodyPart.Side.LEFT, s));
     }
 
     /** Ушиб рук и груди ловца, без ванильного урона (ни красной вспышки, ни звука удара). */
@@ -255,8 +252,8 @@ public final class FallService {
         InjuryProfile fall = DamageRules.INSTANCE.byId(FALL);
         InjuryProfile prof = new InjuryProfile("rpmedicine:fall_catch", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
         prof.fracture = fall.fracture;
-        DamageHandler.applyInjury(p, m, prof, damage * 0.35, BodyPart.RIGHT_ARM, 0, null);
-        DamageHandler.applyInjury(p, m, prof, damage * 0.35, BodyPart.LEFT_ARM, 0, null);
+        DamageHandler.applyInjury(p, m, prof, damage * 0.35, BodyPart.RIGHT_FOREARM, 0, null);
+        DamageHandler.applyInjury(p, m, prof, damage * 0.35, BodyPart.LEFT_FOREARM, 0, null);
         DamageHandler.applyInjury(p, m, prof, damage * 0.30, BodyPart.CHEST, 0, null);
     }
 }

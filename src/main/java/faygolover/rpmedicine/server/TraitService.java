@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import java.util.List;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BodyPartState;
@@ -75,6 +76,10 @@ public final class TraitService {
 
     // ------------------------------------------------------------------ Ампутант
 
+    /** Чего может не быть с рождения: целая рука или нога, кисть, стопа. */
+    public static final List<BodyPart> AMPUTEE_CHOICES = List.of(BodyPart.LEFT_UPPER_ARM, BodyPart.RIGHT_UPPER_ARM, BodyPart.LEFT_HAND, BodyPart.RIGHT_HAND,
+            BodyPart.LEFT_THIGH, BodyPart.RIGHT_THIGH, BodyPart.LEFT_FOOT, BodyPart.RIGHT_FOOT);
+
     /** Раз в полминуты: у «Ампутанта», который ещё не выбрал, — напомнить (не чаще раза в 5 минут). */
     public static void amputeeReminder(ServerPlayer sp, MedicalData d, MedicalState m, PatientTraits traits) {
         if (!traits.amputee || m.amputeeDone) return;
@@ -82,13 +87,13 @@ public final class TraitService {
         if (d.amputeePromptTick != 0 && now - d.amputeePromptTick < 6000) return;
         d.amputeePromptTick = now;
         // Не выбрал за полчаса в сети (напоминание раз в 5 минут) — выбирается левая рука (аудит С6).
-        if (++d.amputeeReminders > MedicalSettings.get().amputeeAutoMinutes / 5 && chooseAmputation(sp, BodyPart.LEFT_ARM)) {
+        if (++d.amputeeReminders > MedicalSettings.get().amputeeAutoMinutes / 5 && chooseAmputation(sp, BodyPart.LEFT_UPPER_ARM)) {
             sp.sendSystemMessage(Component.translatable("rpmedicine.amputee.auto").withStyle(ChatFormatting.GOLD));
             return;
         }
         MutableComponent msg = Component.translatable("rpmedicine.amputee.choose").withStyle(ChatFormatting.GOLD);
-        for (BodyPart p : new BodyPart[]{BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG}) {
-            msg.append(" ").append(Component.literal("[").append(Component.translatable("rpmedicine.part." + p.id)).append("]")
+        for (BodyPart p : AMPUTEE_CHOICES) {
+            msg.append(" ").append(Component.literal("[").append(Component.translatable(p.cutKey())).append("]")
                     .withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
                             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rpmedicine amputee " + p.id))
                             .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("rpmedicine.amputee.hover")))));
@@ -100,7 +105,7 @@ public final class TraitService {
     public static boolean chooseAmputation(ServerPlayer sp, BodyPart part) {
         MedicalState m = Medical.state(sp);
         if (m == null || m.amputeeDone || !Medical.traits(sp).amputee) return false;
-        if (part.kind != BodyPart.Kind.ARM && part.kind != BodyPart.Kind.LEG) return false;
+        if (!AMPUTEE_CHOICES.contains(part)) return false;
         Limbs.removePart(m, part);
         m.amputeeDone = true;
         m.amputeePart = part.id;

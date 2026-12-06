@@ -11,7 +11,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A fracture can be closed or $(l)open$() (bleeds ~$(cfg)60$() ml/min). Heals $(cfg)4-5$() h online, ribs ~$(cfg)4.5$() h. A surgeon speeds it up with osteosynthesis.$(br2)$(l)Dislocation$(): pain and a weak limb. Reduce it with an empty hand in the $(l)H$() panel - very painful ($(cfg)70$()), give painkillers first. Sometimes the bone breaks ($(cfg)10%%$())."
+      "text": "A fracture can be closed or $(l)open$() (bleeds ~$(cfg)60$() ml/min). Heals $(cfg)4-5$() h online, ribs ~$(cfg)4.5$() h. A surgeon speeds it up with osteosynthesis.$(br2)A broken thigh without a splint means crawling. A broken upper arm or hand cannot hold a weapon, a forearm hinders less."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Dislocation$(): pain and a weak limb. Reduce it with an empty hand in the $(l)H$() panel - very painful ($(cfg)70$()), give painkillers first. Sometimes the bone breaks ($(cfg)10%%$())."
     }
   ]
 }

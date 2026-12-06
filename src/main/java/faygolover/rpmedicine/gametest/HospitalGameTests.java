@@ -301,7 +301,7 @@ public final class HospitalGameTests {
         var w = new Wound(WoundType.BURN, 30);
         w.infectionStage = Wound.Infection.INFECTED;
         w.infection = 50;
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         medic.getInventory().selected = 0;
         medic.getInventory().setItem(0, new ItemStack(ModItems.AMOXICILLIN.get()));
         h.assertTrue(TreatmentService.startWithItem(medic, patient, 0, null), "дать таблетку");
@@ -327,7 +327,7 @@ public final class HospitalGameTests {
         var w = new Wound(WoundType.BURN, 30);
         w.infectionStage = Wound.Infection.INFECTED;
         w.infection = 50;
-        state(patient).part(BodyPart.LEFT_ARM).wounds.add(w);
+        state(patient).part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         medic.getInventory().selected = 0;
         medic.getInventory().setItem(0, new ItemStack(ModItems.AMOXICILLIN.get(), 3));
         h.assertTrue(TreatmentService.startWithItem(medic, patient, 0, null), "дать таблетку из стопки");
@@ -439,7 +439,7 @@ public final class HospitalGameTests {
         MedicalState m = state(patient);
         m.part(BodyPart.ABDOMEN).bullets = 1;
         m.part(BodyPart.ABDOMEN).wounds.add(new Wound(WoundType.GUNSHOT, 20));
-        m.part(BodyPart.LEFT_ARM).dislocated = true;
+        m.part(BodyPart.LEFT_UPPER_ARM).dislocated = true;
         m.morphineSeconds = 900; // без шока от боли
         var inv = medic.getInventory();
         inv.selected = 0;
@@ -454,10 +454,10 @@ public final class HospitalGameTests {
                     medic, InteractionHand.MAIN_HAND, sterilizer, hit));
             h.assertTrue(SurgicalInstrumentItem.isSterile(inv.getItem(0)), "стерилизатор");
             inv.setItem(0, ItemStack.EMPTY);
-            TreatmentService.startHandAction(medic, patient, BodyPart.LEFT_ARM,
+            TreatmentService.startHandAction(medic, patient, BodyPart.LEFT_UPPER_ARM,
                     TreatmentAction.REDUCE, 4, 2);
             h.runAfterDelay(200, () -> {
-                h.assertTrue(!m.part(BodyPart.LEFT_ARM).dislocated, "вывих вправлен");
+                h.assertTrue(!m.part(BodyPart.LEFT_UPPER_ARM).dislocated, "вывих вправлен");
                 remove(h, medic, patient);
                 h.succeed();
             });
@@ -474,7 +474,7 @@ public final class HospitalGameTests {
         ServerPlayer patient = player(h, 3.5, 2.5);
         MedicalState m = state(patient);
         var w = new Wound(WoundType.CUT, 20);
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         var inv = medic.getInventory();
         inv.selected = 0;
         inv.setItem(0, new ItemStack(ModItems.BANDAGE.get(), 4));
@@ -534,8 +534,8 @@ public final class HospitalGameTests {
         var w = new Wound(WoundType.GUNSHOT, 20);
         rep.outcomes.add(Injuries.Outcome.WOUND);
         rep.wounds.add(w);
-        MedcardHooks.injury(patient, rep, BodyPart.LEFT_LEG);
-        MedcardHooks.injury(patient, rep, BodyPart.LEFT_LEG);
+        MedcardHooks.injury(patient, rep, BodyPart.LEFT_THIGH);
+        MedcardHooks.injury(patient, rep, BodyPart.LEFT_THIGH);
         var server = h.getLevel().getServer();
         var mc = MedcardStore.get(server, patient.getUUID());
         // Пока врач с медкартой не осмотрел — в карте ничего (замечание 65).
@@ -595,7 +595,7 @@ public final class HospitalGameTests {
         if (!CoreCompat.setMedicine(medic, 6)) data(medic).skillOverride = 6;
         h.assertTrue(Medical.medicineLevel(medic) == 6, "уровень «Медицины» 6, было " + Medical.medicineLevel(medic));
         // Лечение попадает в журнал.
-        m(patient).part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.CUT, 20));
+        m(patient).part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 20));
         medic.getInventory().selected = 0;
         medic.getInventory().setItem(0, new ItemStack(ModItems.BANDAGE.get(), 2));
         TreatmentService.startWithItem(medic, patient, 0, null);
@@ -665,14 +665,14 @@ public final class HospitalGameTests {
         h.assertTrue(be != null && be.hang(new ItemStack(ModItems.SALINE.get())), "пакет повешен");
         ServerPlayer p = player(h, 3.5, 2.5);
         MedicalState m = state(p);
-        m.catheterPart = BodyPart.RIGHT_ARM.ordinal();
+        m.catheterPart = BodyPart.RIGHT_UPPER_ARM.ordinal();
         be.link(p, m.catheterPart);
         for (int i = 0; i < 10; i++) be.serverTick();
         h.assertTrue(m.salineDripRemaining > 0, "капает со стойки");
         p.teleportTo(p.getX() + 8, p.getY(), p.getZ());
         for (int i = 0; i < 10; i++) be.serverTick();
         h.assertTrue(m.catheterPart < 0 && !be.linked() && m.salineDripRemaining == 0, "катетер вырван, капельница остановлена");
-        h.assertTrue(!m.part(BodyPart.RIGHT_ARM).wounds.isEmpty(), "рана на руке");
+        h.assertTrue(!m.part(BodyPart.RIGHT_UPPER_ARM).wounds.isEmpty(), "рана на руке");
         h.assertTrue(be.kind(0) == IvStandBlockEntity.SALINE, "недокапавшее осталось в пакете");
         remove(h, p);
         h.succeed();
@@ -824,8 +824,8 @@ public final class HospitalGameTests {
         MedicalSettings s = MedicalSettings.get();
         ServerPlayer p = player(h, 2.5, 2.5);
         MedicalState m = state(p);
-        m.part(BodyPart.RIGHT_LEG).wounds.add(new Wound(WoundType.CUT, 60));
-        m.part(BodyPart.RIGHT_LEG).arterial = true;
+        m.part(BodyPart.RIGHT_THIGH).wounds.add(new Wound(WoundType.CUT, 60));
+        m.part(BodyPart.RIGHT_THIGH).arterial = true;
         m.bloodVolume = m.normalBlood(s) * 0.4;
         m.down = MedicalState.Down.KNOCKDOWN;
         var r = new StepResult();
@@ -837,7 +837,7 @@ public final class HospitalGameTests {
         DownedService.onStep(p, m, r);
         h.assertTrue(!m.isDown(), "тотем поднял");
         h.assertTrue(Math.abs(m.bloodFraction(s) - s.totemBloodFraction) < 1e-6, "кровь до 60 %");
-        h.assertTrue(!m.part(BodyPart.RIGHT_LEG).arterial, "артерия не кровит");
+        h.assertTrue(!m.part(BodyPart.RIGHT_THIGH).arterial, "артерия не кровит");
         h.assertTrue(p.getOffhandItem().getCount() == 1, "тотем израсходован");
         // Мгновенно смертельное попадание — тоже спасает, последний тотем уходит.
         DownedService.lethal(p, DownedService.FINISHED, null);
@@ -860,10 +860,10 @@ public final class HospitalGameTests {
         var w = new Wound(WoundType.CUT, 30);
         w.sutured = true;
         w.sutureQuality = 0.6;
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         MedicalState copy = new MedicalState(s);
         MedicalNbt.read(copy, MedicalNbt.write(m), s);
-        var cw = copy.part(BodyPart.LEFT_ARM).wounds.get(0);
+        var cw = copy.part(BodyPart.LEFT_UPPER_ARM).wounds.get(0);
         h.assertTrue(cw.sutured && Math.abs(cw.sutureQuality - 0.6) < 1e-6, "швы и их качество сохранены");
         h.succeed();
     }

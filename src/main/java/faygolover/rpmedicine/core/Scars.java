@@ -135,6 +135,11 @@ public final class Scars {
     /** Боль части: старые раны ноют. */
     public static double achePain(MedicalState m, BodyPartState ps, MedicalSettings s) {
         if (m.acheSeconds <= 0) return 0;
+        // На зону ноет одна часть — самая побитая: иначе рука из трёх частей болела бы втрое.
+        for (BodyPart p : ps.part.zone.parts()) {
+            double other = m.part(p).trauma;
+            if (other > ps.trauma || other == ps.trauma && p.pos < ps.part.pos) return 0;
+        }
         return switch (level(ps, s)) {
             case 2 -> s.achePainSevere;
             case 1 -> s.achePainMild;
@@ -182,7 +187,8 @@ public final class Scars {
     static void gameplay(MedicalState m, GameplayEffects.Mods r, double satiety, MedicalSettings s) {
         if (!s.scarsEnabled) return;
         double legRegen = 1.0, speed = 0;
-        for (BodyPart p : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG, BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT}) {
+        for (BodyPart p : BodyPart.VALUES) {
+            if (!p.isLowerLimb()) continue;
             int lv = level(m.part(p), s);
             if (lv == 2) {
                 legRegen = Math.min(legRegen, s.traumaLegStaminaRegenSevere);
@@ -193,9 +199,7 @@ public final class Scars {
         }
         r.staminaRegen *= legRegen;
         if (speed > 0) r.speed = Math.max(r.crawl ? 0.05 : s.minSpeedFactor, r.speed - speed);
-        for (BodyPart p : new BodyPart[]{BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM}) {
-            if (level(m.part(p), s) == 2) r.useTimeFactor *= s.traumaArmUseSevere;
-        }
+        for (BodyPart.Side side : BodyPart.SIDES) if (armLevel(m, side, s) == 2) r.useTimeFactor *= s.traumaArmUseSevere;
         int chest = level(m.part(BodyPart.CHEST), s);
         if (chest > 0) {
             r.staminaCap = Math.max(0.1, r.staminaCap * (chest == 2 ? s.traumaChestCapSevere : s.traumaChestCapMild));
@@ -204,9 +208,16 @@ public final class Scars {
         if (level(m.part(BodyPart.ABDOMEN), s) > 0 && satiety < s.traumaAbdomenHungry) r.staminaRegen *= s.traumaAbdomenHungerRegen;
     }
 
+    /** Ступень следов руки — по самой побитой её части. */
+    private static int armLevel(MedicalState m, BodyPart.Side side, MedicalSettings s) {
+        int lv = 0;
+        for (BodyPart p : BodyPart.arm(side)) lv = Math.max(lv, level(m.part(p), s));
+        return lv;
+    }
+
     /** Твёрдость руки в мини-играх: рабочая рука со следами дрожит сильнее. */
-    public static double steadiness(MedicalState m, BodyPart workingArm, MedicalSettings s) {
-        return switch (level(m.part(workingArm), s)) {
+    public static double steadiness(MedicalState m, BodyPart.Side working, MedicalSettings s) {
+        return switch (armLevel(m, working, s)) {
             case 2 -> s.traumaArmSteadySevere;
             case 1 -> s.traumaArmSteadyMild;
             default -> 1.0;

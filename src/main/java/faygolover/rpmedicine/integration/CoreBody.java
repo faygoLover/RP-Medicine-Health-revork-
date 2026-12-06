@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.integration;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpcore.api.BodyProvider;
 import faygolover.rpcore.api.RpIds;
 import faygolover.rpmedicine.core.BodyPart;
@@ -108,6 +109,8 @@ public final class CoreBody implements BodyProvider {
         MedicalState m = Medical.state(player);
         BodyPart part = part(partId);
         if (m == null || part == null) return false;
+        // «Рука» и «нога» RP Core — вся конечность: ушиб в случайную её часть. Точная часть («left_hand») — в неё.
+        if (!partId.getPath().endsWith(part.id)) part = Limbs.pick(part.zone, new java.util.Random(player.getRandom().nextLong()));
         BodyPartState ps = m.part(part);
         if (ps.missing) return true;
         MedicalSettings s = MedicalSettings.get();
@@ -161,10 +164,12 @@ public final class CoreBody implements BodyProvider {
         BodyPart part = part(partId);
         if (m == null || part == null) return true;
         if (m.isDown()) return false;
-        BodyPartState ps = m.part(part);
-        if (ps.missing || ps.hasFracture() || ps.dislocated || ps.muscle >= 3) return false;
         MedicalSettings s = MedicalSettings.get();
-        return Physiology.partPain(m, ps, s) < s.exertPainLimit;
+        for (BodyPart p : part.zone.parts()) {
+            BodyPartState ps = m.part(p);
+            if (ps.missing || ps.hasFracture() || ps.dislocated || ps.muscle >= 3 || Physiology.partPain(m, ps, s) >= s.exertPainLimit) return false;
+        }
+        return true;
     }
 
     /** Боль режет опыт: ощущаемая боль (обезболивание её снимает) от «с этой боли» до «минимум». */

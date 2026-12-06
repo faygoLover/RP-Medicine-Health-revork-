@@ -1,6 +1,7 @@
 package faygolover.rpmedicine.item;
 
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.MedicalSettings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -24,10 +25,11 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
         super(props);
     }
 
-    public static ItemStack create(Item item, BodyPart part, UUID owner, String ownerName, long gameTime) {
+    public static ItemStack create(Item item, Limbs.Cut cut, UUID owner, String ownerName, long gameTime) {
         ItemStack st = new ItemStack(item);
         var t = st.getOrCreateTag();
-        t.putString("Part", part.id);
+        t.putString("Part", cut.from().id);
+        t.putString("To", cut.to().id);
         t.putUUID("Owner", owner);
         t.putString("OwnerName", ownerName);
         Perishable.start(st, gameTime);
@@ -39,6 +41,14 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
         return st.hasTag() ? BodyPart.byId(st.getTag().getString("Part")).orElse(null) : null;
     }
 
+    /** Отнятый кусок. У конечностей до 15 частей конца нет в данных — они целые, до кисти или стопы. */
+    @Nullable
+    public static Limbs.Cut cut(ItemStack st) {
+        BodyPart from = part(st);
+        if (from == null) return null;
+        return new Limbs.Cut(from, BodyPart.byId(st.getTag().getString("To")).orElse(from.limb().get(from.isLimb() ? 2 : 0)));
+    }
+
     public static boolean spoiled(ItemStack st, long now) {
         MedicalSettings s = MedicalSettings.get();
         return Perishable.spoiled(st, now, s.organSpoilWarmHours, s.limbReattachHours);
@@ -47,7 +57,7 @@ public class SeveredLimbItem extends MedicalItem implements Perishable.Item {
     @Override
     public Component getName(ItemStack st) {
         BodyPart p = part(st);
-        return p == null ? super.getName(st) : Component.translatable("item.rpmedicine.severed_limb.of", Component.translatable(p.translationKey()));
+        return p == null ? super.getName(st) : Component.translatable("item.rpmedicine.severed_limb.of", Component.translatable(p.cutKey()));
     }
 
     @Override

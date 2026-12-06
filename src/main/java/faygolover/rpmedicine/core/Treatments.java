@@ -71,8 +71,8 @@ public final class Treatments {
     /** Орган в контейнере для пересадки: повреждение, группа донора, испорчен ли. */
     public record DonorOrgan(Organ organ, double damage, BloodType donor, boolean spoiled) implements Extra {}
 
-    /** Отнятая конечность для пришивания: какая часть и свежая ли. */
-    public record Limb(BodyPart part, boolean fresh) implements Extra {}
+    /** Отнятая конечность для пришивания: от какой части до какой и свежая ли. */
+    public record Limb(Limbs.Cut cut, boolean fresh) implements Extra {}
 
     /** Протез в руках медика. */
     public record Prosthetic(BodyPartState.Prosthesis type) implements Extra {}
@@ -129,13 +129,14 @@ public final class Treatments {
             return drugOf(extra) != null ? Drugs.check(m, part, drugOf(extra), s) : "no_effect";
         BodyPartState ps = m.part(part);
         if (Surgery.isSurgical(a)) return Surgery.check(m, part, a, s, extra);
-        if (a.target == TreatmentAction.Target.PART && ps.missing && !allowedOnStump(a)) return "part_missing";
+        if (a.target == TreatmentAction.Target.PART && ps.missing
+                && (!allowedOnStump(a) || a != TreatmentAction.INSTALL_PROSTHESIS && Limbs.stump(m, part) != part)) return "part_missing";
         if (a == TreatmentAction.INSTALL_PROSTHESIS) {
             if (!ps.missing) return "not_missing";
+            // Протез стопы — только на живую голень: без неё ставят деревянную ногу (замечание 81).
+            if (Limbs.stump(m, part) != part) return part.kind == BodyPart.Kind.FOOT ? "prosthesis_need_leg" : "prosthesis_not_stump";
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE) return "prosthesis_already";
             if (extra instanceof Prosthetic pr && !Limbs.fits(pr.type(), part)) return "prosthesis_wrong_part";
-            // Протез стопы — только на живую голень: без ноги ставят деревянную ногу (замечание 81).
-            if (part.kind == BodyPart.Kind.FOOT && m.part(part.pairedLowerLimb()).missing) return "prosthesis_need_leg";
             return Limbs.stumpHealed(ps) ? null : "stump_not_healed";
         }
         switch (a) {

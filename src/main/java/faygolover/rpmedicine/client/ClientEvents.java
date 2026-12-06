@@ -130,8 +130,10 @@ public final class ClientEvents {
         // Чужая панель — только вплотную (замечание 7); дальше — своя.
         Entity target = crosshairPatient(mc, 2.5);
         int id = target != null ? target.getId() : -1;
+        // Прошлый осмотр не показывать: панель сама встаёт на худшее место по свежим данным.
+        ClientState.exam = null;
         mc.setScreen(new MedicalPanelScreen(id));
-        Network.sendToServer(new RequestExamPacket(id, true));
+        Network.sendToServer(new RequestExamPacket(id, true, false));
     }
 
     private static void handleFinishKey(Minecraft mc, SelfView v) {

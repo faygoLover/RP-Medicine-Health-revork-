@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -41,9 +42,7 @@ public final class PatientTicker {
     /** Каждый тик игрока на сервере. */
     /** Маска невидимых конечностей: часть отсутствует и протеза нет. */
     public static int limbMask(MedicalState m) {
-        int mask = 0;
-        for (var ps : m.parts) if (ps.missing && ps.prosthesis == BodyPartState.Prosthesis.NONE) mask |= 1 << ps.part.ordinal();
-        return mask;
+        return Limbs.missingMask(m);
     }
 
     /** Разослать видимость конечностей, если изменилась. */

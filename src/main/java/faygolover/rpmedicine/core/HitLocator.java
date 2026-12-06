@@ -21,6 +21,10 @@ public final class HitLocator {
     public static double chestTop = 0.80;
     /** Насколько далеко от оси тела (доля половины ширины) на высоте туловища удар считается в руку. */
     public static double armLateral = 0.6;
+    /** Рука и нога по длине (доля от нижнего края): где кончается кисть, предплечье, голень. */
+    public static double handTop = 0.22;
+    public static double forearmTop = 0.6;
+    public static double shinTop = 0.5;
 
     /**
      * @param height  0 — ступни, 1 — макушка (для горизонтальной позы — от ног к голове вдоль тела)
@@ -45,11 +49,14 @@ public final class HitLocator {
             abd = 0.58;
             chest = 0.82;
         }
-        boolean right = lateral >= 0;
-        if (h < feet) return right ? BodyPart.RIGHT_FOOT : BodyPart.LEFT_FOOT;
-        if (h < legs) return right ? BodyPart.RIGHT_LEG : BodyPart.LEFT_LEG;
+        BodyPart.Side side = lateral >= 0 ? BodyPart.Side.RIGHT : BodyPart.Side.LEFT;
+        if (h < feet) return BodyPart.leg(side).get(2);
+        if (h < legs) return BodyPart.leg(side).get((h - feet) / (legs - feet) < shinTop ? 1 : 0);
         if (h < chest) {
-            if (Math.abs(lateral) > armLateral) return right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM;
+            if (Math.abs(lateral) > armLateral) {
+                double along = (h - legs) / (chest - legs);
+                return BodyPart.arm(side).get(along < handTop ? 2 : along < forearmTop ? 1 : 0);
+            }
             return h < abd ? BodyPart.ABDOMEN : BodyPart.CHEST;
         }
         return BodyPart.HEAD;

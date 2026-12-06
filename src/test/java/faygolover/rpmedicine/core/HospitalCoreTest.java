@@ -21,8 +21,8 @@ class HospitalCoreTest {
         b.brainRecoveryFactor = s.bedBrainRecoveryFactor;
         run(plain, a, s, 600);
         run(onBed, b, s, 600);
-        double healPlain = 30 - plain.part(BodyPart.LEFT_ARM).totalSeverity();
-        double healBed = 30 - onBed.part(BodyPart.LEFT_ARM).totalSeverity();
+        double healPlain = 30 - plain.part(BodyPart.LEFT_UPPER_ARM).totalSeverity();
+        double healBed = 30 - onBed.part(BodyPart.LEFT_UPPER_ARM).totalSeverity();
         assertEquals(s.bedHealFactor, healBed / healPlain, 0.05, "заживление на койке");
         double bloodPlain = plain.bloodVolume - 3500;
         double bloodBed = onBed.bloodVolume - 3500;
@@ -36,7 +36,7 @@ class HospitalCoreTest {
     private static MedicalState patient(MedicalSettings s) {
         MedicalState m = new MedicalState(s);
         Wound w = new Wound(WoundType.BRUISE, 30);
-        m.part(BodyPart.LEFT_ARM).wounds.add(w);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(w);
         m.bloodVolume = 3500;
         m.brain = 90;
         return m;

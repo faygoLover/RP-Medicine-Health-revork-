@@ -20,11 +20,11 @@ class PlaytestFixesTest {
     void damageToDestroyedLimbOverflowsToBody() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).wounds.add(new Wound(WoundType.CUT, 100));
-        assertEquals(0, m.part(BodyPart.LEFT_ARM).integrity(), 1e-9);
-        Injuries.hitPart(m, BodyPart.LEFT_ARM, 8, profile(WoundType.BRUISE), PatientTraits.NONE, new Random(3), s);
+        m.part(BodyPart.LEFT_UPPER_ARM).wounds.add(new Wound(WoundType.CUT, 100));
+        assertEquals(0, m.part(BodyPart.LEFT_UPPER_ARM).integrity(), 1e-9);
+        Injuries.hitPart(m, BodyPart.LEFT_UPPER_ARM, 8, profile(WoundType.BRUISE), PatientTraits.NONE, new Random(3), s);
         double rest = 0;
-        for (BodyPartState ps : m.parts) if (ps.part != BodyPart.LEFT_ARM) rest += ps.totalSeverity();
+        for (BodyPartState ps : m.parts) if (ps.part != BodyPart.LEFT_UPPER_ARM) rest += ps.totalSeverity();
         assertEquals(8 * s.severityPerDamage * s.overflowArm, rest, 1e-6, "излишек с руки ×0,49 ушёл на остальное тело");
     }
 
@@ -52,7 +52,7 @@ class PlaytestFixesTest {
     void soreLegLimpsWithoutFracture() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_LEG).wounds.add(new Wound(WoundType.GUNSHOT, 30));
+        m.part(BodyPart.LEFT_THIGH).wounds.add(new Wound(WoundType.GUNSHOT, 30));
         Physiology.step(m, input(1), s);
         GameplayEffects.Mods mods = GameplayEffects.compute(m, PatientTraits.NONE, s);
         assertTrue(mods.noSprint, "огнестрел ноги — бега нет");
@@ -63,8 +63,8 @@ class PlaytestFixesTest {
     void naturalAdrenalineDoesNotMaskFractures() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.RIGHT_ARM).fracture = BodyPartState.Fracture.CLOSED;
-        m.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.RIGHT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
         m.adrenalineSeconds = 60;
         GameplayEffects.Mods mods = GameplayEffects.compute(m, PatientTraits.NONE, s);
         assertTrue(mods.armsDisabled, "свой адреналин после ранения не снимает ограничения двух сломанных рук");
@@ -78,7 +78,7 @@ class PlaytestFixesTest {
     void weakPillsDoNotMaskFractures() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.RIGHT_LEG).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.RIGHT_THIGH).fracture = BodyPartState.Fracture.CLOSED;
         m.painkillerSeconds = 600;
         m.painkillerDelay = 0;
         assertTrue(GameplayEffects.compute(m, PatientTraits.NONE, s).noJump, "таблетки не дают прыгать на сломанной ноге");
@@ -101,8 +101,8 @@ class PlaytestFixesTest {
         Wound w = new Wound(WoundType.GUNSHOT, 60);
         w.dressing = Dressing.HEMOSTATIC;
         w.dressingQuality = 0.4;
-        m.part(BodyPart.RIGHT_LEG).wounds.add(w);
-        assertNull(Treatments.check(m, BodyPart.RIGHT_LEG, TreatmentAction.TOURNIQUET, s), "плохо наложенный гемостатик — жгут можно");
+        m.part(BodyPart.RIGHT_THIGH).wounds.add(w);
+        assertNull(Treatments.check(m, BodyPart.RIGHT_THIGH, TreatmentAction.TOURNIQUET, s), "плохо наложенный гемостатик — жгут можно");
     }
 
     @Test

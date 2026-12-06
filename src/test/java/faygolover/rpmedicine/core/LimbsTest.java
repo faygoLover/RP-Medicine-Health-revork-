@@ -18,7 +18,7 @@ class LimbsTest {
     void forgottenTourniquetBecomesIrreversibleNecrosis() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
         leg.ischemia = 100;
         leg.tourniquet = BodyPartState.Tourniquet.CAT;
         leg.tourniquetSeconds = 99999;
@@ -34,7 +34,7 @@ class LimbsTest {
     void earlyNecrosisRecoversOnAntibiotics() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        BodyPartState arm = m.part(BodyPart.RIGHT_ARM);
+        BodyPartState arm = m.part(BodyPart.RIGHT_UPPER_ARM);
         arm.necrosis = 8;
         m.addEffect(DrugEffect.ANTIBIOTIC, 10, 0, 7200);
         run(m, input(1), s, 3600);
@@ -51,44 +51,44 @@ class LimbsTest {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
         m.down = MedicalState.Down.FAINT;
-        BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
         leg.necrosis = 60;
-        assertEquals("not_retracted", Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.AMPUTATE, s));
+        assertEquals("not_retracted", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.AMPUTATE, s));
         leg.surgery = BodyPartState.SurgeryStage.RETRACTED;
         assertEquals("limb_only", Treatments.check(m, BodyPart.CHEST, TreatmentAction.AMPUTATE, s));
-        Treatments.Result r = Treatments.apply(m, BodyPart.LEFT_LEG, TreatmentAction.AMPUTATE, false, new SplittableRandom(1), s, Surgery.Context.DEFAULT);
+        Treatments.Result r = Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.AMPUTATE, false, new SplittableRandom(1), s, Surgery.Context.DEFAULT);
         assertEquals("amputated", r.key);
         assertTrue(leg.missing && m.part(BodyPart.LEFT_FOOT).missing, "нога вместе со стопой");
         assertEquals(0, leg.necrosis, 1e-9, "некроз ушёл с ногой");
         assertFalse(leg.arterial, "хирургическая — без артерии");
         // Культю зашивают отдельным шагом (замечание живого теста 27).
         assertTrue(leg.wounds.stream().noneMatch(w -> w.sutured), "после опила культя открыта");
-        assertNull(Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.SUTURE, s), "культю можно зашить");
-        Treatments.apply(m, BodyPart.LEFT_LEG, TreatmentAction.SUTURE, false, new SplittableRandom(1), s, null);
+        assertNull(Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.SUTURE, s), "культю можно зашить");
+        Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.SUTURE, false, new SplittableRandom(1), s, null);
         assertTrue(leg.wounds.stream().allMatch(w -> w.sutured), "культя зашита");
         // Без протеза — ползком.
         m.down = MedicalState.Down.NONE;
         assertTrue(GameplayEffects.compute(m, PatientTraits.NONE, s).crawl, "без ноги — только ползком");
         // Культя не зажила — протез нельзя; зажила — можно.
         var peg = new Treatments.Prosthetic(Prosthesis.PEG_LEG);
-        assertEquals("stump_not_healed", Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.INSTALL_PROSTHESIS, s, peg));
+        assertEquals("stump_not_healed", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, s, peg));
         leg.wounds.clear();
-        assertEquals("prosthesis_wrong_part", Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.INSTALL_PROSTHESIS, s,
+        assertEquals("prosthesis_wrong_part", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, s,
                 new Treatments.Prosthetic(Prosthesis.HOOK)));
-        assertNull(Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.INSTALL_PROSTHESIS, s, peg));
-        Treatments.apply(m, BodyPart.LEFT_LEG, TreatmentAction.INSTALL_PROSTHESIS, false, new SplittableRandom(1), s, peg);
+        assertNull(Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, s, peg));
+        Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, false, new SplittableRandom(1), s, peg);
         assertEquals(Prosthesis.PEG_LEG, leg.prosthesis);
         GameplayEffects.Mods mods = GameplayEffects.compute(m, PatientTraits.NONE, s);
         assertFalse(mods.crawl, "с деревянной ногой — ходит");
         assertTrue(mods.noSprint && mods.speed <= 1 - s.pegLegSpeedPenalty + 1e-9, "медленнее и без бега");
-        assertEquals("part_missing", Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.SPLINT, s), "шину на культю не наложить");
+        assertEquals("part_missing", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.SPLINT, s), "шину на культю не наложить");
     }
 
     @Test
     void hitsOnMissingPartGoCloserToBody() {
         MedicalSettings s = settings();
         MedicalState m = new MedicalState(s);
-        Limbs.removePart(m, BodyPart.RIGHT_LEG);
+        Limbs.removePart(m, BodyPart.RIGHT_THIGH);
         assertEquals(BodyPart.ABDOMEN, Limbs.present(m, BodyPart.RIGHT_FOOT), "стопы и ноги нет — в живот");
         InjuryProfile prof = new InjuryProfile("t", WoundType.CUT, InjuryProfile.Location.HIT_POINT);
         Injuries.hitPart(m, BodyPart.RIGHT_FOOT, 4, prof, PatientTraits.NONE, new Random(1), s);
@@ -100,15 +100,15 @@ class LimbsTest {
         MedicalSettings s = settings();
         s.traumaticAmputationChance = 1.0;
         MedicalState m = new MedicalState(s);
-        m.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
         InjuryProfile prof = new InjuryProfile("t", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
-        Injuries.Report rep = Injuries.hitPart(m, BodyPart.LEFT_ARM, s.traumaticAmputationDamage + 5, prof, PatientTraits.NONE, new Random(1), s);
-        assertTrue(rep.amputated.contains(BodyPart.LEFT_ARM) && m.part(BodyPart.LEFT_ARM).missing, "оторвало руку");
-        assertTrue(m.part(BodyPart.LEFT_ARM).arterial, "артериальное кровотечение");
+        Injuries.Report rep = Injuries.hitPart(m, BodyPart.LEFT_UPPER_ARM, s.traumaticAmputationDamage + 5, prof, PatientTraits.NONE, new Random(1), s);
+        assertTrue(rep.amputated.contains(new Limbs.Cut(BodyPart.LEFT_UPPER_ARM, BodyPart.LEFT_HAND)) && m.part(BodyPart.LEFT_UPPER_ARM).missing, "оторвало руку");
+        assertTrue(m.part(BodyPart.LEFT_UPPER_ARM).arterial, "артериальное кровотечение");
         s.traumaticAmputation = false;
         MedicalState m2 = new MedicalState(s);
-        m2.part(BodyPart.LEFT_ARM).fracture = BodyPartState.Fracture.CLOSED;
-        Injuries.hitPart(m2, BodyPart.LEFT_ARM, s.traumaticAmputationDamage + 5, prof, PatientTraits.NONE, new Random(1), s);
-        assertFalse(m2.part(BodyPart.LEFT_ARM).missing, "выключено в конфиге — не отрывает");
+        m2.part(BodyPart.LEFT_UPPER_ARM).fracture = BodyPartState.Fracture.CLOSED;
+        Injuries.hitPart(m2, BodyPart.LEFT_UPPER_ARM, s.traumaticAmputationDamage + 5, prof, PatientTraits.NONE, new Random(1), s);
+        assertFalse(m2.part(BodyPart.LEFT_UPPER_ARM).missing, "выключено в конфиге — не отрывает");
     }
 }

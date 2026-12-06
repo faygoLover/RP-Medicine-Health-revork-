@@ -85,8 +85,8 @@ public final class CarryService {
         var s = MedicalSettings.get();
         var m = Medical.state(target);
         if (m != null && s.dislocationsEnabled && JERK.nextDouble() < s.carryDislocationChance) {
-            var arm = m.part(JERK.nextBoolean() ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM);
-            if (!arm.hasFracture()) arm.dislocated = true;
+            var arm = m.part(JERK.nextBoolean() ? BodyPart.LEFT_UPPER_ARM : BodyPart.RIGHT_UPPER_ARM);
+            if (!arm.hasFracture() && !arm.missing) arm.dislocated = true;
         }
         if (target instanceof ServerPlayer tp) ActionManager.cancel(tp, null);
         ActionManager.cancel(carrier, null);

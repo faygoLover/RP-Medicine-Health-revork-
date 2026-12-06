@@ -87,8 +87,8 @@ public final class SelfSync {
         v.noJump = mods.noJump || d.carrying;
         v.crawl = mods.crawl;
         v.armsDisabled = mods.armsDisabled;
-        v.leftArmOut = GameplayEffects.armOut(m, BodyPart.LEFT_ARM, s);
-        v.rightArmOut = GameplayEffects.armOut(m, BodyPart.RIGHT_ARM, s);
+        v.leftArmOut = GameplayEffects.armOut(m, BodyPart.Side.LEFT, s);
+        v.rightArmOut = GameplayEffects.armOut(m, BodyPart.Side.RIGHT, s);
         v.breakSpeedPct = (byte) Math.round(Math.max(0, Math.min(1, mods.breakSpeed)) * 100);
         v.useTimePct = (short) Math.round(Math.min(1000, mods.useTimeFactor * 100));
         v.medLevel = (byte) Medical.medicineLevel(sp);

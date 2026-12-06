@@ -75,27 +75,27 @@ class SurgeryTest {
     void specialStepsOnRetractedPart() {
         MedicalSettings s = settings();
         MedicalState m = unconscious(s);
-        BodyPartState leg = m.part(BodyPart.LEFT_LEG);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
         leg.arterial = true;
         leg.fracture = BodyPartState.Fracture.CLOSED;
         leg.bullets = 2;
         leg.fragments = 1;
-        assertEquals("not_retracted", Treatments.check(m, BodyPart.LEFT_LEG, TreatmentAction.VESSEL_SUTURE, s));
-        step(m, BodyPart.LEFT_LEG, TreatmentAction.INCISE, s);
-        step(m, BodyPart.LEFT_LEG, TreatmentAction.CLAMP, s);
-        step(m, BodyPart.LEFT_LEG, TreatmentAction.RETRACT, s);
-        step(m, BodyPart.LEFT_LEG, TreatmentAction.VESSEL_SUTURE, s);
+        assertEquals("not_retracted", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.VESSEL_SUTURE, s));
+        step(m, BodyPart.LEFT_THIGH, TreatmentAction.INCISE, s);
+        step(m, BodyPart.LEFT_THIGH, TreatmentAction.CLAMP, s);
+        step(m, BodyPart.LEFT_THIGH, TreatmentAction.RETRACT, s);
+        step(m, BodyPart.LEFT_THIGH, TreatmentAction.VESSEL_SUTURE, s);
         assertFalse(leg.arterial, "артерия сшита");
-        step(m, BodyPart.LEFT_LEG, TreatmentAction.OSTEOSYNTHESIS, s);
+        step(m, BodyPart.LEFT_THIGH, TreatmentAction.OSTEOSYNTHESIS, s);
         assertTrue(leg.fixated, "перелом зафиксирован");
-        assertEquals("foreign_all_removed", step(m, BodyPart.LEFT_LEG, TreatmentAction.TWEEZERS, s).key);
+        assertEquals("foreign_all_removed", step(m, BodyPart.LEFT_THIGH, TreatmentAction.TWEEZERS, s).key);
         assertFalse(leg.hasForeignBodies(), "все пули и осколки за раз");
 
         // Остеосинтез: заживает без шины и быстрее, чем с шиной.
         MedicalState splinted = new MedicalState(s);
-        splinted.part(BodyPart.LEFT_LEG).fracture = BodyPartState.Fracture.CLOSED;
-        splinted.part(BodyPart.LEFT_LEG).splint = true;
-        assertTrue(Healing.fractureHealSeconds(leg, s) < Healing.fractureHealSeconds(splinted.part(BodyPart.LEFT_LEG), s) / 2);
+        splinted.part(BodyPart.LEFT_THIGH).fracture = BodyPartState.Fracture.CLOSED;
+        splinted.part(BodyPart.LEFT_THIGH).splint = true;
+        assertTrue(Healing.fractureHealSeconds(leg, s) < Healing.fractureHealSeconds(splinted.part(BodyPart.LEFT_THIGH), s) / 2);
 
         MedicalState chest = unconscious(s);
         chest.pneumo = MedicalState.Pneumo.TENSION;

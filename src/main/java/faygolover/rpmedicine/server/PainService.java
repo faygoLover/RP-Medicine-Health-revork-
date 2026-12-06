@@ -48,7 +48,9 @@ public final class PainService {
         MedicalState m = Medical.state(sp);
         if (m == null) return;
         boolean right = (sp.getMainArm() == HumanoidArm.RIGHT) == (hand == InteractionHand.MAIN_HAND);
-        double chance = PainEffects.moanChance(m, right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM, MedicalSettings.get());
+        double chance = 0;
+        for (BodyPart p : BodyPart.arm(right ? BodyPart.Side.RIGHT : BodyPart.Side.LEFT))
+            chance = Math.max(chance, PainEffects.moanChance(m, p, MedicalSettings.get()));
         if (chance > 0 && sp.getRandom().nextDouble() < chance) moan(sp);
     }
 

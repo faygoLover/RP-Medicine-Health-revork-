@@ -4,29 +4,15 @@ import faygolover.rpmedicine.core.BodyPart;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.Nullable;
 
-/** Силуэт из девяти частей (вид спереди: правая сторона тела — слева на экране). Размеры в условных единицах 16×32. */
+/** Маленькое тело для HUD и пульта ГМа: контуры и цвет, без костей и органов. Правая сторона тела — слева на экране. */
 public final class Silhouette {
     private Silhouette() {}
 
-    /** {x, y, w, h} в единицах сетки 16×32. */
-    private static final int[][] RECTS = new int[9][];
-
-    static {
-        RECTS[BodyPart.HEAD.ordinal()] = new int[]{6, 0, 4, 4};
-        RECTS[BodyPart.CHEST.ordinal()] = new int[]{5, 5, 6, 6};
-        RECTS[BodyPart.ABDOMEN.ordinal()] = new int[]{5, 11, 6, 4};
-        RECTS[BodyPart.RIGHT_ARM.ordinal()] = new int[]{2, 5, 3, 10};
-        RECTS[BodyPart.LEFT_ARM.ordinal()] = new int[]{11, 5, 3, 10};
-        RECTS[BodyPart.RIGHT_LEG.ordinal()] = new int[]{5, 15, 3, 13};
-        RECTS[BodyPart.LEFT_LEG.ordinal()] = new int[]{8, 15, 3, 13};
-        RECTS[BodyPart.RIGHT_FOOT.ordinal()] = new int[]{4, 28, 4, 2};
-        RECTS[BodyPart.LEFT_FOOT.ordinal()] = new int[]{8, 28, 4, 2};
-    }
-
+    /** Место под рисунок в клетках; размер клетки в точках задаёт вызывающий. */
     public static final int GRID_W = 16;
     public static final int GRID_H = 30;
 
-    /** Цвет состояния 0–4. */
+    /** Цвет полосы состояния 0–5. */
     public static int color(int c, boolean blink) {
         return switch (c) {
             case 0 -> 0xFF5E8C5A;
@@ -38,39 +24,32 @@ public final class Silhouette {
         };
     }
 
-    /** Рисует силуэт; {@code unit} — пикселей на единицу сетки. */
+    private static float scale(int unit) {
+        return unit * GRID_H / 208f;
+    }
+
+    /** Рисует тело; {@code unit} — точек на клетку. */
     public static void draw(GuiGraphics g, int x, int y, int unit, byte[] colors, @Nullable BodyPart selected, @Nullable BodyPart hover) {
         draw(g, x, y, unit, colors, null, selected, hover);
     }
 
     /** То же со шрамами: {@code scars} по частям 0 — нет, 1 — есть, 2 — от первого порога следов, 3 — от второго (П11). */
     public static void draw(GuiGraphics g, int x, int y, int unit, byte[] colors, @Nullable byte[] scars, @Nullable BodyPart selected, @Nullable BodyPart hover) {
+        float s = scale(unit);
+        BodyPainter b = new BodyPainter(g, x + unit * GRID_W / 2f - 60 * s, y, s);
         for (BodyPart p : BodyPart.VALUES) {
-            int[] r = RECTS[p.ordinal()];
-            int x0 = x + r[0] * unit;
-            int y0 = y + r[1] * unit;
-            int x1 = x0 + r[2] * unit - (unit > 2 ? 1 : 0);
-            int y1 = y0 + r[3] * unit - (unit > 2 ? 1 : 0);
             int c = colors != null && p.ordinal() < colors.length ? colors[p.ordinal()] : 0;
-            g.fill(x0, y0, x1, y1, color(c, true));
-            if (scars != null && p.ordinal() < scars.length && scars[p.ordinal()] > 0 && c != 5) drawScars(g, x0, y0, x1, y1, scars[p.ordinal()]);
-            if (p == selected) g.renderOutline(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 0xFFFFFFFF);
-            else if (p == hover) g.renderOutline(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 0xFFAAAAAA);
+            boolean blink = c == 4 && (System.currentTimeMillis() / 400) % 2 == 0;
+            int rgb = p == selected ? 0xFFFFFF : p == hover ? BodyPainter.lighter(BodyPainter.tint(c)) : blink ? 0x5A0F0F : BodyPainter.tint(c);
+            for (String seg : BodyPainter.segments(p)) b.segment("mini_", p, seg, rgb, c == 5 ? 0.3f : c == 0 && p != selected ? 0.75f : 0.95f);
         }
-    }
-
-    /** Светлые рубцы поперёк части: чем больше следов, тем больше рубцов. */
-    private static void drawScars(GuiGraphics g, int x0, int y0, int x1, int y1, int level) {
-        int n = Math.min(3, level);
-        int w = x1 - x0, h = y1 - y0;
-        if (w < 3 || h < 3) return;
-        int len = Math.max(2, w * 2 / 3);
-        for (int i = 0; i < n; i++) {
-            int ly = y0 + h * (i + 1) / (n + 1);
-            int lx = x0 + (w - len) / 2 + (i % 2 == 0 ? 0 : Math.max(1, w / 8));
-            g.fill(lx, ly, Math.min(x1, lx + len), ly + 1, 0xD0E8DCC8);
-            // Стежки — короткие поперечные черты.
-            if (h >= 6) for (int sx = lx + 1; sx < Math.min(x1, lx + len) - 1; sx += 3) g.fill(sx, ly - 1, sx + 1, ly + 2, 0x90E8DCC8);
+        b.end();
+        if (scars == null) return;
+        for (BodyPart p : BodyPart.VALUES) {
+            if (p.ordinal() >= scars.length || scars[p.ordinal()] <= 0 || colors != null && p.ordinal() < colors.length && colors[p.ordinal()] == 5) continue;
+            float[] c = BodyPainter.center(p);
+            int cx = Math.round(x + unit * GRID_W / 2f + (c[0] - 60) * s), cy = Math.round(y + c[1] * s);
+            for (int i = 0; i < Math.min(3, scars[p.ordinal()]); i++) g.fill(cx - 1 - i % 2, cy - 2 + i * 2, cx + 2 - i % 2, cy - 1 + i * 2, 0xD0E8DCC8);
         }
     }
 
@@ -93,12 +72,7 @@ public final class Silhouette {
 
     @Nullable
     public static BodyPart partAt(int x, int y, int unit, double mx, double my) {
-        for (BodyPart p : BodyPart.VALUES) {
-            int[] r = RECTS[p.ordinal()];
-            int x0 = x + r[0] * unit;
-            int y0 = y + r[1] * unit;
-            if (mx >= x0 && mx < x0 + r[2] * unit && my >= y0 && my < y0 + r[3] * unit) return p;
-        }
-        return null;
+        float s = scale(unit);
+        return BodyPainter.partAt((mx - x - unit * GRID_W / 2.0) / s + 60, (my - y) / s);
     }
 }
