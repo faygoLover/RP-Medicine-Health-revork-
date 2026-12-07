@@ -401,6 +401,7 @@ public final class MedicalNbt {
                 p.putByte("prost", (byte) ps.prosthesis.ordinal());
                 p.putFloat("prostDur", (float) ps.prosthesisDurability);
                 if (ps.prosthesisCovered) p.putBoolean("prostCov", true);
+                if (ps.prosthesisSleeve) p.putBoolean("prostSlv", true);
             }
             // Следы травм (П11).
             putIf(p, "trauma", ps.trauma);
@@ -541,6 +542,7 @@ public final class MedicalNbt {
             ps.prosthesis = BodyPartState.Prosthesis.byOrdinal(p.getByte("prost"));
             ps.prosthesisDurability = p.contains("prostDur") ? p.getFloat("prostDur") : 100.0;
             ps.prosthesisCovered = p.getBoolean("prostCov");
+            ps.prosthesisSleeve = p.getBoolean("prostSlv");
             ps.trauma = p.getFloat("trauma");
             ps.scars = p.getInt("scars");
             ps.fracturesHealed = p.getInt("frHealed");

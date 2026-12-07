@@ -1,6 +1,7 @@
 package faygolover.rpmedicine.server;
 
 import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.item.ProstheticItem;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.InjuryProfile;
@@ -200,6 +201,7 @@ public final class DamageHandler {
             if (target instanceof ServerPlayer sp) Feedback.onInjury(sp, rep);
             MedcardHooks.injury(target, rep, part, killer, prof.wound);
             for (Limbs.Cut a : rep.amputated) LimbDrops.drop(target, a);
+            for (var off : rep.detached) for (var st : ProstheticItem.takeOff(off)) target.spawnAtLocation(st, 0.3f);
             StatsService.injury(target, prof.id, part, killer, rep.totalSeverity);
         }
         Medical.changed(target);

@@ -40,9 +40,9 @@ public class BodyStubRenderer extends LivingEntityRenderer<BodyStubEntity, Playe
                 new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), ctx.getModelManager()));
         wide = model;
         slim = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
-        addLayer(new StumpLayer<>(this, false, e -> skin(e).slim ? 0 : limbs(e), (e, part) -> true));
-        addLayer(new StumpLayer<>(this, true, e -> skin(e).slim ? limbs(e) : 0, (e, part) -> true));
-        addLayer(new ProstheticLegLayer<>(this, BodyStubRenderer::limbs, e -> skin(e).slim));
+        addLayer(new ProstheticLegLayer<>(this, BodyStubRenderer::limbs, BodyStubEntity::sleeves, e -> skin(e).slim));
+        addLayer(new StumpLayer<>(this, false, e -> skin(e).slim ? 0 : limbs(e), BodyStubEntity::sleeves, (e, part) -> true));
+        addLayer(new StumpLayer<>(this, true, e -> skin(e).slim ? limbs(e) : 0, BodyStubEntity::sleeves, (e, part) -> true));
     }
 
     private static int limbs(BodyStubEntity e) {
@@ -80,6 +80,13 @@ public class BodyStubRenderer extends LivingEntityRenderer<BodyStubEntity, Playe
         }
         Skin s = new Skin(rl, slim);
         SKINS.put(key, s);
+        // Сервер без проверки лицензии скина в профиле не знает: ищем по нику, как игра делает для живых игроков.
+        if (e.skinValue() == null && !e.ownerName().isEmpty()) {
+            Minecraft.getInstance().getSkinManager().registerSkins(new GameProfile(e.ownerId(), e.ownerName()), (type, loc, tex) -> {
+                if (type == MinecraftProfileTexture.Type.SKIN)
+                    Minecraft.getInstance().execute(() -> SKINS.put(key, new Skin(loc, "slim".equals(tex.getMetadata("model")))));
+            }, false);
+        }
         return s;
     }
 

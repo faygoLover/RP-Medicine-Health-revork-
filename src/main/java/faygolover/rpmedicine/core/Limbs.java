@@ -82,6 +82,23 @@ public final class Limbs {
         return mask;
     }
 
+    /** Бит конечности в {@link #sleeveMask}: 0 и 1 — правая и левая рука, 2 и 3 — правая и левая нога. */
+    public static int sleeveBit(BodyPart.Side side, boolean arm) {
+        return 1 << (arm ? 0 : 2) + (side == BodyPart.Side.RIGHT ? 0 : 1);
+    }
+
+    /** На каких видимых протезах чехол под одежду. */
+    public static int sleeveMask(MedicalState m) {
+        int mask = 0;
+        for (BodyPart.Side side : BodyPart.SIDES) {
+            for (boolean arm : new boolean[]{true, false}) {
+                BodyPart end = (arm ? BodyPart.arm(side) : BodyPart.leg(side)).get(2);
+                if (encodeLimbProsthesis(m, side, arm) != 0 && m.part(stump(m, end)).prosthesisSleeve) mask |= sleeveBit(side, arm);
+            }
+        }
+        return mask;
+    }
+
     /** Держать нечем: нет обеих кистей. */
     public static boolean armless(int mask) {
         return (mask & (1 << BodyPart.RIGHT_HAND.ordinal())) != 0 && (mask & (1 << BodyPart.LEFT_HAND.ordinal())) != 0;
@@ -326,6 +343,7 @@ public final class Limbs {
         to.part(part).prosthesis = from.part(part).prosthesis;
         to.part(part).prosthesisDurability = from.part(part).prosthesisDurability;
         to.part(part).prosthesisCovered = from.part(part).prosthesisCovered;
+        to.part(part).prosthesisSleeve = from.part(part).prosthesisSleeve;
     }
 
     private static BodyPart firstMissingLimb(MedicalState m) {

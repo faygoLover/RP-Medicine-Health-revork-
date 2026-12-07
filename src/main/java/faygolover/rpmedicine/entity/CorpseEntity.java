@@ -4,8 +4,10 @@ import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.hospital.HospitalService;
 import faygolover.rpmedicine.registry.ModEntities;
 import faygolover.rpmedicine.server.ButcherService;
+import faygolover.rpmedicine.server.OldCorpses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -180,7 +182,14 @@ public class CorpseEntity extends BodyStubEntity {
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
+        // Тело мода Corpse, который стоял раньше: те же вещи и владелец, дальше это обычный труп.
+        boolean old = OldCorpses.is(tag);
+        if (old) tag = OldCorpses.convert(tag, level().getServer());
         super.readAdditionalSaveData(tag);
+        if (old) {
+            setCustomName(Component.literal(ownerName()));
+            setCustomNameVisible(false);
+        }
         death = new Autopsy.Death(tag.contains("Cause") ? tag.getString("Cause") : "unknown", tag.getDouble("DiedAt"));
         if (tag.contains("HookX")) setHookPos(new BlockPos(tag.getInt("HookX"), tag.getInt("HookY"), tag.getInt("HookZ")));
         butcherStage = tag.getByte("Butcher");

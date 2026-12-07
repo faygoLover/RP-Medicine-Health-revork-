@@ -101,13 +101,18 @@
   отдельный орган. Остаток отнятой конечности на модели игрока — `client/render/StumpLayer`.
 - Протезы и шрамы (07.12): `traumaMaxLoss = 0,5` (100 % шрамов → 50 % максимума части). Протезы не получают ран:
   попадания снижают `BodyPartState.prosthesisDurability` (NBT `prostDur`, ключ `prosthesisDamageFactor`), на 0 протез
-  ломается (не работает, новый ставится только после снятия обломка). Протокол сети 24 (`PanelActionPacket.Kind.PALPATE`,
+  ломается (не работает, новый ставится только после снятия обломка). Протокол сети 25 (`PanelActionPacket.Kind.PALPATE`,
   `ExamResultPacket.organBars`). Тиры (`Prosthesis.tier`): 1 — стопа, деревянная нога, крюк;
   2 — манекен; 3 — механика; 4 — современный. Какой куда — `Limbs.fits`, штрафы — `GameplayEffects`. Чехол
-  (`prosthetic_cover`, тиры 2–4) прячет протез под скин. Снятый протез помнит износ (`ProstheticItem.takeOff`, NBT
+  (`prosthetic_cover`, тиры 2–4) прячет протез под скин. Чехол под одежду (`prosthetic_sleeve`, `prosthesisSleeve`, NBT
+  `prostSlv`): протез обрезан по габариту конечности (`ProstheticLegLayer.clip`), поверх скин с прозрачностью файла
+  (`StumpLayer.sleeve`, `SkinTube`, `RawSkins`: игра сама делает нижний слой непрозрачным), биты `Limbs.sleeveMask`.
+  Оторвало выше протеза — он принимает тот же удар и падает или разбит (`Injuries.Report.detached`). Снятый протез помнит износ (`ProstheticItem.takeOff`, NBT
   `RpmProsthesisDurability`), сломанный не возвращается; современный снимает другой игрок с уровнем его установки.
   Вид: 4-битные коды в старших битах `Limbs.missingMask`, слой `client/render/ProstheticLegLayer`, остаток конечности —
   `StumpLayer`, сгиб BendyLib для обоих — `LimbBend`. Углы в JSON-моделях предметов — только 0, 22,5 и 45.
+- Тела удалённого мода Corpse (07.12): `server/OldCorpses` подменяет `corpse:corpse` нашим трупом
+  (`MissingMappingsEvent`) и переводит тег при загрузке чанка. Не убирать, пока в мире есть незагруженные старые тела.
 - Разделка трупа на крюке Butchery (07.12): `server/ButcherService`, четыре стадии с прогрессом (`SECONDS`); вещи из тела
   выпадают на каждой стадии.
 

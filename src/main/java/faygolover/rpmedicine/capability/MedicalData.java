@@ -98,6 +98,7 @@ public final class MedicalData {
     public boolean crawling;
     /** Последняя разосланная маска невидимых конечностей (−1 — ещё не рассылали). */
     public int sentLimbMask = -1;
+    public int sentSleeves;
 
     public CompoundTag save() {
         CompoundTag t = MedicalNbt.write(state);

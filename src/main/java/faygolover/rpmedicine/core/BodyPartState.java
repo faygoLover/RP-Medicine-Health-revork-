@@ -137,6 +137,8 @@ public final class BodyPartState {
     public double prosthesisDurability = 100.0;
     /** Косметический чехол поверх протеза (тиры 2–4): снаружи виден обычный скин, рвётся при поломке протеза. */
     public boolean prosthesisCovered;
+    /** Чехол под одежду (тиры 2–4): выступающие детали спрятаны, поверх — скин с его прозрачностью. Вместо косметического. */
+    public boolean prosthesisSleeve;
 
     // ---------------- Следы травм (П11, docs/15_scars_and_wear.md) ----------------
     // История части: не снимается ни лечением ГМа ({@link #clear}), ни смертью. Стирают вайп персонажа,
@@ -256,6 +258,7 @@ public final class BodyPartState {
         prosthesis = Prosthesis.NONE;
         prosthesisDurability = 100.0;
         prosthesisCovered = false;
+        prosthesisSleeve = false;
     }
 
     public void copyFrom(BodyPartState o) {
@@ -289,6 +292,7 @@ public final class BodyPartState {
         prosthesis = o.prosthesis;
         prosthesisDurability = o.prosthesisDurability;
         prosthesisCovered = o.prosthesisCovered;
+        prosthesisSleeve = o.prosthesisSleeve;
         trauma = o.trauma;
         scars = o.scars;
         fracturesHealed = o.fracturesHealed;

@@ -280,6 +280,7 @@ public final class ModItems {
     public static final RegistryObject<Item> MODERN_ARM = tool("modern_arm", () -> new ProstheticItem(
             BodyPartState.Prosthesis.MODERN_ARM, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PROSTHETIC_COVER = medical("prosthetic_cover", 8);
+    public static final RegistryObject<Item> PROSTHETIC_SLEEVE = medical("prosthetic_sleeve", 8);
     // Органы вне тела (п. 7)
     public static final RegistryObject<Item> ORGAN_CONTAINER = medical("organ_container", 4);
     public static final RegistryObject<Item> ORGAN = tool("organ", () -> new OrganItem(new Item.Properties().stacksTo(1)));
@@ -355,7 +356,7 @@ public final class ModItems {
             "hospital_bed", "operating_table", "iv_stand", "vitals_monitor", "medicine_cabinet", "medicine_crate", "sterilizer",
             "lab_table", "thermostat", "oxygen_tank",
             "prosthetic_foot", "peg_leg", "prosthetic_hook",
-            "mannequin_leg", "mannequin_arm", "mechanical_leg", "mechanical_arm", "modern_leg", "modern_arm", "prosthetic_cover",
+            "mannequin_leg", "mannequin_arm", "mechanical_leg", "mechanical_arm", "modern_leg", "modern_arm", "prosthetic_cover", "prosthetic_sleeve",
             "organ_container", "organ", "severed_limb",
             "medcard", "gm_scanner"};
 

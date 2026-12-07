@@ -364,6 +364,7 @@ public final class Examination {
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE) {
                 out.add(new Line("prosthesis_" + ps.prosthesis.name().toLowerCase(Locale.ROOT)));
                 if (ps.prosthesisCovered && !ps.prosthesisBroken()) out.add(new Line("prosthesis_covered"));
+                if (ps.prosthesisSleeve && !ps.prosthesisBroken()) out.add(new Line("prosthesis_sleeve"));
                 if (ps.prosthesisBroken()) out.add(new Line("prosthesis_broken"));
                 else if (ps.prosthesisDurability < 30) out.add(new Line("prosthesis_critical"));
                 else if (ps.prosthesisDurability < 70) out.add(new Line("prosthesis_damaged"));

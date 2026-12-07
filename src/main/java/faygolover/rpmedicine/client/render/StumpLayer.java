@@ -3,6 +3,7 @@ package faygolover.rpmedicine.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Limbs;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -34,19 +35,20 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
 
     private final ModelPart root;
     private final boolean slim;
-    private final ToIntFunction<T> missing;
+    private final ToIntFunction<T> missing, sleeves;
     private final BiPredicate<T, PlayerModelPart> wears;
 
     /** Слой игрока. */
     public static StumpLayer<AbstractClientPlayer> player(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
-        return new StumpLayer<>(parent, slim, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), AbstractClientPlayer::isModelPartShown);
+        return new StumpLayer<>(parent, slim, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), MissingLimbs::sleeves, AbstractClientPlayer::isModelPartShown);
     }
 
     /** @param missing чего нет (биты {@link BodyPart}); @param wears виден ли верхний слой скина */
-    StumpLayer(RenderLayerParent<T, PlayerModel<T>> parent, boolean slim, ToIntFunction<T> missing, BiPredicate<T, PlayerModelPart> wears) {
+    StumpLayer(RenderLayerParent<T, PlayerModel<T>> parent, boolean slim, ToIntFunction<T> missing, ToIntFunction<T> sleeves, BiPredicate<T, PlayerModelPart> wears) {
         super(parent);
         this.slim = slim;
         this.missing = missing;
+        this.sleeves = sleeves;
         this.wears = wears;
         MeshDefinition mesh = new MeshDefinition();
         int w = slim ? 3 : 4;
@@ -87,6 +89,39 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
         limb(pose, vc, light, overlay, mask, "left_arm", BodyPart.Side.LEFT, true, m.leftArm, wears.test(p, PlayerModelPart.LEFT_SLEEVE));
         limb(pose, vc, light, overlay, mask, "right_leg", BodyPart.Side.RIGHT, false, m.rightLeg, wears.test(p, PlayerModelPart.RIGHT_PANTS_LEG));
         limb(pose, vc, light, overlay, mask, "left_leg", BodyPart.Side.LEFT, false, m.leftLeg, wears.test(p, PlayerModelPart.LEFT_PANTS_LEG));
+        int on = sleeves.applyAsInt(p);
+        if (on == 0) return;
+        // Слой стоит после протезов: протез под чехлом уже нарисован, прозрачные места скина его открывают.
+        VertexConsumer raw = buffers.getBuffer(RenderType.entityTranslucent(RawSkins.of(getTextureLocation(p))));
+        sleeve(pose, raw, light, overlay, mask, on, BodyPart.Side.RIGHT, true, m.rightArm, 40, 16, 40, 32, wears.test(p, PlayerModelPart.RIGHT_SLEEVE));
+        sleeve(pose, raw, light, overlay, mask, on, BodyPart.Side.LEFT, true, m.leftArm, 32, 48, 48, 48, wears.test(p, PlayerModelPart.LEFT_SLEEVE));
+        sleeve(pose, raw, light, overlay, mask, on, BodyPart.Side.RIGHT, false, m.rightLeg, 0, 16, 0, 32, wears.test(p, PlayerModelPart.RIGHT_PANTS_LEG));
+        sleeve(pose, raw, light, overlay, mask, on, BodyPart.Side.LEFT, false, m.leftLeg, 16, 48, 0, 48, wears.test(p, PlayerModelPart.LEFT_PANTS_LEG));
+    }
+
+    /** Чехол под одежду: скин конечности от культи до конца, с прозрачностью самого файла скина. */
+    private void sleeve(PoseStack pose, VertexConsumer vc, int light, int overlay, int mask, int on, BodyPart.Side side, boolean arm,
+                        ModelPart like, int u, int v, int wu, int wv, boolean wear) {
+        int code = Limbs.prosthesisCode(mask, side, arm);
+        if (code == 0 || (on & Limbs.sleeveBit(side, arm)) == 0) return;
+        int lv = Limbs.prosthesisLevel(code, arm);
+        int from = lv <= 0 ? 0 : (arm ? ARM : LEG)[lv + 1];
+        boolean left = side == BodyPart.Side.LEFT;
+        int w = arm && slim ? 3 : 4;
+        float x = !arm ? -2 : left ? -1 : slim ? -2 : -3;
+        float[] bend = LimbBend.read(like);
+        pose.pushPose();
+        like.translateAndRotate(pose);
+        pose.translate(0, (arm ? LimbBend.ELBOW : LimbBend.KNEE) / 16f, 0);
+        for (int half = 0; half < 2; half++) {
+            int a = half == 0 ? from : Math.max(from, JOINT), b = half == 0 ? JOINT : 12;
+            if (half == 1) LimbBend.rotate(pose, bend, LimbBend.center(arm, left, slim));
+            if (a >= b) continue;
+            float thin = half == 1 && bend != null ? -0.02f : 0;
+            SkinTube.draw(pose, vc, light, overlay, u, v, x, w, a, b, JOINT, thin);
+            if (wear) SkinTube.draw(pose, vc, light, overlay, wu, wv, x, w, a, b, JOINT, 0.25f + thin);
+        }
+        pose.popPose();
     }
 
     private void limb(PoseStack pose, VertexConsumer vc, int light, int overlay, int mask, String name, BodyPart.Side side, boolean arm,
@@ -94,8 +129,8 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
         int gone = MissingLimbs.firstGone(mask, side, arm);
         int idx = gone > 0 ? gone - 1 : -1;
         if (idx < 0) {
-            int pCode = faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, side, arm);
-            int lv = faygolover.rpmedicine.core.Limbs.prosthesisLevel(pCode, arm);
+            int pCode = Limbs.prosthesisCode(mask, side, arm);
+            int lv = Limbs.prosthesisLevel(pCode, arm);
             if (lv == 1) idx = 2;      // голень / предплечье: остаются верхние 4 px бедра/плеча
             else if (lv == 2) idx = !arm && pCode == 1 ? 4 : 3; // стопа / кисть: остаются верхние 8–9 px
         }

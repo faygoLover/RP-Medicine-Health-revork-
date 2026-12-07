@@ -48,10 +48,12 @@ public final class PatientTicker {
     /** Разослать видимость конечностей, если изменилась. */
     static void syncLimbs(ServerPlayer sp, MedicalData d) {
         int mask = limbMask(d.state);
-        if (mask == d.sentLimbMask) return;
+        int sleeves = Limbs.sleeveMask(d.state);
+        if (mask == d.sentLimbMask && sleeves == d.sentSleeves) return;
         d.sentLimbMask = mask;
+        d.sentSleeves = sleeves;
         Network.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
-                new LimbsVisualPacket(sp.getId(), mask));
+                new LimbsVisualPacket(sp.getId(), mask, sleeves));
     }
 
     public static void tickPlayer(ServerPlayer sp) {

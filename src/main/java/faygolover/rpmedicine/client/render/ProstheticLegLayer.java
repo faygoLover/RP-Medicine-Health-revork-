@@ -20,6 +20,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -40,18 +42,30 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
 
     private final Rig[] legRigs = new Rig[16];
     private final Rig[] armRigs = new Rig[16];
+    /** То же без выступающих деталей — под чехол. */
+    private final Rig[] legInner = new Rig[16];
+    private final Rig[] armInner = new Rig[16];
     private final ToIntFunction<T> maskFn;
+    private final ToIntFunction<T> sleeveFn;
     private final Predicate<T> slimFn;
 
     public static ProstheticLegLayer<AbstractClientPlayer> player(
             RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
-        return new ProstheticLegLayer<>(parent, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), p -> slim);
+        return new ProstheticLegLayer<>(parent, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), MissingLimbs::sleeves, p -> slim);
     }
 
-    ProstheticLegLayer(RenderLayerParent<T, PlayerModel<T>> parent, ToIntFunction<T> maskFn, Predicate<T> slimFn) {
+    ProstheticLegLayer(RenderLayerParent<T, PlayerModel<T>> parent, ToIntFunction<T> maskFn, ToIntFunction<T> sleeveFn, Predicate<T> slimFn) {
         super(parent);
         this.maskFn = maskFn;
+        this.sleeveFn = sleeveFn;
         this.slimFn = slimFn;
+        fill(legRigs, armRigs);
+        clip = true;
+        fill(legInner, armInner);
+        clip = false;
+    }
+
+    private static void fill(Rig[] legRigs, Rig[] armRigs) {
         legRigs[1] = build_leg_1();
         legRigs[2] = build_leg_2();
         legRigs[3] = build_leg_3();
@@ -79,14 +93,40 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
         armRigs[12] = build_arm_12();
     }
 
+    /** Сборка под чехол: только то, что внутри конечности 4×4. Нужна лишь в конструкторе, поток отрисовки один. */
+    private static boolean clip;
+
+    /** Выступающее прижато внутрь; порядок граней сохраняется, поэтому они не спорят между собой и со скином. */
+    private static float inside(float c) {
+        float a = Math.abs(c);
+        return a <= 1.85f ? c : Math.signum(c) * (1.85f + Math.min(0.1f, (a - 1.85f) * 0.08f));
+    }
+
     private static void bbBox(CubeListBuilder b, int tx, int ty, float pivotY,
                               float x0, float y0, float z0, float x1, float y1, float z1) {
+        if (clip) {
+            // Деталь целиком снаружи — её не видно.
+            if (x0 >= 10 || x1 <= 6 || z0 >= 10 || z1 <= 6 || y1 <= 0.1f || y0 >= 11.9f) return;
+            x0 = 8 + inside(x0 - 8);
+            x1 = 8 + inside(x1 - 8);
+            z0 = 8 + inside(z0 - 8);
+            z1 = 8 + inside(z1 - 8);
+            y0 = Math.max(y0, 0.1f);
+            y1 = Math.min(y1, 11.9f);
+        }
         b.texOffs(tx, ty).addBox(x0 - 8f, pivotY - y1, z0 - 8f, x1 - x0, y1 - y0, z1 - z0);
     }
 
     private static void rotChild(PartDefinition parent, String name, int tx, int ty,
                                  float bx, float by, float bz, float dx, float dy, float dz,
                                  float ox, float oy, float oz, float rx, float ry, float rz) {
+        if (clip) {
+            Quaternionf q = new Quaternionf().rotationZYX(rz, ry, rx);
+            for (int i = 0; i < 8; i++) {
+                Vector3f v = q.transform(new Vector3f(bx + (i & 1) * dx, by + (i >> 1 & 1) * dy, bz + (i >> 2) * dz));
+                if (Math.abs(v.x + ox) > 1.95f || Math.abs(v.z + oz) > 1.95f) return;
+            }
+        }
         CubeListBuilder b = CubeListBuilder.create().texOffs(tx, ty).addBox(bx, by, bz, dx, dy, dz);
         parent.addOrReplaceChild(name, b, PartPose.offsetAndRotation(ox, oy, oz, rx, ry, rz));
     }
@@ -98,11 +138,12 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
         if ((mask & 0xFFFF0000) == 0 || entity.isInvisible()) return;
         PlayerModel<T> m = getParentModel();
         boolean slim = slimFn.test(entity);
+        int sleeves = sleeveFn.applyAsInt(entity);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
-        drawLimb(pose, buffers, light, overlay, m.rightLeg, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, false), false, false, slim);
-        drawLimb(pose, buffers, light, overlay, m.leftLeg,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  false), false, true, slim);
-        drawLimb(pose, buffers, light, overlay, m.rightArm, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, true),  true,  false, slim);
-        drawLimb(pose, buffers, light, overlay, m.leftArm,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  true),  true,  true, slim);
+        drawLimb(pose, buffers, light, overlay, m.rightLeg, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, false), false, false, slim, sleeves);
+        drawLimb(pose, buffers, light, overlay, m.leftLeg,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  false), false, true, slim, sleeves);
+        drawLimb(pose, buffers, light, overlay, m.rightArm, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, true),  true,  false, slim, sleeves);
+        drawLimb(pose, buffers, light, overlay, m.leftArm,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  true),  true,  true, slim, sleeves);
     }
 
     /** Рука смещена от своей оси; модели сделаны на правую широкую — левая зеркальна, у тонких рук 3 точки вместо 4. */
@@ -113,9 +154,10 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
     }
 
     private void drawLimb(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
-                          ModelPart part, int code, boolean arm, boolean left, boolean slim) {
+                          ModelPart part, int code, boolean arm, boolean left, boolean slim, int sleeves) {
         if (code <= 0) return;
-        Rig rig = arm ? armRigs[code] : legRigs[code];
+        boolean sleeve = (sleeves & Limbs.sleeveBit(left ? BodyPart.Side.LEFT : BodyPart.Side.RIGHT, arm)) != 0;
+        Rig rig = (arm ? sleeve ? armInner : armRigs : sleeve ? legInner : legRigs)[code];
         if (rig == null) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX[rig.texIdx]));
         pose.pushPose();

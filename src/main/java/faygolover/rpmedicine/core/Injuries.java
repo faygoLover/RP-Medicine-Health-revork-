@@ -30,6 +30,8 @@ public final class Injuries {
         public final List<Organ> organs = new ArrayList<>();
         /** Отнятые травмой части (третий этап, п. 6.1). */
         public final List<Limbs.Cut> amputated = new ArrayList<>();
+        /** Протезы, слетевшие с оторванной конечностью: копия культи с протезом и остатком прочности (0 — разбит). */
+        public final List<BodyPartState> detached = new ArrayList<>();
         public double totalSeverity;
 
         public boolean has(Outcome o) {
@@ -43,6 +45,7 @@ public final class Injuries {
             for (Wound w : o.wounds) if (!wounds.contains(w)) wounds.add(w);
             for (Organ g : o.organs) if (!organs.contains(g)) organs.add(g);
             for (Limbs.Cut p : o.amputated) if (!amputated.contains(p)) amputated.add(p);
+            detached.addAll(o.detached);
         }
     }
 
@@ -102,6 +105,12 @@ public final class Injuries {
         if (w.infectionStage == Wound.Infection.CLEAN) w.infectionStage = Wound.Infection.NEW;
     }
 
+    /** Износ протеза от удара; сломался — чехол порван. */
+    private static void wearProsthesis(BodyPartState st, double damage, MedicalSettings s) {
+        st.prosthesisDurability = Math.max(0, st.prosthesisDurability - damage * s.prosthesisDamageFactor * st.prosthesis.wearFactor());
+        if (st.prosthesisBroken()) st.prosthesisCovered = st.prosthesisSleeve = false;
+    }
+
     /**
      * Попадание по одной части тела. {@code damage} — урон после брони, единицы здоровья.
      * Обрабатывает осложнения, адреналин, урон по лежачему.
@@ -115,9 +124,7 @@ public final class Injuries {
             BodyPart stumpPart = Limbs.stump(m, part);
             BodyPartState st = m.part(stumpPart);
             if (st.prosthesis != BodyPartState.Prosthesis.NONE && !st.prosthesisBroken()) {
-                double wear = damage * s.prosthesisDamageFactor * st.prosthesis.wearFactor();
-                st.prosthesisDurability = Math.max(0, st.prosthesisDurability - wear);
-                if (st.prosthesisBroken()) st.prosthesisCovered = false;
+                wearProsthesis(st, damage, s);
                 rep.parts.add(stumpPart);
                 rep.outcomes.add(st.prosthesisBroken() ? Outcome.PROSTHESIS_BROKEN : Outcome.PROSTHESIS_HIT);
                 return rep;
@@ -168,6 +175,16 @@ public final class Injuries {
         if (s.traumaticAmputation && !BodyRules.forbids(m, BodyRules.AMPUTATION) && part.isLimb() && ps.hasFracture() && damage > ampThreshold
                 && rnd.nextDouble() < s.traumaticAmputationChance) {
             rep.amputated.add(Limbs.cut(m, part));
+            // Протез ниже отрыва принимает тот же удар: выдержал — упадёт рядом, нет — разбит.
+            for (BodyPart d : part.limb()) {
+                BodyPartState st = m.part(d);
+                if (!st.missing || st.prosthesis == BodyPartState.Prosthesis.NONE || st.prosthesisBroken()) continue;
+                BodyPartState off = new BodyPartState(d);
+                off.copyFrom(st);
+                wearProsthesis(off, damage, s);
+                rep.detached.add(off);
+                if (off.prosthesisBroken()) rep.outcomes.add(Outcome.PROSTHESIS_BROKEN);
+            }
             Limbs.traumatic(m, part, s);
             rep.outcomes.add(Outcome.AMPUTATION);
             return rep;

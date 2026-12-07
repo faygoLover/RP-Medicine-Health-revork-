@@ -51,6 +51,8 @@ public final class ClientState {
     public static final Set<Integer> DOWNED = new HashSet<>();
     /** Каких конечностей не видно у игроков (третий этап, п. 12): id сущности → биты частей. */
     public static final Map<Integer, Integer> MISSING_LIMBS = new HashMap<>();
+    /** Чехлы под одежду на протезах игроков: id сущности → биты конечностей. */
+    public static final Map<Integer, Integer> SLEEVES = new HashMap<>();
     /** Игроки рядом, которые ползут (сломаны или отняты ноги). */
     public static final Set<Integer> CRAWLING = ConcurrentHashMap.newKeySet();
     /** Кто кого тащит волоком: id медика → id тела (замечание 24). */
@@ -73,6 +75,7 @@ public final class ClientState {
         CRAWLING.clear();
         CARRYING.clear();
         MISSING_LIMBS.clear();
+        SLEEVES.clear();
         BedPose.CLIENT_ON_BED.clear();
         BedPose.CLIENT_BED_YAW.clear();
         monitor = null;

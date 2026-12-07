@@ -72,9 +72,6 @@ ROOT = os.path.join(d, "../..")
 RES = os.path.join(ROOT, "src/main/resources/assets/rpmedicine")
 L = json.load(open(os.path.join(RES, "lang/ru_ru.json"), encoding="utf-8"))
 raw = json.load(open(os.path.join(ROOT, "build/panel_mockup/patients.json"), encoding="utf-8"))
-# В моде нет этих строк сканера (в игре виден сырой ключ). Появятся в texts.py — отсюда убрать.
-for w, x in {"bruise": "ушиб селезёнки", "damage": "повреждение селезёнки", "severe": "тяжёлое повреждение селезёнки", "missing": "селезёнки нет"}.items():
-    L.setdefault("rpmedicine.word.scan_spleen_" + w, x)
 
 
 def tr(key, *a):

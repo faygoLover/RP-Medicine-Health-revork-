@@ -242,6 +242,7 @@
     "rpmedicine:mechanical_arm",
     "rpmedicine:modern_leg",
     "rpmedicine:modern_arm",
-    "rpmedicine:prosthetic_cover"
+    "rpmedicine:prosthetic_cover",
+    "rpmedicine:prosthetic_sleeve"
   ]
 }

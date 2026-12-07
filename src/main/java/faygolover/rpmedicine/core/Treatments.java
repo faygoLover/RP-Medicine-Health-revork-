@@ -82,7 +82,8 @@ public final class Treatments {
     }
 
     /** Косметический чехол на протез (тиры 2–4). */
-    public record ProstheticCover() implements Extra {}
+    /** {@code sleeve} — чехол под одежду, иначе косметический. */
+    public record ProstheticCover(boolean sleeve) implements Extra {}
 
     /** На культе можно только это: перевязать, зашить, жгут, мазь, протез, сканер. */
     private static boolean allowedOnStump(TreatmentAction a) {
@@ -145,7 +146,7 @@ public final class Treatments {
                 BodyPartState st = m.part(Limbs.stump(m, part));
                 if (st.prosthesis == BodyPartState.Prosthesis.NONE || st.prosthesisBroken()) return "prosthesis_no_cover_target";
                 if (!st.prosthesis.canCover()) return "prosthesis_cant_cover";
-                if (st.prosthesisCovered) return "prosthesis_already_covered";
+                if (st.prosthesisCovered || st.prosthesisSleeve) return "prosthesis_already_covered";
                 return null;
             }
             // Протез стопы — только на живую голень: без неё ставят деревянную ногу (замечание 81).
@@ -462,8 +463,12 @@ public final class Treatments {
             return Surgery.apply(m, part, a, error, rnd, s, extra instanceof Surgery.Context c ? c : Surgery.Context.DEFAULT);
         if (a == TreatmentAction.SUTURE && Surgery.sutureOnOpen(ps)) return Surgery.suture(m, ps, error, q, rnd, s);
         if (a == TreatmentAction.INSTALL_PROSTHESIS) {
-            if (extra instanceof ProstheticCover) {
+            if (extra instanceof ProstheticCover c) {
                 BodyPartState st = m.part(Limbs.stump(m, part));
+                if (c.sleeve()) {
+                    st.prosthesisSleeve = true;
+                    return Result.ok("prosthesis_sleeve");
+                }
                 st.prosthesisCovered = true;
                 return Result.ok("prosthesis_covered");
             }
@@ -472,6 +477,7 @@ public final class Treatments {
             ps.prosthesis = pr.type();
             ps.prosthesisDurability = pr.durability();
             ps.prosthesisCovered = false;
+            ps.prosthesisSleeve = false;
             return Result.ok("prosthesis_installed");
         }
         if (a == TreatmentAction.TWEEZERS && ps.surgery == BodyPartState.SurgeryStage.RETRACTED && ps.hasForeignBodies())

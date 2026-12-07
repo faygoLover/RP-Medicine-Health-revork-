@@ -84,6 +84,8 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
 
     /** Чего нет у тела (биты {@link BodyPart}) — для отрисовки культей. */
     private static final EntityDataAccessor<Integer> LIMBS = SynchedEntityData.defineId(BodyStubEntity.class, EntityDataSerializers.INT);
+    /** Чехлы под одежду на протезах ({@link Limbs#sleeveMask}). */
+    private static final EntityDataAccessor<Integer> SLEEVES = SynchedEntityData.defineId(BodyStubEntity.class, EntityDataSerializers.INT);
 
     public record CurioEntry(String identifier, int index, ItemStack stack) {}
 
@@ -104,10 +106,15 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(LIMBS, 0);
+        entityData.define(SLEEVES, 0);
     }
 
     public int missingLimbs() {
         return entityData.get(LIMBS);
+    }
+
+    public int sleeves() {
+        return entityData.get(SLEEVES);
     }
 
     // ------------------------------------------------------------------ данные
@@ -207,7 +214,10 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         if (!level().isClientSide) {
             // Ванильное здоровье всегда полное.
             if (getHealth() < getMaxHealth() && isAlive()) setHealth(getMaxHealth());
-            if (tickCount % 20 == 1) entityData.set(LIMBS, Limbs.missingMask(state));
+            if (tickCount % 20 == 1) {
+                entityData.set(LIMBS, Limbs.missingMask(state));
+                entityData.set(SLEEVES, Limbs.sleeveMask(state));
+            }
             serverTick();
         }
     }

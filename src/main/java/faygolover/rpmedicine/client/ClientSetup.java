@@ -101,8 +101,9 @@ public final class ClientSetup {
             var r = e.getSkin(skin);
             if (r instanceof PlayerRenderer pr) {
                 pr.addLayer(new StethoscopeLayer(pr));
-                pr.addLayer(faygolover.rpmedicine.client.render.StumpLayer.player(pr, skin.equals("slim")));
                 pr.addLayer(faygolover.rpmedicine.client.render.ProstheticLegLayer.player(pr, skin.equals("slim")));
+                // После протезов: чехол под одежду просвечивает до них.
+                pr.addLayer(faygolover.rpmedicine.client.render.StumpLayer.player(pr, skin.equals("slim")));
             }
         }
     }

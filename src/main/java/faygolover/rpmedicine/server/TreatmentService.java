@@ -436,7 +436,8 @@ public final class TreatmentService {
         if (stack.getItem() instanceof SurgicalInstrumentItem)
             return new Treatments.Instrument(SurgicalInstrumentItem.isSterile(stack));
         if (stack.getItem() instanceof ProstheticItem pi) return new Treatments.Prosthetic(pi.type, ProstheticItem.durability(stack));
-        if (stack.is(ModItems.PROSTHETIC_COVER.get())) return new Treatments.ProstheticCover();
+        if (stack.is(ModItems.PROSTHETIC_COVER.get())) return new Treatments.ProstheticCover(false);
+        if (stack.is(ModItems.PROSTHETIC_SLEEVE.get())) return new Treatments.ProstheticCover(true);
         return ItemRules.drugFor(stack);
     }
 

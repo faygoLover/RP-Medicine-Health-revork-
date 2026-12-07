@@ -20,6 +20,11 @@ public final class MissingLimbs {
         return ClientConfig.SHOW_MISSING_LIMBS.get() ? ClientState.MISSING_LIMBS.getOrDefault(p.getId(), 0) : 0;
     }
 
+    /** Чехлы под одежду на протезах игрока. */
+    static int sleeves(Player p) {
+        return ClientState.SLEEVES.getOrDefault(p.getId(), 0);
+    }
+
     /** Первая отнятая часть от туловища: 0 — вся конечность, 1 и 2 — по локоть и кисть (колено и стопа), −1 — цела. */
     static int firstGone(int mask, BodyPart.Side side, boolean arm) {
         for (BodyPart p : arm ? BodyPart.arm(side) : BodyPart.leg(side)) if ((mask & 1 << p.ordinal()) != 0) return p.pos;

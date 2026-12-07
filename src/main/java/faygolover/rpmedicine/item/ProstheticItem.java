@@ -67,10 +67,12 @@ public class ProstheticItem extends MedicalItem {
         if (!st.isEmpty()) {
             out.add(st);
             if (ps.prosthesisCovered) out.add(new ItemStack(ModItems.PROSTHETIC_COVER.get()));
+            if (ps.prosthesisSleeve) out.add(new ItemStack(ModItems.PROSTHETIC_SLEEVE.get()));
         }
         ps.prosthesis = Prosthesis.NONE;
         ps.prosthesisDurability = 100.0;
         ps.prosthesisCovered = false;
+        ps.prosthesisSleeve = false;
         return out;
     }
 

@@ -176,7 +176,7 @@ ITEMS = [
     ("mannequin_leg", "install_prosthesis", 8, 7, True), ("mannequin_arm", "install_prosthesis", 8, 7, True),
     ("mechanical_leg", "install_prosthesis", 10, 8, True), ("mechanical_arm", "install_prosthesis", 10, 8, True),
     ("modern_leg", "install_prosthesis", 14, 9, True), ("modern_arm", "install_prosthesis", 14, 9, True),
-    ("prosthetic_cover", "install_prosthesis", 4, 0, True),
+    ("prosthetic_cover", "install_prosthesis", 4, 0, True), ("prosthetic_sleeve", "install_prosthesis", 4, 0, True),
     # органы и конечности вне тела (п. 7)
     ("organ_container", "organ_remove", 15, 9, True), ("organ", "transplant", 20, 10, True), ("severed_limb", "reattach", 25, 10, True),
     # диабет (п. 8)

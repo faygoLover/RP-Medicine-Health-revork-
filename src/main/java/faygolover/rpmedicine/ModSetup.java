@@ -63,7 +63,9 @@ import faygolover.rpmedicine.integration.voice.VoiceState;
 import faygolover.rpmedicine.medcard.MedcardService;
 import faygolover.rpmedicine.medcard.MedcardStore;
 import faygolover.rpmedicine.network.HospitalBlocksPacket;
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.network.LimbsVisualPacket;
+import faygolover.rpmedicine.server.OldCorpses;
 import faygolover.rpmedicine.server.BloodService;
 import faygolover.rpmedicine.server.CharacterWipeService;
 import faygolover.rpmedicine.server.DownedService;
@@ -98,6 +100,7 @@ public final class ModSetup {
         bus.addListener(EventPriority.LOWEST, ModSetup::onDeathCleanup);
         // Последними: выпавшее уже окончательное (Curios добавил своё, чужие моды убрали своё).
         bus.addListener(EventPriority.LOWEST, CorpseService::onDrops);
+        bus.addListener(OldCorpses::onMissing);
         // Тики
         bus.addListener(ModSetup::onPlayerTick);
         bus.addListener(ModSetup::onLivingTick);
@@ -302,7 +305,7 @@ public final class ModSetup {
             var m = Medical.state(target);
             int mask = m != null ? PatientTicker.limbMask(m) : 0;
             if (mask != 0) Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
-                    new LimbsVisualPacket(target.getId(), mask));
+                    new LimbsVisualPacket(target.getId(), mask, m != null ? Limbs.sleeveMask(m) : 0));
         }
         if (e.getTarget() instanceof ServerPlayer target && e.getEntity() instanceof ServerPlayer viewer
                 && (Medical.isDown(target) || HospitalService.isOnBed(target) || Medical.data(target) != null && Medical.data(target).crawling)) {

@@ -103,7 +103,7 @@ class LimbsTest {
         assertEquals(8, Limbs.prosthesisCode(Limbs.missingMask(m), BodyPart.Side.LEFT, false), "код 3D-протеза в маске видимости");
 
         // Косметический чехол: скрывает протез из маски видимости, рвётся при поломке.
-        var cov = new Treatments.ProstheticCover();
+        var cov = new Treatments.ProstheticCover(false);
         assertNull(Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, s, cov));
         Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, false, new SplittableRandom(1), s, cov);
         assertTrue(leg.prosthesisCovered, "чехол надет");
@@ -123,6 +123,33 @@ class LimbsTest {
         assertTrue(mann.noSprint && mann.speed > 1.0 - s.pegLegSpeedPenalty, "манекен быстрее пиратской, но без бега");
         assertTrue(Prosthesis.MANNEQUIN_LEG.wearFactor() > Prosthesis.PEG_LEG.wearFactor(), "манекен хрупче пиратского");
         assertTrue(Prosthesis.MECHANICAL_LEG.wearFactor() < Prosthesis.MODERN_LEG.wearFactor(), "механика прочнее современного");
+    }
+
+    /** Оторвало выше протеза: выдержавший падает с износом и чехлом, слабый разбит. */
+    @Test
+    void limbTornAboveProsthesis() {
+        MedicalSettings s = settings();
+        s.traumaticAmputationChance = 1;
+        for (double left : new double[]{100, 20}) {
+            MedicalState m = new MedicalState(s);
+            Limbs.removePart(m, BodyPart.LEFT_SHIN);
+            BodyPartState shin = m.part(BodyPart.LEFT_SHIN);
+            shin.prosthesis = Prosthesis.MECHANICAL_LEG;
+            shin.prosthesisDurability = left;
+            shin.prosthesisSleeve = true;
+            assertEquals(Limbs.sleeveBit(BodyPart.Side.LEFT, false), Limbs.sleeveMask(m), "чехол виден");
+            m.part(BodyPart.LEFT_THIGH).fracture = BodyPartState.Fracture.CLOSED;
+            double hit = s.traumaticAmputationDamage + 1;
+            var rep = Injuries.hitPart(m, BodyPart.LEFT_THIGH, hit, new InjuryProfile("t", WoundType.CUT, InjuryProfile.Location.HIT_POINT), PatientTraits.NONE, new SplittableRandom(1), s);
+            assertTrue(rep.has(Injuries.Outcome.AMPUTATION), "оторвало");
+            assertEquals(1, rep.detached.size());
+            BodyPartState off = rep.detached.get(0);
+            double want = Math.max(0, left - hit * s.prosthesisDamageFactor * Prosthesis.MECHANICAL_LEG.wearFactor());
+            assertEquals(want, off.prosthesisDurability, 1e-9, "протез принял тот же удар");
+            assertEquals(want <= 0, rep.has(Injuries.Outcome.PROSTHESIS_BROKEN));
+            assertEquals(want > 0, off.prosthesisSleeve, "чехол рвётся вместе с протезом");
+            assertEquals(Prosthesis.NONE, shin.prosthesis, "на теле протеза больше нет");
+        }
     }
 
     @Test

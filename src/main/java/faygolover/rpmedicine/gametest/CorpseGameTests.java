@@ -26,9 +26,12 @@ import faygolover.rpmedicine.server.PanelActions;
 import faygolover.rpmedicine.server.SearchService;
 import faygolover.rpmedicine.server.StubService;
 import faygolover.rpmedicine.server.TreatmentService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -44,6 +47,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.UUID;
 
 import static faygolover.rpmedicine.gametest.MedicalGameTests.*;
 
@@ -249,6 +253,58 @@ public final class CorpseGameTests {
             remove(h, cook);
             h.succeed();
         });
+    }
+
+    private static CompoundTag item(String id, int count, int slot) {
+        CompoundTag t = new CompoundTag();
+        t.putString("id", id);
+        t.putByte("Count", (byte) count);
+        if (slot >= 0) t.putByte("Slot", (byte) slot);
+        return t;
+    }
+
+    /** Тело удалённого мода Corpse: владелец, место и все вещи те же, снаряжение «для вида» не удваивается. */
+    @GameTest(template = T, batch = "corpses", timeoutTicks = 60)
+    public static void oldCorpseConverts(GameTestHelper h) {
+        noErrors();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2)));
+        UUID owner = UUID.randomUUID();
+        CompoundTag d = new CompoundTag();
+        d.putUUID("PlayerUuid", owner);
+        d.putString("PlayerName", "OldOne");
+        d.putLong("Timestamp", System.currentTimeMillis() - 3_600_000L);
+        ListTag main = new ListTag(), armor = new ListTag(), off = new ListTag(), items = new ListTag(), look = new ListTag();
+        for (int i = 0; i < 35; i++) main.add(item("minecraft:apple", i + 1, i));
+        armor.add(item("minecraft:iron_helmet", 1, 3));
+        off.add(item("minecraft:shield", 1, 0));
+        items.add(item("minecraft:air", 0, -1));
+        items.add(item("minecraft:stick", 5, -1));
+        items.add(item("minecraft:bone", 6, -1));
+        look.add(item("minecraft:iron_helmet", 1, -1));
+        d.put("MainInventory", main);
+        d.put("ArmorInventory", armor);
+        d.put("OffHandInventory", off);
+        d.put("Items", items);
+        d.put("Equipment", look);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "rpmedicine:corpse");
+        tag.put("Death", d);
+        ListTag pos = new ListTag();
+        for (double v : new double[]{at.x, at.y, at.z}) pos.add(DoubleTag.valueOf(v));
+        tag.put("Pos", pos);
+        CorpseEntity c = (CorpseEntity) EntityType.loadEntityRecursive(tag, h.getLevel(), e -> e);
+        h.assertTrue(c != null && c.position().distanceTo(at) < 0.01, "место то же");
+        // Второй раз — уже из нашего сохранения.
+        CompoundTag saved = new CompoundTag();
+        h.assertTrue(c.saveAsPassenger(saved) && !saved.contains("Death"), "сохраняется как наш труп");
+        c = (CorpseEntity) EntityType.loadEntityRecursive(saved, h.getLevel(), e -> e);
+        h.assertTrue(owner.equals(c.ownerId()) && c.ownerName().equals("OldOne"), "владелец тот же");
+        for (int i = 0; i < 35; i++) h.assertTrue(c.inventory().getItem(i).getCount() == i + 1, "ячейка " + i);
+        h.assertTrue(c.inventory().getItem(35).is(Items.STICK) && c.inventory().getItem(39).is(Items.IRON_HELMET)
+                && c.inventory().getItem(40).is(Items.SHIELD), "лишнее — в свободную ячейку, броня и вторая рука на местах");
+        h.assertTrue(c.curios.size() == 1 && c.curios.get(0).stack().getCount() == 6, "не влезло — отдельно, шлем не удвоен");
+        h.assertTrue(Medical.isDown(c) && CorpseService.isCorpse(c), "мёртв");
+        h.succeed();
     }
 
     /** Кровь берут и у трупа, пока её хватает на пакет. */
