@@ -4,11 +4,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap">
 <style>
 /* VOICE рабочий макет игрового экрана
-   IDEA больничный коридор: побелка сверху, крашеная зелёная панель снизу, на ней висит экран осмотра
-   PICTURE сама панель, живая
+   IDEA больничный коридор: побелка сверху, крашеная зелёная панель снизу, на ней висит экран осмотра, под ним снимки пациентов
+   PICTURE сама панель, живая, и ряд тел
    COLOUR побелка, масляная зелёная краска, тёмный экран, цвета состояний из мода
    TYPE шрифт игры на панели, Golos Text вокруг
-   LAYOUT заголовок, панель во всю ширину, пульт под ней; на телефоне панель складывается в столбик */
+   LAYOUT заголовок, панель во всю ширину, пульт, снимки; на телефоне панель складывается в столбик */
 @font-face{font-family:MC;src:url(data:font/woff;base64,@@FONT@@) format("woff")}
 :root{color-scheme:light dark;--bg:light-dark(#f1f2ec,#141a18);--ink:light-dark(#18211e,#e6ebe6);--dim:light-dark(#55625c,#9caaa3);--paint:light-dark(#3c6b5b,#1f3d34);--line:light-dark(#c9d0c8,#31403a)}
 :root[data-theme=light]{color-scheme:light}
@@ -21,274 +21,228 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 h2{font-size:22px;line-height:1.2;margin:0 0 10px}
 p{margin:0 0 10px;max-width:68ch}
 header p{color:var(--dim);margin:0}
-.wall{background:linear-gradient(var(--bg) 0 64px,var(--line) 64px 67px,var(--paint) 67px);padding-bottom:22px}
+.wall{background:linear-gradient(var(--bg) 0 64px,var(--line) 64px 67px,var(--paint) 67px);padding-bottom:26px}
 .box{container-type:inline-size;max-width:1080px;margin:auto}
 .gui{--u:calc(100cqw/432);position:relative;width:calc(432*var(--u));height:calc(236*var(--u));background:#101418;color:#fff;border:var(--u) solid #505860;font:calc(8*var(--u))/1.25 MC,monospace;font-synthesis:none;text-shadow:var(--u) var(--u) #0009;user-select:none;-webkit-user-select:none}
 .gui>*{position:absolute}
-.gui button{font:inherit;color:#fff;background:#4b5157;border:0;box-shadow:inset 0 calc(-1*var(--u)) #2b3034,inset 0 var(--u) #79828a;padding:calc(2.6*var(--u)) calc(6*var(--u));cursor:pointer}
+.gui button{font:inherit;color:#fff;background:#4b5157;border:0;box-shadow:inset 0 calc(-1*var(--u)) #2b3034,inset 0 var(--u) #79828a;padding:calc(2.5*var(--u)) calc(6*var(--u));cursor:pointer}
 .gui button:hover{background:#5d6a80}
-.gui :focus-visible,.pult :focus-visible{outline:2px solid #fff;outline-offset:1px}
-.who{left:calc(134*var(--u));top:calc(7*var(--u));font-weight:600}
-.kd{right:calc(8*var(--u));top:calc(7*var(--u));color:#ff5555;font-weight:600}
-.fig{left:calc(8*var(--u));top:calc(20*var(--u));width:calc(120*var(--u));height:calc(210*var(--u))}
-.fig svg{width:100%;height:100%;display:block;overflow:visible}
+:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.who{left:calc(134*var(--u));top:calc(7*var(--u))}
+.kd{right:calc(8*var(--u));top:calc(7*var(--u));color:#f55}
+.fig{left:calc(8*var(--u));top:calc(20*var(--u));width:calc(120*var(--u));height:calc(210*var(--u));touch-action:manipulation;cursor:pointer}
 .tabs{left:calc(8*var(--u));top:calc(5*var(--u));display:flex;gap:calc(2*var(--u))}
-.gui .tabs button{padding:calc(1.4*var(--u)) calc(5*var(--u));background:none;box-shadow:none;color:#8b969b}
+.gui .tabs button{padding:calc(1*var(--u)) calc(4*var(--u));background:none;box-shadow:none;color:#8b969b}
 .gui .tabs button[aria-pressed=true]{background:#2a3237;color:#fff}
-.det{left:calc(134*var(--u));top:calc(22*var(--u));width:calc(150*var(--u));height:calc(182*var(--u));display:flex;flex-direction:column}
-.gen{left:calc(294*var(--u));top:calc(22*var(--u));width:calc(130*var(--u));height:calc(182*var(--u));display:flex;flex-direction:column}
-.list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#505860 transparent}
-.h{display:flex;justify-content:space-between;font-weight:600;margin-bottom:calc(2*var(--u))}
-.bar{height:calc(4*var(--u));background:#262d32;margin-bottom:calc(5*var(--u));flex:none}
-.bar i{display:block;height:100%}
-.w{display:grid;grid-template-columns:calc(13*var(--u)) 1fr;background:#1b2227;padding:calc(3*var(--u)) calc(4*var(--u));margin-bottom:calc(2*var(--u))}
-.w svg{width:calc(10*var(--u));height:calc(10*var(--u));overflow:visible}
-.w small,.sub{font-size:1em;color:#a3adb1;display:block}
-.gui .r{color:#ff6b5e}.gui .o{color:#f0a04b}.gui .y{color:#e3d36a}.gui .g{color:#a3adb1}.gui .b{color:#8ec5e8}
-.why{margin-top:calc(5*var(--u));padding-top:calc(4*var(--u));border-top:var(--u) solid #2a3237}
-.acts{display:flex;flex-wrap:wrap;gap:calc(2*var(--u));padding-top:calc(3*var(--u))}
-.items{left:calc(134*var(--u));right:calc(6*var(--u));bottom:calc(5*var(--u));display:flex;align-items:center;gap:calc(2*var(--u))}
+.det,.gen{top:calc(22*var(--u));height:calc(176*var(--u));display:flex;flex-direction:column}
+.det{left:calc(134*var(--u));width:calc(150*var(--u))}
+.gen{left:calc(294*var(--u));width:calc(130*var(--u))}
+.list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#6a747a #1b2227}
+.h{display:flex;justify-content:space-between;gap:calc(4*var(--u))}
+.bar{height:calc(4*var(--u));margin:var(--u) 0 calc(4*var(--u));background:repeating-linear-gradient(135deg,#3c3c3c 0 2px,#6e6e6e 2px 3px);flex:none;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0}
+.card{display:grid;grid-template-columns:calc(17*var(--u)) 1fr;background:#1b2227;padding:calc(2*var(--u)) calc(2*var(--u)) var(--u) 0;margin-bottom:calc(2*var(--u))}
+.card canvas{width:calc(16*var(--u));height:calc(12*var(--u))}
+.card small{font-size:1em;display:block}.card small.w0{color:#a3adb1}
+.r{color:#f55}.o{color:#fa0}.b{color:#5ff}.g{color:#aaa}
+.rule{margin-top:calc(2*var(--u));padding-top:calc(3*var(--u));border-top:var(--u) solid #2a3237}
+.rule b{font-weight:400;color:#e3d36a;display:block}.rule span{color:#a3adb1}
+.acts{display:flex;flex-wrap:wrap;gap:calc(2*var(--u));padding-top:calc(2*var(--u));flex:none}
+.hint{left:calc(134*var(--u));right:calc(8*var(--u));top:calc(201*var(--u));color:#7b868b;white-space:nowrap}
+.hint.on{color:#c8d0d4}.hint.msg{color:#ff5}
+.items{left:calc(134*var(--u));top:calc(212*var(--u));display:flex;gap:var(--u)}
 .items img{width:calc(18*var(--u));height:calc(18*var(--u));padding:var(--u);background:#303840;image-rendering:pixelated;cursor:grab;touch-action:none;display:block}
 .items img.on{background:#62758a}
-.items span{color:#a3adb1;margin-left:calc(5*var(--u))}
 #drag{position:fixed;width:44px;height:44px;margin:-22px;pointer-events:none;z-index:9;image-rendering:pixelated}
-.seg{cursor:pointer}
-@keyframes drip{0%,100%{opacity:1}50%{opacity:.25}}
-.drip{animation:drip 1s infinite}
-@media(prefers-reduced-motion:reduce){.drip{animation:none}}
-.pult{max-width:1080px;margin:20px auto 0;color:#fff;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 32px;align-items:start}
-.row{display:flex;flex-wrap:wrap;gap:6px}
+#tip{position:fixed;pointer-events:none;z-index:8;background:#100010f0;border:2px solid #28007f;color:#fff;font:16px/1.2 MC,monospace;padding:5px 7px;text-shadow:2px 2px #0009}
+.pult{max-width:1080px;margin:18px auto 0;color:#fff;display:grid;grid-template-columns:minmax(0,1.6fr) auto auto;gap:10px 32px;align-items:end}
 .pult b{display:block;font-weight:500;margin-bottom:6px}
-.pult .row button{min-height:44px;font:500 15px "Golos Text",sans-serif;color:#fff;background:#0003;border:1px solid #ffffff4d;border-radius:4px;padding:0 14px;cursor:pointer}
-.pult .row button:hover{background:#0005}
-.pult .row button[aria-pressed=true]{background:#fff;color:#1c3a31;border-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{min-height:44px;font:500 15px "Golos Text",sans-serif;color:#fff;background:#0003;border:1px solid #ffffff4d;border-radius:4px;padding:0 14px;cursor:pointer}
+.row button:hover{background:#0005}
+.row button[aria-pressed=true]{background:#fff;color:#1c3a31;border-color:#fff}
+.row button:disabled{opacity:.5;cursor:default}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
+.shots{max-width:1080px;margin:auto;color:#fff}
+.shots h2{font-size:18px;font-weight:500;margin:22px 0 8px}
+.shots h2 small{font-size:15px;font-weight:400;opacity:.85;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.grid button{font:500 14px/1.2 "Golos Text",sans-serif;color:#e6ebe6;background:#101418;border:0;outline-offset:2px;padding:8px 6px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.grid button:hover{background:#1b2227}
+.grid button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.grid canvas{width:80px;height:140px;display:block}
 section{padding-block:30px 6px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 48px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--dim)}
-ul,ol{margin:0 0 10px;padding-left:20px}
-li{margin-bottom:6px}
-.hud{display:flex;gap:26px;align-items:flex-end;background:linear-gradient(#87a7c7,#b9cbd2 58%,#6d8a4e 58%,#587340);padding:20px;margin-bottom:10px}
-.hud div{color:#fff;font:16px MC,monospace;text-shadow:2px 2px #000a}
-.hud svg{display:block;background:#0006;padding:4px;margin-bottom:6px}
+.hud{background:linear-gradient(#87a7c7,#b9cbd2 58%,#6d8a4e 58%,#587340);padding:18px;margin-bottom:10px}
+.hud canvas{display:block;width:96px;height:180px}
 footer{padding-block:10px 40px;color:var(--dim)}
 @media(max-width:640px){
 .wall{background:var(--paint);padding-top:16px}
 .gui{--u:calc(100cqw/212);width:100%;height:auto;display:grid;grid-template-columns:minmax(0,118fr) minmax(0,94fr);gap:calc(5*var(--u));padding:calc(5*var(--u))}
 .gui>*{position:static;width:auto;height:auto}
-.gui .who,.gui .kd:not(:empty),.gui .det,.gui .items,.gui .tabs{grid-column:1/-1}
+.gui .who,.gui .kd:not(:empty),.gui .det,.gui .items,.gui .tabs,.gui .hint{grid-column:1/-1}
 .gui .kd:empty{display:none}
 .gui .tabs button{padding-block:calc(5*var(--u))}
-.gui .fig{height:calc(196*var(--u))}
+.gui .fig{width:100%;height:auto;aspect-ratio:120/210}
+.gui .hint{white-space:normal;min-height:calc(10*var(--u))}
 .gui .items{flex-wrap:wrap}
 .gui .items img{width:calc(25*var(--u));height:calc(25*var(--u))}
-.gui .items span{flex-basis:100%;margin:0}
 .pult,.two{grid-template-columns:minmax(0,1fr)}
 table{font-size:14px}
 }
 </style></head><body>
-<header class="wrap"><h1>Новая панель осмотра</h1><p>Жми на части тела, перетаскивай предметы, меняй уровень медицины. Размер как в игре: 432×236 точек интерфейса.</p></header>
+<header class="wrap"><h1>Панель осмотра, RP Medicine 0.18</h1><p>Раны, строки и лечение посчитал код мода, тело нарисовано его же картинками. Выбери пациента, жми на части тела, перетаскивай предметы.</p></header>
 <div class="wall"><div class="wrap">
 <div class="box"><div class="gui" id="gui">
 <div class="tabs" id="tabs"></div><div class="who" id="who"></div><div class="kd" id="kd"></div>
-<div class="fig" id="fig"></div><div class="gen" id="gen"></div><div class="det" id="det"></div><div class="items" id="items"></div>
+<canvas class="fig" id="fig" width="480" height="840" tabindex="0" role="img"></canvas><div class="gen" id="gen"></div><div class="det" id="det" aria-live="polite"></div>
+<div class="hint" id="hint"></div><div class="items" id="items"></div>
 </div></div>
 <div class="pult">
-<div><b>Пациент (примеры придуманы)</b><div class="row" id="scen"></div></div>
 <div><label for="lvl"><b>Медицина осматривающего: <span id="lv"></span></b></label><input type="range" id="lvl" min="0" max="10" value="5"></div>
-<div><b>Тело</b><div class="row" id="look"></div></div>
 <div><b>Кто смотрит</b><div class="row" id="self"></div></div>
-</div></div></div>
-
+<div class="row" id="more"></div>
+</div>
+<div class="shots" id="shots"></div>
+</div></div>
 <main class="wrap">
-<section><h2>Что видит медик</h2>
-<p>Кости и органы нарисованы всегда, но серые. Серый значит «не знаю», а не «цело». Цвет появляется только у того, что персонаж вправе знать. Строки и уровни взяты из мода, новые здесь только отметки на теле.</p>
+<section><h2>Трупы: так может быть</h2>
+<p>Сейчас панель на трупе не открывается: осмотр работает, пока человек жив или в клинической смерти. Здесь показано, как выглядел бы осмотр тела. Раны, кости и органы посчитаны модом. Придуманы строки «Мёртв», время и причина смерти, приметы вроде «Закрывался руками» и отказ лечить мёртвого.</p></section>
+<section class="two">
+<div><h2>HUD</h2><div class="hud"><canvas id="hud" width="384" height="720"></canvas></div><p>Тот же пациент на маленьком теле в углу экрана.</p></div>
+<div><h2>Что видит медик</h2>
 <table><thead><tr><th>Уровень</th><th>На теле</th><th>В тексте</th></tr></thead><tbody>
 <tr><td>0</td><td>Цвет раненого места, кровь, повязки, жгут, сломанная конечность</td><td>«Рана», «Кровит», «Сломано»</td></tr>
 <tr><td>1</td><td>Вид раны: отверстие, порез, ожог, ушиб</td><td>Тип раны, навылет или нет, вид перелома</td></tr>
 <tr><td>2</td><td>Рёбра, знак «?» при подозрении на травму внутри</td><td>Тяжесть, качество повязки, подозрения</td></tr>
-<tr><td>3</td><td>Пули внутри</td><td>Число пуль, вид кровотечения, пульс</td></tr>
+<tr><td>3</td><td>Пули и осколки внутри</td><td>Их число, вид кровотечения, пульс</td></tr>
 <tr><td>4</td><td>Воспаление раны</td><td>Цифры: состояние части, мл/мин</td></tr>
 <tr><td>Сканер</td><td>Цвет органов и костей той части, которую просканировали</td><td>Состояние органов словами</td></tr>
-</tbody></table></section>
-<section class="two">
-<div><h2>HUD в том же стиле</h2><div class="hud" id="hud"></div><p>Без костей и органов: на 32×60 точках они превращаются в кашу. Только контуры и цвет.</p></div>
-<div><h2>Чего нет в панели сейчас</h2><ul>
-<li>Тело на всю высоту окна вместо 150 точек. Колонка из девяти полосок убрана: полоска есть у выбранной части</li>
-<li>Рана стоит на своём месте: бедро или голень, плечо или кисть</li>
-<li>Повязка, жгут, шина, швы и наклейка видны на теле</li>
-<li>Взял предмет, и подсветились места, куда он годится</li>
-<li>Блок «Мешает»: что именно замедляет и сбивает прицел</li></ul></div>
-</section>
-<section class="two">
-<div><h2>Что это значит для мода</h2><ul>
-<li>Частей остаётся девять. Броня, протезы и операции не меняются</li>
-<li>У раны и перелома появляется место внутри части. Старые раны без места встанут на середину</li>
-<li>Панели нужно больше данных от сервера, значит поднимется версия сети</li>
-<li>Рисунок свой, белые слои под покраску кодом. Из GoreBox взята только идея</li></ul></div>
-<div><h2>Что решить тебе</h2><ol>
-<li>Здоровое тело серое, как здесь, или зелёное, как сейчас</li>
-<li>Показывать новичку серые кости и органы или прятать совсем</li>
-<li>Нужны ли вкладки «Кости» и «Органы» или хватит одного вида</li>
-<li>Помнить снимок сканера, пока открыта панель, или дольше</li></ol></div>
+</tbody></table></div>
 </section></main>
-<footer class="wrap">На панели настоящий шрифт игры, поэтому длина строк и переносы такие же, как будут в моде.</footer>
+<footer class="wrap">Пациенты придуманы. Навык для самих предметов макет не проверяет: любое лечение удаётся с первого раза. Кровопотеря и пульс от лечения здесь не меняются.</footer>
 <script>
 {
-const ICON=@@ICONS@@;
-const $=i=>document.getElementById(i);
-const COL=['#8b969b','#d8c650','#e58e36','#dd4034','#b3201c','#6a6a6a'];
-const BG='#101418';
-// ---------- геометрия: правая половина экрана = левая сторона тела ----------
-const MID={head:'49,2 71,2 74,5 74,21 70,27 50,27 46,21 46,5',neck:'54,29 66,29 67,35 53,35',chest:'41,37 79,37 82,41 80,60 77,66 43,66 40,60 38,41',abU:'44,68 76,68 74.5,84 45.5,84',abL:'45.5,86 74.5,86 76,97 44,97',pelvis:'44,99 76,99 77,104 68,113 62,117 58,117 52,113 43,104'};
-const SIDE={Up:'84,38 91,39 96,44 98,68 88,70 84,48',Fore:'88.4,72 98.4,70 103,92 102,97 94,98 91,90',Hand:'94,100 103,99 106,106 104,115 99,118 95,114 93,106',Thigh:'78.6,106 80,112 79,134 77,148 65,148 62.6,132 62.4,119 69,115',Shin:'65,150 77,150 79,160 77,180 74,190 67,190 65,176 64,160',Foot:'67,192 74,192 77,197 82,202 82,206 66,206 65,198'};
-const CEN={head:[60,15],neck:[60,32],chest:[60,52],abU:[60,76],abL:[60,91.5],pelvis:[60,106],Up:[91.5,55],Fore:[96,84],Hand:[99.5,108],Thigh:[71.5,129],Shin:[71.5,169],Foot:[72,200]};
-const flip=s=>s.split(' ').map(p=>{const[x,y]=p.split(',');return(120-x)+','+y}).join(' ');
-const SEG={...MID};for(const k in SIDE){SEG['l'+k]=SIDE[k];SEG['r'+k]=flip(SIDE[k])}
-const cen=s=>CEN[s]||(c=>s[0]=='l'?c:[120-c[0],c[1]])(CEN[s.slice(1)]);
-const PART={head:['head','neck'],chest:['chest'],abdomen:['abU','abL','pelvis'],ra:['rUp','rFore','rHand'],la:['lUp','lFore','lHand'],rl:['rThigh','rShin'],ll:['lThigh','lShin'],rf:['rFoot'],lf:['lFoot']};
-const PN={head:'Голова',chest:'Грудь',abdomen:'Живот',ra:'Правая рука',la:'Левая рука',rl:'Правая нога',ll:'Левая нога',rf:'Правая стопа',lf:'Левая стопа'};
-const SN={head:'голова',neck:'шея',chest:'грудь',abU:'верх живота',abL:'низ живота',pelvis:'таз',Up:'плечо',Fore:'предплечье',Hand:'кисть',Thigh:'бедро',Shin:'голень',Foot:'стопа'};
-const key=s=>MID[s]?s:s.slice(1),sn=s=>SN[key(s)];
-const partOf=s=>Object.keys(PART).find(p=>PART[p].includes(s));
-const limb=p=>!['head','chest','abdomen'].includes(p),foot=p=>p=='lf'||p=='rf';
-const bone=(a,b,c,d,w)=>`<path d="M${a} ${b}L${c} ${d}" stroke="currentColor" stroke-width="${w}"/><circle cx="${a}" cy="${b}" r="${w*.78}"/><circle cx="${c}" cy="${d}" r="${w*.78}"/>`;
-const ln=(d,w)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const mir=s=>s+`<g transform="matrix(-1 0 0 1 120 0)">${s}</g>`;
-const vert=ys=>ys.map(y=>`<rect x="57" y="${y}" width="6" height="2.6" rx=".6"/><rect x="54.6" y="${y+.8}" width="10.8" height="1"/>`).join('');
-const BONE={
-head:`<path fill-rule="evenodd" d="M51 5H69L72 8V17L69 20V25H51V20L48 17V8ZM51.6 11.2h5.6v3.6l-1.4 1.2h-4.2zM68.4 11.2h-5.6v3.6l1.4 1.2h4.2zM60 15.6l1.7 3.2h-3.4z"/><path d="M53 21.6h14M55 20.4v3M57.5 20.4v3M60 20.4v3M62.5 20.4v3M65 20.4v3" stroke="${BG}" stroke-width=".6"/>`,
-neck:[29.8,32.4].map(y=>`<rect x="57.4" y="${y}" width="5.2" height="1.9" rx=".5"/>`).join(''),
-chest:`<path d="M58.2 41h3.6l.6 3-.9 15-1.5 2-1.5-2-.9-15z"/>`+mir(ln('M62 40.6L69 39.4L78 41',1.5)+[14,16,17.5,17.8,17,14].map((w,i)=>ln(`M62 ${44.4+i*2.6}C${62+w*.35} ${43+i*2.6} ${60+w} ${43.4+i*2.9} ${60+w} ${47.6+i*2.9}`,1.15)).join('')),
-abU:vert([69.6,73.4,77.2,81]),abL:vert([87,90.6,94.2]),
-pelvis:mir('<path d="M62.5 102L70 100.4L75 101.6L74.6 105L70 109.4L64.6 114L62 112.6L65.4 108.4L63 106Z"/>')+'<path d="M57.4 100h5.2l-1.4 9h-2.4z"/>',
-Up:bone(89,43.6,93,65.6,2.8),Fore:ln('M92.4 74L97 94',2)+ln('M96.4 73.4L100.2 93',1.5),Hand:ln('M96.4 102.4h5',2.2)+ln('M96.6 105v6.6M99 105l.4 9M101.4 105l.6 7M102.6 104.4l1.6 3.6',1.1),
-Thigh:ln('M69.6 119.4L74.2 113',2.4)+bone(74.2,114,71,144,3),Shin:'<circle cx="71" cy="153.4" r="2"/>'+bone(70.2,158.4,70.4,187,2.4)+ln('M75.2 159L73.6 186',1.2),
-Foot:'<path d="M68 194h5l2 3.4-3 2h-5.4z"/>'+ln('M68.6 201.4v2.6M71.2 201.4l.4 2.6M74 200.6l1 3.4M76.4 199.4l2.8 4.2',1.1)};
-const coil='M53.6 90.4h12.4a1.4 1.4 0 0 1 0 2.8h-12a1.4 1.4 0 0 0 0 2.8h12.4';
-const ORG={
-brain:['head','<path d="M59.4 5.4C54 4 49.4 7 49.6 11.8C49.4 16 53.4 18.6 57 17.4L59.4 19.6Z"/><path d="M60.6 5.4C66 4 70.6 7 70.4 11.8C70.6 16 66.6 18.6 63 17.4L60.6 19.6Z"/><path d="M52 8.6q3-1 3.4 1.6t3 1.6M51.4 13q2.6-1 4 1M68 8.6q-3-1-3.4 1.6t-3 1.6M68.6 13q-2.6-1-4 1" fill="none" stroke="'+BG+'" stroke-width=".7"/>','Мозг'],
-lungs:['chest',mir('<path d="M63.6 46.6C63.6 43 66 41 69 41.8C75 43.6 78.4 51 78 61.4C77.8 64.4 72 63.4 68.4 61.6C65.4 60.4 63.8 58.6 63.8 55.6Z"/>')+ln('M60 37.6V45L63.6 48.4M60 45L56.4 48.4',1.6),'Лёгкие'],
-heart:['chest','<path d="M58.6 51C60 48.2 63 48.6 64.4 49.8C67.6 49.8 69 53 67.6 56.4C66.4 59.6 64 62 62.2 63.4C58.8 61 56.6 55.4 58.6 51Z" stroke="'+BG+'" stroke-width=".8"/>','Сердце'],
-liver:['abU','<path d="M46.6 70.4C52 68.6 61 69 67 71.6C62 74.8 56 75 50 77.6C47.4 77 46 73.6 46.6 70.4Z"/>','Печень'],
-spleen:['abU','<ellipse cx="71" cy="74" rx="2.2" ry="3.8" transform="rotate(-18 71 74)"/>','Селезёнка'],
-kidneys:['abU',mir('<path d="M65.4 77.6c3-.8 4.2 5 1.2 5.6c-1.6.2-1.4-1.4-2.4-2.4c-.8-1-.2-2.8 1.2-3.2z"/>'),'Почки'],
-intestines:['abL',ln('M49.4 95.6V88.4H70.6V95.6',2.2)+ln(coil,1.7),'Кишечник']};
-// ---------- пациенты ----------
-const W=(seg,type,sev,o={})=>({seg,type,sev,ml:0,...o});
-const mk=()=>[
-{n:'Перестрелка',who:'Виктор Лаптев',kd:'4:12',p:{ll:{i:46,w:[W('lThigh','gunshot',52,{ml:320,art:1,ent:1,ex:1})]},chest:{i:38,fr:'ribs',frs:'chest',pneumo:1,bul:1,w:[W('chest','gunshot',48,{ml:70,ent:1,at:[-12,6]})]},ra:{i:88,w:[W('rFore','cut',12,{ml:8})]}},o:{lungs:58},g:{cons:2,skin:2,ml:1700,pct:33,br:2,pu:'Пульс частый, слабый',c:[]},slow:[],aim:[]},
-{n:'Упал с крыши',who:'Анна Ремизова',p:{rl:{i:41,fr:'open',frs:'rShin',w:[W('rShin','cut',38,{ml:110})]},la:{i:72,fr:'closed',frs:'lFore',w:[W('lFore','bruise',20)]},head:{i:84,w:[W('head','bruise',18,{at:[-6,-7]})]},abdomen:{i:70,int:1,w:[W('abU','bruise',30,{at:[8,-2]})]}},o:{spleen:62},g:{cons:1,skin:1,ml:800,pct:16,br:2,pu:'Пульс частый',c:['Болит правая нога','Кружится голова','Звенит в ушах']},slow:['перелом ноги','боль','оглушение'],aim:['перелом левой руки','боль']},
-{n:'После перевязки',who:'Игорь Савин',p:{ll:{i:58,tq:16,w:[W('lThigh','gunshot',40,{ml:60,dr:'bandage',q:2,ent:1,ex:1})]},ra:{i:66,w:[W('rHand','bite',26,{inf:1}),W('rUp','cut',22,{sut:1})]},lf:{i:78,fr:'closed',frs:'lFoot',spl:1,w:[]},chest:{i:82,sc:1,w:[]}},o:{},g:{cons:0,skin:1,ml:900,pct:18,br:1,pu:'Пульс частый',hot:1,drip:1,c:['Знобит, жарко','Слабость']},slow:['рана ноги','перелом стопы'],aim:['рана правой руки']},
-{n:'Ожоги и протез',who:'Пётр Гусев',p:{ra:{i:52,w:[W('rFore','burn',46,{deg:2}),W('rHand','burn',60,{deg:3})]},chest:{i:74,w:[W('chest','burn',24,{deg:1,at:[-9,-6]})]},lf:{i:0,miss:1,w:[]},abdomen:{i:86,sc:1,w:[]}},o:{lungs:34},g:{cons:0,skin:0,ml:0,br:2,pu:'Пульс частый',c:['Болит правая рука','Кашель']},slow:['протез стопы','боль'],aim:['ожог правой руки','боль']},
-{n:'Здоров',who:'Мария Кольцова',p:{},o:{},g:{cons:0,skin:0,ml:0,br:1,pu:'Пульс ровный',c:[]},slow:[],aim:[]}];
-const TN={gunshot:'Огнестрельная рана',cut:'Порез',bruise:'Ушиб',burn:'Ожог',bite:'Укус'},SV=['лёгкая','средняя','тяжёлая','критическая'],SM=['лёгкий','средний','тяжёлый','критический'];
-let P=mk(),cur=0,lvl=5,view='all',look='new',self=false,sel='ll',held=null,scan=new Set(),msg='';
-const S=()=>P[cur],L=()=>self?Math.min(lvl,1):lvl;
-const st=p=>S().p[p]||{i:100,w:[]};
-const sev=w=>w.sev<15?0:w.sev<35?1:w.sev<60?2:3;
-const ml=(w,s)=>s.tq||w.sut?0:w.dr?w.ml*.15*w.q:w.ml;
-const cls=m=>m<=1?0:m<=30?1:m<=150?2:m<=300?3:4;
-const bleed=p=>st(p).w.reduce((a,w)=>a+(w.dr?0:ml(w,st(p))),0);
-const color=p=>{const s=st(p);if(s.miss)return 5;let c=s.i<20?4:s.i<45?3:s.i<70?2:s.i<95?1:0;if(s.sc&&!s.w.length)c=0;c=Math.max(c,cls(bleed(p)));if(s.fr)c=Math.max(c,s.fr=='open'?3:2);return c};
-const knowFr=p=>{const s=st(p);return s.fr&&(s.fr!='ribs'||L()>=2||scan.has(p))};
-const suspect=p=>{const s=st(p);return L()>=2&&!scan.has(p)&&(s.int||s.pneumo)};
-const oc=v=>v>=80?4:v>=55?3:v>=30?2:v>0?1:0;
-// ---------- рисунок ----------
-const glyph=(w,x,y,k=1)=>{const c=COL[sev(w)+1],l=L();
- const any=`<circle r="2.6" fill="${BG}" stroke="${c}" stroke-width="1.1"/>`;
- const d=l<1?any:{gunshot:any+`<circle r=".9" fill="${c}"/>`+(w.ex?`<path d="M2.6 0h3" stroke="${c}" stroke-width=".9"/><circle cx="7" r="1.7" fill="${BG}" stroke="${c}"/>`:''),
- cut:`<path d="M-4.4 2.6L4.4-2.6" stroke="${BG}" stroke-width="3.4"/><path d="M-4.4 2.6L4.4-2.6" stroke="${w.sut?'#e8dcc8':c}" stroke-width="1.5"/>`+(w.sut?`<path d="M-3.4 .2l1.6 2.8M-.8-1.2l1.6 2.8M1.8-2.8l1.6 2.8" stroke="#e8dcc8" stroke-width=".8"/>`:''),
- bruise:`<ellipse rx="4.4" ry="3.2" fill="#8a5fa8" opacity=".6"/><ellipse rx="2.3" ry="1.6" fill="#b184cc" opacity=".8"/>`,
- burn:`<path d="M-5-1l2.4-3 2 1.6L2-4.6l1 2.8 2.6.6-1.8 2.4L4.4 4 1 3l-1.8 2L-2.4 2.6-5.4 3z" fill="${c}" opacity=".9"/>`,
- bite:`<path d="M-3.8-.8q3.8-3.8 7.6 0M-3.8 1.2q3.8 3.8 7.6 0" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="1.6 .8"/>`}[w.type];
- return`<g transform="translate(${x} ${y}) scale(${k})">${d}${w.inf&&l>=4?'<circle r="5.6" fill="none" stroke="#b9cf3e" stroke-width=".9" stroke-dasharray="1.4 1"/>':''}</g>`};
-const open=s=>s.w.filter(w=>!w.dr&&w.type!='bruise').sort((a,b)=>b.ml-a.ml)[0];
-const sew=s=>s.w.find(w=>['cut','gunshot','bite'].includes(w.type)&&!w.sut);
-const fits=p=>{const s=st(p);if(!held||s.miss)return false;return!!{bandage:open(s),pressure_dressing:open(s),tourniquet:limb(p)&&!foot(p)&&!s.tq,splint:limb(p)&&s.fr&&!s.spl,occlusive_dressing:p=='chest'&&s.w.some(w=>w.type=='gunshot')&&!s.occ,suture_kit:sew(s),portable_scanner:!scan.has(p)}[held]};
-function segSvg(s){const p=partOf(s),q=st(p),c=color(p),here=c==5||q.w.some(w=>w.seg==s)||q.frs==s&&knowFr(p),f=fits(p),k=sel==p;
- return`<g class="seg" data-s="${s}" data-p="${p}"><polygon points="${SEG[s]}" fill="${f?'#7fb3dd':COL[c]}" fill-opacity="${f?.36:c==5?.12:c?(here?.38:.13):.1}" stroke="${k?'#fff':f?'#9fd0f5':COL[c]}" stroke-width="${k?1.5:1}" ${c==5?'stroke-dasharray="2.4 1.8"':''} stroke-linejoin="round"/></g>`}
-function boneSvg(s){const p=partOf(s),q=st(p);if(q.miss)return'';const kn=knowFr(p)&&q.frs==s,sc=scan.has(p),col=kn?COL[q.fr=='open'?3:2]:sc?'#dfe6e2':'#8b969b';
- let op=kn?1:sc?.85:view=='bone'?.8:.5;if(view=='org')op=kn?.6:.14;else if(['chest','abU','abL'].includes(s)&&view=='all'&&!kn)op*=.6;
- const k=key(s),[x,y]=CEN[k],g=BONE[k]+(kn&&s!='chest'?`<path d="M${x-6} ${y+1.6}l3.4-2.6 2 2.4 2.6-3 1.6 2 3-1.8" fill="none" stroke="${BG}" stroke-width="1.7"/>`:'');
- return`<g color="${col}" fill="${col}" opacity="${op}" ${!MID[s]&&s[0]=='r'?'transform="matrix(-1 0 0 1 120 0)"':''}>${g}</g>`}
-function orgSvg(id){const[s,d]=ORG[id],v=S().o[id]||0,sc=scan.has(partOf(s));if(view=='bone'||id=='brain'&&view=='all')return'';
- const col=sc?(v?COL[oc(v)]:'#dfe6e2'):'#8b969b';return`<g color="${col}" fill="${col}" opacity="${sc?(v?1:.55):view=='org'?.85:.3}">${d}</g>`}
-function overSvg(){let h='';for(const p in S().p){const s=st(p);
- for(const w of s.w){let[x,y]=cen(w.seg);if(w.at){x+=w.at[0];y+=w.at[1]}else if(s.frs==w.seg&&limb(p))y-=9;
-  if(w.dr)h+=`<g clip-path="url(#c-${w.seg})"><rect x="${x-14}" y="${y-5}" width="28" height="10" fill="#e9e4d6"/><path d="M${x-14} ${y-1}l28-3M${x-14} ${y+3}l28-3" stroke="#b9b19c" stroke-width=".7"/>${ml(w,s)>1?`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="#b3201c" opacity=".85"/>`:''}</g>`;
-  else{h+=glyph(w,w.ex&&L()?x-3:x,y);const c=cls(ml(w,s));if(c>=2)h+=`<path class="${c>=3?'drip':''}" d="M${x} ${y+4.4}c1.7 2.4 2.3 3.4 2.3 4.6a2.3 2.3 0 0 1-4.6 0c0-1.2.6-2.2 2.3-4.6z" fill="#e5352b"/>`}}
- if(s.occ)h+=`<rect x="43" y="53" width="10" height="10" rx="1" fill="#a9d3e6" fill-opacity=".5" stroke="#d7eef8" stroke-width=".7"/>`;
- if(s.tq){const g=PART[p][0],y=key(g)=='Up'?45:119;h+=`<g clip-path="url(#c-${g})"><rect y="${y}" width="120" height="4.6" fill="#e07b28"/><path d="M0 ${y+2.3}h120" stroke="#8a4310" stroke-width=".7"/></g>`}
- if(s.spl){const[x,y]=cen(s.frs),a=key(s.frs)=='Foot'?6:12;h+=`<path d="M${x-6} ${y-a}V${y+a}M${x+6} ${y-a}V${y+a}" stroke="#d9b98a" stroke-width="1.8"/><path d="M${x-6.6} ${y-a+3}h13.2M${x-6.6} ${y+a-3}h13.2" stroke="#e9e4d6" stroke-width="1.6"/>`}
- if(s.bul&&(L()>=3||scan.has(p)))h+=`<path d="M54 52l3.4-3.4 1.8 1.8-3.4 3.4z" fill="#f2cf63" stroke="${BG}" stroke-width=".5"/>`;
- if(s.sc){const[x,y]=cen(PART[p][0]);h+=`<path d="M${x-9} ${y-3}l8 3M${x+3} ${y+4}l6-3" stroke="#e8dcc8" stroke-width=".9" opacity=".8"/>`}
- if(suspect(p)){const[x,y]=p=='chest'?[72,46]:[70,91];h+=`<circle cx="${x}" cy="${y}" r="4.6" fill="${BG}" stroke="#e3d36a" stroke-width=".9"/><text x="${x}" y="${y+2.8}" text-anchor="middle" font-size="8" fill="#e3d36a">?</text>`}}
- return h}
-const RECT={head:[6,0,4,4],chest:[5,5,6,6],abdomen:[5,11,6,4],ra:[2,5,3,10],la:[11,5,3,10],rl:[5,15,3,13],ll:[8,15,3,13],rf:[4,28,4,2],lf:[8,28,4,2]},OLD=['#5E8C5A','#C9B84A','#D98634','#C8392E','#8E1414','#4A4A4A'];
-const oldBody=(u,x0,y0,cl)=>Object.entries(RECT).map(([p,[x,y,w,h]])=>`<g class="${cl}" data-p="${p}"><rect x="${x0+x*u}" y="${y0+y*u}" width="${w*u-(u>2?1:0)}" height="${h*u-(u>2?1:0)}" fill="${OLD[color(p)]}" ${cl&&sel==p?'stroke="#fff"':''}/></g>`).join('');
-const clips='<defs>'+Object.keys(SEG).map(s=>`<clipPath id="c-${s}"><polygon points="${SEG[s]}"/></clipPath>`).join('')+'</defs>';
-function body(){if(look=='old')return`<svg viewBox="0 0 120 210" role="img" aria-label="Нынешний силуэт">${oldBody(5,20,6,'seg')}</svg>`;
- const ks=Object.keys(SEG).sort((a,b)=>(partOf(a)==sel)-(partOf(b)==sel));return`<svg viewBox="0 0 120 210" role="img" aria-label="Тело пациента">${clips}${ks.map(segSvg).join('')}<g pointer-events="none">${Object.keys(ORG).map(orgSvg).join('')}${ks.map(boneSvg).join('')}${overSvg()}</g></svg>`}
-// ---------- текст: те же строки и уровни, что в core/Examination ----------
-const BC=['','Слабое кровотечение','Среднее кровотечение','Сильное кровотечение','Артериальное кровотечение!'],BS=['','Слабое','Среднее','Сильное','Обильное'],BK=['капиллярное','венозное','артериальное'];
-function wounds(p){const s=st(p),l=L();return s.w.map(w=>{const sub=[`<small>${sn(w.seg)}</small>`];let t=l<1?(w.type=='gunshot'?(w.ex?'Две раны':'Одна рана'):'Рана'):TN[w.type];
- if(l>=2)t+=', '+(w.type=='gunshot'?SV:SM)[sev(w)];
- if(l>=1&&w.type=='gunshot'){if(w.ex)sub.push('<small>Прошла навылет</small>');else if(l<3)sub.push('<small>Выходного нет, пуля, похоже, внутри</small>')}
- if(l>=1&&w.deg)sub.push(`<small>ожог ${w.deg} степени</small>`);if(w.inf&&l>=4)sub.push('<small class="y">рана воспалена: покраснение, отёк</small>');
- if(w.dr){sub.push(`<small>${w.dr=='bandage'?'бинт':'давящая повязка'}${l>=2&&w.q==2?', наложено плохо':''}</small>`);if(ml(w,s)>1)sub.push(`<small class="o">${l<1?'повязка промокает':'под повязкой: '+BC[cls(ml(w,s))].toLowerCase()}</small>`)}
- if(w.sut)sub.push('<small>зашито</small>');
- return`<div class="w"><svg viewBox="-6 -6 12 12">${w.dr?'<rect x="-5" y="-3" width="10" height="6" fill="#e9e4d6"/>':glyph(w,w.ex&&l?-2.6:0,0,w.ex&&l?.75:1)}</svg><div>${t}${sub.join('')}</div></div>`}).join('')}
-function rest(p){const s=st(p),l=L(),o=[],b=bleed(p),art=!s.tq&&s.w.some(w=>w.art&&!w.dr&&!w.sut),c=art?4:cls(b);const add=(t,k='')=>o.push(`<div class="${k}">${t}</div>`);
- if(s.miss)add('Культя зажила'),add('протез стопы','g');
- if(c){const k=c>=3?'r':'o';if(l<1)add(c>=3?'Сильно кровит':'Кровит',k);else if(l<3)add(BC[c],k);else{add(`${BS[c]} ${BK[art?2:c>=2?1:0]} кровотечение`,k);if(l>=4)add(`≈ ${Math.round(b)} мл/мин`,'g')}}
- if(s.fr){const x=scan.has(p);if(s.fr=='ribs')add(l>=2||x?'Перелом рёбер':l?'Боль в груди при дыхании':'Сломано','o');else add((l<1&&!x?'Сломано':s.fr=='open'?'Открытый перелом':'Закрытый перелом')+': '+sn(s.frs),s.fr=='open'?'r':'o');if(s.spl)add('наложена шина','g')}
- if(s.tq)add(`Турникет (${s.tq} мин)`,s.tq>=15?'r':'');if(s.occ)add('Окклюзионная наклейка','g');
- if(l>=2&&s.int)add('Подозрение на внутреннее кровотечение','y');if(l>=2&&s.pneumo)add('Подозрение на пневмоторакс','y');if(l>=3&&s.bul)add(`Пуль внутри: ${s.bul}`);if(s.sc)add(l>=2?'Старые шрамы':'Шрамы','g');
- if(scan.has(p)){const a=Object.keys(ORG).filter(i=>partOf(ORG[i][0])==p);o.push('<div class="b" style="margin-top:.5em">Сканер</div>');if(s.int)add('внутреннее кровотечение','r');a.forEach(i=>{const v=S().o[i]||0;add(`${ORG[i][2]}: ${v>=80?'тяжёлое повреждение':v>=30?'повреждение':v?'ушиб':'норма'}`,v>=30?'r':'g')});if(!a.length)add(s.fr?'виден перелом':'перелома нет','g')}
- return o.join('')}
-const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c?COL[c]:'#5E8C5A'}"></i></div>`;
-function detail(){const s=st(sel),acts=[['dr','Снять повязку',s.w.some(w=>w.dr)],['tq','Снять жгут',s.tq],['spl','Снять шину',s.spl],['occ','Снять наклейку',s.occ]].filter(a=>a[2]),t=wounds(sel)+rest(sel);
- return`<div class="h"><span>${PN[sel]}</span>${L()>=4?`<span>${s.i}</span>`:''}</div>${bar(s.i,color(sel))}<div class="list">${t||'<div class="g">Ничего не видно</div>'}</div><div class="acts">${acts.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join('')}</div>`}
-const overall=()=>{const v=Object.keys(PART).map(p=>st(p).miss?70:st(p).i);return Math.round(.5*Math.min(...v)+.5*v.reduce((a,b)=>a+b)/9)};
-function general(){const g=S().g,l=L(),o=[],add=(t,k='')=>o.push(`<div class="${k}">${t}</div>`),v=overall();
- if(!self){add(['В сознании','Оглушён','Без сознания'][g.cons],['','o','r'][g.cons]);if(g.skin)add(['','Бледный','Очень бледный, холодный пот'][g.skin],g.skin>1?'r':'o');
-  if(g.ml){if(l>=9)add(`Кровопотеря ${g.ml} мл (${g.pct}%)`,'r');else if(l>=7)add(`Кровопотеря ~${Math.max(1,Math.round(g.ml/500))*500} мл`,'r');else if(l>=5)add('Кровопотеря: около '+(g.ml<750?'полулитра':g.ml<1500?'литра':'двух литров'),'r');else if(l>=3)add(g.pct<20?'Потерял немного крови':'Потерял много крови','r')}
-  add(l>=3?['','Дыхание ровное','Дыхание частое'][g.br]:'Дышит',g.br>1&&l>=3?'o':'');if(l>=3)add(g.pu,g.pu.includes('слабый')?'r':g.pu.includes('частый')?'o':'');if(g.hot&&l>=4)add('На ощупь горячий','o')}
- if(g.drip)add('Капельница: физраствор','b');g.c.forEach(c=>add(c,'g'));if(g.cons==2&&l>=2&&!self)add('Состояние угрожает жизни','r');
- const y=(S().slow.length?`<div>Замедляет: <span class="g">${S().slow.join(', ')}</span></div>`:'')+(S().aim.length?`<div>Сбивает прицел: <span class="g">${S().aim.join(', ')}</span></div>`:'');
- return`<div class="h"><span>Общее</span>${l>=4?`<span>${v}%</span>`:''}</div>${bar(v,v>=80?0:v>=60?1:v>=40?2:3)}<div class="list">${o.join('')||'<div class="g">Ничего не беспокоит</div>'}${y?`<div class="why"><div class="y">Мешает</div>${y}</div>`:''}</div>${!self&&g.cons==2?'<div class="acts"><button data-a="search">Обыскать</button></div>':''}`}
-const IT={bandage:'Бинт',pressure_dressing:'Давящая повязка',tourniquet:'Турникет',splint:'Шина',occlusive_dressing:'Окклюзионная повязка',suture_kit:'Набор для швов',portable_scanner:'Портативный сканер'};
-const btn=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
-// Предметы рисуются один раз: перерисовка под пальцем обрывает перетаскивание.
-$('items').innerHTML=Object.keys(IT).map(k=>`<img draggable="false" tabindex="0" role="button" data-i="${k}" src="${ICON[k]}" alt="${IT[k]}" title="${IT[k]}">`).join('')+'<span id="hint"></span>';
-function draw(){$('tabs').innerHTML=look=='old'?'':[['all','Всё'],['bone','Кости'],['org','Органы']].map(a=>btn('v',a[0],a[1],view==a[0])).join('');
- $('who').textContent=self?'Осмотр себя':'Осмотр: '+S().who;$('kd').textContent=S().kd&&!self?'Нокдаун '+S().kd:'';$('fig').innerHTML=body();$('det').innerHTML=detail();$('gen').innerHTML=general();
- document.querySelectorAll('.items img').forEach(i=>i.classList.toggle('on',held==i.dataset.i));$('hint').textContent=msg||(held?IT[held]:'Перетащите на тело');
- $('scen').innerHTML=P.map((s,i)=>btn('c',i,s.n,i==cur)).join('')+'<button data-reset="1">Сбросить</button>';$('lv').textContent=lvl+(self&&lvl>1?' (себя видно как с 1)':'');
- $('look').innerHTML=btn('l','new','Новое',look=='new')+btn('l','old','Как сейчас',look=='old');$('self').innerHTML=btn('m','0','Медик',!self)+btn('m','1','Сам себя',self);
- const mini=Object.keys(SEG).map(s=>{const c=color(partOf(s));return`<polygon points="${SEG[s]}" fill="${COL[c]}" fill-opacity="${c?.95:.6}" stroke="#0009" stroke-width="1.6"/>`}).join('');
- $('hud').innerHTML=`<div><svg width="104" height="188" viewBox="0 0 32 60">${oldBody(2,0,0,'')}</svg>Сейчас</div><div><svg width="104" height="188" viewBox="8 0 104 208">${mini}</svg>Станет</div>`}
-function use(p){const s=st(p),k=held;if(!fits(p)){msg='Здесь не поможет';held=null;return draw()}
- sel=p;msg=IT[k]+': готово';S().p[p]=s;
- if(k=='bandage'||k=='pressure_dressing'){const w=open(s);w.dr=k=='bandage'?k:'pressure';w.q=k=='bandage'?1:.2}
- if(k=='tourniquet')s.tq=1;if(k=='splint')s.spl=1;if(k=='occlusive_dressing')s.occ=1;if(k=='suture_kit')sew(s).sut=1;if(k=='portable_scanner')scan.add(p);
- held=null;draw()}
-$('gui').addEventListener('click',e=>{const g=e.target.closest('.seg'),a=e.target.closest('[data-a]'),v=e.target.closest('[data-v]');
- if(v){view=v.dataset.v;draw()}else if(g){if(held)use(g.dataset.p);else{sel=g.dataset.p;msg='';draw()}}
- else if(a){const s=st(sel),k=a.dataset.a;if(k=='search')msg='Откроется обыск';else if(k=='dr')s.w.forEach(w=>w.dr=0);else s[k]=0;draw()}});
+const D=@@DATA@@,$=i=>document.getElementById(i),U=D.ui;
+const TINT=['#8b969b','#d8c650','#e58e36','#dd4034','#b3201c','#6a6a6a'],BAR=['#5e8c5a','#c9b84a','#d98634','#c8392e','#8e1414','#4a4a4a'];
+const GREY='#8b969b',CLEAR='#dfe6e2',WHITE='#ffffff';
+const F={FR:1,OPEN:2,TQ:4,SPL:8,OCC:16,BUL:32,SUS:64,SCAN:128,GONE:256,PRO:512,DEAD:1024},K={DR:1,SOAK:2,SUT:4,INF:8,THR:16};
+// ---------- части: то же, что client/BodyPainter ----------
+const PN=D.parts,ix=n=>PN.indexOf(n),side=p=>PN[p].split('_')[0],mir=p=>side(p)=='right',limb=p=>p>2;
+const SEG=PN.map(n=>n=='head'?['head','neck']:n=='chest'?['chest']:n=='abdomen'?['belly','gut','pelvis']:[n.slice(n.indexOf('_')+1)]);
+const ORDER=['upper_arm','forearm','hand','thigh','shin','foot'],pos=p=>limb(p)?ORDER.indexOf(SEG[p][0])%3:0;
+const limbOf=p=>{const a=ORDER.indexOf(SEG[p][0])<3?0:3;return limb(p)?[0,1,2].map(i=>ix(side(p)+'_'+ORDER[a+i])):[p]};
+const cen=p=>{const c=D.cen[p==2?'gut':SEG[p][0]];return[mir(p)?120-c[0]:c[0],c[1]]};
+const atlas=new Image,cache={};
+function tinted(name,rgb){const k=name+rgb;if(cache[k])return cache[k];const[u,v,w,h]=D.sp[name],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ x.drawImage(atlas,u,v,w,h,0,0,w,h);if(rgb!=WHITE){x.globalCompositeOperation='multiply';x.fillStyle=rgb;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(atlas,u,v,w,h,0,0,w,h)}return cache[k]=c}
+const painter=(x,k)=>{const q=(n,l,t,w,h,f,rgb,a)=>{x.globalAlpha=Math.max(0,Math.min(1,a));if(f){x.save();x.translate((l+w)*k,t*k);x.scale(-1,1);x.drawImage(tinted(n,rgb),0,0,w*k,h*k);x.restore()}else x.drawImage(tinted(n,rgb),l*k,t*k,w*k,h*k);x.globalAlpha=1};return{
+ seg(layer,p,s,rgb,a){const d=D.sp[layer+s];if(!d)return;const w=d[2]/d[6],h=d[3]/d[6],f=mir(p);q(layer+s,f?120-d[4]-w:d[4],d[5],w,h,f,rgb,a)},
+ mark(n,cx,cy,z,rgb,a){const d=D.sp['mark_'+n];if(d)q('mark_'+n,cx+d[4]*z,cy+d[5]*z,d[2]/d[6]*z,d[3]/d[6]*z,0,rgb,a)},
+ sprite(n,rgb,a){const d=D.sp[n];if(d)q(n,d[4],d[5],d[2]/d[6],d[3]/d[6],0,rgb,a)}}};
+function partAt(px,py){let near=-1,best=2.5;for(let p=0;p<PN.length;p++){const lx=mir(p)?120-px:px;for(const s of SEG[p]){const o=D.out[s];let inn=false;
+ for(let i=0,j=o.length-2;i<o.length;j=i,i+=2){if(o[i+1]>py!=o[j+1]>py&&lx<(o[j]-o[i])*(py-o[i+1])/(o[j+1]-o[i+1])+o[i])inn=!inn;
+  const dx=o[i]-o[j],dy=o[i+1]-o[j+1],t=Math.max(0,Math.min(1,((lx-o[j])*dx+(py-o[j+1])*dy)/Math.max(1e-6,dx*dx+dy*dy))),r=Math.hypot(lx-o[j]-t*dx,py-o[j+1]-t*dy);if(r<best){best=r;near=p}}
+ if(inn)return p}}return near}
+// ---------- состояние ----------
+const fresh=P=>({P,n:P.p.map(()=>0),tq:P.p.map(g=>g[0].v.o?'o':'n'),scan:new Set,off:new Set});
+let ST=D.patients.map(fresh),cur=4,lvl=5,self=false,tab='all',sel=-1,hover=-1,held=null,msg='';
+const C=()=>ST[cur],L=()=>self?Math.min(lvl,1):lvl;
+const node=(s,p)=>s.P.p[p][s.n[p]];
+function view(s,p,l){const own=s.tq[p],above=limbOf(p).slice(0,pos(p)).some(q=>s.tq[q]!='n'),v=node(s,p).v,[c,f,fs,m,ls]=D.V[v[own!='n'?own:above?'u':'n'][Math.min(l,6)]];
+ const sc=s.scan.has(p)&&!(f&F.GONE);let fl=sc?fs:f;if(f&F.GONE&&limbOf(p).slice(0,pos(p)).some(q=>D.V[node(s,q).v.n[0]][1]&F.GONE&&!(D.V[node(s,q).v.n[0]][1]&F.PRO)))fl&=~F.PRO;
+ return{p,c,f:fl,m,l:sc?ls.concat(D.scan,node(s,p).s):ls}}
+const organ=(s,i)=>s.scan.has(D.organs[i][1])?s.P.org[i]:-1;
+const worst=(s,l)=>{let b=-1,w=0;PN.forEach((_,p)=>{const v=view(s,p,l);if(!(v.f&F.GONE)&&v.c>w){w=v.c;b=p}});return b};
+const T=n=>D.wounds[n];
+function suits(i,vs,p){const v=vs[p];if(v.f&F.GONE)return false;const bru=m=>m[0]==0;
+ return{bandage:()=>v.m.some(m=>!(m[3]&(K.DR|K.SUT))&&!bru(m)),tourniquet:()=>limb(p)&&pos(p)<2&&!(v.f&F.TQ)&&limbOf(p).slice(pos(p)).some(q=>vs[q].m.some(m=>m[2]>0)),
+ splint:()=>limb(p)&&v.f&F.FR&&!(v.f&F.SPL),occlusive_dressing:()=>p==1&&v.m.length&&!(v.f&F.OCC),suture_kit:()=>v.m.some(m=>!(m[3]&K.SUT)&&!bru(m)&&(m[0]<0||!['burn','frostbite'].includes(T(m[0])))),
+ surgical_tweezers:()=>v.f&F.BUL,portable_scanner:()=>!(v.f&F.SCAN)}[{pressure_dressing:'bandage',hemostatic_gauze:'bandage'}[i]||i]()}
+// ---------- рисунок: то же, что screen/BodyFigure ----------
+const SL={limb:[[0,0],[0,12],[0,-11]],small:[[0,0],[0,5],[0,-5]],0:[[-7,-7],[7,-6],[0,7]],1:[[-12,6],[10,7],[-10,-6],[12,-5]],2:[[8,-16],[-9,-14],[0,0],[0,14]]};
+function wound(b,m,x,y,k,t){let n='wound',rgb=TINT[m[1]];if(m[3]&K.SUT)n='sutured';else if(m[0]>=0){n=T(m[0]);if(n=='gunshot'&&m[3]&K.THR)n='through';if(n=='frostbite')rgb='#9fd0f5'}
+ b.mark(n,x,y,k,n=='sutured'||n=='bruise'?WHITE:rgb,1);if(m[3]&K.INF)b.mark('ring',x,y,k,'#b9cf3e',1);if(m[2]>=2)b.mark('drop',x,y+4*k,k,WHITE,m[2]>=3?Math.max(.15,.6+.4*Math.sin(t/160)):1)}
+function figure(cv,s,o){const x=cv.getContext('2d'),k=cv.width/120,b=painter(x,k),l=o.l,t=o.t||250;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
+ const vs=PN.map((_,p)=>view(s,p,l));
+ const shape=(v,on)=>{const p=v.p,fit=o.held&&suits(o.held,vs,p),gone=v.f&F.GONE,pro=v.f&F.PRO,hov=o.hover==p&&!on,c=pro?'#b08a5a':TINT[gone?5:v.c];
+  let fill=fit?.36:gone&&!pro?0:v.c==0||v.c==5?.13:.38;if(hov&&!fit)fill+=.12;
+  for(const g of SEG[p]){if(fill>=.1)b.seg('fill_',p,g,fit?'#7fb3dd':c,fill);if(v.f&F.DEAD)b.seg('fill_',p,g,'#2a1a2c',.6);b.seg((gone||v.c==5)&&!pro?'dash_':on?'sel_':'line_',p,g,on?WHITE:fit?'#9fd0f5':hov?'#d5dcdf':c,1)}};
+ vs.forEach(v=>v.p!=o.sel&&shape(v));vs.forEach(v=>v.p==o.sel&&shape(v,1));
+ if(o.tab!='bone')['lungs','heart','kidneys','liver','spleen','intestines','brain'].forEach(n=>{const i=D.organs.findIndex(a=>a[0]==n),q=organ(s,i);if(q==5||n=='brain'&&o.tab=='all')return;b.sprite('organ_'+n,q<0?GREY:q==0?CLEAR:TINT[q],q>0?1:q==0?.55:o.tab=='org'?.85:.3)});
+ vs.forEach(v=>{if(v.f&F.GONE)return;const kn=v.f&F.FR,sc=v.f&F.SCAN,rgb=kn?TINT[v.f&F.OPEN?3:2]:sc?CLEAR:GREY;let a=kn?1:sc?.85:o.tab=='bone'?.8:.5;
+  if(o.tab=='org')a=kn?.6:.16;else if(o.tab=='all'&&(v.p==1||v.p==2)&&!kn)a*=.6;SEG[v.p].forEach(g=>b.seg('bone_',v.p,g,rgb,a));if(kn&&v.p!=1){const c=cen(v.p);b.mark('crack',c[0],c[1],limb(v.p)&&pos(v.p)==2?.7:1,WHITE,1)}});
+ let pulse=false;
+ vs.forEach(v=>{const p=v.p,c=cen(p),lm=limb(p),sm=lm&&pos(p)==2;if(s.P.sc[p]&&!(v.f&F.GONE))b.mark('scars',c[0],c[1]+(p==0?-4:4),lm?.6:1,WHITE,.8);
+  const open=[];let bands=0;for(const m of v.m){if(!(m[3]&K.DR)){open.push(m);continue}const at=p==2?Math.min(bands,1):0;if(bands<=at)b.seg('band_',p,SEG[p][at],WHITE,1);
+   if(m[3]&K.SOAK)b.mark('soak',c[0],p==0?8:p==2?at?91.5:76:c[1],lm?.8:1,WHITE,1);bands++}
+  if(v.f&F.TQ)b.seg('tq_',p,SEG[p][0],WHITE,1);if(v.f&F.SPL)b.seg('splint_',p,SEG[p][0],WHITE,1);if(v.f&F.OCC)b.mark('sticker',48,58,1,WHITE,1);
+  open.sort((a,d)=>d[2]*10+d[1]-a[2]*10-a[1]);const sl=p<3?SL[p]:sm?SL.small:SL.limb,from=lm&&(bands||v.f&F.FR)?1:0;
+  open.slice(0,sl.length-from).forEach((m,i)=>{if(m[2]>=3)pulse=true;const q=sl[from+i];wound(b,m,c[0]+q[0],c[1]+q[1],sm?.8:1,t)});
+  if(v.f&F.BUL)b.mark('bullet',c[0]+(lm?3:-5),c[1]+(lm?5:-2),1,WHITE,1);
+  if(v.f&F.SUS)p==1?b.mark('suspect',72,46,1,WHITE,1):p==2?b.mark('suspect',70,91,1,WHITE,1):b.mark('suspect',c[0],c[1]-6,.9,WHITE,1)});
+ return pulse}
+// ---------- колонки: то же, что MedicalPanelScreen ----------
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const bar=(v,m,c)=>`<div class="bar"><i style="width:${Math.max(v,m)}%;background:#262d32"></i><i style="width:${v}%;background:${BAR[c]}"></i></div>`;
+const acts=a=>`<div class="acts">${a.filter(x=>x[2]).map(x=>`<button data-a="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`;
+let icons=[];
+function detail(){const s=C();icons=[];if(sel<0)return`<div class="g">${U.pick_part}</div>`;const v=view(s,sel,L()),n=node(s,sel),g=n.go,out=[];let w=-1,openW=false;
+ const close=()=>{if(openW){out.push('</div></div>');openW=false}};
+ for(const i of v.l){const[t,c,k]=D.S[i];if(k==1&&++w<v.m.length){close();icons.push(v.m[w]);out.push(`<div class="card"><canvas width="64" height="48"></canvas><div>${esc(t)}`);openW=true}
+  else if(k==2&&openW)out.push(`<small class="${c=='w'?'w0':c}">${esc(t)}</small>`);else{close();out.push(`<div class="${c} ${k==3?'rule':''}">${esc(t)}</div>`)}}
+ close();return`<div class="h"><span>${D.names[sel]}</span><span>${L()>=4&&!(v.f&F.GONE)?n.b:''}</span></div>${bar(n.b,v.c==5?100:n.x,v.c)}<div class="list" tabindex="0">${out.join('')||`<div class="g">${D.nothing}</div>`}</div>`
+ +acts([['-dressing',U.remove_dressing,g['-dressing']],['tq',U.remove_tourniquet,s.tq[sel]!='n'],['-splint',U.remove_splint,g['-splint']],['-occlusive',U.remove_occlusive,g['-occlusive']],['-reduce',U.reduce,g['-reduce']&&L()>=2],['-prosthesis',U.remove_prosthesis,g['-prosthesis']]])}
+function general(){const s=C(),P=s.P,l=L(),r=P.o*100/Math.max(1,P.ox),ls=(self?P.self[Math.min(lvl,1)]:P.gen[l]).filter(i=>!s.off.has(D.S[i][0]));
+ const has=q=>ls.find(i=>D.S[i][0].includes(q)),why=(k,a)=>a.length?`<div>${U[k].replace('%s',`<span>${a.join(', ')}</span>`)}</div>`:'',y=why('slows',P.slow)+why('spoils_aim',P.aim);
+ return`<div class="h"><span>${U.general}</span><span>${l>=4?P.o+'%':''}</span></div>${bar(P.o,P.ox,r>=80?0:r>=60?1:r>=40?2:r>=20?3:4)}<div class="list" tabindex="0">${ls.map(i=>`<div class="${D.S[i][1]}">${esc(D.S[i][0])}</div>`).join('')||`<div class="g">${U.nothing_wrong}</div>`}${y?`<div class="rule"><b>${U.hinders}</b>${y}</div>`:''}</div>`
+ +acts([['search',U.search,!self&&P.d],['drip',U.stop_drip,has('апельниц')]])}
+const btn=(k,v,t,on,dis)=>`<button data-${k}="${v}" aria-pressed="${!!on}"${dis?' disabled':''}>${t}</button>`;
+$('items').innerHTML=D.items.map(a=>`<img draggable="false" tabindex="0" role="button" data-i="${a[0]}" src="${a[2]}" alt="${a[1]}" title="${a[1]}">`).join('');
+const GR=[['light','Полегче',''],['heavy','Тяжёлые',''],['dead','Трупы','предложение, в моде их осмотра нет']];
+$('shots').innerHTML=GR.map(g=>`<h2>${g[1]}${g[2]?`<small>${g[2]}</small>`:''}</h2><div class="grid">${D.patients.map((p,i)=>p.g==g[0]?`<button data-c="${i}"><canvas width="240" height="420"></canvas>${p.n}</button>`:'').join('')}</div>`).join('');
+let pulse=false;const still=matchMedia('(prefers-reduced-motion:reduce)');
+const fig=t=>{pulse=figure($('fig'),C(),{l:L(),tab,sel,hover,held,t})};
+const thumb=i=>{const b=document.querySelector(`[data-c="${i}"]`);figure(b.firstChild,ST[i],{l:lvl,tab:'all',sel:-1,hover:-1})};
+function hud(){const cv=$('hud'),x=cv.getContext('2d'),k=cv.height/208,b=painter(x,k);x.clearRect(0,0,cv.width,cv.height);x.save();x.translate(cv.width/2-60*k,0);PN.forEach((_,p)=>{const c=view(C(),p,0).c;SEG[p].forEach(g=>b.seg('mini_',p,g,TINT[c],c==5?.3:c?.95:.75))});x.restore()}
+function draw(){const s=C(),P=s.P;
+ $('tabs').innerHTML=[['all',U.tab_all],['bone',U.tab_bones],['org',U.tab_organs]].map(a=>btn('v',a[0],a[1],tab==a[0])).join('');
+ $('who').textContent=self?U.self:P.g=='dead'?'Осмотр тела: '+P.w:U.other.replace('%s',P.w);$('kd').textContent=P.kd>=0&&(self||lvl>=2)?D.kd.replace('%s',Math.floor(P.kd/60)+':'+String(P.kd%60).padStart(2,'0')):'';
+ $('det').innerHTML=detail();$('gen').innerHTML=general();document.querySelectorAll('.card canvas').forEach((c,i)=>{const m=icons[i],x=c.getContext('2d');x.translate(32,24);const b=painter(x,4);m[3]&K.DR?b.mark('cloth',0,0,1,WHITE,1):wound(b,[m[0],m[1],0,m[3]],0,0,m[3]&K.THR&&!(m[3]&K.SUT)?.75:.9,0)});
+ document.querySelectorAll('.items img').forEach(i=>i.classList.toggle('on',held==i.dataset.i));const h=$('hint');h.textContent=msg&&msg[0].toUpperCase()+msg.slice(1)||(held?D.items.find(a=>a[0]==held)[1]:U.drag_hint);h.className='hint '+(msg?'msg':held?'on':'');
+ $('lv').textContent=lvl+(self&&lvl>1?' (себя видно как с 1)':'');$('self').innerHTML=btn('m',0,'Медик',!self)+btn('m',1,'Сам себя',self,P.d);$('more').innerHTML='<button data-all="1">Просканировать всё</button><button data-reset="1">Сбросить</button>';
+ document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c==cur));$('fig').setAttribute('aria-label','Тело пациента'+(sel<0?'':', выбрано: '+D.names[sel]));fig(250);thumb(cur);hud()}
+const all=()=>ST.forEach((_,i)=>thumb(i));
+function use(p){const s=C(),k=held;held=null;sel=p;const n=node(s,p);
+ if(k=='portable_scanner'){if(D.V[n.v.n[0]][1]&F.GONE)msg='Здесь нечего сканировать';else{s.scan.add(p);msg='Снимок готов'}}
+ else if(s.P.g=='dead'&&k!='surgical_tweezers')msg='Ему это уже не поможет';
+ else if(k=='tourniquet'){const need=limbOf(p).slice(pos(p)).some(q=>node(s,q).t);if(!limb(p)||pos(p)>1)msg=D.tq[1];else if(s.tq[p]!='n')msg=D.tq[2];else if(!need)msg=D.tq[3];else{s.tq[p]='t';msg=D.tq[0].replace(/%(\d\$)?s:? ?/g,'')}}
+ else{const g=n.go[k];if(Array.isArray(g)){s.n[p]=g[0];msg=D.M[g[1]]}else msg=g===undefined?'Здесь не поможет':D.M[g]}
+ draw()}
+// ---------- мышь, палец, клавиши ----------
+const at=e=>{const r=$('fig').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*120,y=(e.clientY-r.top)/r.height*210;return x<0||y<0||x>=120||y>=210?-1:partAt(x,y)};
+let tip=null;const noTip=()=>{if(tip){tip.remove();tip=null}};
+$('fig').addEventListener('pointermove',e=>{const p=at(e);if(p!=hover){hover=p;fig(250)}if(e.pointerType=='mouse'&&p>=0&&p!=sel){if(!tip){tip=document.createElement('div');tip.id='tip';document.body.append(tip)}tip.textContent=D.names[p];tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY-14+'px'}else noTip()});
+$('fig').addEventListener('pointerleave',()=>{hover=-1;noTip();fig(250)});
+$('fig').addEventListener('click',e=>{const p=at(e);noTip();if(p<0)return;if(held)use(p);else{sel=p;msg='';draw()}});
+$('fig').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();sel=(sel+d+PN.length)%PN.length;msg='';draw()}else if(e.key=='Enter'&&held&&sel>=0)use(sel)});
+$('gui').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),v=e.target.closest('[data-v]');if(v){tab=v.dataset.v;draw()}if(!a)return;const s=C(),k=a.dataset.a;msg='';
+ if(k=='search')msg='В игре откроется обыск';else if(k=='drip')s.P.gen.flat().forEach(i=>D.S[i][0].includes('апельниц')&&s.off.add(D.S[i][0]));else if(k=='tq')s.tq[sel]='n';else s.n[sel]=node(s,sel).go[k][0];draw()});
 let ghost=null,moved=false,start=null;
 const end=()=>{start=null;if(ghost){ghost.remove();ghost=null}};
 $('items').addEventListener('pointerdown',e=>{const i=e.target.dataset.i;if(!i)return;e.preventDefault();start=[e.clientX,e.clientY,i,held];moved=false;msg='';held=i;draw()});
-addEventListener('pointermove',e=>{if(!start||!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<6)return;moved=true;if(!ghost){ghost=new Image;ghost.id='drag';ghost.src=ICON[start[2]];document.body.append(ghost)}ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'});
-addEventListener('pointerup',e=>{if(!start)return;const was=start;end();if(moved){const t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest('.seg');if(g)use(g.dataset.p);else{held=null;draw()}}else if(was[3]==was[2]){held=null;draw()}});
+addEventListener('pointermove',e=>{if(!start||!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<6)return;moved=true;if(!ghost){ghost=new Image;ghost.id='drag';ghost.src=D.items.find(a=>a[0]==start[2])[2];document.body.append(ghost)}ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'});
+addEventListener('pointerup',e=>{if(!start)return;const was=start;end();if(moved){const p=at(e);if(p>=0)use(p);else{held=null;draw()}}else if(was[3]==was[2]){held=null;draw()}});
 addEventListener('pointercancel',()=>{if(start){end();held=null;draw()}});
 $('items').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.i){held=e.target.dataset.i;msg='';draw()}});
-document.querySelector('.pult').addEventListener('click',e=>{const d=e.target.dataset;
- if(d.c){cur=+d.c;scan=new Set();held=null;msg='';sel=Object.keys(S().p)[0]||'chest'}else if(d.reset){P=mk();scan=new Set();held=null;msg=''}else if(d.l)look=d.l;else if(d.m)self=d.m=='1';else return;draw()});
-$('lvl').addEventListener('input',e=>{lvl=+e.target.value;draw()});
-draw();
+$('shots').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cur=+b.dataset.c;held=null;msg='';if(C().P.d)self=false;sel=worst(C(),lvl);draw();const r=$('gui').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight&&r.top>innerHeight*.4)$('gui').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'})});
+document.querySelector('.pult').addEventListener('click',e=>{const d=e.target.dataset;if(d.reset){ST[cur]=fresh(C().P);held=null;msg='';sel=worst(C(),lvl)}else if(d.all)PN.forEach((_,p)=>C().scan.add(p));else if(d.m)self=d.m=='1';else return;draw()});
+$('lvl').addEventListener('input',e=>{lvl=+e.target.value;draw();all()});
+// Сильное кровотечение мигает, как в игре.
+setInterval(()=>{if(pulse&&!still.matches&&!document.hidden)fig(performance.now())},60);
+atlas.onload=()=>{sel=worst(C(),lvl);draw();all()};atlas.src='@@ATLAS@@';
 }
 </script></body></html>
