@@ -26,7 +26,9 @@ public record PanelActionPacket(int targetId, Kind kind, BodyPart part, int slot
         /** Зафиксировать на столе с фиксацией или освободить. */
         RESTRAIN,
         /** Снять протез (уровень 0), он возвращается в инвентарь. */
-        REMOVE_PROSTHESIS
+        REMOVE_PROSTHESIS,
+        /** Ведущий убирает труп, вещи выпадают. */
+        REMOVE_CORPSE
     }
 
     public static void encode(PanelActionPacket p, FriendlyByteBuf buf) {

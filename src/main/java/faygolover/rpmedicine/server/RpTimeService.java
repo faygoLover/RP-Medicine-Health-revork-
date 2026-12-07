@@ -110,6 +110,7 @@ public final class RpTimeService {
         MedicalSettings s = MedicalSettings.get();
         double seconds = e.seconds();
         double hours = e.hours();
+        RpClock.skip(e.server(), seconds * skipRpPerReal());
         // Голод вышедшего живёт в игроке (ванильная сытость, LSO, RP Culinary), а не в теле: снимется при входе.
         e.count(forOffline(e.server(), s, m -> {
             if (e.wounds()) Healing.fastForward(m, seconds, skipRpPerReal(), s);

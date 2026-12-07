@@ -3,6 +3,7 @@ package faygolover.rpmedicine.medcard;
 import faygolover.rpmedicine.core.BloodType;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.entity.CorpseEntity;
 import faygolover.rpmedicine.item.MedcardItem;
 import faygolover.rpmedicine.network.MedcardActionPacket;
 import faygolover.rpmedicine.network.MedcardDataPacket;
@@ -46,11 +47,11 @@ public final class MedcardService {
     private static final int MAX_ACTIONS_PER_SECOND = 20;
     private static final long ADD_COOLDOWN_MS = 1000L;
 
-    /** UUID персонажа: у заглушки — её владельца. */
+    /** UUID персонажа: у заглушки — её владельца. У трупа нет: карта принадлежит тому, кто возродился. */
     @Nullable
     public static UUID ownerOf(@Nullable Entity e) {
         if (e instanceof Player p) return p.getUUID();
-        if (e instanceof BodyStubEntity stub) return stub.ownerId();
+        if (e instanceof BodyStubEntity stub && !(e instanceof CorpseEntity)) return stub.ownerId();
         return null;
     }
 

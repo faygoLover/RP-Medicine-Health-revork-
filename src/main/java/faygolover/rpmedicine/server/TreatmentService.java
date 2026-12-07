@@ -144,6 +144,7 @@ public final class TreatmentService {
             return true;
         }
         TreatmentAction action = spec.action();
+        if (action != TreatmentAction.SCANNER && action != TreatmentAction.TWEEZERS && refuseDead(actor, target)) return true;
         // Флакон сам не применяется: шприц в руку, флакон во вторую — набрать (решения, п. 1.16).
         if (ModItems.isVial(stack)) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.vial_use_syringe").withStyle(ChatFormatting.YELLOW), true);
@@ -450,6 +451,13 @@ public final class TreatmentService {
         return null;
     }
 
+    /** Труп не лечат: сказать и отказать. Осмотреть сканером и достать пулю можно. */
+    static boolean refuseDead(ServerPlayer actor, LivingEntity target) {
+        if (!CorpseService.isCorpse(target)) return false;
+        actor.displayClientMessage(Component.translatable("rpmedicine.refuse.dead").withStyle(ChatFormatting.YELLOW), true);
+        return true;
+    }
+
     /**
      * Действие пустой рукой с панели (вправление вывиха): прогресс-бар, проверка «нужно», ошибка по навыку.
      */
@@ -462,6 +470,7 @@ public final class TreatmentService {
             actor.displayClientMessage(Component.translatable(refuse).withStyle(ChatFormatting.YELLOW), true);
             return;
         }
+        if (refuseDead(actor, target)) return;
         String why = Treatments.check(m, part, action, s);
         if (why != null) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse." + why).withStyle(ChatFormatting.YELLOW), true);
@@ -878,7 +887,7 @@ public final class TreatmentService {
             actor.displayClientMessage(Component.translatable(refuse).withStyle(ChatFormatting.YELLOW), true);
             return;
         }
-        if (actor == target) return;
+        if (actor == target || refuseDead(actor, target)) return;
         String why = Treatments.check(m, BodyPart.CHEST, action, s);
         if (why != null) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse." + why).withStyle(ChatFormatting.YELLOW), true);

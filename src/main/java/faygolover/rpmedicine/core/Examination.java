@@ -97,6 +97,11 @@ public final class Examination {
 
     /** Цвет части 0–4 по тому, что видно глазами: целостность, кровь, перелом. */
     public static int partColor(MedicalState m, BodyPartState ps, MedicalSettings s) {
+        return partColor(m, ps, s, false);
+    }
+
+    /** @param dead тело мертво: раны уже не кровят */
+    static int partColor(MedicalState m, BodyPartState ps, MedicalSettings s, boolean dead) {
         // 5 — часть разрушена или её нет (серая).
         if (ps.isDestroyed(s) || ps.missing && Limbs.stumpHealed(ps)) return 5;
         int c = 0;
@@ -106,7 +111,7 @@ public final class Examination {
         if (integ < 70) c = 2;
         if (integ < 45) c = 3;
         if (integ < 20) c = 4;
-        int b = bleedClass(Physiology.partExternalBleed(m, ps, s), s);
+        int b = dead ? 0 : bleedClass(Physiology.partExternalBleed(m, ps, s), s);
         if (b >= 4) c = Math.max(c, 4);
         else if (b == 3) c = Math.max(c, 3);
         else if (b == 2) c = Math.max(c, 2);

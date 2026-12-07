@@ -16,20 +16,34 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelPart;
+
+import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 
 /**
  * Остаток отнятой по частям руки или ноги: укороченный кубик с тем же куском скина, что у целой конечности. Саму
- * конечность прячет {@link MissingLimbs}.
+ * конечность прячет {@link MissingLimbs}. Для игрока и для лежащего тела ({@link BodyStubRenderer}).
  */
-public class StumpLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerModel<T>> {
     /** Сколько точек из 12 остаётся, когда нет второй и третьей части. */
     private static final int[] ARM = {5, 9}, LEG = {5, 10};
 
     private final ModelPart root;
+    private final ToIntFunction<T> missing;
+    private final BiPredicate<T, PlayerModelPart> wears;
 
-    public StumpLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+    /** Слой игрока. */
+    public static StumpLayer<AbstractClientPlayer> player(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+        return new StumpLayer<>(parent, slim, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), AbstractClientPlayer::isModelPartShown);
+    }
+
+    /** @param missing чего нет (биты {@link BodyPart}); @param wears виден ли верхний слой скина */
+    StumpLayer(RenderLayerParent<T, PlayerModel<T>> parent, boolean slim, ToIntFunction<T> missing, BiPredicate<T, PlayerModelPart> wears) {
         super(parent);
+        this.missing = missing;
+        this.wears = wears;
         MeshDefinition mesh = new MeshDefinition();
         int w = slim ? 3 : 4;
         for (int i = 0; i < 2; i++) {
@@ -48,17 +62,17 @@ public class StumpLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount,
+    public void render(PoseStack pose, MultiBufferSource buffers, int light, T p, float limbSwing, float limbAmount,
                        float pt, float age, float headYaw, float headPitch) {
-        int mask = MissingLimbs.mask(p);
-        if (mask == 0 || p.isInvisible() || p.isSpectator()) return;
-        PlayerModel<AbstractClientPlayer> m = getParentModel();
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(p.getSkinTextureLocation()));
+        int mask = missing.applyAsInt(p);
+        if (mask == 0 || p.isInvisible()) return;
+        PlayerModel<T> m = getParentModel();
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(p)));
         int overlay = LivingEntityRenderer.getOverlayCoords(p, 0);
-        limb(pose, vc, light, overlay, mask, "right_arm", BodyPart.Side.RIGHT, true, m.rightArm, p.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
-        limb(pose, vc, light, overlay, mask, "left_arm", BodyPart.Side.LEFT, true, m.leftArm, p.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
-        limb(pose, vc, light, overlay, mask, "right_leg", BodyPart.Side.RIGHT, false, m.rightLeg, p.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG));
-        limb(pose, vc, light, overlay, mask, "left_leg", BodyPart.Side.LEFT, false, m.leftLeg, p.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
+        limb(pose, vc, light, overlay, mask, "right_arm", BodyPart.Side.RIGHT, true, m.rightArm, wears.test(p, PlayerModelPart.RIGHT_SLEEVE));
+        limb(pose, vc, light, overlay, mask, "left_arm", BodyPart.Side.LEFT, true, m.leftArm, wears.test(p, PlayerModelPart.LEFT_SLEEVE));
+        limb(pose, vc, light, overlay, mask, "right_leg", BodyPart.Side.RIGHT, false, m.rightLeg, wears.test(p, PlayerModelPart.RIGHT_PANTS_LEG));
+        limb(pose, vc, light, overlay, mask, "left_leg", BodyPart.Side.LEFT, false, m.leftLeg, wears.test(p, PlayerModelPart.LEFT_PANTS_LEG));
     }
 
     private void limb(PoseStack pose, VertexConsumer vc, int light, int overlay, int mask, String name, BodyPart.Side side, boolean arm,

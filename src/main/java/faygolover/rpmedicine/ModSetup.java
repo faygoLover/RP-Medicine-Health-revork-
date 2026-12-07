@@ -18,6 +18,7 @@ import faygolover.rpmedicine.network.Network;
 import faygolover.rpmedicine.server.ActionManager;
 import faygolover.rpmedicine.server.CarryService;
 import faygolover.rpmedicine.server.ChatHandler;
+import faygolover.rpmedicine.server.CorpseService;
 import faygolover.rpmedicine.server.DamageHandler;
 import faygolover.rpmedicine.server.ExamService;
 import faygolover.rpmedicine.server.InteractionHandler;
@@ -95,6 +96,8 @@ public final class ModSetup {
         bus.addListener(DamageHandler::onHeal);
         bus.addListener(EventPriority.HIGH, DamageHandler::onDeath);
         bus.addListener(EventPriority.LOWEST, ModSetup::onDeathCleanup);
+        // Последними: выпавшее уже окончательное (Curios добавил своё, чужие моды убрали своё).
+        bus.addListener(EventPriority.LOWEST, CorpseService::onDrops);
         // Тики
         bus.addListener(ModSetup::onPlayerTick);
         bus.addListener(ModSetup::onLivingTick);
@@ -184,6 +187,7 @@ public final class ModSetup {
         ExamService.tick(e.getServer());
         Integrations.endServerTick();
         RpClock.tick(e.getServer());
+        CorpseService.tick();
         Profiler.recordOther(System.nanoTime() - t0);
         Profiler.serverTick();
     }
@@ -287,6 +291,7 @@ public final class ModSetup {
         ActionManager.cancel(sp, null);
         CarryService.dropCarried(sp);
         CarryService.dropIfCarried(sp);
+        CorpseService.onDeath(e);
     }
 
     /** Новый наблюдатель увидел лежачего игрока — сообщить ему позу. */
@@ -344,6 +349,7 @@ public final class ModSetup {
         RpClock.onServerStopped();
         ActionManager.clear();
         CarryService.clear();
+        CorpseService.clear();
         FallService.clear();
         MedCartEntity.clear();
         ExamService.clear();

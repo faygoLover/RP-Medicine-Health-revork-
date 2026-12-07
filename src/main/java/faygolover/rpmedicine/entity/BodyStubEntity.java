@@ -3,6 +3,8 @@ package faygolover.rpmedicine.entity;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import faygolover.rpmedicine.capability.MedicalNbt;
+import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.PatientTraits;
@@ -17,6 +19,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -54,6 +59,9 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     private final SimpleContainer inventory = new SimpleContainer(INV_SIZE);
     /** Слоты Curios: идентификатор слота, индекс, предмет. */
     public final List<CurioEntry> curios = new ArrayList<>();
+    /** Ячейки {@link #curios} для обыска, общие для всех обыскивающих ({@code SearchService}). */
+    @Nullable
+    public net.minecraftforge.items.IItemHandlerModifiable curiosView;
     /** Ячейки инвентаря, которых у владельца не было, когда он вышел (RP Inventory): бит на индекс 0–40. */
     public long hiddenSlots;
 
@@ -74,6 +82,9 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
     @Nullable
     private BlockPos bedPos;
 
+    /** Чего нет у тела (биты {@link BodyPart}) — для отрисовки культей. */
+    private static final EntityDataAccessor<Integer> LIMBS = SynchedEntityData.defineId(BodyStubEntity.class, EntityDataSerializers.INT);
+
     public record CurioEntry(String identifier, int index, ItemStack stack) {}
 
     public BodyStubEntity(EntityType<? extends BodyStubEntity> type, Level level) {
@@ -87,6 +98,16 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
 
     public static AttributeSupplier.Builder createAttributes() {
         return LivingEntity.createLivingAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(LIMBS, 0);
+    }
+
+    public int missingLimbs() {
+        return entityData.get(LIMBS);
     }
 
     // ------------------------------------------------------------------ данные
@@ -158,6 +179,22 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         yHeadRot = player.getYHeadRot();
     }
 
+    /** То же тело другой сущностью (заглушку убили — труп): владелец, скин, поза, скрытые ячейки. */
+    public void initFrom(BodyStubEntity o) {
+        ownerId = o.ownerId;
+        ownerName = o.ownerName;
+        skinValue = o.skinValue;
+        skinSignature = o.skinSignature;
+        selectedSlot = o.selectedSlot;
+        traitFlags = o.traitFlags;
+        hiddenSlots = o.hiddenSlots;
+        setCustomName(Component.literal(ownerName));
+        setCustomNameVisible(false);
+        moveTo(o.getX(), o.getY(), o.getZ(), o.getYRot(), 0);
+        yBodyRot = o.yBodyRot;
+        yHeadRot = o.yHeadRot;
+    }
+
     public int selectedSlot() {
         return selectedSlot;
     }
@@ -170,12 +207,17 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
         if (!level().isClientSide) {
             // Ванильное здоровье всегда полное.
             if (getHealth() < getMaxHealth() && isAlive()) setHealth(getMaxHealth());
-            PatientTicker.tickStub(this);
-            HospitalService.tickStub(this);
-            if (changed) {
-                changed = false;
-                StubService.snapshot(this);
-            }
+            if (tickCount % 20 == 1) entityData.set(LIMBS, Limbs.missingMask(state));
+            serverTick();
+        }
+    }
+
+    protected void serverTick() {
+        PatientTicker.tickStub(this);
+        HospitalService.tickStub(this);
+        if (changed) {
+            changed = false;
+            StubService.snapshot(this);
         }
     }
 
@@ -187,7 +229,7 @@ public class BodyStubEntity extends LivingEntity implements IEntityAdditionalSpa
 
     @Override
     protected void dropAllDeathLoot(DamageSource source) {
-        // Инвентарь не выпадает: он вернётся игроку при входе (и выпадет трупом Corpse).
+        // Инвентарь не выпадает: он перешёл трупу (CorpseService) или вернётся игроку при входе.
     }
 
     @Override

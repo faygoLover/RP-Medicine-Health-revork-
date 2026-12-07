@@ -42,7 +42,7 @@ public final class FinishService {
 
     public static void start(ServerPlayer sp, int targetId) {
         Entity e = sp.level().getEntity(targetId);
-        if (!(e instanceof LivingEntity target) || target == sp) return;
+        if (!(e instanceof LivingEntity target) || target == sp || CorpseService.isCorpse(target)) return;
         MedicalState m = Medical.state(target);
         if (m == null || !m.isDown()) return;
         if (m.down == MedicalState.Down.CLINICAL) {

@@ -23,7 +23,7 @@ public final class Medical {
             return d != null ? d.state : null;
         }
         if (e instanceof BodyStubEntity stub) return stub.state();
-        return null;
+        return e == null ? null : CorpseService.foreignState(e);
     }
 
     @Nullable
@@ -32,7 +32,7 @@ public final class Medical {
     }
 
     public static boolean isPatient(@Nullable Entity e) {
-        return e instanceof Player || e instanceof BodyStubEntity;
+        return e instanceof Player || e instanceof BodyStubEntity || CorpseService.isCorpse(e);
     }
 
     public static PatientTraits traits(Entity e) {
@@ -48,6 +48,8 @@ public final class Medical {
             if (d != null) d.markDirty();
         } else if (e instanceof BodyStubEntity stub) {
             stub.markChanged();
+        } else {
+            CorpseService.foreignChanged(e);
         }
     }
 

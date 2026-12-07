@@ -27,6 +27,11 @@ public final class SearchService {
     private SearchService() {}
 
     public static void start(ServerPlayer actor, LivingEntity target) {
+        // Чужой труп (RP Boss) открывает свой инвентарь сам.
+        if (target instanceof faygolover.rpcore.api.ExaminableBody body) {
+            if (!Medical.isDown(actor) && actor.distanceTo(target) <= ServerConfig.CLOSE_DISTANCE.get() + 0.3) body.openLoot(actor);
+            return;
+        }
         if (actor == target || !Medical.isDown(target) || Medical.isDown(actor)) return;
         if (actor.distanceTo(target) > ServerConfig.CLOSE_DISTANCE.get() + 0.3) return;
         ActionManager.start(new SearchAction(actor, target, (int) (ServerConfig.SEARCH_SECONDS.get() * 20)));
@@ -79,7 +84,7 @@ public final class SearchService {
         IItemHandlerModifiable c = curios;
         Predicate<Player> validator = p -> valid(p, target);
         int curiosCount = c != null ? c.getSlots() : 0;
-        Component title = Component.translatable("rpmedicine.search.title", target.getDisplayName());
+        Component title = Component.translatable("rpmedicine.search.title", CorpseService.name(target, false));
         long fHidden = hidden;
         NetworkHooks.openScreen(actor,
                 new SimpleMenuProvider((id, inv, p) -> new SearchMenu(id, inv, container, c, target, validator, fHidden), title),
@@ -98,8 +103,9 @@ public final class SearchService {
         return mask;
     }
 
-    /** Слоты Curios заглушки как обработчик предметов с записью обратно в заглушку. */
+    /** Слоты Curios заглушки с записью обратно в неё. Один на тело: двое обыскивают разом — видят одни и те же вещи. */
     private static IItemHandlerModifiable stubCurios(BodyStubEntity stub) {
+        if (stub.curiosView != null && stub.curiosView.getSlots() == stub.curios.size()) return stub.curiosView;
         ItemStackHandler h = new ItemStackHandler(stub.curios.size()) {
             @Override
             protected void onContentsChanged(int slot) {
@@ -109,6 +115,7 @@ public final class SearchService {
             }
         };
         for (int i = 0; i < stub.curios.size(); i++) h.setStackInSlot(i, stub.curios.get(i).stack().copy());
+        stub.curiosView = h;
         return h;
     }
 

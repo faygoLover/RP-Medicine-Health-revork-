@@ -28,8 +28,8 @@ import static faygolover.rpmedicine.core.WoundType.*;
 
 /**
  * Пациенты для макета панели (docs/panel_mockup/build.py): осмотр и лечение считает тот же код, что в игре.
- * Пишет build/panel_mockup/patients.json, ничего не проверяет. Осмотра трупов в моде нет: здесь это то же тело
- * в клинической смерти, из которого не идёт кровь, а строки про смерть дописывает макет.
+ * Пишет build/panel_mockup/patients.json, ничего не проверяет. Трупы здесь — то же тело в клинической смерти, из
+ * которого не идёт кровь, а строки про смерть дописывает макет: он сделан раньше осмотра трупов ({@link Autopsy}).
  */
 class PanelMockupDump {
     private static final int LEVELS = 11, PART_LEVELS = 7, MAX_NODES = 60;
@@ -41,6 +41,18 @@ class PanelMockupDump {
 
     private static void add(String group, String name, String who, Consumer<MedicalState> wounds, Consumer<MedicalState> vitals) {
         CASES.add(new Case(group, name, who, group.equals("dead"), wounds, vitals));
+    }
+
+    /** Труп из макета по имени случая (AutopsyTest). */
+    static MedicalState corpse(String name, MedicalSettings s) {
+        for (Case c : CASES) {
+            if (!c.dead || !c.name.equals(name)) continue;
+            MedicalState m = new MedicalState(s);
+            c.wounds.accept(m);
+            c.vitals.accept(m);
+            return m;
+        }
+        throw new IllegalArgumentException(name);
     }
 
     private static Wound w(MedicalState m, BodyPart p, WoundType t, double severity) {

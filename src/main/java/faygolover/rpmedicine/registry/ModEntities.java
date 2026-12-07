@@ -2,6 +2,7 @@ package faygolover.rpmedicine.registry;
 
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.entity.CorpseEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -20,6 +21,14 @@ public final class ModEntities {
                     .sized(0.6f, 0.6f)
                     .clientTrackingRange(10)
                     .build("rpmedicine:body_stub"));
+
+    /** Труп игрока: лежит, пока не уберёт ведущий. */
+    public static final RegistryObject<EntityType<CorpseEntity>> CORPSE = ENTITIES.register("corpse",
+            () -> EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build("rpmedicine:corpse"));
 
     /** Лужа рвоты. */
     public static final RegistryObject<EntityType<VomitEntity>> VOMIT = ENTITIES.register("vomit",
@@ -46,6 +55,7 @@ public final class ModEntities {
 
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(BODY_STUB.get(), BodyStubEntity.createAttributes().build());
+        event.put(CORPSE.get(), BodyStubEntity.createAttributes().build());
     }
 
     private ModEntities() {}

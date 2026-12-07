@@ -20,12 +20,12 @@ import java.util.Arrays;
  * осматривающего — цифр и скрытого состояния здесь нет.
  *
  * @param removable по частям: биты 1 — повязка, 2 — жгут, 4 — шина, 8 — окклюзионная наклейка, 16 — вправить вывих
- * @param downState 0 — на ногах, 1 — обморок, 2 — нокдаун, 3 — клиническая смерть
+ * @param downState 0 — на ногах, 1 — обморок, 2 — нокдаун, 3 — клиническая смерть, {@link #DEAD} — труп
  * @param bars      состояние частей 0–100 (целостность), как видит осматривающий
  * @param overall   общий запас 0–100
  * @param numbers   показывать цифры (медицина 4+ или ГМ)
  * @param knockdownSeconds секунд до конца нокдауна, −1 — не показывать
- * @param general   общие кнопки: 1 — извлечь трубку, 2 — убрать воздуховод
+ * @param general   общие кнопки: 1 — извлечь трубку, 2 — убрать воздуховод, 4 и 8 — фиксация, 16 — ведущий может убрать тело
  * @param maxBars   максимум частей 0–100: меньше 100 — следы травм (серая штриховка, П11)
  * @param scarMarks шрамы по частям: 0 — нет, 1 — есть, 2 — от первого порога, 3 — от второго
  * @param overallMax максимум общего запаса
@@ -33,6 +33,12 @@ import java.util.Arrays;
 public record ExamResultPacket(int targetId, boolean self, Component name, Examination.View view, byte[] removable, byte downState,
                                byte[] bars, byte overall, boolean numbers, short knockdownSeconds, byte general,
                                byte[] maxBars, byte[] scarMarks, byte overallMax) {
+    public static final byte DEAD = 4;
+
+    public boolean dead() {
+        return downState == DEAD;
+    }
+
     public boolean sameAs(ExamResultPacket o) {
         return o != null && view.equals(o.view) && Arrays.equals(removable, o.removable) && downState == o.downState
                 && Arrays.equals(bars, o.bars) && overall == o.overall && numbers == o.numbers

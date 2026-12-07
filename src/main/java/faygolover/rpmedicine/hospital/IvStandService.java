@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.hospital;
 
+import faygolover.rpmedicine.server.CorpseService;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.server.Medical;
@@ -95,8 +96,8 @@ public final class IvStandService {
     public static boolean onPatient(ServerPlayer sp, LivingEntity target) {
         Hose h = HOSES.remove(sp.getUUID());
         if (h == null) return false;
-        if (!Medical.isPatient(target)) {
-            msg(sp, "rpmedicine.iv.players_only", ChatFormatting.YELLOW);
+        if (!Medical.isPatient(target) || CorpseService.isCorpse(target)) {
+            msg(sp, CorpseService.isCorpse(target) ? "rpmedicine.refuse.dead" : "rpmedicine.iv.players_only", ChatFormatting.YELLOW);
             return true;
         }
         LivingEntity patient = target;

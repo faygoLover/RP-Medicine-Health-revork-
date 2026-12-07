@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.entity.CorpseEntity;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.TreatmentAction;
 import faygolover.rpmedicine.hospital.HospitalService;
@@ -51,6 +52,9 @@ public final class PanelActions {
             case REMOVE_SPLINT -> remove(sp, target, m, p, Treatments.Removal.SPLINT);
             case REMOVE_OCCLUSIVE -> remove(sp, target, m, p, Treatments.Removal.OCCLUSIVE);
             case SEARCH -> SearchService.start(sp, target);
+            case REMOVE_CORPSE -> {
+                if (CorpseService.canRemove(sp, target)) CorpseService.remove((CorpseEntity) target);
+            }
             case STOP_DRIP -> stopDrip(sp, target, m);
             case REMOVE_TUBE, REMOVE_AIRWAY -> removeAirway(sp, target, m, p.kind() == PanelActionPacket.Kind.REMOVE_TUBE);
             case RESTRAIN -> restrain(sp, target, m);

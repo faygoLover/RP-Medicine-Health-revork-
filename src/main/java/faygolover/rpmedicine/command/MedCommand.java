@@ -10,6 +10,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import faygolover.rpcore.api.RpCoreAPI;
+import faygolover.rpmedicine.server.CorpseService;
+import net.minecraft.world.phys.AABB;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Diseases;
@@ -96,6 +98,7 @@ public final class MedCommand {
         RpCoreAPI.registerCommand(m, "/rpmedicine heal <цели> [часть|all]", "rpmedicine.help.heal", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine scars <цели> [часть|all clear|reduce <пункты>|set <следы>]", "rpmedicine.help.scars", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine revive|kill <цели>", "rpmedicine.help.revive", 2, false);
+        RpCoreAPI.registerCommand(m, "/rpmedicine corpses remove <радиус>", "rpmedicine.help.corpses", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine set <цели> <параметр> <значение>", "rpmedicine.help.set", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine disease <цели> list|clear|<id> [время] [тяжесть]", "rpmedicine.help.disease", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine stats [history] <игрок> [часы]", "rpmedicine.help.stats", 2, false);
@@ -124,6 +127,12 @@ public final class MedCommand {
             }));
         }
         root.then(amputee);
+        root.then(op("corpses").then(Commands.literal("remove").then(Commands.argument("radius", DoubleArgumentType.doubleArg(0, 256)).executes(c -> {
+            int n = CorpseService.removeAround(c.getSource().getLevel(),
+                    AABB.ofSize(c.getSource().getPosition(), 0, 0, 0).inflate(DoubleArgumentType.getDouble(c, "radius")));
+            c.getSource().sendSuccess(() -> Component.translatable("rpmedicine.cmd.corpses_removed", n), true);
+            return n;
+        }))));
         root.then(op("inspect").then(Commands.argument("target", EntityArgument.entity()).executes(c -> {
             LivingEntity t = patient(EntityArgument.getEntity(c, "target"));
             for (Component line : MedicalReports.report(t, false)) c.getSource().sendSuccess(() -> line, false);
@@ -662,6 +671,7 @@ public final class MedCommand {
 
     /** Убить по команде ГМа. */
     public static void gmKill(LivingEntity t, @Nullable Entity killer) {
+        if (CorpseService.isCorpse(t)) return;
         if (t instanceof ServerPlayer sp) DownedService.kill(sp, DownedService.GM_KILL, null);
         else if (t instanceof BodyStubEntity stub) StubService.killStub(stub, DownedService.GM_KILL, killer);
     }
@@ -670,6 +680,7 @@ public final class MedCommand {
         int n = 0;
         Entity killer = c.getSource().getEntity();
         for (LivingEntity t : patients(c)) {
+            if (CorpseService.isCorpse(t)) continue;
             if (t instanceof ServerPlayer sp) DownedService.kill(sp, DownedService.GM_KILL, null);
             else if (t instanceof BodyStubEntity stub) StubService.killStub(stub, DownedService.GM_KILL, killer);
             n++;

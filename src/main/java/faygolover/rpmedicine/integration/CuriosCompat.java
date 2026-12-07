@@ -27,6 +27,19 @@ public final class CuriosCompat {
         return CuriosApi.getCuriosInventory(e).resolve().map(ICuriosItemHandler::getEquippedCurios).orElse(null);
     }
 
+    /** Копии всего, что надето в слоты Curios. */
+    public static List<BodyStubEntity.CurioEntry> entries(LivingEntity player) {
+        List<BodyStubEntity.CurioEntry> out = new ArrayList<>();
+        ICuriosItemHandler h = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        if (h == null) return out;
+        for (Map.Entry<String, ICurioStacksHandler> e : h.getCurios().entrySet()) {
+            IDynamicStackHandler stacks = e.getValue().getStacks();
+            for (int i = 0; i < stacks.getSlots(); i++)
+                if (!stacks.getStackInSlot(i).isEmpty()) out.add(new BodyStubEntity.CurioEntry(e.getKey(), i, stacks.getStackInSlot(i).copy()));
+        }
+        return out;
+    }
+
     /** Переносит предметы Curios игрока в заглушку и очищает слоты игрока. */
     public static void moveToStub(LivingEntity player, BodyStubEntity stub) {
         ICuriosItemHandler h = CuriosApi.getCuriosInventory(player).resolve().orElse(null);

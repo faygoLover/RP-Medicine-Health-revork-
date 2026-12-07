@@ -20,7 +20,7 @@
 | Simple Voice Chat (`voicechat`) | 2.6.18 | все права защищены; API открыт | `de.maxhenkel.voicechat:voicechat-api:<версия>`, репозиторий `https://maven.maxhenkel.de/repository/public` | github.com/henkelmax/simple-voice-chat, ветка 1.20.1 |
 | Curios (`curios`) | 5.14.1+1.20.1 | LGPL-3.0 | `maven.modrinth:curios:5.14.1+1.20.1` или `top.theillusivec4.curios:curios-forge` с maven.theillusivec4.top | github.com/TheIllusiveC4/Curios, ветка 1.20.x |
 | Carry On (`carryon`) | 2.1.2.7 | LGPL-3.0 | `maven.modrinth:carry-on:2.1.2.7` | github.com/Tschipp/CarryOn |
-| Corpse (`corpse`) | 1.0.23 | — | `curse.maven:corpse-316582:7018272` | — (ничего не вызываем, только не мешаем) |
+| Corpse (`corpse`) | 1.0.23 | — | `curse.maven:corpse-316582:7018272` | — (пока он стоит, свои трупы 0.19.0 выключены; из сборки убираем) |
 
 Репозитории Maven: `https://api.modrinth.com/maven` (группа `maven.modrinth`), `https://cursemaven.com` (группа `curse.maven`).
 

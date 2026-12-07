@@ -58,6 +58,9 @@ public class MedicalPanelScreen extends Screen {
     private Button tubeButton;
     private Button airwayButton;
     private Button restrainButton;
+    /** Ведущий: убрать тело, вторым нажатием. */
+    private Button corpseButton;
+    private boolean corpseSure;
     /** Прокрутка колонок, точек. */
     private final Scroll detail = new Scroll(), general = new Scroll();
     /** Панель уже открывалась и отписалась от осмотра (вернулись после мини-игры) — подписаться снова. */
@@ -135,6 +138,15 @@ public class MedicalPanelScreen extends Screen {
         tubeButton = button("remove_tube", () -> Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.REMOVE_TUBE, BodyPart.HEAD, -1)));
         airwayButton = button("remove_airway", () -> Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.REMOVE_AIRWAY, BodyPart.HEAD, -1)));
         restrainButton = button("restrain", () -> Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.RESTRAIN, BodyPart.CHEST, -1)));
+        corpseSure = false;
+        corpseButton = button("remove_corpse", () -> {
+            if (corpseSure) {
+                Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.REMOVE_CORPSE, BodyPart.CHEST, -1));
+                onClose();
+            }
+            corpseSure = true;
+            updateButtons();
+        });
         if (ClientState.exam != null) onExam(ClientState.exam);
         updateButtons();
     }
@@ -159,6 +171,8 @@ public class MedicalPanelScreen extends Screen {
         airwayButton.visible = exam != null && (exam.general() & 2) != 0;
         restrainButton.visible = exam != null && (exam.general() & 12) != 0;
         restrainButton.setMessage(Component.translatable(exam != null && (exam.general() & 8) != 0 ? "rpmedicine.panel.release" : "rpmedicine.panel.restrain"));
+        corpseButton.visible = exam != null && (exam.general() & 16) != 0;
+        corpseButton.setMessage(Component.translatable(corpseSure ? "rpmedicine.panel.remove_corpse_sure" : "rpmedicine.panel.remove_corpse"));
     }
 
     /** Расставить видимые кнопки рядами по ширине надписей, прижав к низу колонки. Возвращает верх первого ряда. */
@@ -196,7 +210,8 @@ public class MedicalPanelScreen extends Screen {
             g.drawString(font, kd, l + W - kdw, t + 7, 0xFFFFFF);
         }
         Component name = exam != null ? exam.name() : Component.literal("…");
-        Component title = Component.translatable(exam != null && exam.self() ? "rpmedicine.panel.self" : "rpmedicine.panel.other", name);
+        Component title = Component.translatable(exam != null && exam.self() ? "rpmedicine.panel.self"
+                : exam != null && exam.dead() ? "rpmedicine.panel.body" : "rpmedicine.panel.other", name);
         g.drawString(font, fit(title, W - DETAIL_X - kdw - 8), l + DETAIL_X, t + 7, 0xFFFFFF);
 
         BodyPart hover = partAt(mx, my);
@@ -318,7 +333,7 @@ public class MedicalPanelScreen extends Screen {
             why.addAll(0, font.split(Component.translatable("rpmedicine.panel.hinders").withStyle(s -> s.withColor(YELLOW)), GENERAL_W - 4));
             blocks.add(new Block(null, why, true));
         }
-        list(g, blocks, general, x, y, GENERAL_W, flow(List.of(searchButton, dripButton, tubeButton, airwayButton, restrainButton), x, GENERAL_W, top() + COLUMN_BOTTOM));
+        list(g, blocks, general, x, y, GENERAL_W, flow(List.of(searchButton, dripButton, tubeButton, airwayButton, restrainButton, corpseButton), x, GENERAL_W, top() + COLUMN_BOTTOM));
     }
 
     /** «Замедляет: перелом правой ноги, боль». */

@@ -291,6 +291,11 @@ public final class CoreBody implements BodyProvider {
         return t;
     }
 
+    @Override
+    public net.minecraft.nbt.CompoundTag corpseSnapshot(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+        return faygolover.rpmedicine.server.CorpseService.snapshot(player, source);
+    }
+
     /** Вернуть снимок: поднять, если лежит, загрузить, отправить клиенту. Чужой формат — false. */
     @Override
     public boolean restore(ServerPlayer player, net.minecraft.nbt.CompoundTag snapshot) {
@@ -351,7 +356,8 @@ public final class CoreBody implements BodyProvider {
 
     @Override
     public UUID bodyOwner(Entity entity) {
-        return entity instanceof BodyStubEntity stub ? stub.ownerId() : null;
+        // Труп уже ничей: владелец возродился, кормить и лечить через тело его нельзя.
+        return entity instanceof BodyStubEntity stub && !(stub instanceof faygolover.rpmedicine.entity.CorpseEntity) ? stub.ownerId() : null;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.server;
 
+import faygolover.rpmedicine.entity.CorpseEntity;
 import faygolover.rpmedicine.capability.MedicalData;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.TreatmentAction;
@@ -88,7 +89,7 @@ public final class InteractionHandler {
                 event.setCancellationResult(InteractionResult.CONSUME);
             }
             // СЛР пустой рукой: рука вытянута, а не машет на каждый повтор.
-            else if (main.isEmpty() && ClientInteraction.isDowned(target)) {
+            else if (main.isEmpty() && (target instanceof CorpseEntity || ClientInteraction.isDowned(target))) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.CONSUME);
             }
@@ -105,8 +106,12 @@ public final class InteractionHandler {
             if (TreatmentService.startWithItem(sp, target, sp.getInventory().selected, null)) cancel(event);
             return;
         }
-        if (main.isEmpty() && Medical.isDown(target)) {
-            if (sp.isShiftKeyDown()) CarryService.pickUp(sp, target);
+        // Чужой труп (RP Boss) пустой рукой открывается сам.
+        if (main.isEmpty() && !(target instanceof faygolover.rpcore.api.ExaminableBody) && Medical.isDown(target)) {
+            if (target instanceof CorpseEntity && !sp.isShiftKeyDown()) {
+                // Удержание ПКМ повторяет клик каждые 4 тика: начатый обыск не перезапускаем.
+                if (ActionManager.current(sp) == null) SearchService.start(sp, target);
+            } else if (sp.isShiftKeyDown()) CarryService.pickUp(sp, target);
             else TreatmentService.hold(sp, target, TreatmentAction.CPR, 0);
             cancel(event);
             return;

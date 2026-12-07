@@ -84,6 +84,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.BODY_STUB.get(), BodyStubRenderer::new);
+        e.registerEntityRenderer(ModEntities.CORPSE.get(), BodyStubRenderer::new);
         e.registerEntityRenderer(ModEntities.VOMIT.get(), VomitRenderer::new);
         e.registerEntityRenderer(ModEntities.WHEELCHAIR.get(), MedCartRenderer::new);
         e.registerEntityRenderer(ModEntities.STRETCHER.get(), MedCartRenderer::new);
@@ -100,7 +101,7 @@ public final class ClientSetup {
             var r = e.getSkin(skin);
             if (r instanceof PlayerRenderer pr) {
                 pr.addLayer(new StethoscopeLayer(pr));
-                pr.addLayer(new faygolover.rpmedicine.client.render.StumpLayer(pr, skin.equals("slim")));
+                pr.addLayer(faygolover.rpmedicine.client.render.StumpLayer.player(pr, skin.equals("slim")));
             }
         }
     }

@@ -22,6 +22,7 @@ public final class Integrations {
     private static boolean stamina;
     private static boolean curios;
     private static boolean carryOn;
+    private static boolean corpse;
     private static boolean voicechat;
     private static boolean lso;
     private static boolean cuffed;
@@ -33,6 +34,7 @@ public final class Integrations {
         stamina = ml.isLoaded("rpstamina");
         curios = ml.isLoaded("curios");
         carryOn = ml.isLoaded("carryon");
+        corpse = ml.isLoaded("corpse");
         voicechat = ml.isLoaded("voicechat");
         lso = ml.isLoaded("legendarysurvivaloverhaul");
         cuffed = ml.isLoaded("cuffed");
@@ -72,6 +74,11 @@ public final class Integrations {
 
     public static boolean carryOn() {
         return carryOn;
+    }
+
+    /** Мод Corpse: трупы оставляет он, свои не появляются. */
+    public static boolean corpse() {
+        return corpse;
     }
 
     /** Legendary Survival Overhaul: жажда и температура берутся из него. */

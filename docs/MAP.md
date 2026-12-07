@@ -1,6 +1,6 @@
 # RP Medicine — карта
 
-Версия на момент написания: 0.18.0 (07.12.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
+Версия на момент написания: 0.19.0 (07.12.2026). Факты по 256 классам, событиям, 33 пакетам сети — `docs/INDEX.md`.
 
 ## 1. Что делает и чего не делает
 
@@ -84,6 +84,14 @@
   (`thighFractureCrawl`), предплечье мешает слабее (`forearmPenaltyShare`). Отнимают всё ниже распила: `Limbs.cut`,
   предмет конечности хранит `Part` и `To`; протез стоит на культе. Старые id (`right_arm`, `left_leg`…) `BodyPart.byId`
   понимает как плечо и бедро. Сохранения версии 2 переводит `Limbs.splitOldLimbs`.
+- Трупы (0.19.0, 07.12, решение Алекса): после смерти игрока остаётся `entity/CorpseEntity` (наследник заглушки:
+  волок, койка, каталка, обыск те же) с ранами и вещами. Ведёт `server/CorpseService`: в `LivingDeathEvent` запоминает
+  ячейки, в `LivingDropsEvent` (LOWEST) забирает только то, что правда выпало, поэтому удвоения нет. Убитая заглушка
+  сразу становится трупом (`StubRegistry.Record.corpse`). Сам труп не пропадает, убирает ведущий: кнопка панели или
+  `/rpmedicine corpses remove <радиус>`, вещи выпадают. Причина, время и строки осмотра — `core/Autopsy`, время —
+  `RpClock.rpSeconds`. Выключено ключом `corpses_enabled` или пока стоит мод Corpse. Чужие трупы (RP Boss) —
+  `ExaminableBody` RP Core: снимок `CoreBody.corpseSnapshot`, состояние отдаёт `Medical.state`.
+  Заглушек ищешь через `getEntitiesOfClass(BodyStubEntity.class)` — попадут и трупы, проверяй `CorpseService.isCorpse`.
 - Рисунок панели (0.18.0): `core/Examination` отдаёт отметки ран (`Mark`), признаки части (`PartView.flags`), органы и
   причины «Мешает» (`GameplayEffects.causes`) уже с учётом уровня; `client/screen/BodyFigure` рисует,
   `client/BodyPainter` красит спрайты атласа `textures/gui/body.png`, `client/Silhouette` — маленькое тело HUD и пульта ГМа.

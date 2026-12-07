@@ -20,6 +20,8 @@ public final class RpClock extends SavedData {
 
     /** Сколько тиков время RP стояло за всю жизнь мира. */
     private long stopped;
+    /** Сколько RP-секунд прошло в мире: ход суток, /time speed, прокрутка. По ним считается время смерти. */
+    private double rpSeconds;
 
     /** Сервер: идёт ли время в прошлом тике (чтобы разослать смену). */
     private static boolean lastRunning = true;
@@ -36,12 +38,14 @@ public final class RpClock extends SavedData {
     private static RpClock load(CompoundTag tag) {
         RpClock c = new RpClock();
         c.stopped = tag.getLong("Stopped");
+        c.rpSeconds = tag.getDouble("RpSeconds");
         return c;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putLong("Stopped", stopped);
+        tag.putDouble("RpSeconds", rpSeconds);
         return tag;
     }
 
@@ -53,14 +57,25 @@ public final class RpClock extends SavedData {
         return server == null ? gt : gt - get(server).stopped;
     }
 
+    /** RP-секунды мира. Сервер. */
+    public static double rpSeconds(MinecraftServer server) {
+        return get(server).rpSeconds;
+    }
+
+    /** Время RP прокрутили для всех. */
+    static void skip(MinecraftServer server, double seconds) {
+        RpClock c = get(server);
+        c.rpSeconds += seconds;
+        c.setDirty();
+    }
+
     /** Конец тика сервера: пока время стоит — копить; сменилось — сказать клиентам. */
     public static void tick(MinecraftServer server) {
         boolean running = RpCoreAPI.timeRunning();
         RpClock c = get(server);
-        if (!running) {
-            c.stopped++;
-            c.setDirty();
-        }
+        if (!running) c.stopped++;
+        else c.rpSeconds += RpCoreAPI.rpPerReal() / 20;
+        c.setDirty();
         if (running != lastRunning) {
             lastRunning = running;
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) Network.send(sp, new RpClockPacket(c.stopped, running));

@@ -33,6 +33,7 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue ADMIN_CALL_COOLDOWN_SECONDS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> KEEP_AFTER_DEATH;
     public static final ForgeConfigSpec.BooleanValue STUBS_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue CORPSES_ENABLED;
     public static final ForgeConfigSpec.BooleanValue BLOCK_CARRY_ON;
     public static final ForgeConfigSpec.DoubleValue INTERACT_DISTANCE;
     /** Осмотр (панель) и обыск — только вплотную (замечание 7). */
@@ -86,6 +87,7 @@ public final class ServerConfig {
         KEEP_AFTER_DEATH = B.comment("Что сохранять после смерти. Возможные значения: brain, blood, fractures, wounds, post_clinical. По умолчанию — ничего (рост и вес сохраняются всегда).")
                 .defineListAllowEmpty(List.of("keep_after_death"), List::of, o -> o instanceof String);
         STUBS_ENABLED = B.comment("Оставлять заглушку (тело) лежачего игрока при выходе из игры (п. 5.5).").define("stubs_enabled", true);
+        CORPSES_ENABLED = B.comment("Оставлять труп с ранами и вещами там, где игрок умер. Лежит, пока не уберёт ведущий. С модом Corpse не работает.").define("corpses_enabled", true);
         BLOCK_CARRY_ON = B.comment("Запрещать Carry On поднимать игроков и заглушки (у мода своя переноска).").define("block_carry_on", true);
         INTERACT_DISTANCE = B.comment("Дальность лечения, обыска, переноски и добивания, блоки.").defineInRange("interact_distance", 3.5, 1.0, 16.0);
         CLOSE_DISTANCE = B.comment("Дальность осмотра (панель по H) и обыска, блоки: только вплотную к пациенту.").defineInRange("close_distance", 2.0, 1.0, 16.0);

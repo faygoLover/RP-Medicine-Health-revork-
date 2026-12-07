@@ -26,6 +26,7 @@ import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpcore.api.RpIds;
 import faygolover.rpcore.api.StatusLines;
 import faygolover.rpmedicine.config.ServerConfig;
+import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Scars;
 import faygolover.rpmedicine.hospital.HospitalService;
@@ -108,7 +109,7 @@ public final class ExamService {
         PANELS.put(viewer.getUUID(), sub);
         sendExam(viewer, target, sub);
         // Осмотр врачом с медкартой — выявленное попадает в медкарту.
-        if (target != viewer) {
+        if (target != viewer && !CorpseService.isCorpse(target)) {
             MedcardHooks.examined(viewer, target);
             // Другим модам: Диетологу RP Culinary — карта пациента (без прямой связи модов, через RP Core).
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new faygolover.rpcore.api.event.PatientExaminedEvent(viewer, target));
@@ -131,7 +132,10 @@ public final class ExamService {
         boolean self = viewer == target;
         int level = Medical.medicineLevel(viewer);
         boolean gm = viewer.hasPermissions(2) && viewer.isCreative();
-        Examination.View view = Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target), gm);
+        Autopsy.Death death = CorpseService.deathOf(target);
+        Examination.View view = death != null
+                ? Autopsy.examine(m, level, s, scans(viewer, target), gm, death, CorpseService.hoursSince(target, death))
+                : Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target), gm);
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
         if (target instanceof Player tp) {
             // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
@@ -160,12 +164,12 @@ public final class ExamService {
             if (ps.splint) b |= 4;
             if (ps.occlusive) b |= 8;
             // Вправить вывих (второй этап): кнопка — тем, кто умеет (уровень 2+).
-            if (ps.dislocated && level >= 2) b |= 16;
+            if (ps.dislocated && level >= 2 && death == null) b |= 16;
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE) b |= 32;
             removable[ps.part.ordinal()] = (byte) b;
         }
         // Заглушка — всегда лежачее тело (её можно обыскать, даже если обморок прошёл).
-        byte down = (byte) (Medical.isDown(target) ? Math.max(1, m.down.ordinal()) : 0);
+        byte down = death != null ? ExamResultPacket.DEAD : (byte) (Medical.isDown(target) ? Math.max(1, m.down.ordinal()) : 0);
         // Полоски частей: целостность ступенями по 5; общая — среднее, голова и грудь вдвое весомее.
         byte[] bars = new byte[BodyPart.VALUES.length];
         byte[] maxBars = new byte[BodyPart.VALUES.length];
@@ -189,7 +193,8 @@ public final class ExamService {
         // Стол с фиксацией: 4 — можно зафиксировать, 8 — зафиксирован.
         if (!self && HospitalService.onRestraintTable(target)) gen |= 4;
         if (m.restrained) gen |= 8;
-        return new ExamResultPacket(self ? -1 : target.getId(), self, target.getDisplayName(), view, removable, down,
+        if (CorpseService.canRemove(viewer, target)) gen |= 16;
+        return new ExamResultPacket(self ? -1 : target.getId(), self, CorpseService.name(target, gm), view, removable, down,
                 bars, (byte) Math.round(overall), numbers, kd, gen,
                 maxBars, scarMarks, (byte) Math.round(overallMax(m, s)));
     }
@@ -225,6 +230,10 @@ public final class ExamService {
         if (target == null || target == viewer) return out;
         MedicalState m = Medical.state(target);
         if (m == null) return out;
+        if (CorpseService.isCorpse(target)) {
+            out.add(new Examination.Line("hover_dead"));
+            return out;
+        }
         MedicalSettings s = MedicalSettings.get();
         double bleed = m.totalExternalBleed(s);
         int bc = Examination.bleedClass(bleed, s);

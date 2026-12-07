@@ -134,17 +134,19 @@ public final class StubService {
         stub.die(src);
     }
 
-    /** Заглушку убили: игрок войдёт мёртвым, предметы — трупом Corpse на месте тела. */
+    /** Заглушку убили: на её месте сразу труп с вещами, игрок войдёт мёртвым. Без своих трупов вещи выпадут при входе. */
     public static void onStubKilled(BodyStubEntity stub, DamageSource src) {
         if (stub.getServer() == null) return;
         StubRegistry reg = StubRegistry.get(stub.getServer());
         StubRegistry.Record r = reg.get(stub.ownerId());
         if (r == null || !r.entityId.equals(stub.getUUID())) return;
+        r.corpse = CorpseService.replaceStub(stub, src);
         fill(r, stub);
         r.dead = true;
         reg.setDirty();
         StatsService.event(stub, "death", src.getMsgId());
         RpMedicine.LOGGER.info("RP Medicine: заглушка игрока {} убита ({})", stub.ownerName(), src.getMsgId());
+        if (r.corpse) stub.discard();
     }
 
     public static void onLogin(ServerPlayer sp) {
@@ -194,7 +196,8 @@ public final class StubService {
         Medical.changed(sp);
         SelfSync.forceSync(sp);
         if (r.dead) {
-            DownedService.kill(sp, DownedService.BRAIN_DEATH, null);
+            if (r.corpse) CorpseService.withoutBody(() -> DownedService.kill(sp, DownedService.BRAIN_DEATH, null));
+            else DownedService.kill(sp, DownedService.BRAIN_DEATH, null);
             return;
         }
         // Тело лежало на койке — игрок снова на ней (чанк койки при необходимости подгрузится).

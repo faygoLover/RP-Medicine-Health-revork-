@@ -6,6 +6,7 @@ import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.StepInput;
 import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.entity.CorpseEntity;
 import faygolover.rpmedicine.network.MonitorPacket;
 import faygolover.rpmedicine.network.Network;
 import faygolover.rpmedicine.registry.ModSounds;
@@ -292,7 +293,7 @@ public final class HospitalService {
             stub.setBedPos(null);
             return;
         }
-        if (alarm(stub.state())) {
+        if (!(stub instanceof CorpseEntity) && alarm(stub.state())) {
             BlockPos mon = adjacentMonitor(stub.level(), bed);
             if (mon != null) playAlarm((ServerLevel) stub.level(), mon);
         }

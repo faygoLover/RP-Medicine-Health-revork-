@@ -28,8 +28,10 @@ public final class MissingLimbs {
 
     public static void onRenderPre(RenderPlayerEvent.Pre e) {
         int mask = mask(e.getEntity());
-        if (mask == 0) return;
-        PlayerModel<AbstractClientPlayer> model = e.getRenderer().getModel();
+        if (mask != 0) hide(e.getRenderer().getModel(), mask);
+    }
+
+    static void hide(PlayerModel<?> model, int mask) {
         if (firstGone(mask, BodyPart.Side.RIGHT, true) >= 0) {
             model.rightArm.visible = false;
             model.rightSleeve.visible = false;

@@ -54,7 +54,7 @@ public final class ExamText {
         if (k.startsWith("bleeding_class_4") || k.equals("bleeding_heavy") || k.equals("dying") || k.equals("pulse_none")
                 || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")
                 || k.equals("neck_tourniquet") || k.equals("blood_loss_3") || k.equals("blood_loss_approx_3")
-                || k.equals("forensic_still_bleeding")) return ChatFormatting.RED;
+                || k.equals("forensic_still_bleeding") || k.equals("dead") || k.equals("hover_dead")) return ChatFormatting.RED;
         if (k.equals("forensic_title")) return ChatFormatting.YELLOW;
         if (k.startsWith("forensic_cause_") || k.equals("forensic_main_injury")) return ChatFormatting.GOLD;
         if (k.startsWith("blood_loss")) return ChatFormatting.GOLD;

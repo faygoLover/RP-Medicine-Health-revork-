@@ -23,7 +23,8 @@ public final class MedicineXp {
     private static final long REPEAT_RESET_TICKS = 20 * 60 * 10;
 
     public static void award(ServerPlayer actor, LivingEntity target, TreatmentAction action, int minLevel, int level, boolean error) {
-        if (actor == target && action.isDiagnostic()) return;
+        // На трупе навык не растёт: он лежит вечно.
+        if (actor == target && action.isDiagnostic() || CorpseService.isCorpse(target)) return;
         double base = 2.0 + minLevel;
         if (action.isDiagnostic()) base *= 0.5;
         double relevance = Math.max(0, Math.min(1, 1.0 - (level - minLevel) / 4.0));

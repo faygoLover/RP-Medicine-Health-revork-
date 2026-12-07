@@ -1,5 +1,7 @@
 package faygolover.rpmedicine.client;
 
+import faygolover.rpmedicine.server.CorpseService;
+import faygolover.rpmedicine.server.Medical;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.client.screen.ClinicalDeathScreen;
 import faygolover.rpmedicine.client.screen.DownedScreen;
@@ -140,7 +142,7 @@ public final class ClientEvents {
         boolean held = ClientSetup.FINISH.isDown() && mc.screen == null && !v.isDown();
         if (held) {
             Entity t = crosshairPatient(mc, 4.0);
-            int id = t != null && isDowned(t) ? t.getId() : -1;
+            int id = t != null && isDowned(t) && !CorpseService.isCorpse(t) ? t.getId() : -1;
             if (id != finishTarget) {
                 if (finishTarget >= 0) Network.sendToServer(new DownedActionPacket(DownedActionPacket.Kind.FINISH_STOP, -1));
                 if (id >= 0) Network.sendToServer(new DownedActionPacket(DownedActionPacket.Kind.FINISH_START, id));
@@ -202,7 +204,7 @@ public final class ClientEvents {
         HitResult hr = mc.hitResult;
         if (hr instanceof EntityHitResult ehr) {
             Entity e = ehr.getEntity();
-            if ((e instanceof Player || e instanceof BodyStubEntity) && e.distanceTo(mc.player) <= maxDist) return e;
+            if (Medical.isPatient(e) && e.distanceTo(mc.player) <= maxDist) return e;
         }
         // Лежачий низко и часто не попадает в луч прицела: ищем вдоль взгляда сами.
         LocalPlayer p = mc.player;
@@ -210,7 +212,7 @@ public final class ClientEvents {
         var end = eye.add(p.getLookAngle().scale(maxDist));
         Entity best = null;
         double bestDist = Double.MAX_VALUE;
-        for (Entity e : mc.level.getEntities(p, p.getBoundingBox().inflate(maxDist), x -> x instanceof Player || x instanceof BodyStubEntity)) {
+        for (Entity e : mc.level.getEntities(p, p.getBoundingBox().inflate(maxDist), Medical::isPatient)) {
             AABB bed = bedBox(e);
             var hit = (bed != null ? bed : e.getBoundingBox().inflate(0.3)).clip(eye, end);
             if (hit.isPresent()) {
