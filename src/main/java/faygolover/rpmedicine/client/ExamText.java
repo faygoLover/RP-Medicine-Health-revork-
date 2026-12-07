@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.client;
 
+import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Examination;
 import faygolover.rpmedicine.core.WoundType;
 import net.minecraft.ChatFormatting;
@@ -32,6 +33,8 @@ public final class ExamText {
                     Substance.VALUES[Math.max(0, Math.min(Substance.VALUES.length - 1, arg(a, 0)))].translationKey()));
             case "organ_rejection" -> Component.translatable(k, Component.translatable(
                     Organ.VALUES[Math.max(0, Math.min(Organ.VALUES.length - 1, arg(a, 0)))].translationKey()));
+            case "forensic_main_injury" -> Component.translatable(k, Component.translatable(
+                    BodyPart.byOrdinal(arg(a, 0)).translationKey()));
             case "bleeding_kind" -> Component.translatable(k, Component.translatable("rpmedicine.exam.bleed_strength_" + arg(a, 0)),
                     Component.translatable("rpmedicine.exam.bleed_kind_" + arg(a, 1)));
             case "dressing_seeping" -> Component.translatable(k, Component.translatable("rpmedicine.exam.bleed_strength_" + arg(a, 0)));
@@ -50,7 +53,10 @@ public final class ExamText {
         String k = l.key();
         if (k.startsWith("bleeding_class_4") || k.equals("bleeding_heavy") || k.equals("dying") || k.equals("pulse_none")
                 || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")
-                || k.equals("neck_tourniquet") || k.equals("blood_loss_3") || k.equals("blood_loss_approx_3")) return ChatFormatting.RED;
+                || k.equals("neck_tourniquet") || k.equals("blood_loss_3") || k.equals("blood_loss_approx_3")
+                || k.equals("forensic_still_bleeding")) return ChatFormatting.RED;
+        if (k.equals("forensic_title")) return ChatFormatting.YELLOW;
+        if (k.startsWith("forensic_cause_") || k.equals("forensic_main_injury")) return ChatFormatting.GOLD;
         if (k.startsWith("blood_loss")) return ChatFormatting.GOLD;
         if (k.startsWith("bleeding") || k.startsWith("fracture") || k.equals("broken") || k.startsWith("suspect") || k.startsWith("hover_bleeding"))
             return ChatFormatting.GOLD;

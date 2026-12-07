@@ -91,6 +91,7 @@ public final class MedicalNbt {
         if (m.down != MedicalState.Down.NONE) t.putByte("down", (byte) m.down.ordinal());
         if (m.wakeSeconds >= 0) t.putFloat("wake", (float) m.wakeSeconds);
         if (m.knockdownNoTimer) t.putBoolean("noTimer", true);
+        putIf(t, "downSec", m.downSeconds);
         putIf(t, "healBoost", m.healBoostSeconds);
         // Второй этап
         putIf(t, "sepsis", m.sepsis);
@@ -178,6 +179,7 @@ public final class MedicalNbt {
         m.down = MedicalState.Down.byOrdinal(t.getByte("down"));
         m.wakeSeconds = t.contains("wake") ? t.getFloat("wake") : -1;
         m.knockdownNoTimer = t.getBoolean("noTimer");
+        m.downSeconds = t.getFloat("downSec");
         m.healBoostSeconds = t.getFloat("healBoost");
         m.sepsis = t.getFloat("sepsis");
         if (t.contains("temp")) m.bodyTemp = t.getFloat("temp");

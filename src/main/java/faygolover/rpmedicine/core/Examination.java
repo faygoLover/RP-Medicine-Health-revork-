@@ -56,7 +56,8 @@ public final class Examination {
      */
     public record PartView(BodyPart part, int color, List<Line> lines, List<Mark> marks, int flags) {
         public static final int FRACTURE = 1, OPEN_FRACTURE = 2, TOURNIQUET = 4, SPLINT = 8, OCCLUSIVE = 16, BULLET = 32,
-                SUSPECT = 64, SCANNED = 128, GONE = 256, PROSTHESIS = 512, DEAD = 1024;
+                SUSPECT = 64, SCANNED = 128, GONE = 256, PROSTHESIS = 512, DEAD = 1024, STUMP = 2048,
+                SURGERY_OPEN = 4096, SURGERY_CLAMPED = 8192, SURGERY_RETRACTED = 16384;
 
         public boolean has(int flag) {
             return (flags & flag) != 0;
@@ -128,6 +129,14 @@ public final class Examination {
 
     /** @param scanned части, просканированные с открытия панели (биты {@link BodyPart}): их кости и органы известны */
     public static View examine(MedicalState m, int level, boolean self, MedicalSettings s, int scanned, PatientTraits traits) {
+        return examine(m, level, self, s, scanned, traits, false);
+    }
+
+    /**
+     * @param scanned части, просканированные с открытия панели (биты {@link BodyPart}): их кости и органы известны
+     * @param gm      ГМ в креативе видит органы без сканера
+     */
+    public static View examine(MedicalState m, int level, boolean self, MedicalSettings s, int scanned, PatientTraits traits, boolean gm) {
         int lvl = self ? Math.min(level, s.selfViewMaxLevel) : level;
         List<PartView> parts = new ArrayList<>();
         for (BodyPartState ps : m.parts) {
@@ -141,9 +150,32 @@ public final class Examination {
             parts.add(new PartView(ps.part, color, lines, marks(m, ps, lvl, color, s), flags(m, ps, lvl, scan, s)));
         }
         List<Integer> organs = new ArrayList<>();
-        for (Organ o : Organ.VALUES) organs.add((scanned & 1 << o.part.ordinal()) == 0 ? -1 : organColor(m, o));
+        for (Organ o : Organ.VALUES) {
+            boolean visible = gm || (scanned & 1 << o.part.ordinal()) != 0
+                    || m.part(o.part).surgery == BodyPartState.SurgeryStage.RETRACTED;
+            organs.add(visible ? organColor(m, o) : -1);
+        }
         GameplayEffects.Causes c = GameplayEffects.causes(m, traits, s);
-        return new View(parts, general(m, lvl, self, s), lvl, organs, List.copyOf(c.slow()), List.copyOf(c.aim()));
+        return new View(parts, general(m, lvl, self, s), lvl, organs, filterCauses(c.slow(), lvl, self, gm), filterCauses(c.aim(), lvl, self, gm));
+    }
+
+    /** Скрыть диагнозы, которые осматривающий ещё не вправе знать (вывих до ур. 4, скрытая ломка/паника/слабость до ур. 2). */
+    private static List<String> filterCauses(java.util.Set<String> raw, int lvl, boolean self, boolean gm) {
+        if (raw.isEmpty() || self || gm || lvl >= 4) return List.copyOf(raw);
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        for (String k : raw) {
+            if (k.startsWith("leg_dislocation_")) {
+                out.add("leg_fracture_" + k.substring("leg_dislocation_".length()));
+                continue;
+            }
+            if (k.startsWith("arm_dislocation_")) {
+                out.add("arm_fracture_" + k.substring("arm_dislocation_".length()));
+                continue;
+            }
+            if (lvl < 2 && (k.equals("withdrawal") || k.equals("weakness") || k.equals("panic") || k.equals("dizzy"))) continue;
+            out.add(k);
+        }
+        return List.copyOf(out);
     }
 
     /** Цвет органа на снимке: те же ступени, что слова сканера. */
@@ -185,9 +217,15 @@ public final class Examination {
         if (ps.hasForeignBodies() && (lvl >= 3 || scan)) f |= PartView.BULLET;
         if (lvl >= 2 && !scan && (ps.internalBleed > 0 || ps.part == BodyPart.CHEST && m.pneumo != Pneumo.NONE)) f |= PartView.SUSPECT;
         if (scan) f |= PartView.SCANNED;
-        if (ps.missing) f |= PartView.GONE;
+        if (ps.missing) {
+            f |= PartView.GONE;
+            if (Limbs.stump(m, ps.part) == ps.part) f |= PartView.STUMP;
+        }
         if (ps.missing && Limbs.prosthesis(m, ps.part) != BodyPartState.Prosthesis.NONE) f |= PartView.PROSTHESIS;
         if (!ps.missing && ps.necrosis > 0) f |= PartView.DEAD;
+        if (ps.surgery == BodyPartState.SurgeryStage.OPEN) f |= PartView.SURGERY_OPEN;
+        else if (ps.surgery == BodyPartState.SurgeryStage.CLAMPED) f |= PartView.SURGERY_CLAMPED;
+        else if (ps.surgery == BodyPartState.SurgeryStage.RETRACTED) f |= PartView.SURGERY_RETRACTED;
         return f;
     }
 
@@ -197,8 +235,20 @@ public final class Examination {
      */
     public static boolean suits(TreatmentAction a, View v, BodyPart part) {
         PartView p = v.parts().get(part.ordinal());
-        if (p.has(PartView.GONE)) return a == TreatmentAction.REATTACH || a == TreatmentAction.INSTALL_PROSTHESIS && !p.has(PartView.PROSTHESIS);
+        if (p.has(PartView.GONE)) {
+            if (!p.has(PartView.STUMP)) return false;
+            return switch (a) {
+                case REATTACH -> !p.has(PartView.PROSTHESIS);
+                case INSTALL_PROSTHESIS -> !p.has(PartView.PROSTHESIS) && p.marks().isEmpty();
+                case BANDAGE, PRESSURE_DRESSING, HEMOSTATIC -> p.marks().stream()
+                        .anyMatch(w -> !w.has(Mark.DRESSED) && !w.has(Mark.SUTURED));
+                case SUTURE -> p.marks().stream().anyMatch(w -> !w.has(Mark.SUTURED));
+                case SCISSORS -> p.marks().stream().anyMatch(w -> w.has(Mark.SUTURED));
+                default -> false;
+            };
+        }
         if (a.target != TreatmentAction.Target.PART) return true;
+        boolean inSurgery = p.has(PartView.SURGERY_OPEN) || p.has(PartView.SURGERY_CLAMPED) || p.has(PartView.SURGERY_RETRACTED);
         return switch (a) {
             case BANDAGE, PRESSURE_DRESSING, HEMOSTATIC -> p.marks().stream()
                     .anyMatch(w -> !w.has(Mark.DRESSED) && !w.has(Mark.SUTURED) && w.type() != WoundType.BRUISE.ordinal());
@@ -208,13 +258,20 @@ public final class Examination {
             case SPLINT -> p.part().isLimb() && p.has(PartView.FRACTURE) && !p.has(PartView.SPLINT);
             case OCCLUSIVE -> p.part() == BodyPart.CHEST && !p.marks().isEmpty() && !p.has(PartView.OCCLUSIVE);
             case NEEDLE, DRAIN -> p.part() == BodyPart.CHEST;
+            case SURGICAL_KIT -> p.part().isTorso();
             case CATHETER -> p.part().isArm();
-            case SUTURE -> p.marks().stream().anyMatch(w -> !w.has(Mark.SUTURED)
+            case SUTURE -> inSurgery || p.marks().stream().anyMatch(w -> !w.has(Mark.SUTURED)
                     && w.type() != WoundType.BRUISE.ordinal() && (w.type() < 0 || !WoundType.byOrdinal(w.type()).isThermal()));
             case SCISSORS -> p.marks().stream().anyMatch(w -> w.has(Mark.SUTURED));
-            case TWEEZERS -> p.has(PartView.BULLET);
+            case TWEEZERS -> p.has(PartView.BULLET) || p.has(PartView.SURGERY_RETRACTED);
             case SCANNER -> !p.has(PartView.SCANNED);
             case DRUG_TOPICAL -> !p.marks().isEmpty();
+            case INCISE -> !inSurgery && (p.color() > 0 || p.has(PartView.FRACTURE) || p.has(PartView.BULLET) || p.has(PartView.SUSPECT) || p.has(PartView.DEAD));
+            case CLAMP -> p.has(PartView.SURGERY_OPEN);
+            case RETRACT -> p.has(PartView.SURGERY_CLAMPED);
+            case VESSEL_SUTURE -> p.has(PartView.SURGERY_RETRACTED);
+            case OSTEOSYNTHESIS, AMPUTATE -> p.part().isLimb() && p.has(PartView.SURGERY_RETRACTED);
+            case ORGAN_REMOVE, TRANSPLANT -> p.has(PartView.SURGERY_RETRACTED) && (p.part().isTorso() || p.part() == BodyPart.HEAD);
             default -> false;
         };
     }
@@ -469,7 +526,51 @@ public final class Examination {
             for (String k : complaints(m, s)) out.add(new Line("complaint_" + k));
         }
         if (lvl >= 2 && !self && m.down == Down.KNOCKDOWN && Physiology.lifeThreat(m, s)) out.add(new Line("dying"));
+        if (!self && m.down != Down.NONE) forensicLines(out, m, lvl, s);
         return out;
+    }
+
+    /** Судмед-сводка для лежачего / клинической смерти / заглушки: давность, вероятная причина, главная травма. */
+    static void forensicLines(List<Line> out, MedicalState m, int lvl, MedicalSettings s) {
+        out.add(new Line("forensic_title"));
+        if (m.downSeconds < 60) out.add(new Line("forensic_down_moments"));
+        else if (m.downSeconds < 300) out.add(new Line("forensic_down_recent"));
+        else out.add(new Line("forensic_down_long"));
+        double loss = 1 - m.bloodFraction(s);
+        String cause = null;
+        if (m.pulseless()) cause = "cardiac";
+        else if (loss >= 0.35) cause = "blood";
+        else if (lvl >= 2) {
+            if (m.pneumo == Pneumo.TENSION) cause = "pneumo";
+            else if (m.respiratoryArrest || m.spo2 < 75) cause = "asphyxia";
+            else if (m.concussion >= 60 || m.concussionKoSeconds > 0) cause = "head";
+            else if (m.morphineOverdoseSeconds > 0 || m.opioidSeconds > 0 && m.spo2 < 88 || m.cyanideSeconds > 0 || m.doomSeconds > 0) cause = "overdose";
+            else if (m.sepsis >= 50) cause = "sepsis";
+            else if (m.painShock || m.pain >= 80) cause = "pain";
+            else if (m.down == Down.FAINT) cause = "faint";
+        }
+        if (cause != null) out.add(new Line("forensic_cause_" + cause));
+        if (lvl >= 1) {
+            BodyPart worst = null;
+            double worstScore = 0;
+            for (BodyPartState ps : m.parts) {
+                if (ps.missing && Limbs.stump(m, ps.part) != ps.part) continue;
+                double score = 0;
+                if (ps.missing && !Limbs.stumpHealed(ps)) score = 100;
+                else if (!ps.missing) {
+                    double dmg = 100 - ps.integrity();
+                    if (dmg >= 50 || ps.internalBleed > 0) score = dmg + ps.internalBleed;
+                }
+                if (score > worstScore) {
+                    worstScore = score;
+                    worst = ps.part;
+                }
+            }
+            if (worst != null) out.add(new Line("forensic_main_injury", new int[]{worst.ordinal()}));
+        }
+        double bleed = 0;
+        for (BodyPartState ps : m.parts) bleed += Physiology.partExternalBleed(m, ps, s);
+        if (bleed > 1) out.add(new Line("forensic_still_bleeding"));
     }
 
     /** Диетолог при осмотре: по каждому нутриенту — мало, маловато, многовато, много; всё в норме — одной строкой. */

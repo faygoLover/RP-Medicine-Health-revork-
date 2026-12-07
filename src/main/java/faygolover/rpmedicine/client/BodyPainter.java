@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Organ;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -143,6 +144,21 @@ public final class BodyPainter {
             }
         }
         return near;
+    }
+
+    /** Порядок проверки органов: мелкие и верхние (сердце, селезёнка) раньше крупных (лёгкие). */
+    private static final Organ[] ORGAN_HIT = {Organ.BRAIN, Organ.HEART, Organ.SPLEEN, Organ.LIVER, Organ.KIDNEYS, Organ.INTESTINES, Organ.LUNGS};
+
+    /** Орган под точкой поля 120×210 (для вкладки «Органы»). */
+    @Nullable
+    public static Organ organAt(double px, double py) {
+        for (Organ o : ORGAN_HIT) {
+            BodySprites.Sprite s = BodySprites.ALL.get("organ_" + o.id);
+            if (s == null) continue;
+            float w = s.w() / s.scale(), h = s.h() / s.scale();
+            if (px >= s.x() && px < s.x() + w && py >= s.y() && py < s.y() + h) return o;
+        }
+        return null;
     }
 
     private static double distance(double px, double py, double ax, double ay, double bx, double by) {

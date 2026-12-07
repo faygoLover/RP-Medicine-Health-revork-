@@ -317,11 +317,11 @@ public final class Limbs {
         return !ps.arterial;
     }
 
-    /** Какой протез на какую часть. */
+    /** Какой протез на какую часть: стопа — стопа или голень; деревянная нога — любая часть ноги; крюк — любая часть руки. */
     public static boolean fits(Prosthesis pr, BodyPart p) {
         return switch (pr) {
-            case FOOT -> p.kind == BodyPart.Kind.FOOT;
-            case PEG_LEG -> p.kind == BodyPart.Kind.LEG;
+            case FOOT -> p.kind == BodyPart.Kind.FOOT || p.kind == BodyPart.Kind.LEG && p.pos == 1;
+            case PEG_LEG -> p.isLowerLimb();
             case HOOK -> p.isArm();
             default -> false;
         };

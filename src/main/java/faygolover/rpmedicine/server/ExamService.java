@@ -130,7 +130,8 @@ public final class ExamService {
         MedicalSettings s = MedicalSettings.get();
         boolean self = viewer == target;
         int level = Medical.medicineLevel(viewer);
-        Examination.View view = Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target));
+        boolean gm = viewer.hasPermissions(2) && viewer.isCreative();
+        Examination.View view = Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target), gm);
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
         if (target instanceof Player tp) {
             // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
@@ -176,7 +177,6 @@ public final class ExamService {
             scarMarks[ps.part.ordinal()] = (byte) Scars.mark(ps, s);
         }
         double overall = overall(m, s);
-        boolean gm = viewer.hasPermissions(2) && viewer.isCreative();
         boolean numbers = gm || level >= s.numbersMinLevel;
         short kd = -1;
         if ((self || level >= 2 || gm) && m.down == MedicalState.Down.KNOCKDOWN && !m.knockdownNoTimer && Physiology.lifeThreat(m, s)) {

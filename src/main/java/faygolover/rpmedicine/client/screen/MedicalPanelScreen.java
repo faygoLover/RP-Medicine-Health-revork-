@@ -9,6 +9,7 @@ import faygolover.rpmedicine.client.Silhouette;
 import faygolover.rpmedicine.config.ClientConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Examination;
+import faygolover.rpmedicine.core.Organ;
 import faygolover.rpmedicine.item.MedicalContainerItem;
 import faygolover.rpmedicine.menu.MedicalContainerMenu;
 import faygolover.rpmedicine.network.ExamResultPacket;
@@ -88,11 +89,11 @@ public class MedicalPanelScreen extends Screen {
         if ((targetId < 0 && p.self()) || p.targetId() == targetId) {
             boolean first = exam == null;
             this.exam = p;
-            // Открывается сразу на самом плохом месте.
+            // Открывается сразу на самом плохом месте (незажившая культя тоже выбирается).
             if (first && selected == null) {
                 int worst = 0;
                 for (Examination.PartView v : p.view().parts()) {
-                    if (v.has(Examination.PartView.GONE) || v.color() <= worst) continue;
+                    if (v.color() == 5 || v.color() <= worst) continue;
                     worst = v.color();
                     selected = v.part();
                 }
@@ -220,7 +221,11 @@ public class MedicalPanelScreen extends Screen {
         if (!dragged.isEmpty()) g.renderItem(dragged, mx - 8, my - 8);
         int slot = dragSlot >= 0 ? -1 : itemAt(mx, my);
         if (slot >= 0) g.renderTooltip(font, stackOf(slot), mx, my);
-        else if (hover != null && hover != selected) g.renderTooltip(font, Component.translatable(hover.translationKey()), mx, my);
+        else {
+            Organ ho = tab == BodyFigure.Tab.ORGANS && exam != null ? organAt(mx, my) : null;
+            if (ho != null) g.renderTooltip(font, organTooltip(ho, exam.view().organs().get(ho.ordinal())), mx, my);
+            else if (hover != null && hover != selected) g.renderTooltip(font, Component.translatable(hover.translationKey()), mx, my);
+        }
     }
 
     private FormattedCharSequence fit(Component c, int w) {
@@ -304,7 +309,7 @@ public class MedicalPanelScreen extends Screen {
                 value, max, rel >= 80 ? 0 : rel >= 60 ? 1 : rel >= 40 ? 2 : rel >= 20 ? 3 : 4);
         List<Block> blocks = new ArrayList<>();
         for (Examination.Line line : exam.view().general())
-            blocks.add(new Block(null, font.split(ExamText.format(line).withStyle(ExamText.color(line)), GENERAL_W - 4), false));
+            blocks.add(new Block(null, font.split(ExamText.format(line).withStyle(ExamText.color(line)), GENERAL_W - 4), line.key().equals("forensic_title")));
         if (blocks.isEmpty()) blocks.add(new Block(null, font.split(Component.translatable("rpmedicine.panel.nothing_wrong").withStyle(ChatFormatting.GRAY), GENERAL_W - 4), false));
         List<FormattedCharSequence> why = new ArrayList<>();
         why.addAll(causes("rpmedicine.panel.slows", exam.view().slow()));
@@ -387,6 +392,24 @@ public class MedicalPanelScreen extends Screen {
     private BodyPart partAt(double mx, double my) {
         double x = mx - left() - BODY_X, y = my - top() - BODY_Y;
         return x < 0 || y < 0 || x >= BodyFigure.W || y >= BodyFigure.H ? null : BodyPainter.partAt(x, y);
+    }
+
+    @Nullable
+    private Organ organAt(double mx, double my) {
+        double x = mx - left() - BODY_X, y = my - top() - BODY_Y;
+        return x < 0 || y < 0 || x >= BodyFigure.W || y >= BodyFigure.H ? null : BodyPainter.organAt(x, y);
+    }
+
+    private static Component organTooltip(Organ o, int state) {
+        String key = switch (state) {
+            case 0 -> "rpmedicine.panel.organ_ok";
+            case 1 -> "rpmedicine.panel.organ_bruise";
+            case 3 -> "rpmedicine.panel.organ_damage";
+            case 4 -> "rpmedicine.panel.organ_severe";
+            case 5 -> "rpmedicine.panel.organ_missing";
+            default -> "rpmedicine.panel.organ_unknown";
+        };
+        return Component.translatable(key, Component.translatable(o.translationKey()));
     }
 
     /**
@@ -513,6 +536,13 @@ public class MedicalPanelScreen extends Screen {
                     tab = v;
                     return true;
                 }
+        if (tab == BodyFigure.Tab.ORGANS) {
+            Organ o = organAt(mx, my);
+            if (o != null) {
+                select(o.part);
+                return true;
+            }
+        }
         BodyPart p = partAt(mx, my);
         if (p != null) {
             select(p);
@@ -527,7 +557,9 @@ public class MedicalPanelScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         if (dragSlot >= 0 && button == 0) {
-            BodyPart p = partAt(mx, my);
+            // На вкладке «Органы» предмет, брошенный на орган, идёт в его часть тела.
+            Organ o = tab == BodyFigure.Tab.ORGANS ? organAt(mx, my) : null;
+            BodyPart p = o != null ? o.part : partAt(mx, my);
             if (p != null) {
                 Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.APPLY_ITEM, p, dragSlot));
                 select(p);

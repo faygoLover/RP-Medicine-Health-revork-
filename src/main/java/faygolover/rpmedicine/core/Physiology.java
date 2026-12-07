@@ -56,7 +56,12 @@ public final class Physiology {
         double dt = in.dt;
         m.adrenalineSeconds = dec(m.adrenalineSeconds, dt);
         m.stabilizedSeconds = dec(m.stabilizedSeconds, dt);
-        if (m.down == Down.NONE) m.stabilizationUsed = false;
+        if (m.down == Down.NONE) {
+            m.stabilizationUsed = false;
+            m.downSeconds = 0;
+        } else {
+            m.downSeconds += dt;
+        }
         m.adrenalineInjectionSeconds = dec(m.adrenalineInjectionSeconds, dt);
         if (m.painkillerDelay > 0) m.painkillerDelay = dec(m.painkillerDelay, dt);
         else m.painkillerSeconds = dec(m.painkillerSeconds, dt);
@@ -254,6 +259,7 @@ public final class Physiology {
         m.down = MedicalState.Down.NONE;
         m.wakeSeconds = -1;
         m.knockdownNoTimer = false;
+        m.downSeconds = 0;
         return wasDown;
     }
 
@@ -1161,6 +1167,7 @@ public final class Physiology {
         m.down = Down.NONE;
         m.wakeSeconds = -1;
         m.knockdownNoTimer = false;
+        m.downSeconds = 0;
         m.airway = false;
         r.add(Event.WOKE_UP);
     }

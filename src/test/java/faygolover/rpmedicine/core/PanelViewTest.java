@@ -112,4 +112,75 @@ class PanelViewTest {
         assertFalse(Examination.suits(TreatmentAction.SPLINT, v, BodyPart.RIGHT_HAND));
         assertTrue(Examination.suits(TreatmentAction.MORPHINE, v, BodyPart.HEAD), "на человека целиком — куда угодно");
     }
+
+    @Test
+    void causesRespectMedicineLevel() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        m.part(BodyPart.RIGHT_SHIN).dislocated = true;
+        m.panicSeconds = 30;
+        Examination.View v0 = Examination.examine(m, 0, false, s);
+        assertEquals(List.of("leg_fracture_right"), v0.slow(), "новичок не различает вывих от перелома");
+        assertTrue(v0.aim().isEmpty(), "паника скрыта до ур. 2 при чужом осмотре");
+        Examination.View v4 = Examination.examine(m, 4, false, s);
+        assertEquals(List.of("leg_dislocation_right"), v4.slow());
+        assertEquals(List.of("panic"), v4.aim());
+    }
+
+    @Test
+    void organsVisibleWhenRetractedOrGm() {
+        MedicalSettings s = settings();
+        MedicalState m = shot(s);
+        m.part(BodyPart.CHEST).surgery = BodyPartState.SurgeryStage.RETRACTED;
+        Examination.View v = Examination.examine(m, 4, false, s, 0, PatientTraits.NONE, false);
+        assertEquals(3, v.organs().get(Organ.LUNGS.ordinal()), "раскрытая грудь показывает лёгкие");
+        assertEquals(-1, v.organs().get(Organ.LIVER.ordinal()), "закрытый живот остаётся серым");
+        Examination.View vGm = Examination.examine(m, 0, false, s, 0, PatientTraits.NONE, true);
+        assertEquals(3, vGm.organs().get(Organ.LUNGS.ordinal()));
+        assertEquals(0, vGm.organs().get(Organ.LIVER.ordinal()), "ГМ видит все органы без сканера");
+    }
+
+    @Test
+    void suitsHighlightsSurgeryAndOnlyStump() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        Limbs.removePart(m, BodyPart.RIGHT_UPPER_ARM);
+        Examination.View v = Examination.examine(m, 4, false, s);
+        assertTrue(Examination.suits(TreatmentAction.INSTALL_PROSTHESIS, v, BodyPart.RIGHT_UPPER_ARM), "протез на культю");
+        assertFalse(Examination.suits(TreatmentAction.INSTALL_PROSTHESIS, v, BodyPart.RIGHT_FOREARM), "не на отнятую часть ниже культи");
+        assertFalse(Examination.suits(TreatmentAction.INSTALL_PROSTHESIS, v, BodyPart.RIGHT_HAND));
+
+        m.part(BodyPart.LEFT_THIGH).surgery = BodyPartState.SurgeryStage.OPEN;
+        v = Examination.examine(m, 4, false, s);
+        assertTrue(Examination.suits(TreatmentAction.CLAMP, v, BodyPart.LEFT_THIGH));
+        assertFalse(Examination.suits(TreatmentAction.INCISE, v, BodyPart.LEFT_THIGH));
+    }
+
+    @Test
+    void universalProsthesesAndMixedArmsDisabled() {
+        MedicalSettings s = settings();
+        assertTrue(Limbs.fits(BodyPartState.Prosthesis.FOOT, BodyPart.RIGHT_SHIN), "протез стопы на голень");
+        assertTrue(Limbs.fits(BodyPartState.Prosthesis.PEG_LEG, BodyPart.RIGHT_FOOT), "деревянная нога на стопу");
+        assertFalse(Limbs.fits(BodyPartState.Prosthesis.FOOT, BodyPart.RIGHT_THIGH));
+
+        MedicalState m = new MedicalState(s);
+        Limbs.removePart(m, BodyPart.RIGHT_HAND);
+        m.part(BodyPart.LEFT_UPPER_ARM).fracture = Fracture.CLOSED;
+        assertTrue(GameplayEffects.compute(m, PatientTraits.NONE, s).armsDisabled, "нет одной кисти + сломана вторая рука");
+    }
+
+    @Test
+    void forensicBlockShownForDownedBody() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        m.down = MedicalState.Down.KNOCKDOWN;
+        m.downSeconds = 120;
+        m.bloodVolume = m.normalBlood(s) * 0.5;
+        m.part(BodyPart.CHEST).wounds.add(new Wound(WoundType.GUNSHOT, 70));
+        Examination.View v = Examination.examine(m, 2, false, s);
+        assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_title")));
+        assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_down_recent")));
+        assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_cause_blood")));
+        assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_main_injury") && l.args()[0] == BodyPart.CHEST.ordinal()));
+    }
 }

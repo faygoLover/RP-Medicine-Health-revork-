@@ -147,6 +147,8 @@ public final class MedicalState {
     public double wakeSeconds = -1;
     /** Нокдаун после клинической смерти идёт без таймера (п. 5.4 ТЗ), пока сердце снова не встанет. */
     public boolean knockdownNoTimer;
+    /** Сколько секунд в сети человек лежит (обморок, нокдаун, клиническая смерть) — для судмед-осмотра. */
+    public double downSeconds;
     /** Чужое лечение (зелья, другие моды): секунды ускоренного заживления. */
     public double healBoostSeconds;
 
@@ -391,6 +393,7 @@ public final class MedicalState {
         down = Down.NONE;
         wakeSeconds = -1;
         knockdownNoTimer = false;
+        downSeconds = 0;
         healBoostSeconds = 0;
         sepsis = 0;
         bodyTemp = s.normalBodyTemp;
@@ -587,6 +590,7 @@ public final class MedicalState {
         down = o.down;
         wakeSeconds = o.wakeSeconds;
         knockdownNoTimer = o.knockdownNoTimer;
+        downSeconds = o.downSeconds;
         healBoostSeconds = o.healBoostSeconds;
         sepsis = o.sepsis;
         bodyTemp = o.bodyTemp;

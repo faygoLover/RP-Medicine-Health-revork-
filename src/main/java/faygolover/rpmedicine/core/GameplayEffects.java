@@ -242,8 +242,9 @@ public final class GameplayEffects {
         double offShare = armShare(m, off, masked, s);
         r.mainArmBad = mainShare > 0;
         r.offArmBad = offShare > 0;
-        r.armsDisabled = Limbs.armUseless(m, main) && Limbs.armUseless(m, off) && !masked
-                || Limbs.handGone(m, main) && Limbs.handGone(m, off);
+        boolean mainUnusable = Limbs.armUseless(m, main) && !masked || Limbs.handGone(m, main);
+        boolean offUnusable = Limbs.armUseless(m, off) && !masked || Limbs.handGone(m, off);
+        r.armsDisabled = mainUnusable && offUnusable;
         if (r.aimCauses != null) {
             armCause(m, main, mainShare, r);
             armCause(m, off, offShare, r);
