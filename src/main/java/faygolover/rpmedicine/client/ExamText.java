@@ -24,6 +24,7 @@ public final class ExamText {
         String k = "rpmedicine.exam." + l.key();
         return switch (l.key()) {
             case "wound_type" -> Component.translatable(k, wound(a, 0));
+            case "wound_severity" -> Component.translatable(k, Component.translatable("rpmedicine.exam.severity_" + arg(a, 0)));
             case "wound_typed_severity" -> Component.translatable(k, wound(a, 0),
                     Component.translatable("rpmedicine.exam.severity_" + arg(a, 1)));
             case "consciousness", "skin", "breathing_rate" -> Component.translatable(k + "_" + arg(a, 0));
@@ -54,10 +55,10 @@ public final class ExamText {
         if (k.startsWith("bleeding_class_4") || k.equals("bleeding_heavy") || k.equals("dying") || k.equals("pulse_none")
                 || k.equals("breathing_none") || k.startsWith("hover_bleeding_heavy") || k.equals("hover_no_signs")
                 || k.equals("neck_tourniquet") || k.equals("blood_loss_3") || k.equals("blood_loss_approx_3")
-                || k.equals("forensic_still_bleeding") || k.equals("dead") || k.equals("hover_dead")) return ChatFormatting.RED;
+                || k.equals("forensic_still_bleeding") || k.equals("dead") || k.equals("hover_dead") || k.equals("prosthesis_broken")) return ChatFormatting.RED;
         if (k.equals("forensic_title")) return ChatFormatting.YELLOW;
         if (k.startsWith("forensic_cause_") || k.equals("forensic_main_injury")) return ChatFormatting.GOLD;
-        if (k.startsWith("blood_loss")) return ChatFormatting.GOLD;
+        if (k.startsWith("blood_loss") || k.equals("prosthesis_critical") || k.equals("prosthesis_damaged")) return ChatFormatting.GOLD;
         if (k.startsWith("bleeding") || k.startsWith("fracture") || k.equals("broken") || k.startsWith("suspect") || k.startsWith("hover_bleeding"))
             return ChatFormatting.GOLD;
         if (k.startsWith("dressing") || k.equals("splint") || k.equals("occlusive") || k.equals("tourniquet") || k.equals("esmarch"))

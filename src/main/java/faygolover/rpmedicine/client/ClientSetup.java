@@ -102,6 +102,7 @@ public final class ClientSetup {
             if (r instanceof PlayerRenderer pr) {
                 pr.addLayer(new StethoscopeLayer(pr));
                 pr.addLayer(faygolover.rpmedicine.client.render.StumpLayer.player(pr, skin.equals("slim")));
+                pr.addLayer(faygolover.rpmedicine.client.render.ProstheticLegLayer.player(pr, skin.equals("slim")));
             }
         }
     }

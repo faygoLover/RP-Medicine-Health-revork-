@@ -95,6 +95,8 @@ public final class InjuryProfile implements Cloneable {
 
     /** Падение: урон, начиная с которого страдают живот и голова. */
     public double highFallDamage = 10.0;
+    /** Переливать излишек урона с разрушенной части на остальные (команда ГМа ставит false). */
+    public boolean overflow = true;
 
     public InjuryProfile() {}
 

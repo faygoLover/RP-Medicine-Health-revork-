@@ -4,16 +4,20 @@ import faygolover.rpcore.api.ExaminableBody;
 import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.Dressing;
+import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Wound;
 import faygolover.rpmedicine.core.WoundType;
 import faygolover.rpmedicine.entity.BodyStubEntity;
 import faygolover.rpmedicine.entity.CorpseEntity;
+import faygolover.rpmedicine.item.ProstheticItem;
 import faygolover.rpmedicine.menu.SearchMenu;
 import faygolover.rpmedicine.network.PanelActionPacket;
 import faygolover.rpmedicine.registry.ModItems;
 import faygolover.rpmedicine.server.ActionManager;
+import faygolover.rpmedicine.server.ButcherService;
 import faygolover.rpmedicine.server.CarryService;
 import faygolover.rpmedicine.server.CorpseService;
 import faygolover.rpmedicine.server.DownedService;
@@ -29,6 +33,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -196,6 +201,79 @@ public final class CorpseGameTests {
                         .filter(i -> i.getItem().is(Items.APPLE)).mapToInt(i -> i.getItem().getCount()).sum();
                 h.assertTrue(apples == 7, "вещи выпали: " + apples);
                 h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(3)).forEach(ItemEntity::discard);
+                quit(h, p);
+                remove(h, medic);
+                h.succeed();
+            });
+        });
+    }
+
+    private static int dropped(GameTestHelper h, Vec3 at, Item item) {
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4)).stream()
+                .filter(i -> i.getItem().is(item)).mapToInt(i -> i.getItem().getCount()).sum();
+    }
+
+    /** Разделка: вещи, положенные между стадиями, не пропадают; целый протез падает с износом, сломанный — нет. */
+    @GameTest(template = T, batch = "corpses", timeoutTicks = 60)
+    public static void butcherKeepsItems(GameTestHelper h) {
+        noDeath(false);
+        noErrors();
+        ServerPlayer p = player(h, 2.5, 2.5);
+        ServerPlayer cook = player(h, 3.5, 2.5);
+        Vec3 at = p.position();
+        MedicalState m = state(p);
+        Limbs.removePart(m, BodyPart.LEFT_SHIN);
+        m.part(BodyPart.LEFT_SHIN).prosthesis = BodyPartState.Prosthesis.MECHANICAL_LEG;
+        m.part(BodyPart.LEFT_SHIN).prosthesisDurability = 40;
+        Limbs.removePart(m, BodyPart.RIGHT_FOREARM);
+        m.part(BodyPart.RIGHT_FOREARM).prosthesis = BodyPartState.Prosthesis.HOOK;
+        m.part(BodyPart.RIGHT_FOREARM).prosthesisDurability = 0;
+        DownedService.kill(p, DownedService.FINISHED, null);
+        h.runAfterDelay(3, () -> {
+            CorpseEntity c = corpses(h, at).get(0);
+            ButcherService.finishStage(cook, c, 0, ItemStack.EMPTY);
+            h.assertTrue(c.butcherStage() == 1 && c.state().bloodVolume <= 200, "кровь спущена");
+            c.inventory().setItem(3, new ItemStack(Items.APPLE, 4));
+            ButcherService.finishStage(cook, c, 1, ItemStack.EMPTY);
+            h.assertTrue(dropped(h, at, Items.APPLE) == 4, "положенное после первой стадии выпало");
+            h.assertTrue(dropped(h, at, ModItems.MECHANICAL_LEG.get()) == 1, "протез снят");
+            h.assertTrue(dropped(h, at, ModItems.PROSTHETIC_HOOK.get()) == 0, "сломанный протез не выпал");
+            ItemStack leg = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4)).stream()
+                    .map(ItemEntity::getItem).filter(i -> i.is(ModItems.MECHANICAL_LEG.get())).findFirst().orElseThrow();
+            h.assertTrue(Math.abs(ProstheticItem.durability(leg) - 40) < 0.01, "износ остался: " + ProstheticItem.durability(leg));
+            ButcherService.finishStage(cook, c, 2, ItemStack.EMPTY);
+            ButcherService.finishStage(cook, c, 3, ItemStack.EMPTY);
+            h.assertTrue(c.isRemoved(), "тело разделано");
+            h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4)).forEach(ItemEntity::discard);
+            quit(h, p);
+            remove(h, cook);
+            h.succeed();
+        });
+    }
+
+    /** Кровь берут и у трупа, пока её хватает на пакет. */
+    @GameTest(template = T, batch = "corpses", timeoutTicks = 1400)
+    public static void bloodFromCorpse(GameTestHelper h) {
+        noDeath(false);
+        noErrors();
+        ServerPlayer p = player(h, 2.5, 2.5);
+        ServerPlayer medic = player(h, 3.5, 2.5);
+        Vec3 at = p.position();
+        DownedService.kill(p, DownedService.FINISHED, null);
+        h.runAfterDelay(3, () -> {
+            CorpseEntity c = corpses(h, at).get(0);
+            medic.getInventory().selected = 0;
+            medic.getInventory().setItem(0, new ItemStack(ModItems.EMPTY_BLOOD_BAG.get()));
+            c.state().bloodVolume = 300;
+            TreatmentService.startWithItem(medic, c, 0, null);
+            h.assertFalse(ActionManager.isBusy(medic), "на пакет не хватает");
+            c.state().bloodVolume = 2500;
+            TreatmentService.startWithItem(medic, c, 0, null);
+            h.assertTrue(ActionManager.isBusy(medic), "забор начался");
+            h.runAfterDelay(1150, () -> {
+                h.assertTrue(medic.getInventory().countItem(ModItems.BLOOD_BAG.get()) == 1, "пакет полный");
+                h.assertTrue(c.state().bloodVolume <= 2051, "крови стало меньше: " + c.state().bloodVolume);
+                c.discard();
                 quit(h, p);
                 remove(h, medic);
                 h.succeed();

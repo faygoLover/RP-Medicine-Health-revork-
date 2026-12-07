@@ -17,7 +17,9 @@ import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.TreatmentAction;
 import faygolover.rpmedicine.hospital.HospitalService;
 import faygolover.rpmedicine.hospital.IvStandService;
+import faygolover.rpmedicine.data.ItemRules;
 import faygolover.rpmedicine.item.MedicalContainerItem;
+import faygolover.rpmedicine.item.ProstheticItem;
 import faygolover.rpmedicine.menu.MedicalContainerMenu;
 import faygolover.rpmedicine.registry.ModItems;
 import java.util.Locale;
@@ -178,39 +180,32 @@ public final class PanelActions {
         // Выбрали часть дальше по конечности — протез всё равно стоит на культе.
         var ps = m.part(Limbs.stump(m, part));
         if (ps.prosthesis == BodyPartState.Prosthesis.NONE) return;
-        // Современный протез (остеоинтеграция) сам игрок снять не может — нужен медик.
-        if (target == sp && ps.prosthesis.requiresSurgeonRemove()) {
+        // Современный протез вживлён: себе не снять, другому — только тот, кто умеет такой ставить.
+        if (ps.prosthesis.requiresSurgeonRemove() && !sp.isCreative() && (target == sp || Medical.medicineLevel(sp) < fitLevel(ps))) {
             sp.displayClientMessage(Component.translatable("rpmedicine.refuse.prosthesis_need_medic").withStyle(ChatFormatting.YELLOW), true);
             return;
         }
-        // Себе протез руки снимают другой, живой рукой; с единственной руки — нечем (замечание живого теста 25).
+        // Себе протез руки снимают другой рукой: живой или с механическим либо современным протезом (замечание живого теста 25).
         if (target == sp && part.isArm()) {
-            if (m.part(BodyPart.arm(part.side.opposite()).get(2)).missing) {
+            BodyPart other = BodyPart.arm(part.side.opposite()).get(2);
+            if (m.part(other).missing && Limbs.prosthesis(m, other).tier() < 3) {
                 sp.displayClientMessage(Component.translatable("rpmedicine.refuse.need_other_hand").withStyle(ChatFormatting.YELLOW), true);
                 return;
             }
         }
         boolean broken = ps.prosthesisBroken();
-        var item = switch (ps.prosthesis) {
-            case FOOT -> ModItems.PROSTHETIC_FOOT.get();
-            case PEG_LEG -> ModItems.PEG_LEG.get();
-            case MANNEQUIN_LEG -> ModItems.MANNEQUIN_LEG.get();
-            case MANNEQUIN_ARM -> ModItems.MANNEQUIN_ARM.get();
-            case MECHANICAL_LEG -> ModItems.MECHANICAL_LEG.get();
-            case MECHANICAL_ARM -> ModItems.MECHANICAL_ARM.get();
-            case MODERN_LEG -> ModItems.MODERN_LEG.get();
-            case MODERN_ARM -> ModItems.MODERN_ARM.get();
-            default -> ModItems.PROSTHETIC_HOOK.get();
-        };
-        ps.prosthesis = BodyPartState.Prosthesis.NONE;
-        ps.prosthesisDurability = 100.0;
-        ps.prosthesisCovered = false;
-        if (!broken) {
-            if (!sp.getInventory().add(new ItemStack(item))) sp.drop(new ItemStack(item), false);
-        }
+        for (ItemStack st : ProstheticItem.takeOff(ps)) if (!sp.getInventory().add(st)) sp.drop(st, false);
         Medical.changed(target);
         sp.displayClientMessage(Component.translatable(broken ? "rpmedicine.msg.prosthesis_broken_removed" : "rpmedicine.msg.prosthesis_removed"), true);
         ExamService.refreshFor(sp);
+    }
+
+    /** Уровень медицины, с которого ставят такой же протез (данные предмета). */
+    private static int fitLevel(BodyPartState ps) {
+        BodyPartState fresh = new BodyPartState(ps.part);
+        fresh.prosthesis = ps.prosthesis;
+        ItemRules.Spec spec = ItemRules.specFor(ProstheticItem.removed(fresh));
+        return spec != null ? spec.minLevel() : 0;
     }
 
     private static void palpate(ServerPlayer sp, LivingEntity target, MedicalState m, BodyPart part) {
@@ -239,9 +234,9 @@ public final class PanelActions {
 
             @Override
             public String checkContinue() {
-                if (target.isRemoved() || !target.isAlive() && !CorpseService.isCorpse(target)) return "rpmedicine.cancel.interrupted";
+                if (target.isRemoved() || !target.isAlive() && !CorpseService.isCorpse(target)) return "rpmedicine.action.interrupted";
                 if (!sp.getMainHandItem().isEmpty()) return "rpmedicine.refuse.empty_hand";
-                if (sp.distanceTo(target) > ExamService.PANEL_DISTANCE + 0.5) return "rpmedicine.cancel.too_far";
+                if (sp.distanceTo(target) > ExamService.PANEL_DISTANCE + 0.5) return "rpmedicine.action.target_lost";
                 return TreatmentService.actorRefusal(sp, target);
             }
 

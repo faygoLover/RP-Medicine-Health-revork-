@@ -1,6 +1,7 @@
 package faygolover.rpmedicine.integration.tacz;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.tacz.guns.api.event.common.GunDamageSourcePart;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.entity.EntityKineticBullet;
 import faygolover.rpmedicine.config.ServerConfig;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,14 +37,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Пули TaCZ (п. 3.4 ТЗ). Одно попадание TaCZ — два вызова урона (обычная и бронебойная доля), а
- * Zero Contact отменяет их и наносит свой урон заново. Поэтому урон пули копится за тик и
- * превращается в одну рану в конце тика. Исход (пробитие, плита, рикошет, шлем) определяется
- * сравнением урона до брони (событие TaCZ) и после (что дошло до цели), пока в Zero Contact нет
- * события с исходом. Хедшот считается один раз: множители TaCZ и Zero Contact остаются, свой не добавляем.
+ * Пули TaCZ (п. 3.4 ТЗ). Одно попадание TaCZ — два вызова урона (обычная и бронебойная доля), поэтому
+ * урон пули копится за тик и превращается в одну рану в конце тика. При Zero Contact (build-79+)
+ * часть тела синхронизируется через {@code ResolveHitBodyPartEvent.Pre}, а точный исход (пробитие,
+ * плита, рикошет, шлем) приходит из {@code HitProcessEvent.Pre}; для чужой брони из {@code ballistic_armor}
+ * урон и исход считает {@link ZcBallistic}.
  */
 public final class GunHits {
     private GunHits() {}
+
+    public enum Outcome { PENETRATION, PLATE, RICOCHET, HELMET }
 
     private record Key(int bullet, int target) {}
 
@@ -50,24 +54,20 @@ public final class GunHits {
         LivingEntity target;
         Entity shooter;
         float originalBase = -1;
-        float originalMult = 1;
         boolean originalHeadshot;
-        float finalBase = -1;
         boolean headshot;
         BodyPart part;
         float receivedArmorable;
         float receivedPiercing;
-        boolean sawZc;
         ResourceLocation ammo;
-        DamageSource src;
+        Outcome zcOutcome;
         ZcBallistic.Hit foreign;
     }
 
     private static final Map<Key, Pending> PENDING = new HashMap<>();
     private static final SplittableRandom RANDOM = new SplittableRandom();
-    private static final ResourceLocation ZC_DAMAGE = new ResourceLocation("zerocontact", "zc_damage");
 
-    /** До всех модов: исходный урон и хедшот TaCZ. */
+    /** До всех модов: исходный урон, хедшот TaCZ и расчёт чужой брони из ballistic_armor. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPreFirst(EntityHurtByGunEvent.Pre e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getHurtEntity() instanceof LivingEntity target) || !Medical.isPatient(target)) return;
@@ -75,20 +75,45 @@ public final class GunHits {
         p.target = target;
         p.shooter = e.getAttacker();
         p.originalBase = e.getBaseAmount();
-        p.originalMult = e.getHeadshotMultiplier();
         p.originalHeadshot = e.isHeadShot();
         if (e.getBullet() instanceof EntityKineticBullet b) p.ammo = b.getAmmoId();
+        p.part = p.originalHeadshot ? BodyPart.HEAD : partFromBullet(target, e.getBullet());
+        if (Integrations.zeroContact()) {
+            // Считаем чужую броню из ballistic_armor здесь — до того как Zero Contact заменит DamageSource на zc_damage
+            // (без тега tacz:bullets) и до discard() пули (который удаляет её из BulletBinder).
+            DamageSource origSrc = e.getDamageSource(GunDamageSourcePart.NON_ARMOR_PIERCING);
+            p.foreign = ZcBallistic.calculate(target, p.part, origSrc, p.originalBase);
+        }
     }
 
-    /** После всех модов (Zero Contact меняет урон шлема здесь). */
+    /** После всех модов. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPreLast(EntityHurtByGunEvent.Pre e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getHurtEntity() instanceof LivingEntity target) || !Medical.isPatient(target)) return;
         Pending p = PENDING.get(new Key(e.getBullet().getId(), target.getId()));
         if (p == null) return;
-        p.finalBase = e.getBaseAmount();
         p.headshot = e.isHeadShot();
-        p.part = p.headshot ? BodyPart.HEAD : partFromBullet(target, e.getBullet());
+        p.part = p.headshot ? BodyPart.HEAD : (p.part != null ? p.part : partFromBullet(target, e.getBullet()));
+    }
+
+    /** Вызывается из {@link ZcCompat} на {@code ResolveHitBodyPartEvent.Pre}: уточняет часть тела по точке попадания TaCZ. */
+    public static BodyPart resolvePartFromZc(LivingEntity target, Entity bullet, @Nullable DamageSource src,
+                                             @Nullable Vec3 hitPos, boolean headshot) {
+        Pending p = PENDING.get(new Key(bullet.getId(), target.getId()));
+        BodyPart part = headshot ? BodyPart.HEAD
+                : (hitPos != null ? HitResolver.locate(target, hitPos)
+                : (p != null && p.part != null ? p.part : partFromBullet(target, bullet)));
+        if (p != null && p.part != part) {
+            p.part = part;
+            if (src != null && p.originalBase > 0) p.foreign = ZcBallistic.calculate(target, part, src, p.originalBase);
+        }
+        return part;
+    }
+
+    /** Вызывается из {@link ZcCompat} на {@code HitProcessEvent.Pre}: сохраняет точный исход попадания от Zero Contact. */
+    public static void recordZcOutcome(int bulletId, int targetId, Outcome outcome) {
+        Pending p = PENDING.get(new Key(bulletId, targetId));
+        if (p != null) p.zcOutcome = outcome;
     }
 
     /** Лежачий, несущий тело и человек с двумя сломанными руками не стреляют. */
@@ -115,8 +140,6 @@ public final class GunHits {
             p.ammo = bullet.getAmmoId();
         }
         if (p.part == null) p.part = HitResolver.locate(target, src, target.getRandom());
-        if (src.typeHolder().is(ZC_DAMAGE)) p.sawZc = true;
-        p.src = src;
         if (src.is(DamageTypeTags.BYPASSES_ARMOR)) p.receivedPiercing += amount;
         else p.receivedArmorable += amount;
         return true;
@@ -136,28 +159,24 @@ public final class GunHits {
             float received = p.receivedArmorable + p.receivedPiercing;
             if (received <= 0) {
                 // Шлем остановил пулю целиком: всё равно удар — контузия и звон по каске (замечание 23).
-                if (p.part == BodyPart.HEAD && Integrations.zeroContact() && ZcCompat.hasHelmet(p.target)) helmetStop(p);
+                if (p.part == BodyPart.HEAD && (p.zcOutcome == Outcome.HELMET || p.zcOutcome == Outcome.RICOCHET
+                        || (p.zcOutcome == null && Integrations.zeroContact() && ZcCompat.hasHelmet(p.target)))) {
+                    helmetStop(p);
+                }
                 continue;
             }
-            if (Integrations.zeroContact() && p.part != null && p.src != null) {
-                // Чужая броня из ballistic_armor: урон заново, как у предметов Zero Contact (шлем — без множителя хедшота).
-                float raw = p.part == BodyPart.HEAD && p.originalBase > 0 ? p.originalBase : received;
-                ZcBallistic.Hit h = ZcBallistic.resolve(p.target, p.part, p.src, raw, p.shooter);
-                if (h != null) {
-                    p.foreign = h;
-                    p.receivedArmorable = h.amount();
-                    p.receivedPiercing = 0;
-                    if (h.amount() <= 0) {
-                        if (p.part == BodyPart.HEAD) helmetStop(p);
-                        continue;
-                    }
+            if (p.foreign != null) {
+                ZcBallistic.wear(p.target, p.foreign.slot());
+                p.receivedArmorable = p.foreign.amount();
+                p.receivedPiercing = 0;
+                if (p.foreign.amount() <= 0) {
+                    if (p.part == BodyPart.HEAD) helmetStop(p);
+                    continue;
                 }
             }
             apply(p);
         }
     }
-
-    private enum Outcome { PENETRATION, PLATE, RICOCHET, HELMET }
 
     private static void apply(Pending p) {
         LivingEntity target = p.target;
@@ -173,15 +192,15 @@ public final class GunHits {
             amount = DamageHandlerAccess.armor(target, part, p.receivedArmorable) + p.receivedPiercing;
         }
         Outcome outcome = Outcome.PENETRATION;
-        double penRatio = ServerConfig.ZC_PENETRATION_RATIO.get();
         if (p.foreign != null) {
             if (p.foreign.ricochet()) outcome = Outcome.RICOCHET;
             else if (p.foreign.stopped()) outcome = part == BodyPart.HEAD ? Outcome.HELMET : Outcome.PLATE;
-        } else if (zc && part == BodyPart.HEAD && ZcCompat.hasHelmet(target) && p.originalBase > 0 && p.finalBase >= 0) {
-            outcome = p.finalBase / p.originalBase >= penRatio ? Outcome.PENETRATION : Outcome.HELMET;
-        } else if (zc && part != BodyPart.HEAD && p.sawZc && ZcCompat.hasBodyArmor(target) && p.originalBase > 0) {
-            if (p.shooter != null && ZcCompat.ricochetAngle(target, p.shooter)) outcome = Outcome.RICOCHET;
-            else outcome = amount / p.originalBase >= penRatio ? Outcome.PENETRATION : Outcome.PLATE;
+        } else if (p.zcOutcome != null) {
+            outcome = switch (p.zcOutcome) {
+                case PLATE -> part == BodyPart.HEAD ? Outcome.HELMET : Outcome.PLATE;
+                case HELMET -> part == BodyPart.HEAD ? Outcome.HELMET : Outcome.PLATE;
+                default -> p.zcOutcome;
+            };
         }
         ResourceLocation rule = switch (outcome) {
             case PENETRATION -> DamageRules.GUN_PENETRATION;
@@ -204,8 +223,6 @@ public final class GunHits {
         InjuryProfile prof = DamageRules.INSTANCE.byId(rule);
         // Запреградная травма (замечание 24): удар — от силы пули, слабее, чем в жизни.
         if (outcome == Outcome.PLATE) amount = (float) Math.max(amount, p.originalBase * ServerConfig.ZC_PLATE_BLUNT_FACTOR.get());
-        // Плита закрывает грудь и живот; попадание в конечность Zero Contact сейчас тоже гасит бронежилетом
-        // (известное ограничение до ответа разработчика) — тогда ушиб на самой конечности.
         DamageHandler.applyInjury(target, m, prof, amount, part, 0, p.shooter);
         if (outcome == Outcome.HELMET) {
             Injuries.addConcussion(m, ServerConfig.ZC_HELMET_CONCUSSION.get(), RANDOM.split(), MedicalSettings.get());

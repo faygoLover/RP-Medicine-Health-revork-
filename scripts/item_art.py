@@ -432,9 +432,15 @@ def icon_color(item):
     return tuple(c // n for c in acc) if n else (200, 200, 200)
 
 
+# Модели сделаны вручную (тир 1 протезов, 07.12) — генераторы их не перезаписывают.
+HAND_MODELS = ("peg_leg", "prosthetic_foot", "prosthetic_hook")
+
+
 def main():
     # Иконки
     for item, spec in ICONS.items():
+        if item in HAND_MODELS:
+            continue
         save_png(spec, f"textures/item/{item}.png")
         if item not in GEO and item not in ("organ", "severed_limb"):
             write(os.path.join(ASSETS, "models", "item", f"{item}.json"), flat(f"rpmedicine:item/{item}"))

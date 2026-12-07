@@ -240,6 +240,11 @@ public final class CorpseService {
         return e instanceof CorpseEntity || e instanceof ExaminableBody b && b.canExamine();
     }
 
+    /** Собственный труп игрока (чтобы не разбирать самого себя на органы и кровь). */
+    public static boolean isOwnCorpse(ServerPlayer actor, @Nullable Entity e) {
+        return e instanceof CorpseEntity c && actor.getUUID().equals(c.ownerId());
+    }
+
     /** Сколько RP-часов прошло со смерти. */
     static double hoursSince(Entity e, Autopsy.Death d) {
         return Math.max(0, RpClock.rpSeconds(e.getServer()) - d.at()) / 3600;

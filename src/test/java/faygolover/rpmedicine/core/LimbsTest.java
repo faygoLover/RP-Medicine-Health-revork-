@@ -82,6 +82,11 @@ class LimbsTest {
         assertFalse(mods.crawl, "с деревянной ногой — ходит");
         assertTrue(mods.noSprint && mods.speed <= 1 - s.pegLegSpeedPenalty + 1e-9, "медленнее и без бега");
         assertEquals("part_missing", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.SPLINT, s), "шину на культю не наложить");
+        // Изношенный протез ставится со своим износом.
+        leg.prosthesis = Prosthesis.NONE;
+        Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, false, new SplittableRandom(1), s,
+                new Treatments.Prosthetic(Prosthesis.PEG_LEG, 37));
+        assertEquals(37, leg.prosthesisDurability, 1e-9, "износ не сбрасывается");
 
         // Механический протез: сегментный на любую часть ноги, слегка медленнее, но бег и прыжки доступны.
         assertTrue(Limbs.fits(Prosthesis.MECHANICAL_LEG, BodyPart.LEFT_THIGH), "механическая нога на бедро");

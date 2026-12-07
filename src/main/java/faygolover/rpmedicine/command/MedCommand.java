@@ -511,6 +511,7 @@ public final class MedCommand {
         p.concussion = src.concussion;
         p.concussionPerSeverity = src.concussionPerSeverity;
         p.pneumothorax = src.pneumothorax;
+        p.overflow = false;
         return p;
     }
 

@@ -276,7 +276,10 @@ public final class MedicalReports {
             if (ps.necrosis > 0) c.append(Component.literal(f(" │ некроз %.0f%%", ps.necrosis)).withStyle(ps.necrosis >= s.necrosisIrreversible ? CRIT : BAD));
             if (ps.missing) c.append(Component.literal(" │ НЕТ ЧАСТИ").withStyle(CRIT));
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
-                c.append(Component.literal(" │ протез " + ps.prosthesis).withStyle(ChatFormatting.AQUA));
+                c.append(Component.literal(ps.prosthesisBroken()
+                        ? " │ протез " + ps.prosthesis + " (сломан)"
+                        : f(" │ протез %s %.0f%%", ps.prosthesis, ps.prosthesisDurability))
+                        .withStyle(ps.prosthesisBroken() ? BAD : ChatFormatting.AQUA));
             if (ps.localAnesthesiaSeconds > 0) c.append(Component.literal(f(" │ анестезия %.0f с", ps.localAnesthesiaSeconds)).withStyle(ChatFormatting.AQUA));
             // Следы травм (П11): цифры, максимум части, счётчики.
             if (ps.hasHistory()) {

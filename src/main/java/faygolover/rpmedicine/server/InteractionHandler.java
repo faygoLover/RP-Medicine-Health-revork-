@@ -106,6 +106,12 @@ public final class InteractionHandler {
             if (TreatmentService.startWithItem(sp, target, sp.getInventory().selected, null)) cancel(event);
             return;
         }
+        // Крюк Butchery: нож или тесак разделывают висящий труп.
+        if (target instanceof CorpseEntity corpse && (ButcherService.isKnife(main) || ButcherService.isCleaver(main))) {
+            ButcherService.onInteract(sp, corpse, main);
+            cancel(event);
+            return;
+        }
         // Чужой труп (RP Boss) пустой рукой открывается сам.
         if (main.isEmpty() && !(target instanceof faygolover.rpcore.api.ExaminableBody) && Medical.isDown(target)) {
             if (target instanceof CorpseEntity && !sp.isShiftKeyDown()) {
@@ -239,6 +245,19 @@ public final class InteractionHandler {
         // Несёшь тело: Shift+ПКМ по блоку — положить туда; по койке — на койку.
         boolean carrying = p instanceof ServerPlayer spc ? CarryService.isCarrying(spc)
                 : (!p.getPassengers().isEmpty() || ClientInteraction.carryingSelf());
+        // Несёшь труп: ПКМ по крюку Butchery — повесить на крюк.
+        if (carrying && ButcherService.isHook(event.getLevel().getBlockState(event.getPos()))) {
+            if (!event.getLevel().isClientSide && ButcherService.hang((ServerPlayer) p, event.getPos())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.CONSUME);
+                return;
+            }
+            if (event.getLevel().isClientSide) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.CONSUME);
+                return;
+            }
+        }
         if (carrying && p.isShiftKeyDown() && !HospitalBlocks.isBed(event.getLevel().getBlockState(event.getPos()))) {
             if (!event.getLevel().isClientSide)
                 CarryService.dropAt((ServerPlayer) p, event.getPos().relative(event.getFace() != null ? event.getFace() : Direction.UP));

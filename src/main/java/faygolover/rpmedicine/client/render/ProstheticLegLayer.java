@@ -2,7 +2,6 @@ package faygolover.rpmedicine.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import faygolover.rpmedicine.RpMedicine;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.Limbs;
@@ -20,11 +19,9 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.LivingEntity;
 
-import java.lang.reflect.Method;
-import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /**
@@ -44,15 +41,17 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
     private final Rig[] legRigs = new Rig[16];
     private final Rig[] armRigs = new Rig[16];
     private final ToIntFunction<T> maskFn;
+    private final Predicate<T> slimFn;
 
     public static ProstheticLegLayer<AbstractClientPlayer> player(
-            RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
-        return new ProstheticLegLayer<>(parent, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p));
+            RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+        return new ProstheticLegLayer<>(parent, p -> p.isSpectator() ? 0 : MissingLimbs.mask(p), p -> slim);
     }
 
-    ProstheticLegLayer(RenderLayerParent<T, PlayerModel<T>> parent, ToIntFunction<T> maskFn) {
+    ProstheticLegLayer(RenderLayerParent<T, PlayerModel<T>> parent, ToIntFunction<T> maskFn, Predicate<T> slimFn) {
         super(parent);
         this.maskFn = maskFn;
+        this.slimFn = slimFn;
         legRigs[1] = build_leg_1();
         legRigs[2] = build_leg_2();
         legRigs[3] = build_leg_3();
@@ -98,75 +97,39 @@ public class ProstheticLegLayer<T extends LivingEntity> extends RenderLayer<T, P
         int mask = maskFn.applyAsInt(entity);
         if ((mask & 0xFFFF0000) == 0 || entity.isInvisible()) return;
         PlayerModel<T> m = getParentModel();
+        boolean slim = slimFn.test(entity);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
-        drawLimb(pose, buffers, light, overlay, m.rightLeg, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, false), false, false);
-        drawLimb(pose, buffers, light, overlay, m.leftLeg,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  false), false, true);
-        drawLimb(pose, buffers, light, overlay, m.rightArm, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, true),  true,  false);
-        drawLimb(pose, buffers, light, overlay, m.leftArm,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  true),  true,  true);
+        drawLimb(pose, buffers, light, overlay, m.rightLeg, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, false), false, false, slim);
+        drawLimb(pose, buffers, light, overlay, m.leftLeg,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  false), false, true, slim);
+        drawLimb(pose, buffers, light, overlay, m.rightArm, Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, true),  true,  false, slim);
+        drawLimb(pose, buffers, light, overlay, m.leftArm,  Limbs.prosthesisCode(mask, BodyPart.Side.LEFT,  true),  true,  true, slim);
+    }
+
+    /** Рука смещена от своей оси; модели сделаны на правую широкую — левая зеркальна, у тонких рук 3 точки вместо 4. */
+    private static void place(PoseStack pose, boolean arm, boolean left, boolean slim) {
+        if (!arm) return;
+        pose.translate(LimbBend.center(true, left, slim) / 16f, 0f, 0f);
+        pose.scale((left ? -1f : 1f) * (slim ? 0.75f : 1f), 1f, 1f);
     }
 
     private void drawLimb(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
-                          ModelPart part, int code, boolean arm, boolean left) {
+                          ModelPart part, int code, boolean arm, boolean left, boolean slim) {
         if (code <= 0) return;
         Rig rig = arm ? armRigs[code] : legRigs[code];
         if (rig == null) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX[rig.texIdx]));
         pose.pushPose();
         part.translateAndRotate(pose);
-        if (arm) {
-            pose.translate((left ? 1f : -1f) / 16f, 0f, 0f);
-            if (left) pose.scale(-1f, 1f, 1f);
-        }
+        pose.pushPose();
+        place(pose, arm, left, slim);
         rig.prox.render(pose, vc, light, overlay);
+        pose.popPose();
 
-        float jointY = arm ? 4f / 16f : 6f / 16f;
-        pose.translate(0f, jointY, 0f);
-        if (rig.bends) {
-            float[] bend = BendyBridge.read(part);
-            if (bend != null && bend[0] != 0f) {
-                float angle = bend[0], axis = bend[1];
-                if (axis != 0f) pose.mulPose(Axis.YP.rotation(-axis));
-                pose.mulPose(Axis.XP.rotation(angle));
-                if (axis != 0f) pose.mulPose(Axis.YP.rotation(axis));
-            }
-        }
+        pose.translate(0f, (arm ? LimbBend.ELBOW : LimbBend.KNEE) / 16f, 0f);
+        if (rig.bends) LimbBend.rotate(pose, LimbBend.read(part), LimbBend.center(arm, left, slim));
+        place(pose, arm, left, slim);
         rig.dist.render(pose, vc, light, overlay);
         pose.popPose();
-    }
-
-    /** Безопасное чтение угла и оси сгиба из BendyLib через отражение (без жёсткой зависимости от мода). */
-    private static final class BendyBridge {
-        private static boolean init;
-        private static Method optCuboid, activeMutator, getBend, getBendAxis;
-        private static Class<?> bendableClass;
-
-        private static float[] read(ModelPart part) {
-            if (!init) {
-                init = true;
-                try {
-                    Class<?> acc = Class.forName("io.github.kosmx.bendylib.ModelPartAccessor");
-                    Class<?> mut = Class.forName("io.github.kosmx.bendylib.MutableCuboid");
-                    bendableClass = Class.forName("io.github.kosmx.bendylib.impl.BendableCuboid");
-                    optCuboid = acc.getMethod("optionalGetCuboid", ModelPart.class, int.class);
-                    activeMutator = mut.getMethod("getActiveMutator");
-                    getBend = bendableClass.getMethod("getBend");
-                    getBendAxis = bendableClass.getMethod("getBendAxis");
-                } catch (Throwable ignored) {
-                    optCuboid = null;
-                }
-            }
-            if (optCuboid == null) return null;
-            try {
-                Optional<?> opt = (Optional<?>) optCuboid.invoke(null, part, 0);
-                if (opt.isEmpty()) return null;
-                Tuple<?, ?> tup = (Tuple<?, ?>) activeMutator.invoke(opt.get());
-                if (tup == null || !bendableClass.isInstance(tup.getB())) return null;
-                Object bc = tup.getB();
-                return new float[]{(float) getBend.invoke(bc), (float) getBendAxis.invoke(bc)};
-            } catch (Throwable ignored) {
-                return null;
-            }
-        }
     }
 
     private static Rig build_leg_1() {

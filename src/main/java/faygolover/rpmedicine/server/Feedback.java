@@ -51,6 +51,9 @@ public final class Feedback {
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.head_ringing").withStyle(ChatFormatting.GRAY), true);
         } else if (rep.has(Injuries.Outcome.DRESSING_REOPENED)) {
             sp.displayClientMessage(Component.translatable("rpmedicine.msg.dressing_reopened").withStyle(ChatFormatting.RED), true);
+        } else if (rep.has(Injuries.Outcome.PROSTHESIS_BROKEN)) {
+            sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.9f, 0.9f);
+            sp.displayClientMessage(Component.translatable("rpmedicine.msg.prosthesis_broken").withStyle(ChatFormatting.RED), true);
         }
     }
 }

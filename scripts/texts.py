@@ -1454,6 +1454,7 @@ TEXTS = {
     "rpmedicine.progress.by": ("Лечит: %s", "Treated by: %s"),
     "rpmedicine.progress.on": ("→ %s", "→ %s"),
     "rpmedicine.progress.palpate": ("Пальпация", "Palpating"),
+    "rpmedicine.progress.butcher": ("Разделка тела", "Butchering"),
     "rpmedicine.progress.self": ("на себя", "on yourself"),
     # ---------------- Отказы (нельзя применить) ----------------
     "rpmedicine.refuse.actor_down": ("Вы без сознания", "You are unconscious"),
@@ -1671,6 +1672,7 @@ TEXTS = {
     "rpmedicine.tooltip.organ_spoiled": ("Испорчено", "Spoiled"),
     "rpmedicine.tooltip.per_70kg": ("На 70 кг - %s мл", "For 70 kg - %s ml"),
     "rpmedicine.tooltip.pen_doses": ("Осталось %s мл из %s", "%s of %s ml left"),
+    "rpmedicine.tooltip.prosthesis_durability": ("Прочность: %s%%", "Durability: %s%%"),
     "rpmedicine.tooltip.sample_of": ("Пациент: %s", "Patient: %s"),
     "rpmedicine.tooltip.sample_spoiled": ("Проба испортилась", "The sample has spoiled"),
     "rpmedicine.tooltip.shelf_cold": ("В холоде: годен ещё ~%s", "Chilled: good for ~%s more"),

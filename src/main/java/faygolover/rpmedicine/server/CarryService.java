@@ -78,8 +78,9 @@ public final class CarryService {
         }
         if (carrier.distanceTo(target) > ServerConfig.INTERACT_DISTANCE.get() + 0.5) return false;
         if (isCarried(target)) return false;
-        // С кресла или каталки — снять.
+        // С кресла, каталки или крюка — снять.
         if (target.isPassenger()) MedCartEntity.unseat(target);
+        if (target instanceof faygolover.rpmedicine.entity.CorpseEntity c && c.isHanging()) c.setHookPos(null);
         CARRIED.put(carrier.getUUID(), target);
         // Рывок при подъёме на плечо — малый шанс вывиха плеча (второй этап, п. 7).
         var s = MedicalSettings.get();

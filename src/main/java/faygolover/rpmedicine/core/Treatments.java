@@ -74,8 +74,12 @@ public final class Treatments {
     /** Отнятая конечность для пришивания: от какой части до какой и свежая ли. */
     public record Limb(Limbs.Cut cut, boolean fresh) implements Extra {}
 
-    /** Протез в руках медика. */
-    public record Prosthetic(BodyPartState.Prosthesis type) implements Extra {}
+    /** Протез в руках медика и его прочность 0–100 (снятый помнит износ). */
+    public record Prosthetic(BodyPartState.Prosthesis type, double durability) implements Extra {
+        public Prosthetic(BodyPartState.Prosthesis type) {
+            this(type, 100.0);
+        }
+    }
 
     /** Косметический чехол на протез (тиры 2–4). */
     public record ProstheticCover() implements Extra {}
@@ -145,7 +149,9 @@ public final class Treatments {
                 return null;
             }
             // Протез стопы — только на живую голень: без неё ставят деревянную ногу (замечание 81).
-            if (Limbs.stump(m, part) != part) return part.kind == BodyPart.Kind.FOOT ? "prosthesis_need_leg" : "prosthesis_not_stump";
+            if (Limbs.stump(m, part) != part) 
+                return extra instanceof Prosthetic pr && pr.type() == BodyPartState.Prosthesis.FOOT && part.kind == BodyPart.Kind.FOOT
+                        ? "prosthesis_need_leg" : "prosthesis_not_stump";
             if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
                 return ps.prosthesisBroken() ? "prosthesis_broken_first" : "prosthesis_already";
             if (extra instanceof Prosthetic pr && !Limbs.fits(pr.type(), part)) return "prosthesis_wrong_part";
@@ -464,7 +470,7 @@ public final class Treatments {
             if (!(extra instanceof Prosthetic pr)) return Result.failed("no_effect");
             if (error) return Result.failed("prosthesis_poor");
             ps.prosthesis = pr.type();
-            ps.prosthesisDurability = 100.0;
+            ps.prosthesisDurability = pr.durability();
             ps.prosthesisCovered = false;
             return Result.ok("prosthesis_installed");
         }

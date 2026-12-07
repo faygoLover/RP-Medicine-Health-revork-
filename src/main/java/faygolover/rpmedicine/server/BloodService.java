@@ -77,6 +77,8 @@ public final class BloodService {
         ItemStack bag = new ItemStack(ModItems.BLOOD_BAG.get());
         BloodType noted = notedType(medic.server, donor);
         BloodBagItem.fill(bag, m != null ? m.bloodType : null, RpClock.now(medic.level()), donor.getName().getString(), noted);
+        if (m != null && CorpseService.isCorpse(donor) && (m.sepsis >= 50 || m.cyanideSeconds >= 0 || m.doomSeconds >= 0))
+            Perishable.spoil(bag);
         if (!medic.getInventory().add(bag)) medic.drop(bag, false);
         BloodType t = noted;
         medic.displayClientMessage(Component.translatable("rpmedicine.msg.bag_filled", t != null ? t.label : "?")

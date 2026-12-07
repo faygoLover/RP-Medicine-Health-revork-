@@ -62,7 +62,7 @@
 **Настройки.** числа — поля `core/MedicalSettings`; `config/ServerConfig` привязывает их (`bind`, `bindInt`,
 `bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
 
-- Чужая броня и пули (0.16.0, 27.11): `GunHits.flush` → `integration/zc/ZcBallistic.resolve` — предмет из
+- Чужая броня и пули (0.16.0, 27.11): `GunHits.onPreFirst` → `integration/zc/ZcBallistic.calculate` (износ — в `flush`) — предмет из
   `ballistic_armor` на закрытой части: урон считает Zero Contact (build-79: `caliber.damage.DamageProcessor.getHurtAmount`)
   с классом и множителями из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — его `ZHitOutcome`.
   Калибр, которого Zero Contact не знает, броню не встречает. Подсказка предмета (уровень защиты, снижения, остаток
@@ -95,8 +95,21 @@
 - Рисунок панели (0.18.0): `core/Examination` отдаёт отметки ран (`Mark`), признаки части (`PartView.flags`), органы и
   причины «Мешает» (`GameplayEffects.causes`) уже с учётом уровня; `client/screen/BodyFigure` рисует,
   `client/BodyPainter` красит спрайты атласа `textures/gui/body.png`, `client/Silhouette` — маленькое тело HUD и пульта ГМа.
-  Атлас и таблицу `client/BodySprites` создаёт `scripts/panel_art.py`. Снимки сканера помнит `ExamService.SCANS`, пока
-  панель не открыта заново. Остаток отнятой конечности на модели игрока — `client/render/StumpLayer`.
+  Атлас и таблицу `client/BodySprites` создаёт `scripts/panel_art.py`. Снимки сканера помнит `ExamService.SCANS`,
+  пальпацию — `ExamService.PALPATED`, пока панель не открыта заново. На вкладках «Кости» и «Органы» рисуются и
+  показываются только относящиеся к ним состояния без поверхностных ран/бинтов; на вкладке «Органы» можно выбирать
+  отдельный орган. Остаток отнятой конечности на модели игрока — `client/render/StumpLayer`.
+- Протезы и шрамы (07.12): `traumaMaxLoss = 0,5` (100 % шрамов → 50 % максимума части). Протезы не получают ран:
+  попадания снижают `BodyPartState.prosthesisDurability` (NBT `prostDur`, ключ `prosthesisDamageFactor`), на 0 протез
+  ломается (не работает, новый ставится только после снятия обломка). Протокол сети 24 (`PanelActionPacket.Kind.PALPATE`,
+  `ExamResultPacket.organBars`). Тиры (`Prosthesis.tier`): 1 — стопа, деревянная нога, крюк;
+  2 — манекен; 3 — механика; 4 — современный. Какой куда — `Limbs.fits`, штрафы — `GameplayEffects`. Чехол
+  (`prosthetic_cover`, тиры 2–4) прячет протез под скин. Снятый протез помнит износ (`ProstheticItem.takeOff`, NBT
+  `RpmProsthesisDurability`), сломанный не возвращается; современный снимает другой игрок с уровнем его установки.
+  Вид: 4-битные коды в старших битах `Limbs.missingMask`, слой `client/render/ProstheticLegLayer`, остаток конечности —
+  `StumpLayer`, сгиб BendyLib для обоих — `LimbBend`. Углы в JSON-моделях предметов — только 0, 22,5 и 45.
+- Разделка трупа на крюке Butchery (07.12): `server/ButcherService`, четыре стадии с прогрессом (`SECONDS`); вещи из тела
+  выпадают на каждой стадии.
 
 ## 3. Карта пакетов
 

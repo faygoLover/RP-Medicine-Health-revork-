@@ -713,7 +713,10 @@ def rel_texture(name):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     im.save(dst)
     return True
+import item_art  # noqa: E402
 for name, (shape, color, accent) in ICONS.items():
+    if name in item_art.HAND_MODELS:
+        continue
     # Текстуры из Tactical Medicine и Health & Disease кладёт scripts/foreign_assets.py — не затираем.
     if name in REL_TEXTURES and rel_texture(name):
         pass
@@ -722,7 +725,6 @@ for name, (shape, color, accent) in ICONS.items():
     write(f"{ASSETS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"rpmedicine:item/{name}"}})
 
 # Внешний вид предметов: иконки, 3D-модели, варианты органов и конечностей (перезаписывает заглушки выше).
-import item_art  # noqa: E402
 item_art.main()
 import iv_stand_art  # noqa: E402
 iv_stand_art.main()

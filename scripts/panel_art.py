@@ -57,7 +57,7 @@ burn:`<path d="M-5-1l2.4-3 2 1.6L2-4.6l1 2.8 2.6.6-1.8 2.4L4.4 4 1 3l-1.8 2L-2.4
 bite:ln('M-3.8-.8q3.8-3.8 7.6 0M-3.8 1.2q3.8 3.8 7.6 0',2.9,BG)+`<path d="M-3.8-.8q3.8-3.8 7.6 0M-3.8 1.2q3.8 3.8 7.6 0" fill="none" stroke="${W}" stroke-width="1.5" stroke-dasharray="1.6 .8"/>`,
 ring:`<circle r="5.6" fill="none" stroke="${W}" stroke-width=".9" stroke-dasharray="1.4 1"/>`,
 frostbite:ln('M0-4.6V4.6M-4-2.3L4 2.3M-4 2.3L4-2.3',2.8,BG)+ln('M0-4.6V4.6M-4-2.3L4 2.3M-4 2.3L4-2.3M-1.4-3.6L0-2.4 1.4-3.6M-1.4 3.6L0 2.4 1.4 3.6',1.1),
-bruise:`<ellipse rx="4.4" ry="3.2" fill="#8a5fa8" opacity=".75"/><ellipse rx="2.3" ry="1.6" fill="#b184cc"/>`,
+bruise:`<ellipse rx="4.4" ry="3.2" fill="#b8b8b8" opacity=".78"/><ellipse rx="2.3" ry="1.6" fill="#ffffff"/>`,
 sutured:cut(BG,3.4)+cut('#e8dcc8',1.5)+`<path d="M-3.4 .2l1.6 2.8M-.8-1.2l1.6 2.8M1.8-2.8l1.6 2.8" stroke="#e8dcc8" stroke-width=".8"/>`,
 drop:`<path d="M0 0c1.7 2.4 2.3 3.4 2.3 4.6a2.3 2.3 0 0 1-4.6 0c0-1.2.6-2.2 2.3-4.6z" fill="#e5352b"/>`,
 soak:`<ellipse rx="4" ry="3" fill="#b3201c" opacity=".9"/>`,

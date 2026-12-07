@@ -76,6 +76,48 @@ public final class Autopsy {
         return false;
     }
 
+    // ------------------------------------------------------------------ разбор свежего трупа (кровь, органы, конечности)
+
+    /** Действия, которые вообще имеют смысл на трупе (осмотр, забор, вскрытие, изъятие, ампутация). */
+    public static boolean allowedOnDead(TreatmentAction a) {
+        return a == TreatmentAction.SCANNER || a == TreatmentAction.TWEEZERS
+                || a == TreatmentAction.BLOOD_SAMPLE || a == TreatmentAction.BLOOD_COLLECT
+                || a == TreatmentAction.INCISE || a == TreatmentAction.CLAMP || a == TreatmentAction.RETRACT
+                || a == TreatmentAction.OSTEOSYNTHESIS || a == TreatmentAction.ORGAN_REMOVE || a == TreatmentAction.AMPUTATE;
+    }
+
+    /**
+     * Проверка действия на трупе: null — можно, иначе ключ отказа ({@code rpmedicine.refuse.<ключ>}).
+     * На холоде ({@code bodyTemp < 28}) окна свежести крови и органов вчетверо длиннее.
+     */
+    public static String harvestCheck(MedicalState m, BodyPart part, TreatmentAction a, double hours, MedicalSettings s) {
+        if (!allowedOnDead(a)) return "dead";
+        if (a == TreatmentAction.SCANNER || a == TreatmentAction.TWEEZERS) return null;
+        if (a == TreatmentAction.OSTEOSYNTHESIS && part != BodyPart.HEAD) return "dead";
+        double cold = frozen(m) ? 4.0 : 1.0;
+        return switch (a) {
+            case BLOOD_COLLECT -> hours > 0.5 * cold ? "corpse_blood_clotted"
+                    : m.bloodVolume < s.bloodBagVolume ? "corpse_no_blood" : null;
+            case BLOOD_SAMPLE -> hours > 6.0 * cold ? "corpse_blood_clotted" : null;
+            case ORGAN_REMOVE -> {
+                if (part == BodyPart.HEAD && faceless(m)) yield "corpse_ruined";
+                yield hours >= 24.0 * cold ? "corpse_too_old" : null;
+            }
+            case AMPUTATE, INCISE, CLAMP, RETRACT, OSTEOSYNTHESIS -> hours >= 72.0 ? "corpse_too_old" : null;
+            default -> "dead";
+        };
+    }
+
+    /** Орган из трупа уже мёртв (не для пересадки): старше 2 ч (6 ч на холоде), сепсис или яд. */
+    public static boolean organSpoiled(MedicalState m, double hours) {
+        return hours > (frozen(m) ? 6.0 : 2.0) || m.sepsis >= 50 || m.cyanideSeconds >= 0 || m.doomSeconds >= 0;
+    }
+
+    /** Конечность из трупа уже не пришить: старше 4 ч (12 ч на холоде) или тяжёлый сепсис. */
+    public static boolean limbSpoiled(MedicalState m, double hours) {
+        return hours > (frozen(m) ? 12.0 : 4.0) || m.sepsis >= 50;
+    }
+
     private static boolean frozen(MedicalState m) {
         return m.bodyTemp < 28;
     }
@@ -103,14 +145,18 @@ public final class Autopsy {
      * @param hours сколько RP-часов назад умер
      */
     public static View examine(MedicalState m, int lvl, MedicalSettings s, int scanned, boolean gm, Death death, double hours) {
-        View v = Examination.examine(m, lvl, false, s, scanned, PatientTraits.NONE, gm);
+        return examine(m, lvl, s, scanned, -1, gm, death, hours);
+    }
+
+    public static View examine(MedicalState m, int lvl, MedicalSettings s, int scanned, int palpated, boolean gm, Death death, double hours) {
+        View v = Examination.examine(m, lvl, false, s, scanned, palpated, PatientTraits.NONE, gm);
         List<PartView> parts = new ArrayList<>();
         for (PartView p : v.parts()) {
             List<Line> lines = new ArrayList<>();
             for (Line l : p.lines()) if (!living(l.key())) lines.add(l);
             List<Mark> marks = new ArrayList<>();
             for (Mark k : p.marks()) marks.add(new Mark(k.type(), k.color(), 0, k.flags() & ~Mark.SOAKED));
-            parts.add(new PartView(p.part(), Examination.partColor(m, m.part(p.part()), s, true), lines, marks, p.flags()));
+            parts.add(new PartView(p.part(), Examination.partColor(m, m.part(p.part()), s, true, p.has(PartView.PALPATED)), lines, marks, p.flags()));
         }
         return new View(parts, general(m, lvl, s, death, hours), lvl, v.organs(), List.of(), List.of());
     }

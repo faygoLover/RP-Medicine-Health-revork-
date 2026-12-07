@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import faygolover.rpmedicine.config.ClientConfig;
 import faygolover.rpmedicine.entity.BodyStubEntity;
+import faygolover.rpmedicine.entity.CorpseEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -41,6 +42,7 @@ public class BodyStubRenderer extends LivingEntityRenderer<BodyStubEntity, Playe
         slim = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
         addLayer(new StumpLayer<>(this, false, e -> skin(e).slim ? 0 : limbs(e), (e, part) -> true));
         addLayer(new StumpLayer<>(this, true, e -> skin(e).slim ? limbs(e) : 0, (e, part) -> true));
+        addLayer(new ProstheticLegLayer<>(this, BodyStubRenderer::limbs, e -> skin(e).slim));
     }
 
     private static int limbs(BodyStubEntity e) {
@@ -84,6 +86,7 @@ public class BodyStubRenderer extends LivingEntityRenderer<BodyStubEntity, Playe
     @Override
     protected void setupRotations(BodyStubEntity e, PoseStack pose, float ageInTicks, float rotationYaw, float partialTicks) {
         pose.mulPose(Axis.YP.rotationDegrees(180.0f - rotationYaw));
+        if (e instanceof CorpseEntity c && c.isHanging()) return;
         // Лёжа на спине, центр тела — в точке сущности (так считает место попадания).
         pose.translate(0, 0.15, -0.9);
         pose.mulPose(Axis.XP.rotationDegrees(90.0f));

@@ -211,14 +211,13 @@ public final class TreatmentService {
             p = Treatments.bestPart(m, action, s, extra);
             // Проверка «нужно ли» всегда до мини-игры: для препаратов на всё тело bestPart отдаёт грудь без проверки
             // (замечание 10.10, Ф40 — раньше проверка срабатывала только после мини-игры).
-            why = Treatments.check(m, p == null ? defaultPart(action) : p, action, s, extra);
+            why = check(target, m, p == null ? defaultPart(action) : p, action, s, extra);
             if (p == null && why == null) why = "not_needed";
             if (p == null) p = defaultPart(action);
         } else {
-            why = Treatments.check(m, p, action, s, extra);
+            why = check(target, m, p, action, s, extra);
         }
         if (CorpseService.isCorpse(target)) {
-            if (action == TreatmentAction.BLOOD_COLLECT && "donor_low".equals(why)) why = null;
             String deadWhy = corpseRefusal(actor, target, m, p, action, s);
             if (deadWhy != null) {
                 actor.displayClientMessage(Component.translatable("rpmedicine.refuse." + deadWhy).withStyle(ChatFormatting.YELLOW), true);
@@ -436,7 +435,7 @@ public final class TreatmentService {
             return BloodBagItem.bag(stack, RpClock.now(actor.level()));
         if (stack.getItem() instanceof SurgicalInstrumentItem)
             return new Treatments.Instrument(SurgicalInstrumentItem.isSterile(stack));
-        if (stack.getItem() instanceof ProstheticItem pi) return new Treatments.Prosthetic(pi.type);
+        if (stack.getItem() instanceof ProstheticItem pi) return new Treatments.Prosthetic(pi.type, ProstheticItem.durability(stack));
         if (stack.is(ModItems.PROSTHETIC_COVER.get())) return new Treatments.ProstheticCover();
         return ItemRules.drugFor(stack);
     }
@@ -467,6 +466,15 @@ public final class TreatmentService {
         if (!CorpseService.isCorpse(target)) return false;
         actor.displayClientMessage(Component.translatable("rpmedicine.refuse.dead").withStyle(ChatFormatting.YELLOW), true);
         return true;
+    }
+
+    /** «Нужно ли» для этой цели: у трупа кровь берут, пока её хватает на пакет, — донорские нормы живых не про него. */
+    @Nullable
+    private static String check(LivingEntity target, MedicalState m, BodyPart part, TreatmentAction a, MedicalSettings s, @Nullable Treatments.Extra extra) {
+        String why = Treatments.check(m, part, a, s, extra);
+        if (a == TreatmentAction.BLOOD_COLLECT && "donor_low".equals(why) && CorpseService.isCorpse(target))
+            return m.bloodVolume < s.bloodBagVolume ? "corpse_no_blood" : null;
+        return why;
     }
 
     /** Проверка разбора трупа (кровь, органы, конечности): окна свежести и запрет на свой труп. */
@@ -684,7 +692,7 @@ public final class TreatmentService {
             if (!forced) {
                 MedicalState m = Medical.state(target);
                 if (m != null) {
-                    String why = Treatments.check(m, part, spec.action(), MedicalSettings.get(),
+                    String why = check(target, m, part, spec.action(), MedicalSettings.get(),
                             extraFor(actor.getInventory().getItem(slot), actor, target, spec.action()));
                     if (why != null && !why.equals("not_needed")) return "rpmedicine.refuse." + why;
                 }
@@ -701,7 +709,7 @@ public final class TreatmentService {
             Treatments.Extra extra = extraFor(actor.getInventory().getItem(slot), actor, target, spec.action());
             // Набранный шприц — в вену (в порт катетера), ручка — в мышцу (решения, п. 1.16).
             extra = TreatmentService.withDose(extra, spec.action(), dose, original.getItem() instanceof FilledSyringeItem);
-            String why = Treatments.check(m, part, spec.action(), s, extra);
+            String why = check(target, m, part, spec.action(), s, extra);
             if (forced && why != null && Treatments.FORCEABLE.contains(why)) {
                 Treatments.Result fr = Treatments.applyForced(m, part, spec.action(), RANDOM.split(), s, extra);
                 StatsService.treatment(actor, target, String.valueOf(ForgeRegistries.ITEMS.getKey(original.getItem())),
@@ -743,6 +751,10 @@ public final class TreatmentService {
             // Разряд: шанс зависит от навыка того, кто бьёт.
             if (spec.action() == TreatmentAction.DEFIBRILLATOR) m.resusLevel = level;
             Limbs.Cut cut = Limbs.cut(m, part);
+            // Отнимают выше протеза: он не пропадает с конечностью, а остаётся у хирурга.
+            BodyPartState worn = new BodyPartState(part);
+            if (spec.action() == TreatmentAction.AMPUTATE)
+                for (BodyPart d : part.limb()) if (m.part(d).prosthesis != BodyPartState.Prosthesis.NONE) worn.copyFrom(m.part(d));
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
             // На трупе сердце не качает — зажим не нужен, разрез сразу готов к ретрактору или трепанации.
             if (r.applied && spec.action() == TreatmentAction.INCISE && CorpseService.isCorpse(target))
@@ -800,6 +812,7 @@ public final class TreatmentService {
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
             if (r.applied && r.key.equals("amputated")) {
                 Autopsy.Death cd = CorpseService.deathOf(target);
+                for (ItemStack st : ProstheticItem.takeOff(worn)) if (!actor.getInventory().add(st)) actor.drop(st, false);
                 LimbDrops.drop(target, cut, cd != null && Autopsy.limbSpoiled(m, CorpseService.hoursSince(target, cd)));
             }
             // Глюкометр и термометр: результат 30 с на экране прибора (Г7, Т2).

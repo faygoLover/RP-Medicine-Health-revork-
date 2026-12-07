@@ -6,14 +6,16 @@ import faygolover.rpcore.api.event.RpMoodEvent;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.core.BodyPart;
-import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.Limbs;
+import faygolover.rpmedicine.core.MedicalSettings;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.Organ;
 import faygolover.rpmedicine.entity.BodyStubEntity;
 import faygolover.rpmedicine.entity.CorpseEntity;
 import faygolover.rpmedicine.item.OrganItem;
+import faygolover.rpmedicine.integration.CoreCompat;
 import faygolover.rpmedicine.item.Perishable;
+import faygolover.rpmedicine.item.ProstheticItem;
 import faygolover.rpmedicine.registry.ModItems;
 import faygolover.rpmedicine.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -29,6 +31,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -86,8 +89,18 @@ public final class ButcherService {
         return true;
     }
 
-    /** ПКМ ножом или тесаком по трупу: 4 стадии разделки на крюке (кровь → конечности → органы → мясо). */
-    public static void onInteract(ServerPlayer actor, CorpseEntity corpse, ItemStack tool, InteractionHand hand) {
+    /** Сколько секунд идёт каждая стадия: кровь, конечности, органы, мясо. */
+    private static final int[] SECONDS = {5, 10, 8, 12};
+
+    /** ПКМ ножом или тесаком по трупу: 4 стадии разделки на крюке (кровь → конечности → органы → мясо), каждая с прогрессом. */
+    public static void onInteract(ServerPlayer actor, CorpseEntity corpse, ItemStack tool) {
+        // Зажатая ПКМ повторяется каждые 4 тика — идущую разделку не перезапускаем.
+        if (ActionManager.current(actor) instanceof ButcherAction cur && cur.corpse == corpse) return;
+        String refuse = TreatmentService.actorRefusal(actor, corpse);
+        if (refuse != null) {
+            actor.displayClientMessage(Component.translatable(refuse).withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
         if (!corpse.isHanging()) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.butcher_need_hook").withStyle(ChatFormatting.YELLOW), true);
             return;
@@ -112,12 +125,60 @@ public final class ButcherService {
             return;
         }
 
+        double factor = CoreCompat.workFactor(actor, MedicalSettings.get());
+        ActionManager.start(new ButcherAction(actor, corpse, tool.copy(), (int) Math.round(SECONDS[Math.min(stage, 3)] * 20 * factor)));
+    }
+
+    private static final class ButcherAction extends ActionManager.TimedAction {
+        private final CorpseEntity corpse;
+        private final ItemStack tool;
+        private final int stage;
+
+        ButcherAction(ServerPlayer actor, CorpseEntity corpse, ItemStack tool, int ticks) {
+            super(actor, ticks);
+            this.corpse = corpse;
+            this.tool = tool;
+            this.stage = corpse.butcherStage();
+        }
+
+        @Override
+        public String label() {
+            return "rpmedicine.progress.butcher";
+        }
+
+        @Override
+        public ItemStack icon() {
+            return tool;
+        }
+
+        @Override
+        public LivingEntity patient() {
+            return corpse;
+        }
+
+        @Override
+        public String checkContinue() {
+            // Тело сняли с крюка или эту стадию закончил другой.
+            if (corpse.isRemoved() || !corpse.isHanging() || corpse.butcherStage() != stage) return "rpmedicine.action.interrupted";
+            if (!ItemStack.isSameItem(actor.getMainHandItem(), tool)) return "rpmedicine.action.item_changed";
+            return TreatmentService.actorRefusal(actor, corpse);
+        }
+
+        @Override
+        public void complete() {
+            ButcherService.finishStage(actor, corpse, stage, actor.getMainHandItem());
+        }
+    }
+
+    /** Итог стадии без проверок (их делает {@link ButcherAction}); открыт для GameTest. */
+    public static void finishStage(ServerPlayer actor, CorpseEntity corpse, int stage, ItemStack tool) {
         ServerLevel level = (ServerLevel) corpse.level();
         MedicalState m = corpse.state();
+        double hours = CorpseService.hoursSince(corpse, corpse.death());
         boolean spoiled = hours > 24.0 || m.sepsis >= 50 || m.cyanideSeconds >= 0 || m.doomSeconds >= 0;
 
-        // На первом разрезе вытряхиваем вещи и броню, чтобы ничего не пропало.
-        if (stage == 0) dropEquipment(corpse);
+        // Вещи и броню вытряхиваем на каждой стадии: между ними в тело могли что-то положить.
+        dropEquipment(corpse);
 
         switch (stage) {
             case 0 -> {
@@ -131,6 +192,7 @@ public final class ButcherService {
                 }
                 m.bloodVolume = Math.min(m.bloodVolume, 200);
                 corpse.setButcherStage(1);
+                corpse.markChanged();
                 level.playSound(null, corpse.blockPosition(), ModSounds.SURGERY_CUT.get(), SoundSource.PLAYERS, 0.8f, 0.9f);
                 actor.displayClientMessage(Component.translatable("rpmedicine.msg.butcher_bled"), true);
             }
@@ -138,20 +200,12 @@ public final class ButcherService {
                 // Отделение конечностей: падают только реально оставшиеся на теле + снятые протезы.
                 boolean limbSpoiled = Autopsy.limbSpoiled(m, hours);
                 for (BodyPart root : new BodyPart[]{BodyPart.RIGHT_UPPER_ARM, BodyPart.LEFT_UPPER_ARM, BodyPart.RIGHT_THIGH, BodyPart.LEFT_THIGH}) {
-                    for (BodyPart p : root.limb()) {
-                        BodyPartState ps = m.part(p);
-                        if (ps.missing) {
-                            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) {
-                                dropStack(corpse, prosthesisStack(ps.prosthesis));
-                                ps.prosthesis = BodyPartState.Prosthesis.NONE;
-                            }
-                            continue;
-                        }
-                        Limbs.Cut cut = Limbs.cut(m, p);
-                        LimbDrops.drop(corpse, cut, limbSpoiled);
-                        Limbs.removePart(m, p);
-                        break;
-                    }
+                    // Протез — первым: removePart стирает всё, что дальше по конечности.
+                    for (BodyPart p : root.limb())
+                        for (ItemStack st : ProstheticItem.takeOff(m.part(p))) dropStack(corpse, st);
+                    if (m.part(root).missing) continue;
+                    LimbDrops.drop(corpse, Limbs.cut(m, root), limbSpoiled);
+                    Limbs.removePart(m, root);
                 }
                 corpse.setButcherStage(2);
                 corpse.markChanged();
@@ -201,28 +255,18 @@ public final class ButcherService {
                 corpse.discard();
             }
         }
-        if (!actor.isCreative()) tool.hurtAndBreak(1, actor, p -> p.broadcastBreakEvent(hand));
+        if (!actor.isCreative()) tool.hurtAndBreak(1, actor, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
     }
 
     private static void dropEquipment(CorpseEntity corpse) {
         Containers.dropContents(corpse.level(), corpse, corpse.inventory());
-        for (BodyStubEntity.CurioEntry c : corpse.curios) dropStack(corpse, c.stack());
-        corpse.curios.clear();
-    }
-
-    private static ItemStack prosthesisStack(BodyPartState.Prosthesis pr) {
-        return switch (pr) {
-            case FOOT -> new ItemStack(ModItems.PROSTHETIC_FOOT.get());
-            case PEG_LEG -> new ItemStack(ModItems.PEG_LEG.get());
-            case MANNEQUIN_LEG -> new ItemStack(ModItems.MANNEQUIN_LEG.get());
-            case MANNEQUIN_ARM -> new ItemStack(ModItems.MANNEQUIN_ARM.get());
-            case MECHANICAL_LEG -> new ItemStack(ModItems.MECHANICAL_LEG.get());
-            case MECHANICAL_ARM -> new ItemStack(ModItems.MECHANICAL_ARM.get());
-            case MODERN_LEG -> new ItemStack(ModItems.MODERN_LEG.get());
-            case MODERN_ARM -> new ItemStack(ModItems.MODERN_ARM.get());
-            case HOOK -> new ItemStack(ModItems.PROSTHETIC_HOOK.get());
-            default -> ItemStack.EMPTY;
-        };
+        // Ячейки не удаляем, а пустеют: тело в это время может обыскивать другой игрок.
+        for (int i = 0; i < corpse.curios.size(); i++) {
+            BodyStubEntity.CurioEntry c = corpse.curios.get(i);
+            dropStack(corpse, c.stack());
+            corpse.curios.set(i, new BodyStubEntity.CurioEntry(c.identifier(), c.index(), ItemStack.EMPTY));
+            if (corpse.curiosView != null && i < corpse.curiosView.getSlots()) corpse.curiosView.setStackInSlot(i, ItemStack.EMPTY);
+        }
     }
 
     /** Пометить мясо форматом RP Culinary ({@code rpculinary:meat = {human: 1}}, {@code rpculinary:look = "human"}). */

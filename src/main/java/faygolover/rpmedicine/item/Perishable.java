@@ -101,6 +101,13 @@ public final class Perishable {
         if (spoiled && st.hasTag() && !st.getTag().getBoolean(SPOILED)) st.getTag().putBoolean(SPOILED, true);
     }
 
+    /** Сразу испортить содержимое (из несвежего или заражённого трупа): и срок вышел, и метка для Кулинарии. */
+    public static void spoil(ItemStack st) {
+        CompoundTag t = st.getOrCreateTag();
+        t.putLong(WARM, 1_000_000_000L);
+        t.putBoolean(SPOILED, true);
+    }
+
     /** В инвентаре — снова тепло. */
     public static void inventoryTick(ItemStack st, long now) {
         // Взяли из вкладки творческого — срок пошёл.

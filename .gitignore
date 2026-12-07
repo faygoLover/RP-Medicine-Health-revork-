@@ -42,3 +42,13 @@ __pycache__/
 docs/reference/родственные моды/
 run_live/
 dist/
+
+# Eclipse / Java LS
+bin/
+.classpath
+.project
+.settings/
+
+# Собранные превью (создают build.py и body_art.py)
+docs/panel_mockup/index.html
+docs/body_preview/

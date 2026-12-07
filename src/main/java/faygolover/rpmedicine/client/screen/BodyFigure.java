@@ -27,6 +27,9 @@ final class BodyFigure {
     static final int W = 120, H = 210;
 
     private static final int GREY = 0x8B969B, CLEAR = 0xDFE6E2, WHITE = 0xFFFFFF;
+    /** Цвета и масштаб ушиба по тяжести 1–4 (лёгкий, средний, тяжёлый, критический). */
+    private static final int[] BRUISE_TINT = {0xC8B8E0, 0x9C5EC9, 0xB82D6E, 0xD91A38};
+    private static final float[] BRUISE_SCALE = {0.78f, 1.0f, 1.18f, 1.35f};
 
     /** Места отметок относительно середины части: рука и нога, кисть и стопа, голова, грудь, живот. */
     private static final float[][] LIMB = {{0, 0}, {0, 12}, {0, -11}}, SMALL = {{0, 0}, {0, 5}, {0, -5}},
@@ -43,27 +46,33 @@ final class BodyFigure {
     }
 
     static void draw(GuiGraphics g, int x, int y, Examination.View v, byte[] scars, Tab tab, @Nullable BodyPart selected,
-                     @Nullable BodyPart hover, @Nullable TreatmentAction held) {
+                     @Nullable BodyPart hover, @Nullable Organ selectedOrgan, @Nullable Organ hoverOrgan, @Nullable TreatmentAction held) {
         BodyPainter b = new BodyPainter(g, x, y, 1);
-        for (PartView p : v.parts()) if (p.part() != selected) shape(b, v, p, false, p.part() == hover, held);
-        for (PartView p : v.parts()) if (p.part() == selected) shape(b, v, p, true, false, held);
-        organs(b, v, tab);
+        BodyPart partSel = selectedOrgan != null ? null : selected;
+        for (PartView p : v.parts()) if (p.part() != partSel) shape(b, v, p, tab, false, p.part() == hover && hoverOrgan == null, held);
+        for (PartView p : v.parts()) if (p.part() == partSel) shape(b, v, p, tab, true, false, held);
+        organs(b, v, tab, selectedOrgan, hoverOrgan);
         for (PartView p : v.parts()) bones(b, p, tab);
-        for (PartView p : v.parts()) over(b, p, scars[p.part().ordinal()]);
+        for (PartView p : v.parts()) over(b, p, scars[p.part().ordinal()], tab);
         b.end();
     }
 
-    private static void shape(BodyPainter b, Examination.View v, PartView p, boolean selected, boolean hover, @Nullable TreatmentAction held) {
+    private static void shape(BodyPainter b, Examination.View v, PartView p, Tab tab, boolean selected, boolean hover, @Nullable TreatmentAction held) {
         boolean fits = held != null && Examination.suits(held, v, p.part());
         boolean gone = p.has(PartView.GONE);
         boolean prosthesis = p.has(PartView.PROSTHESIS);
-        int c = prosthesis ? 0xB08A5A : BodyPainter.tint(gone ? 5 : p.color());
-        float fill = fits ? 0.36f : gone && !prosthesis ? 0 : p.color() == 0 || p.color() == 5 ? 0.13f : 0.38f;
+        boolean brokenProst = p.has(PartView.PROSTHESIS_BROKEN);
+        boolean internalTab = tab != Tab.ALL;
+        int c = brokenProst ? 0x7A3A3A : prosthesis ? 0xB08A5A
+                : internalTab ? (gone ? BodyPainter.tint(5) : 0x6A747A) : BodyPainter.tint(gone ? 5 : p.color());
+        float fill = fits ? 0.36f : gone && !prosthesis ? 0
+                : internalTab && !prosthesis ? 0.08f
+                : p.color() == 0 || p.color() == 5 ? 0.13f : 0.38f;
         if (hover && !fits) fill += 0.12f;
         for (String seg : BodyPainter.segments(p.part())) {
-            if (fill >= 0.1f) b.segment("fill_", p.part(), seg, fits ? 0x7FB3DD : c, fill);
-            if (p.has(PartView.DEAD)) b.segment("fill_", p.part(), seg, 0x2A1A2C, 0.6f);
-            String line = (gone || p.color() == 5) && !prosthesis ? "dash_" : selected ? "sel_" : "line_";
+            if (fill >= 0.06f) b.segment("fill_", p.part(), seg, fits ? 0x7FB3DD : c, fill);
+            if (!internalTab && p.has(PartView.DEAD)) b.segment("fill_", p.part(), seg, 0x2A1A2C, 0.6f);
+            String line = (gone || p.color() == 5 || brokenProst) && (!prosthesis || brokenProst) ? "dash_" : selected ? "sel_" : "line_";
             b.segment(line, p.part(), seg, selected ? WHITE : fits ? 0x9FD0F5 : hover ? 0xD5DCDF : c, 1);
         }
     }
@@ -85,23 +94,49 @@ final class BodyFigure {
     /** Порядок отрисовки: сердце поверх лёгких. */
     private static final Organ[] ORDER = {Organ.LUNGS, Organ.HEART, Organ.KIDNEYS, Organ.LIVER, Organ.SPLEEN, Organ.INTESTINES, Organ.BRAIN};
 
-    private static void organs(BodyPainter b, Examination.View v, Tab tab) {
+    private static void organs(BodyPainter b, Examination.View v, Tab tab, @Nullable Organ selectedOrgan, @Nullable Organ hoverOrgan) {
         if (tab == Tab.BONES) return;
         for (Organ o : ORDER) {
             int s = v.organs().get(o.ordinal());
-            if (s == 5 || o == Organ.BRAIN && tab == Tab.ALL) continue;
-            b.sprite("organ_" + o.id, s < 0 ? GREY : s == 0 ? CLEAR : BodyPainter.tint(s),
-                    s > 0 ? 1 : s == 0 ? 0.55f : tab == Tab.ORGANS ? 0.85f : 0.3f);
+            if (s == 5 && o != selectedOrgan || o == Organ.BRAIN && tab == Tab.ALL) continue;
+            boolean sel = tab == Tab.ORGANS && o == selectedOrgan;
+            boolean hov = tab == Tab.ORGANS && o == hoverOrgan;
+            int rgb = sel ? WHITE : s < 0 ? GREY : s == 0 ? CLEAR : s == 5 ? 0x50565A : BodyPainter.tint(s);
+            if (hov && !sel) rgb = lighten(rgb);
+            float a = sel ? 1.0f : s > 0 && s < 5 ? 1.0f : s == 0 ? (tab == Tab.ORGANS ? 0.75f : 0.55f) : tab == Tab.ORGANS ? 0.85f : 0.3f;
+            if (hov && a < 0.95f) a = 0.95f;
+            b.sprite("organ_" + o.id, rgb, a);
         }
     }
 
-    /** То, что поверх тела: повязки, раны, кровь, жгут, шина, наклейка, пули, шрамы, подозрения. */
-    private static void over(BodyPainter b, PartView p, int scars) {
+    private static int lighten(int rgb) {
+        int r = Math.min(255, ((rgb >> 16 & 255) + 255) / 2);
+        int g = Math.min(255, ((rgb >> 8 & 255) + 255) / 2);
+        int b = Math.min(255, ((rgb & 255) + 255) / 2);
+        return r << 16 | g << 8 | b;
+    }
+
+    /** То, что поверх тела: на вкладках «Кости» и «Органы» только относящееся к ним, без поверхностного. */
+    private static void over(BodyPainter b, PartView p, int scars, Tab tab) {
         BodyPart part = p.part();
         float[] c = BodyPainter.center(part);
         boolean limb = part.isLimb();
-        if (scars > 0 && !p.has(PartView.GONE)) b.mark("scars", c[0], c[1] + (part == BodyPart.HEAD ? -4 : 4), limb ? 0.6f : 1, WHITE, 0.8f);
         List<String> segs = BodyPainter.segments(part);
+        if (tab == Tab.BONES) {
+            if (p.has(PartView.SPLINT)) b.segment("splint_", part, segs.get(0), WHITE, 1);
+            if (p.has(PartView.BULLET)) b.mark("bullet", c[0] + (limb ? 3 : -5), c[1] + (limb ? 5 : -2), 1, WHITE, 1);
+            return;
+        }
+        if (tab == Tab.ORGANS) {
+            if (p.has(PartView.OCCLUSIVE)) b.mark("sticker", 48, 58, 1, WHITE, 1);
+            if (p.has(PartView.BULLET) && !limb) b.mark("bullet", c[0] - 5, c[1] - 2, 1, WHITE, 1);
+            if (p.has(PartView.SUSPECT)) {
+                if (part == BodyPart.CHEST) b.mark("suspect", 72, 46, 1, WHITE, 1);
+                else if (part == BodyPart.ABDOMEN) b.mark("suspect", 70, 91, 1, WHITE, 1);
+            }
+            return;
+        }
+        if (scars > 0 && !p.has(PartView.GONE)) b.mark("scars", c[0], c[1] + (part == BodyPart.HEAD ? -4 : 4), limb ? 0.6f : 1, WHITE, 0.8f);
         List<Mark> open = new ArrayList<>();
         int bands = 0;
         for (Mark m : p.marks()) {
@@ -147,7 +182,12 @@ final class BodyFigure {
             name = t == WoundType.GUNSHOT && m.has(Mark.THROUGH) ? "through" : t.id;
             if (t == WoundType.FROSTBITE) rgb = 0x9FD0F5;
         }
-        b.mark(name, x, y, k, name.equals("sutured") || name.equals("bruise") ? WHITE : rgb, 1);
+        if (name.equals("bruise")) {
+            int idx = Math.max(0, Math.min(BRUISE_TINT.length - 1, m.color() - 1));
+            b.mark(name, x, y, k * BRUISE_SCALE[idx], BRUISE_TINT[idx], idx == 0 ? 0.85f : 1.0f);
+        } else {
+            b.mark(name, x, y, k, name.equals("sutured") ? WHITE : rgb, 1);
+        }
         if (m.has(Mark.INFECTED)) b.mark("ring", x, y, k, 0xB9CF3E, 1);
         // Кровь: среднее кровотечение — капля, сильное — капля мигает.
         if (m.bleed() >= 2) {

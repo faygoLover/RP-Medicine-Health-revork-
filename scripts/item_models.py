@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import geo_fix  # noqa: E402
+import item_art  # noqa: E402
 import preview  # noqa: E402
 
 ROOT = os.path.join(HERE, "..", "src", "main", "resources")
@@ -1095,6 +1096,8 @@ def digits(text):
 
 
 def px_item(kit, display, icon_view=(-150, 25), particle=None):
+    if kit.name in item_art.HAND_MODELS:
+        return
     img, els = kit.build()
     save(img, f"textures/item/m/{kit.name}.png")
     tex = f"rpmedicine:item/m/{kit.name}"
@@ -2226,6 +2229,8 @@ def apply_review():
     data = json.load(open(REVIEW, encoding="utf-8")).get("items", {})
     n = 0
     for item, r in data.items():
+        if item in item_art.HAND_MODELS:
+            continue
         disp_over = r.get("display")
         path = model_path(item)
         if not disp_over or not os.path.exists(path):

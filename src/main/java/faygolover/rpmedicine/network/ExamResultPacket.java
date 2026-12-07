@@ -32,7 +32,7 @@ import java.util.Arrays;
  */
 public record ExamResultPacket(int targetId, boolean self, Component name, Examination.View view, byte[] removable, byte downState,
                                byte[] bars, byte overall, boolean numbers, short knockdownSeconds, byte general,
-                               byte[] maxBars, byte[] scarMarks, byte overallMax) {
+                               byte[] maxBars, byte[] scarMarks, byte overallMax, byte[] organBars) {
     public static final byte DEAD = 4;
 
     public boolean dead() {
@@ -43,7 +43,8 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         return o != null && view.equals(o.view) && Arrays.equals(removable, o.removable) && downState == o.downState
                 && Arrays.equals(bars, o.bars) && overall == o.overall && numbers == o.numbers
                 && knockdownSeconds == o.knockdownSeconds && general == o.general
-                && Arrays.equals(maxBars, o.maxBars) && Arrays.equals(scarMarks, o.scarMarks) && overallMax == o.overallMax;
+                && Arrays.equals(maxBars, o.maxBars) && Arrays.equals(scarMarks, o.scarMarks) && overallMax == o.overallMax
+                && Arrays.equals(organBars, o.organBars);
     }
 
     public static void encode(ExamResultPacket p, FriendlyByteBuf buf) {
@@ -79,6 +80,7 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         buf.writeByteArray(p.maxBars);
         buf.writeByteArray(p.scarMarks);
         buf.writeByte(p.overallMax);
+        buf.writeByteArray(p.organBars);
     }
 
     public static ExamResultPacket decode(FriendlyByteBuf buf) {
@@ -112,8 +114,9 @@ public record ExamResultPacket(int targetId, boolean self, Component name, Exami
         byte[] maxBars = buf.readByteArray(BodyPart.VALUES.length);
         byte[] scarMarks = buf.readByteArray(BodyPart.VALUES.length);
         byte overallMax = buf.readByte();
+        byte[] organBars = buf.readByteArray(Organ.COUNT);
         return new ExamResultPacket(id, self, name, new Examination.View(parts, general, level, organs, slow, aim), removable, down, bars, overall, numbers, kd, gen,
-                maxBars, scarMarks, overallMax);
+                maxBars, scarMarks, overallMax, organBars);
     }
 
     static void writeLines(FriendlyByteBuf buf, List<Examination.Line> lines) {

@@ -49,7 +49,6 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue VANILLA_HEAL_BOOST_SECONDS;
     public static final ForgeConfigSpec.DoubleValue PROTECTED_ARMOR_EFFECT;
     // TaCZ и Zero Contact
-    public static final ForgeConfigSpec.DoubleValue ZC_PENETRATION_RATIO;
     public static final ForgeConfigSpec.DoubleValue ZC_POWERFUL_ROUND_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue ZC_PLATE_BLUNT_FACTOR;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AIRGUN_AMMO;
@@ -407,7 +406,6 @@ public final class ServerConfig {
         B.pop();
 
         B.comment("TaCZ и Zero Contact (п. 3.4). Пока в Zero Contact нет события с исходом, исход определяется сравнением урона до и после брони.").push("guns");
-        ZC_PENETRATION_RATIO = B.comment("Урон после брони не меньше этой доли от урона до неё — пробитие; иначе пулю остановила плита.").defineInRange("penetration_ratio", 0.45, 0.0, 1.0);
         ZC_POWERFUL_ROUND_DAMAGE = B.comment("Пуля, остановленная плитой, при уроне до брони от этого значения даёт внутреннее кровотечение.").defineInRange("powerful_round_damage", 8.0, 0.0, 1000.0);
         ZC_PLATE_BLUNT_FACTOR = B.comment("Запреградная травма: пуля, остановленная плитой, бьёт как эта доля её урона (ушиб, у тяжёлой — шанс перелома ребра).")
                 .defineInRange("plate_blunt_factor", 0.5, 0.0, 1.0);

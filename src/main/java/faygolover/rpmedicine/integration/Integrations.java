@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModList;
 import faygolover.rpmedicine.integration.tacz.GunHits;
+import faygolover.rpmedicine.integration.zc.ZcCompat;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -39,6 +40,7 @@ public final class Integrations {
         lso = ml.isLoaded("legendarysurvivaloverhaul");
         cuffed = ml.isLoaded("cuffed");
         if (tacz) MinecraftForge.EVENT_BUS.register(GunHits.class);
+        if (tacz && zeroContact) MinecraftForge.EVENT_BUS.register(ZcCompat.class);
         RpMedicine.LOGGER.info("RP Medicine: интеграции — TaCZ {}, Zero Contact {}, RP Stamina {}, Curios {}, Carry On {}, Simple Voice Chat {}, LSO {}, Cuffed {}",
                 tacz, zeroContact, stamina, curios, carryOn, voicechat, lso, cuffed);
     }
@@ -53,7 +55,7 @@ public final class Integrations {
         if (ml.isLoaded("legendarysurvivaloverhaul"))
             RpMedicine.LOGGER.warn("RP Medicine: установлен LSO — выключите в его конфиге локальный урон по частям тела, health overhaul и множитель хедшота.");
         if (zeroContact)
-            RpMedicine.LOGGER.info("RP Medicine: Zero Contact — его выносливость нужно выключить (своя у RP Stamina). Бронежилет Zero Contact пока защищает и конечности (ждём событие от разработчика).");
+            RpMedicine.LOGGER.info("RP Medicine: Zero Contact — его выносливость нужно выключить (своя у RP Stamina).");
     }
 
     public static boolean tacz() {

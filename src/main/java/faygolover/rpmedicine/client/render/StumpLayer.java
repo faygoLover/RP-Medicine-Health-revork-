@@ -27,10 +27,13 @@ import java.util.function.ToIntFunction;
  * конечность прячет {@link MissingLimbs}. Для игрока и для лежащего тела ({@link BodyStubRenderer}).
  */
 public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerModel<T>> {
-    /** Сколько точек из 12 остаётся: 0=без голени/предплечья (5 без протеза), 1=без стопы/кисти (9/10), 2=под протез голени/предплечья (4), 3=под протез стопы/кисти (8/9). */
-    private static final int[] ARM = {5, 9, 4, 8}, LEG = {5, 10, 4, 9};
+    /** Сколько точек из 12 остаётся: 0=без голени/предплечья (5 без протеза), 1=без стопы/кисти (9/10), 2=под протез голени/предплечья (4), 3=под протез стопы/кисти (8/9), 4=под деревянную стопу (8, у неё манжета выше). */
+    private static final int[] ARM = {5, 9, 4, 8, 8}, LEG = {5, 10, 4, 9, 8};
+    /** Точек от начала конечности до сустава. */
+    private static final int JOINT = 6;
 
     private final ModelPart root;
+    private final boolean slim;
     private final ToIntFunction<T> missing;
     private final BiPredicate<T, PlayerModelPart> wears;
 
@@ -42,11 +45,12 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
     /** @param missing чего нет (биты {@link BodyPart}); @param wears виден ли верхний слой скина */
     StumpLayer(RenderLayerParent<T, PlayerModel<T>> parent, boolean slim, ToIntFunction<T> missing, BiPredicate<T, PlayerModelPart> wears) {
         super(parent);
+        this.slim = slim;
         this.missing = missing;
         this.wears = wears;
         MeshDefinition mesh = new MeshDefinition();
         int w = slim ? 3 : 4;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < ARM.length; i++) {
             box(mesh, "right_arm" + i, 40, 16, 40, 32, slim ? -2 : -3, -2, w, ARM[i]);
             box(mesh, "left_arm" + i, 32, 48, 48, 48, -1, -2, w, ARM[i]);
             box(mesh, "right_leg" + i, 0, 16, 0, 32, -2, 0, 4, LEG[i]);
@@ -57,8 +61,18 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
 
     /** Кожа и одежда поверх неё (слой скина) — с теми же отступами, что у ванильной модели. */
     private static void box(MeshDefinition mesh, String name, int u, int v, int wu, int wv, int x, int y, int w, int h) {
-        mesh.getRoot().addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x, y, -2, w, h, 4), PartPose.ZERO);
-        mesh.getRoot().addOrReplaceChild(name + "_wear", CubeListBuilder.create().texOffs(wu, wv).addBox(x, y, -2, w, h, 4, new CubeDeformation(0.25f)), PartPose.ZERO);
+        piece(mesh, name, u, v, x, y, w, h, 0);
+        piece(mesh, name + "_wear", wu, wv, x, y, w, h, 0.25f);
+        if (h <= JOINT) return;
+        // Остаток длиннее сустава: для согнутой конечности — две половины. Нижняя чуть уже, чтобы грани не спорили на сгибе.
+        piece(mesh, name + "_up", u, v, x, y, w, JOINT, 0);
+        piece(mesh, name + "_wear_up", wu, wv, x, y, w, JOINT, 0.25f);
+        piece(mesh, name + "_low", u, v + JOINT, x, 0, w, h - JOINT, -0.02f);
+        piece(mesh, name + "_wear_low", wu, wv + JOINT, x, 0, w, h - JOINT, 0.23f);
+    }
+
+    private static void piece(MeshDefinition mesh, String name, int u, int v, int x, int y, int w, int h, float grow) {
+        mesh.getRoot().addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x, y, -2, w, h, 4, new CubeDeformation(grow)), PartPose.ZERO);
     }
 
     @Override
@@ -83,15 +97,27 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
             int pCode = faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, side, arm);
             int lv = faygolover.rpmedicine.core.Limbs.prosthesisLevel(pCode, arm);
             if (lv == 1) idx = 2;      // голень / предплечье: остаются верхние 4 px бедра/плеча
-            else if (lv == 2) idx = 3; // стопа / кисть: остаются верхние 8–9 px
+            else if (lv == 2) idx = !arm && pCode == 1 ? 4 : 3; // стопа / кисть: остаются верхние 8–9 px
         }
         if (idx < 0) return;
-        draw(root.getChild(name + idx), like, pose, vc, light, overlay);
-        if (wear) draw(root.getChild(name + idx + "_wear"), like, pose, vc, light, overlay);
+        boolean joint = (arm ? ARM : LEG)[idx] > JOINT;
+        float[] bend = joint ? LimbBend.read(like) : null;
+        draw(name + idx, like, bend, side, arm, pose, vc, light, overlay);
+        if (wear) draw(name + idx + "_wear", like, bend, side, arm, pose, vc, light, overlay);
     }
 
-    private static void draw(ModelPart part, ModelPart like, PoseStack pose, VertexConsumer vc, int light, int overlay) {
-        part.copyFrom(like);
-        part.render(pose, vc, light, overlay);
+    private void draw(String name, ModelPart like, float[] bend, BodyPart.Side side, boolean arm,
+                      PoseStack pose, VertexConsumer vc, int light, int overlay) {
+        pose.pushPose();
+        like.translateAndRotate(pose);
+        if (bend == null) {
+            root.getChild(name).render(pose, vc, light, overlay);
+        } else {
+            root.getChild(name + "_up").render(pose, vc, light, overlay);
+            pose.translate(0, (arm ? LimbBend.ELBOW : LimbBend.KNEE) / 16f, 0);
+            LimbBend.rotate(pose, bend, LimbBend.center(arm, side == BodyPart.Side.LEFT, slim));
+            root.getChild(name + "_low").render(pose, vc, light, overlay);
+        }
+        pose.popPose();
     }
 }

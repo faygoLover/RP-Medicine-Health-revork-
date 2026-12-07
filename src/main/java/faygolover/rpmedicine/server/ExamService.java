@@ -28,6 +28,7 @@ import faygolover.rpcore.api.StatusLines;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.core.BodyPart;
+import faygolover.rpmedicine.core.Organ;
 import faygolover.rpmedicine.core.Scars;
 import faygolover.rpmedicine.hospital.HospitalService;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +53,8 @@ public final class ExamService {
     private record Scans(UUID target, int parts) {}
 
     private static final Map<UUID, Scans> SCANS = new HashMap<>();
+    /** Пальпация: какие части осматривающий уже прощупал на этой цели с открытия панели. */
+    private static final Map<UUID, Scans> PALPATED = new HashMap<>();
 
     /** Сканер показал часть: её кости и органы видны на рисунке панели. */
     public static void scanned(ServerPlayer viewer, LivingEntity target, BodyPart part) {
@@ -60,6 +63,16 @@ public final class ExamService {
 
     private static int scans(ServerPlayer viewer, LivingEntity target) {
         Scans sc = SCANS.get(viewer.getUUID());
+        return sc != null && sc.target.equals(target.getUUID()) ? sc.parts : 0;
+    }
+
+    /** Осматривающий прощупал часть тела пациента. */
+    public static void palpated(ServerPlayer viewer, LivingEntity target, BodyPart part) {
+        PALPATED.put(viewer.getUUID(), new Scans(target.getUUID(), palpations(viewer, target) | 1 << part.ordinal()));
+    }
+
+    private static int palpations(ServerPlayer viewer, LivingEntity target) {
+        Scans sc = PALPATED.get(viewer.getUUID());
         return sc != null && sc.target.equals(target.getUUID()) ? sc.parts : 0;
     }
 
@@ -97,7 +110,10 @@ public final class ExamService {
     }
 
     public static void request(ServerPlayer viewer, int targetId, boolean open, boolean resume) {
-        if (open && !resume) SCANS.remove(viewer.getUUID());
+        if (open && !resume) {
+            SCANS.remove(viewer.getUUID());
+            PALPATED.remove(viewer.getUUID());
+        }
         if (!open) {
             PANELS.remove(viewer.getUUID());
             return;
@@ -133,9 +149,11 @@ public final class ExamService {
         int level = Medical.medicineLevel(viewer);
         boolean gm = viewer.hasPermissions(2) && viewer.isCreative();
         Autopsy.Death death = CorpseService.deathOf(target);
+        int scanned = scans(viewer, target);
+        int palpated = palpations(viewer, target);
         Examination.View view = death != null
-                ? Autopsy.examine(m, level, s, scans(viewer, target), gm, death, CorpseService.hoursSince(target, death))
-                : Examination.examine(m, level, self, s, scans(viewer, target), Medical.traits(target), gm);
+                ? Autopsy.examine(m, level, s, scanned, palpated, gm, death, CorpseService.hoursSince(target, death))
+                : Examination.examine(m, level, self, s, scanned, palpated, Medical.traits(target), gm);
         // Строки других модов семейства (RP Needs: сон) — что чувствует сам или что видно со стороны.
         if (target instanceof Player tp) {
             // Уровень смотрящего: врач видит больше признаков (сон и др.); сам себя — не лучше, чем свои раны.
@@ -175,10 +193,26 @@ public final class ExamService {
         byte[] maxBars = new byte[BodyPart.VALUES.length];
         byte[] scarMarks = new byte[BodyPart.VALUES.length];
         for (BodyPartState ps : m.parts) {
-            double integ = ps.integrity();
-            bars[ps.part.ordinal()] = (byte) (Math.round(integ / 5.0) * 5);
-            maxBars[ps.part.ordinal()] = (byte) Math.min(100, Math.max(bars[ps.part.ordinal()], Math.round(ps.maxIntegrity())));
+            if (ps.missing && Limbs.installedProsthesis(m, ps.part) != BodyPartState.Prosthesis.NONE) {
+                double dur = m.part(Limbs.stump(m, ps.part)).prosthesisDurability;
+                bars[ps.part.ordinal()] = (byte) (Math.round(dur / 5.0) * 5);
+                maxBars[ps.part.ordinal()] = 100;
+            } else {
+                double integ = ps.integrity();
+                bars[ps.part.ordinal()] = (byte) (Math.round(integ / 5.0) * 5);
+                maxBars[ps.part.ordinal()] = (byte) Math.min(100, Math.max(bars[ps.part.ordinal()], Math.round(ps.maxIntegrity())));
+            }
             scarMarks[ps.part.ordinal()] = (byte) Scars.mark(ps, s);
+        }
+        byte[] organBars = new byte[Organ.COUNT];
+        for (Organ o : Organ.VALUES) {
+            int st = view.organs().get(o.ordinal());
+            if (st < 0) organBars[o.ordinal()] = -1;
+            else if (st == 5) organBars[o.ordinal()] = 0;
+            else {
+                double hp = o == Organ.BRAIN ? m.brain : Math.max(0, 100 - m.organ(o));
+                organBars[o.ordinal()] = (byte) (Math.round(hp / 5.0) * 5);
+            }
         }
         double overall = overall(m, s);
         boolean numbers = gm || level >= s.numbersMinLevel;
@@ -196,7 +230,7 @@ public final class ExamService {
         if (CorpseService.canRemove(viewer, target)) gen |= 16;
         return new ExamResultPacket(self ? -1 : target.getId(), self, CorpseService.name(target, gm), view, removable, down,
                 bars, (byte) Math.round(overall), numbers, kd, gen,
-                maxBars, scarMarks, (byte) Math.round(overallMax(m, s)));
+                maxBars, scarMarks, (byte) Math.round(overallMax(m, s)), organBars);
     }
 
     // ------------------------------------------------------------------ наведение
@@ -298,12 +332,14 @@ public final class ExamService {
     public static void onLogout(ServerPlayer sp) {
         PANELS.remove(sp.getUUID());
         SCANS.remove(sp.getUUID());
+        PALPATED.remove(sp.getUUID());
         HOVERS.remove(sp.getUUID());
     }
 
     public static void clear() {
         PANELS.clear();
         SCANS.clear();
+        PALPATED.clear();
         HOVERS.clear();
     }
 }

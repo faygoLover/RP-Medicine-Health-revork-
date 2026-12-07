@@ -49,10 +49,13 @@ public class MedicalPanelScreen extends Screen {
     private ExamResultPacket exam;
     @Nullable
     private BodyPart selected;
+    @Nullable
+    private Organ selectedOrgan;
     private BodyFigure.Tab tab = BodyFigure.Tab.ALL;
     /** Перетаскиваемый слот инвентаря (−1 — ничего). */
     private int dragSlot = -1;
     private final List<Button> removeButtons = new ArrayList<>();
+    private Button palpateButton;
     private Button searchButton;
     private Button dripButton;
     private Button tubeButton;
@@ -130,6 +133,9 @@ public class MedicalPanelScreen extends Screen {
                 if (selected != null) Network.sendToServer(new PanelActionPacket(targetId, kind, selected, -1));
             }));
         }
+        palpateButton = button("palpate", () -> {
+            if (selected != null) Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.PALPATE, selected, -1));
+        });
         searchButton = button("search", () -> {
             Network.sendToServer(new PanelActionPacket(targetId, PanelActionPacket.Kind.SEARCH, BodyPart.CHEST, -1));
             onClose();
@@ -157,8 +163,20 @@ public class MedicalPanelScreen extends Screen {
     }
 
     private void updateButtons() {
-        int bits = exam != null && selected != null ? exam.removable()[selected.ordinal()] : 0;
+        boolean partMode = exam != null && selected != null && selectedOrgan == null;
+        int bits = partMode ? exam.removable()[selected.ordinal()] : 0;
         for (int i = 0; i < removeButtons.size(); i++) removeButtons.get(i).visible = (bits & (1 << i)) != 0;
+        if (partMode && removeButtons.size() > 5) {
+            Examination.PartView pv = exam.view().parts().get(selected.ordinal());
+            removeButtons.get(5).setMessage(Component.translatable(
+                    pv.has(Examination.PartView.PROSTHESIS_BROKEN) ? "rpmedicine.panel.remove_prosthesis_broken" : "rpmedicine.panel.remove_prosthesis"));
+            if (palpateButton != null) {
+                palpateButton.visible = !exam.self() && !pv.has(Examination.PartView.GONE)
+                        && !pv.has(Examination.PartView.PALPATED) && !pv.has(Examination.PartView.SCANNED);
+            }
+        } else if (palpateButton != null) {
+            palpateButton.visible = false;
+        }
         if (searchButton == null) return;
         searchButton.visible = exam != null && !exam.self() && exam.downState() != 0;
         boolean drip = exam != null && exam.view().general().stream()
@@ -215,10 +233,12 @@ public class MedicalPanelScreen extends Screen {
         g.drawString(font, fit(title, W - DETAIL_X - kdw - 8), l + DETAIL_X, t + 7, 0xFFFFFF);
 
         BodyPart hover = partAt(mx, my);
+        Organ hoverOrgan = tab == BodyFigure.Tab.ORGANS && exam != null ? organAt(mx, my) : null;
         ItemStack dragged = dragSlot >= 0 ? dragStack() : ItemStack.EMPTY;
         if (exam == null) g.drawString(font, Component.translatable("rpmedicine.panel.loading"), l + DETAIL_X, t + COLUMN_Y, GREY);
         else {
-            BodyFigure.draw(g, l + BODY_X, t + BODY_Y, exam.view(), exam.scarMarks(), tab, selected, hover, dragged.isEmpty() ? null : ItemTooltips.action(dragged));
+            BodyFigure.draw(g, l + BODY_X, t + BODY_Y, exam.view(), exam.scarMarks(), tab, selected, hover, selectedOrgan, hoverOrgan,
+                    dragged.isEmpty() ? null : ItemTooltips.action(dragged));
             drawDetail(g);
             drawGeneral(g);
         }
@@ -283,6 +303,10 @@ public class MedicalPanelScreen extends Screen {
 
     private void drawDetail(GuiGraphics g) {
         int x = left() + DETAIL_X;
+        if (selectedOrgan != null && tab == BodyFigure.Tab.ORGANS) {
+            drawOrganDetail(g, x, selectedOrgan);
+            return;
+        }
         if (selected == null) {
             int y = top() + COLUMN_Y;
             for (FormattedCharSequence r : font.split(Component.translatable("rpmedicine.panel.pick_part"), DETAIL_W)) {
@@ -293,26 +317,122 @@ public class MedicalPanelScreen extends Screen {
         }
         Examination.PartView p = exam.view().parts().get(selected.ordinal());
         int value = exam.bars()[selected.ordinal()];
-        int y = header(g, x, DETAIL_W, Component.translatable(selected.translationKey()), exam.numbers() && !p.has(Examination.PartView.GONE) ? String.valueOf(value) : "",
-                value, p.color() == 5 ? 100 : exam.maxBars()[selected.ordinal()], p.color());
+        boolean showNum = exam.numbers() && (!p.has(Examination.PartView.GONE) || p.has(Examination.PartView.PROSTHESIS));
+        int y = header(g, x, DETAIL_W, Component.translatable(selected.translationKey()), showNum ? String.valueOf(value) : "",
+                value, p.color() == 5 ? 100 : exam.maxBars()[selected.ordinal()],
+                p.has(Examination.PartView.PROSTHESIS_BROKEN) ? 4 : p.has(Examination.PartView.PROSTHESIS) ? 0 : p.color());
         List<Block> blocks = new ArrayList<>();
-        int wound = -1;
-        for (Examination.Line line : p.lines()) {
-            MutableComponent text = ExamText.format(line);
-            ChatFormatting c = ExamText.color(line);
-            if (Examination.PartView.startsWound(line.key()) && ++wound < p.marks().size()) {
-                blocks.add(new Block(p.marks().get(wound), new ArrayList<>(font.split(text.withStyle(c), DETAIL_W - 22)), false));
-                continue;
+        if (tab == BodyFigure.Tab.ALL) {
+            int wound = -1;
+            for (Examination.Line line : p.lines()) {
+                MutableComponent text = ExamText.format(line);
+                ChatFormatting c = ExamText.color(line);
+                if (Examination.PartView.startsWound(line.key()) && ++wound < p.marks().size()) {
+                    blocks.add(new Block(p.marks().get(wound), new ArrayList<>(font.split(text.withStyle(c), DETAIL_W - 22)), false));
+                    continue;
+                }
+                Block last = blocks.isEmpty() ? null : blocks.get(blocks.size() - 1);
+                if (last != null && last.mark != null && Examination.PartView.belongsToWound(line.key())) {
+                    last.rows.addAll(font.split(c == ChatFormatting.WHITE ? text.withStyle(s -> s.withColor(GREY)) : text.withStyle(c), DETAIL_W - 22));
+                    continue;
+                }
+                blocks.add(new Block(null, font.split(text.withStyle(c), DETAIL_W - 4), line.key().equals("scan_title")));
             }
-            Block last = blocks.isEmpty() ? null : blocks.get(blocks.size() - 1);
-            if (last != null && last.mark != null && Examination.PartView.belongsToWound(line.key())) {
-                last.rows.addAll(font.split(c == ChatFormatting.WHITE ? text.withStyle(s -> s.withColor(GREY)) : text.withStyle(c), DETAIL_W - 22));
-                continue;
+        } else {
+            // В режимах «Кости» и «Органы» — только соответствующие внутренние состояния и снимки, без поверхностных ран и бинтов.
+            if (tab == BodyFigure.Tab.ORGANS) {
+                for (Organ o : Organ.VALUES) {
+                    if (o.part != selected) continue;
+                    int st = exam.view().organs().get(o.ordinal());
+                    if (st < 0) continue;
+                    blocks.add(new Block(null, font.split(organTooltip(o, st).copy().withStyle(organColorFmt(st)), DETAIL_W - 4), false));
+                }
             }
-            blocks.add(new Block(null, font.split(text.withStyle(c), DETAIL_W - 4), line.key().equals("scan_title")));
+            for (Examination.Line line : p.lines()) {
+                if (!matchesTab(line.key(), tab)) continue;
+                MutableComponent text = ExamText.format(line);
+                ChatFormatting c = ExamText.color(line);
+                blocks.add(new Block(null, font.split(text.withStyle(c), DETAIL_W - 4), line.key().equals("scan_title")));
+            }
         }
         if (blocks.isEmpty()) blocks.add(new Block(null, font.split(Component.translatable("rpmedicine.exam.nothing_visible").withStyle(ChatFormatting.GRAY), DETAIL_W), false));
-        list(g, blocks, detail, x, y, DETAIL_W, flow(removeButtons, x, DETAIL_W, top() + COLUMN_BOTTOM));
+        List<Button> detailBtns = new ArrayList<>(removeButtons);
+        if (palpateButton != null) detailBtns.add(palpateButton);
+        list(g, blocks, detail, x, y, DETAIL_W, flow(detailBtns, x, DETAIL_W, top() + COLUMN_BOTTOM));
+    }
+
+    private void drawOrganDetail(GuiGraphics g, int x, Organ o) {
+        int st = exam.view().organs().get(o.ordinal());
+        int bar = o.ordinal() < exam.organBars().length ? exam.organBars()[o.ordinal()] : -1;
+        int col = st < 0 ? 5 : st;
+        int y = header(g, x, DETAIL_W, Component.translatable(o.translationKey()),
+                exam.numbers() && bar >= 0 && st != 5 ? bar + "%" : "",
+                bar >= 0 ? bar : 100, 100, col);
+        List<Block> blocks = new ArrayList<>();
+        blocks.add(new Block(null, font.split(organTooltip(o, st).copy().withStyle(organColorFmt(st)), DETAIL_W - 4), false));
+        Examination.PartView pv = exam.view().parts().get(o.part.ordinal());
+        for (Examination.Line line : pv.lines()) {
+            String k = line.key();
+            boolean relevant = k.startsWith("surgery_") || k.startsWith("next_step_")
+                    || k.equals("organ_rejection") && line.args().length > 0 && line.args()[0] == o.ordinal()
+                    || o == Organ.LUNGS && (k.equals("suspect_pneumothorax") || k.equals("occlusive"))
+                    || (o == Organ.LIVER || o == Organ.SPLEEN || o == Organ.INTESTINES || o == Organ.KIDNEYS) && k.equals("suspect_internal")
+                    || k.startsWith("@rpmedicine.word.scan_" + o.id + "_");
+            if (!relevant) continue;
+            blocks.add(new Block(null, font.split(ExamText.format(line).withStyle(ExamText.color(line)), DETAIL_W - 4), false));
+        }
+        for (Examination.Line line : exam.view().general()) {
+            String k = line.key();
+            boolean relevant = o == Organ.LIVER && k.equals("jaundice")
+                    || (o == Organ.HEART || o == Organ.KIDNEYS) && k.equals("edema")
+                    || o == Organ.INTESTINES && k.equals("abdomen_tense")
+                    || o == Organ.HEART && k.startsWith("pulse")
+                    || o == Organ.LUNGS && k.startsWith("breathing");
+            if (!relevant) continue;
+            blocks.add(new Block(null, font.split(ExamText.format(line).withStyle(ExamText.color(line)), DETAIL_W - 4), false));
+        }
+        List<Button> detailBtns = new ArrayList<>(removeButtons);
+        if (palpateButton != null) detailBtns.add(palpateButton);
+        list(g, blocks, detail, x, y, DETAIL_W, flow(detailBtns, x, DETAIL_W, top() + COLUMN_BOTTOM));
+    }
+
+    private static ChatFormatting organColorFmt(int st) {
+        return switch (st) {
+            case 0 -> ChatFormatting.GREEN;
+            case 1 -> ChatFormatting.YELLOW;
+            case 3 -> ChatFormatting.GOLD;
+            case 4 -> ChatFormatting.RED;
+            case 5 -> ChatFormatting.DARK_GRAY;
+            default -> ChatFormatting.GRAY;
+        };
+    }
+
+    private static boolean matchesTab(String k, BodyFigure.Tab tab) {
+        if (tab == BodyFigure.Tab.BONES) {
+            return k.startsWith("fracture") || k.equals("broken") || k.equals("chest_pain_breathing")
+                    || k.equals("splint") || k.equals("fixated") || k.startsWith("dislocation")
+                    || k.equals("joint_deformed") || k.equals("old_fracture") || k.equals("old_dislocation")
+                    || k.startsWith("surgery_") || k.startsWith("next_step_")
+                    || k.startsWith("stump") || k.equals("part_gone") || k.startsWith("prosthesis_")
+                    || k.equals("bullet_inside") || k.equals("fragments_inside")
+                    || k.equals("scan_title") || k.startsWith("@rpmedicine.word.scan_fracture")
+                    || k.equals("@rpmedicine.word.scan_rib_fracture") || k.equals("@rpmedicine.word.scan_no_fracture")
+                    || k.equals("@rpmedicine.word.scan_dislocation") || k.startsWith("@rpmedicine.word.scan_bullets")
+                    || k.startsWith("@rpmedicine.word.scan_fragments") || k.equals("@rpmedicine.word.scan_no_foreign");
+        }
+        if (tab == BodyFigure.Tab.ORGANS) {
+            return k.startsWith("surgery_") || k.startsWith("next_step_")
+                    || k.equals("organ_rejection") || k.equals("suspect_internal") || k.equals("suspect_pneumothorax")
+                    || k.equals("occlusive") || k.equals("bullet_inside") || k.equals("fragments_inside")
+                    || k.equals("scan_title") || k.equals("@rpmedicine.word.scan_internal_bleeding")
+                    || k.equals("@rpmedicine.word.scan_no_internal") || k.equals("@rpmedicine.word.scan_organs_ok")
+                    || k.startsWith("@rpmedicine.word.scan_heart") || k.startsWith("@rpmedicine.word.scan_lungs")
+                    || k.startsWith("@rpmedicine.word.scan_liver") || k.startsWith("@rpmedicine.word.scan_kidneys")
+                    || k.startsWith("@rpmedicine.word.scan_intestines") || k.startsWith("@rpmedicine.word.scan_spleen")
+                    || k.startsWith("@rpmedicine.word.scan_brain") || k.startsWith("@rpmedicine.word.scan_bullets")
+                    || k.startsWith("@rpmedicine.word.scan_fragments") || k.equals("@rpmedicine.word.scan_no_foreign");
+        }
+        return true;
     }
 
     private void drawGeneral(GuiGraphics g) {
@@ -536,8 +656,16 @@ public class MedicalPanelScreen extends Screen {
     }
 
     private void select(BodyPart p) {
-        if (p != selected) detail.at = 0;
+        if (p != selected || selectedOrgan != null) detail.at = 0;
         selected = p;
+        selectedOrgan = null;
+        updateButtons();
+    }
+
+    private void selectOrgan(Organ o) {
+        if (o != selectedOrgan) detail.at = 0;
+        selectedOrgan = o;
+        selected = o.part;
         updateButtons();
     }
 
@@ -549,12 +677,17 @@ public class MedicalPanelScreen extends Screen {
             for (BodyFigure.Tab v : BodyFigure.Tab.values())
                 if (mx >= tabX(v.ordinal()) && mx < tabX(v.ordinal() + 1) - 2) {
                     tab = v;
+                    if (tab != BodyFigure.Tab.ORGANS && selectedOrgan != null) {
+                        selectedOrgan = null;
+                        detail.at = 0;
+                        updateButtons();
+                    }
                     return true;
                 }
         if (tab == BodyFigure.Tab.ORGANS) {
             Organ o = organAt(mx, my);
             if (o != null) {
-                select(o.part);
+                selectOrgan(o);
                 return true;
             }
         }

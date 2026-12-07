@@ -28,7 +28,9 @@ public record PanelActionPacket(int targetId, Kind kind, BodyPart part, int slot
         /** Снять протез (уровень 0), он возвращается в инвентарь. */
         REMOVE_PROSTHESIS,
         /** Ведущий убирает труп, вещи выпадают. */
-        REMOVE_CORPSE
+        REMOVE_CORPSE,
+        /** Пальпация части тела пациента (уточняет закрытые переломы, пули, выходное отверстие и похожие раны). */
+        PALPATE
     }
 
     public static void encode(PanelActionPacket p, FriendlyByteBuf buf) {

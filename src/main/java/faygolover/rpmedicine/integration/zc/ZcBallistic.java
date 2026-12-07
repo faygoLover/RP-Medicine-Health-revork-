@@ -6,7 +6,6 @@ import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -37,8 +36,8 @@ public final class ZcBallistic {
 
     public record Spec(int cls, float ricochet, float penetrate, float blunt, int durability) {}
 
-    /** Итог попадания: урон, рикошет, пулю остановили. */
-    public record Hit(float amount, boolean ricochet, boolean stopped) {}
+    /** Итог попадания: урон, рикошет, пулю остановили, слот брони. */
+    public record Hit(float amount, boolean ricochet, boolean stopped, EquipmentSlot slot) {}
 
     private static List<? extends String> cachedList;
     private static Map<ResourceLocation, Spec> specs = Map.of();
@@ -76,23 +75,35 @@ public final class ZcBallistic {
     }
 
     /**
-     * Пуля в часть {@code part}, на которой надет предмет из списка: урон через Zero Contact и износ. Null — защиты нет
-     * (часть не закрыта, предмет не из списка или изношен).
+     * Расчёт попадания в часть {@code part}, на которой надет предмет из списка, через Zero Contact — без списания износа.
+     * Вызывать во время {@code EntityHurtByGunEvent.Pre} до Zero Contact: пока {@code src} ещё оригинальный (с тегом
+     * {@code tacz:bullets}), а пуля ещё не удалена из {@code BulletBinder} при {@code discard()}.
+     * Null — защиты нет (часть не закрыта, предмет не из списка, изношен или калибр неизвестен Zero Contact).
      */
     @Nullable
-    public static Hit resolve(LivingEntity target, BodyPart part, DamageSource src, float raw, @Nullable Entity shooter) {
-        ItemStack stack = target.getItemBySlot(slot(part));
+    public static Hit calculate(LivingEntity target, BodyPart part, @Nullable DamageSource src, float raw) {
+        EquipmentSlot slot = slot(part);
+        ItemStack stack = target.getItemBySlot(slot);
         Spec sp = spec(stack);
         if (sp == null || src == null || raw <= 0) return null;
-        int wear = stack.getOrCreateTag().getInt(WEAR);
+        int wear = stack.getTag() == null ? 0 : stack.getTag().getInt(WEAR);
         if (wear >= sp.durability()) return null;
         DamageProcessor.DamageCalcCtx c = DamageProcessor.getHurtAmount(target, src, raw, null, provider(sp), sp.cls());
         if (c.outcome() == HitProcessEvent.ZHitOutcome.NO_OUTCOME) return null;
         float amount = c.outputDamage();
         boolean ricochet = c.outcome() == HitProcessEvent.ZHitOutcome.RICOCHET;
-        if (!(target instanceof Player p && p.getAbilities().instabuild)) stack.getOrCreateTag().putInt(WEAR, wear + 1);
-        boolean stopped = c.outcome() == HitProcessEvent.ZHitOutcome.NON_PEN || amount < raw * ServerConfig.ZC_PENETRATION_RATIO.get();
-        return new Hit(amount, ricochet, stopped);
+        boolean stopped = c.outcome() == HitProcessEvent.ZHitOutcome.NON_PEN;
+        return new Hit(amount, ricochet, stopped, slot);
+    }
+
+    /** Списать 1 ед. прочности баллистической защиты после того, как попадание реально дошло до цели. */
+    public static void wear(LivingEntity target, EquipmentSlot slot) {
+        if (target instanceof Player p && p.getAbilities().instabuild) return;
+        ItemStack stack = target.getItemBySlot(slot);
+        Spec sp = spec(stack);
+        if (sp == null) return;
+        int wear = stack.getOrCreateTag().getInt(WEAR);
+        if (wear < sp.durability()) stack.getOrCreateTag().putInt(WEAR, wear + 1);
     }
 
     private static ICombatArmorItem provider(Spec sp) {
