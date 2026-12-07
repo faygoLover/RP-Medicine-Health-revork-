@@ -1,0 +1,7 @@
+{
+  "item": "rpmedicine:prosthetic_cover",
+  "action": "install_prosthesis",
+  "seconds": 4,
+  "min_level": 0,
+  "consume": true
+}

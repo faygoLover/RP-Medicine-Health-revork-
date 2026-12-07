@@ -24,10 +24,50 @@ public final class BodyPartState {
 
     /** Протез на месте отсутствующей части (третий этап, п. 6.2). Порядок — в сохранении. */
     public enum Prosthesis {
-        NONE, FOOT, PEG_LEG, HOOK;
+        NONE, FOOT, PEG_LEG, HOOK, MECHANICAL_LEG,
+        MANNEQUIN_LEG, MANNEQUIN_ARM, MECHANICAL_ARM, MODERN_LEG, MODERN_ARM;
 
         public static Prosthesis byOrdinal(int i) {
             return i >= 0 && i < values().length ? values()[i] : NONE;
+        }
+
+        /** Тир протеза: 0 — нет, 1 — пиратский, 2 — манекен, 3 — механический, 4 — современный. */
+        public int tier() {
+            return switch (this) {
+                case NONE -> 0;
+                case FOOT, PEG_LEG, HOOK -> 1;
+                case MANNEQUIN_LEG, MANNEQUIN_ARM -> 2;
+                case MECHANICAL_LEG, MECHANICAL_ARM -> 3;
+                case MODERN_LEG, MODERN_ARM -> 4;
+            };
+        }
+
+        public boolean isArm() {
+            return this == HOOK || this == MANNEQUIN_ARM || this == MECHANICAL_ARM || this == MODERN_ARM;
+        }
+
+        public boolean isLeg() {
+            return this == FOOT || this == PEG_LEG || this == MANNEQUIN_LEG || this == MECHANICAL_LEG || this == MODERN_LEG;
+        }
+
+        /** Можно ли надеть косметический чехол (скрывает протез под обычный скин). */
+        public boolean canCover() {
+            return tier() >= 2;
+        }
+
+        /** Современный протез вживлён — сам игрок снять его не может. */
+        public boolean requiresSurgeonRemove() {
+            return tier() >= 4;
+        }
+
+        /** Множитель износа от урона: манекен хрупче пиратского на 30%, механика прочнее, современный — между ними. */
+        public double wearFactor() {
+            return switch (tier()) {
+                case 2 -> 1.43;
+                case 3 -> 0.60;
+                case 4 -> 0.85;
+                default -> 1.0;
+            };
         }
     }
 
@@ -91,9 +131,12 @@ public final class BodyPartState {
     public boolean fixated;
     /** Некроз 0–100 (третий этап, п. 5). */
     public double necrosis;
-    /** Части нет (ампутация); протез на её месте. */
+    /** Части нет (ампутация); протез на её месте и его прочность 0–100 (0 — сломан, остался обломок). */
     public boolean missing;
     public Prosthesis prosthesis = Prosthesis.NONE;
+    public double prosthesisDurability = 100.0;
+    /** Косметический чехол поверх протеза (тиры 2–4): снаружи виден обычный скин, рвётся при поломке протеза. */
+    public boolean prosthesisCovered;
 
     // ---------------- Следы травм (П11, docs/15_scars_and_wear.md) ----------------
     // История части: не снимается ни лечением ГМа ({@link #clear}), ни смертью. Стирают вайп персонажа,
@@ -107,7 +150,7 @@ public final class BodyPartState {
     public int dislocations;
 
     /** Сколько максимума части отнимает единица следов (конфиг {@code trauma_max_loss}; ставит {@code MedicalSettings}). */
-    public static volatile double traumaMaxLoss = 0.2;
+    public static volatile double traumaMaxLoss = 0.5;
 
     public BodyPartState(BodyPart part) {
         this.part = part;
@@ -167,6 +210,10 @@ public final class BodyPartState {
         return tourniquet != Tourniquet.NONE;
     }
 
+    public boolean prosthesisBroken() {
+        return prosthesis != Prosthesis.NONE && prosthesisDurability <= 0;
+    }
+
     /** Есть ли что-то, что требует пересчёта (иначе часть «здорова»). */
     public boolean isHealthy() {
         return wounds.isEmpty() && fracture == Fracture.NONE && bullets == 0 && fragments == 0 && !arterial
@@ -207,6 +254,8 @@ public final class BodyPartState {
         necrosis = 0;
         missing = false;
         prosthesis = Prosthesis.NONE;
+        prosthesisDurability = 100.0;
+        prosthesisCovered = false;
     }
 
     public void copyFrom(BodyPartState o) {
@@ -238,6 +287,8 @@ public final class BodyPartState {
         necrosis = o.necrosis;
         missing = o.missing;
         prosthesis = o.prosthesis;
+        prosthesisDurability = o.prosthesisDurability;
+        prosthesisCovered = o.prosthesisCovered;
         trauma = o.trauma;
         scars = o.scars;
         fracturesHealed = o.fracturesHealed;

@@ -27,8 +27,8 @@ import java.util.function.ToIntFunction;
  * конечность прячет {@link MissingLimbs}. Для игрока и для лежащего тела ({@link BodyStubRenderer}).
  */
 public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerModel<T>> {
-    /** Сколько точек из 12 остаётся, когда нет второй и третьей части. */
-    private static final int[] ARM = {5, 9}, LEG = {5, 10};
+    /** Сколько точек из 12 остаётся: 0=без голени/предплечья (5 без протеза), 1=без стопы/кисти (9/10), 2=под протез голени/предплечья (4), 3=под протез стопы/кисти (8/9). */
+    private static final int[] ARM = {5, 9, 4, 8}, LEG = {5, 10, 4, 9};
 
     private final ModelPart root;
     private final ToIntFunction<T> missing;
@@ -46,7 +46,7 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
         this.wears = wears;
         MeshDefinition mesh = new MeshDefinition();
         int w = slim ? 3 : 4;
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 4; i++) {
             box(mesh, "right_arm" + i, 40, 16, 40, 32, slim ? -2 : -3, -2, w, ARM[i]);
             box(mesh, "left_arm" + i, 32, 48, 48, 48, -1, -2, w, ARM[i]);
             box(mesh, "right_leg" + i, 0, 16, 0, 32, -2, 0, 4, LEG[i]);
@@ -78,9 +78,16 @@ public class StumpLayer<T extends LivingEntity> extends RenderLayer<T, PlayerMod
     private void limb(PoseStack pose, VertexConsumer vc, int light, int overlay, int mask, String name, BodyPart.Side side, boolean arm,
                       ModelPart like, boolean wear) {
         int gone = MissingLimbs.firstGone(mask, side, arm);
-        if (gone <= 0) return;
-        draw(root.getChild(name + (gone - 1)), like, pose, vc, light, overlay);
-        if (wear) draw(root.getChild(name + (gone - 1) + "_wear"), like, pose, vc, light, overlay);
+        int idx = gone > 0 ? gone - 1 : -1;
+        if (idx < 0) {
+            int pCode = faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, side, arm);
+            int lv = faygolover.rpmedicine.core.Limbs.prosthesisLevel(pCode, arm);
+            if (lv == 1) idx = 2;      // голень / предплечье: остаются верхние 4 px бедра/плеча
+            else if (lv == 2) idx = 3; // стопа / кисть: остаются верхние 8–9 px
+        }
+        if (idx < 0) return;
+        draw(root.getChild(name + idx), like, pose, vc, light, overlay);
+        if (wear) draw(root.getChild(name + idx + "_wear"), like, pose, vc, light, overlay);
     }
 
     private static void draw(ModelPart part, ModelPart like, PoseStack pose, VertexConsumer vc, int light, int overlay) {

@@ -160,7 +160,8 @@ class PanelViewTest {
     void universalProsthesesAndMixedArmsDisabled() {
         MedicalSettings s = settings();
         assertTrue(Limbs.fits(BodyPartState.Prosthesis.FOOT, BodyPart.RIGHT_SHIN), "протез стопы на голень");
-        assertTrue(Limbs.fits(BodyPartState.Prosthesis.PEG_LEG, BodyPart.RIGHT_FOOT), "деревянная нога на стопу");
+        assertFalse(Limbs.fits(BodyPartState.Prosthesis.PEG_LEG, BodyPart.RIGHT_FOOT), "деревянная нога не ставится на стопу");
+        assertTrue(Limbs.fits(BodyPartState.Prosthesis.PEG_LEG, BodyPart.RIGHT_SHIN), "деревянная нога на голень");
         assertFalse(Limbs.fits(BodyPartState.Prosthesis.FOOT, BodyPart.RIGHT_THIGH));
 
         MedicalState m = new MedicalState(s);
@@ -182,5 +183,129 @@ class PanelViewTest {
         assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_down_recent")));
         assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_cause_blood")));
         assertTrue(v.general().stream().anyMatch(l -> l.key().equals("forensic_main_injury") && l.args()[0] == BodyPart.CHEST.ordinal()));
+    }
+
+    @Test
+    void fullScarsHalveMaxIntegrity() {
+        MedicalSettings s = settings();
+        BodyPartState ps = new BodyPartState(BodyPart.RIGHT_UPPER_ARM);
+        Scars.set(ps, 100);
+        assertEquals(50.0, ps.maxIntegrity(), 1e-6, "100% шрамов = 50% максимума");
+    }
+
+    @Test
+    void gmNoOverflowAndCombatOverflowSkipsMissing() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        InjuryProfile gm = new InjuryProfile("command/bruise", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
+        gm.overflow = false;
+        Injuries.apply(m, gm, 40, BodyPart.RIGHT_UPPER_ARM, 0, PatientTraits.NONE, new java.util.SplittableRandom(1), s);
+        for (BodyPartState ps : m.parts) {
+            if (ps.part != BodyPart.RIGHT_UPPER_ARM)
+                assertTrue(ps.wounds.isEmpty(), "GM bruise без overflow не должен попадать в " + ps.part);
+        }
+
+        // Перелив урона в бою не должен ставить ушибы на ампутированную конечность с протезом.
+        Limbs.removePart(m, BodyPart.LEFT_THIGH);
+        m.part(BodyPart.LEFT_THIGH).prosthesis = BodyPartState.Prosthesis.PEG_LEG;
+        InjuryProfile combat = new InjuryProfile("test/bruise", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
+        Injuries.apply(m, combat, 50, BodyPart.RIGHT_THIGH, 0, PatientTraits.NONE, new java.util.SplittableRandom(2), s);
+        for (BodyPart p : BodyPart.leg(BodyPart.Side.LEFT)) {
+            assertTrue(m.part(p).wounds.isEmpty(), "перелив не должен ранить отсутствующую часть/протез " + p);
+        }
+    }
+
+    @Test
+    void prosthesisLosesDurabilityAndBreaksWithoutWounds() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        Limbs.removePart(m, BodyPart.RIGHT_UPPER_ARM);
+        BodyPartState stump = m.part(BodyPart.RIGHT_UPPER_ARM);
+        stump.prosthesis = BodyPartState.Prosthesis.HOOK;
+        stump.prosthesisDurability = 100;
+        assertFalse(Limbs.handGone(m, BodyPart.Side.RIGHT));
+
+        InjuryProfile hit = new InjuryProfile("test/bruise", WoundType.BRUISE, InjuryProfile.Location.HIT_POINT);
+        Injuries.Report rep1 = Injuries.hitPart(m, BodyPart.RIGHT_HAND, 10, hit, PatientTraits.NONE, new java.util.SplittableRandom(1), s);
+        assertTrue(rep1.has(Injuries.Outcome.PROSTHESIS_HIT));
+        assertTrue(stump.wounds.isEmpty(), "протез не получает ушиб");
+        assertTrue(m.part(BodyPart.RIGHT_HAND).wounds.isEmpty());
+        assertTrue(stump.prosthesisDurability < 100 && stump.prosthesisDurability > 0);
+
+        // Добиваем протез до поломки.
+        Injuries.Report rep2 = Injuries.hitPart(m, BodyPart.RIGHT_FOREARM, 40, hit, PatientTraits.NONE, new java.util.SplittableRandom(2), s);
+        assertTrue(rep2.has(Injuries.Outcome.PROSTHESIS_BROKEN));
+        assertTrue(stump.prosthesisBroken());
+        assertTrue(Limbs.handGone(m, BodyPart.Side.RIGHT), "сломанный крюк не работает");
+        assertEquals("prosthesis_broken_first", Treatments.check(m, BodyPart.RIGHT_UPPER_ARM, TreatmentAction.INSTALL_PROSTHESIS, s,
+                new Treatments.Prosthetic(BodyPartState.Prosthesis.HOOK)), "сначала нужно снять обломок");
+    }
+
+    @Test
+    void palpationRevealsClosedFractureBulletExitAndSimilarWounds() {
+        MedicalSettings s = settings();
+        MedicalState m = new MedicalState(s);
+        BodyPartState leg = m.part(BodyPart.LEFT_THIGH);
+        leg.fracture = Fracture.CLOSED;
+        leg.bullets = 1;
+        Wound shot = new Wound(WoundType.GUNSHOT, 30);
+        shot.entries = 1;
+        shot.exits = 1;
+        leg.wounds.add(shot);
+
+        // Осмотр себя: закрытый перелом виден сразу.
+        PartView selfView = part(Examination.examine(m, 2, true, s, 0, 0, PatientTraits.NONE, false), BodyPart.LEFT_THIGH);
+        assertTrue(selfView.has(PartView.FRACTURE), "себе закрытый перелом виден");
+
+        // Врач уровня 3 без пальпации: не видит закрытый перелом, пулю, выходное и точный тип раны.
+        PartView eye3 = part(Examination.examine(m, 3, false, s, 0, 0, PatientTraits.NONE, false), BodyPart.LEFT_THIGH);
+        assertFalse(eye3.has(PartView.FRACTURE), "врач на глаз не видит закрытый перелом");
+        assertFalse(eye3.has(PartView.BULLET), "врач на глаз не видит пулю внутри");
+        assertEquals(-1, eye3.marks().get(0).type(), "на глаз ур. 3 огнестрел не отличим от похожих ран");
+        assertFalse(eye3.marks().get(0).has(Mark.THROUGH), "на глаз выходное отверстие не видно");
+
+        // Врач уровня 6 на глаз отличает тип раны, но всё равно не видит закрытый перелом и пулю без пальпации.
+        PartView eye6 = part(Examination.examine(m, 6, false, s, 0, 0, PatientTraits.NONE, false), BodyPart.LEFT_THIGH);
+        assertEquals(WoundType.GUNSHOT.ordinal(), eye6.marks().get(0).type(), "опытный медик различает рану на глаз");
+        assertFalse(eye6.has(PartView.FRACTURE));
+        assertFalse(eye6.has(PartView.BULLET));
+
+        // После пальпации врач уровня 3 видит и перелом, и пулю, и выходное, и тип раны.
+        PartView palp3 = part(Examination.examine(m, 3, false, s, 0, 1 << BodyPart.LEFT_THIGH.ordinal(), PatientTraits.NONE, false), BodyPart.LEFT_THIGH);
+        assertTrue(palp3.has(PartView.FRACTURE));
+        assertTrue(palp3.has(PartView.BULLET));
+        assertEquals(WoundType.GUNSHOT.ordinal(), palp3.marks().get(0).type());
+        assertTrue(palp3.has(PartView.BULLET));
+        assertTrue(palp3.marks().get(0).has(Mark.THROUGH));
+    }
+
+    @Test
+    void corpseHarvestHighlightAndFreshness() {
+        MedicalSettings s = settings();
+        MedicalState m = shot(s);
+        Autopsy.die(m);
+        Examination.View v = Autopsy.examine(m, 4, s, 0, false, new Autopsy.Death("blood", 0), 2);
+        assertTrue(Examination.suits(TreatmentAction.SCANNER, v, BodyPart.CHEST), "сканер подходит к трупу");
+        assertTrue(Examination.suits(TreatmentAction.TWEEZERS, v, BodyPart.CHEST), "пинцет подходит к пуле в трупе");
+        assertTrue(Examination.suits(TreatmentAction.INCISE, v, BodyPart.ABDOMEN), "скальпель подходит для вскрытия трупа");
+        assertTrue(Examination.suits(TreatmentAction.BLOOD_COLLECT, v, BodyPart.CHEST), "забор крови доступен на трупе");
+        assertFalse(Examination.suits(TreatmentAction.BANDAGE, v, BodyPart.CHEST), "бинт на трупе не подсвечивается");
+        assertFalse(Examination.suits(TreatmentAction.MORPHINE, v, BodyPart.HEAD), "лекарства на трупе не подсвечиваются");
+
+        // Окна свежести
+        assertNull(Autopsy.harvestCheck(m, BodyPart.CHEST, TreatmentAction.BLOOD_COLLECT, 0.25, s));
+        assertEquals("corpse_blood_clotted", Autopsy.harvestCheck(m, BodyPart.CHEST, TreatmentAction.BLOOD_COLLECT, 1.0, s));
+        assertNull(Autopsy.harvestCheck(m, BodyPart.CHEST, TreatmentAction.BLOOD_SAMPLE, 3.0, s));
+        assertEquals("corpse_blood_clotted", Autopsy.harvestCheck(m, BodyPart.CHEST, TreatmentAction.BLOOD_SAMPLE, 8.0, s));
+        assertFalse(Autopsy.organSpoiled(m, 1.5));
+        assertTrue(Autopsy.organSpoiled(m, 3.0));
+        assertFalse(Autopsy.limbSpoiled(m, 3.0));
+        assertTrue(Autopsy.limbSpoiled(m, 5.0));
+
+        // Замёрзший труп сохраняется дольше
+        m.bodyTemp = 25;
+        assertNull(Autopsy.harvestCheck(m, BodyPart.CHEST, TreatmentAction.BLOOD_COLLECT, 1.5, s));
+        assertFalse(Autopsy.organSpoiled(m, 5.0));
+        assertFalse(Autopsy.limbSpoiled(m, 10.0));
     }
 }

@@ -267,6 +267,19 @@ public final class ModItems {
             BodyPartState.Prosthesis.PEG_LEG, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PROSTHETIC_HOOK = tool("prosthetic_hook", () -> new ProstheticItem(
             BodyPartState.Prosthesis.HOOK, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MANNEQUIN_LEG = tool("mannequin_leg", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MANNEQUIN_LEG, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MANNEQUIN_ARM = tool("mannequin_arm", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MANNEQUIN_ARM, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MECHANICAL_LEG = tool("mechanical_leg", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MECHANICAL_LEG, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MECHANICAL_ARM = tool("mechanical_arm", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MECHANICAL_ARM, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MODERN_LEG = tool("modern_leg", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MODERN_LEG, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MODERN_ARM = tool("modern_arm", () -> new ProstheticItem(
+            BodyPartState.Prosthesis.MODERN_ARM, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PROSTHETIC_COVER = medical("prosthetic_cover", 8);
     // Органы вне тела (п. 7)
     public static final RegistryObject<Item> ORGAN_CONTAINER = medical("organ_container", 4);
     public static final RegistryObject<Item> ORGAN = tool("organ", () -> new OrganItem(new Item.Properties().stacksTo(1)));
@@ -341,7 +354,9 @@ public final class ModItems {
             "surgical_drill", "osteosynthesis_kit", "chest_drain", "bone_saw",
             "hospital_bed", "operating_table", "iv_stand", "vitals_monitor", "medicine_cabinet", "medicine_crate", "sterilizer",
             "lab_table", "thermostat", "oxygen_tank",
-            "prosthetic_foot", "peg_leg", "prosthetic_hook", "organ_container", "organ", "severed_limb",
+            "prosthetic_foot", "peg_leg", "prosthetic_hook",
+            "mannequin_leg", "mannequin_arm", "mechanical_leg", "mechanical_arm", "modern_leg", "modern_arm", "prosthetic_cover",
+            "organ_container", "organ", "severed_limb",
             "medcard", "gm_scanner"};
 
     /** Шприц-ручка (решение 06.10): объём и мл на дозу — {@link Dosing}; пустая становится использованной. */

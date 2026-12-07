@@ -17,7 +17,8 @@ public final class Injuries {
     /** Что получилось от одного попадания по части тела. */
     public enum Outcome {
         WOUND, FRACTURE, OPEN_FRACTURE, RIB_FRACTURE, ARTERIAL, INTERNAL, FOREIGN_BODY, CONCUSSION,
-        KNOCKOUT, PNEUMOTHORAX, DRESSING_REOPENED, INSTANT_DEATH, DISLOCATION, ORGAN, AMPUTATION, FIBRILLATION
+        KNOCKOUT, PNEUMOTHORAX, DRESSING_REOPENED, INSTANT_DEATH, DISLOCATION, ORGAN, AMPUTATION, FIBRILLATION,
+        PROSTHESIS_HIT, PROSTHESIS_BROKEN
     }
 
     public static final class Report {
@@ -109,6 +110,19 @@ public final class Injuries {
                                  RandomGenerator rnd, MedicalSettings s) {
         Report rep = new Report();
         if (damage <= 0 || prof.wound == null) return rep;
+        // Попадание по протезу: протез не получает травм, а теряет прочность и может сломаться.
+        if (m.part(part).missing) {
+            BodyPart stumpPart = Limbs.stump(m, part);
+            BodyPartState st = m.part(stumpPart);
+            if (st.prosthesis != BodyPartState.Prosthesis.NONE && !st.prosthesisBroken()) {
+                double wear = damage * s.prosthesisDamageFactor * st.prosthesis.wearFactor();
+                st.prosthesisDurability = Math.max(0, st.prosthesisDurability - wear);
+                if (st.prosthesisBroken()) st.prosthesisCovered = false;
+                rep.parts.add(stumpPart);
+                rep.outcomes.add(st.prosthesisBroken() ? Outcome.PROSTHESIS_BROKEN : Outcome.PROSTHESIS_HIT);
+                return rep;
+            }
+        }
         part = Limbs.present(m, part);
         // Правила тела (RP Boss): ожог запрещён — урон остаётся обычной раной (ушибом).
         if (BodyRules.forbids(m, BodyRules.BURN) && (prof.wound == WoundType.BURN || prof.secondaryWound == WoundType.BURN))
@@ -135,7 +149,7 @@ public final class Injuries {
         // Разрушенная часть больше не принимает урон: излишек уходит дальше (решения, п. 1.13). Запас — на всю зону:
         // рука из трёх частей выдерживает столько же, сколько цельная.
         double avail = Math.min(ps.integrity(), Limbs.zoneIntegrity(m, part.zone));
-        double partSev = s.overflowEnabled ? Math.min(sev, Math.max(0, avail)) : sev;
+        double partSev = s.overflowEnabled && prof.overflow ? Math.min(sev, Math.max(0, avail)) : sev;
         double overflow = sev - partSev;
         boolean wasIntact = avail > 0;
         // Вторая рана в той же части (Комета: ожог и ушиб) забирает свою долю тяжести.
@@ -294,14 +308,21 @@ public final class Injuries {
             default -> {
                 double mult = part.isArm() ? s.overflowArm : part == BodyPart.ABDOMEN ? s.overflowAbdomen : s.overflowLeg;
                 List<BodyPart.Zone> alive = new ArrayList<>();
-                for (BodyPart.Zone z : BodyPart.Zone.VALUES) if (z != part.zone && Limbs.zoneIntegrity(m, z) > 0) alive.add(z);
+                for (BodyPart.Zone z : BodyPart.Zone.VALUES) {
+                    if (z == part.zone || Limbs.zoneIntegrity(m, z) <= 0) continue;
+                    boolean hasPresent = false;
+                    for (BodyPart zp : z.parts()) if (!m.part(zp).missing) { hasPresent = true; break; }
+                    if (hasPresent) alive.add(z);
+                }
                 if (alive.isEmpty()) {
                     m.brain = Math.max(0.5, m.brain - sev * mult * s.destroyedHeadBrainPerSeverity);
                     return;
                 }
                 double each = sev * mult / alive.size();
                 for (BodyPart.Zone z : alive) {
-                    BodyPartState o = m.part(Limbs.pick(z, rnd));
+                    BodyPart picked = Limbs.pickPresent(m, z, rnd);
+                    if (picked == null) continue;
+                    BodyPartState o = m.part(picked);
                     Wound w = mergeWound(o, WoundType.BRUISE, Math.min(each, Limbs.zoneIntegrity(m, z)), s);
                     if (w != null && !rep.wounds.contains(w)) rep.wounds.add(w);
                     if (!rep.parts.contains(o.part)) rep.parts.add(o.part);

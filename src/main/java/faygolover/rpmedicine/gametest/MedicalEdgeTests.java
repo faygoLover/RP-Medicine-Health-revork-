@@ -70,10 +70,10 @@ public final class MedicalEdgeTests {
     static final Set<String> SAVED_WITH_OTHER = Set.of(
             "bloodDripRate", "bloodDripSpoiled", "bloodDripType", "neckTourniquetSeconds", "seizureSeconds",
             "sinceDose[0]", "sinceDose[last]", "strength", "parts[0].foreignBodySeconds", "parts[0].fractureHeal",
-            "parts[0].muscleSeconds", "parts[0].prosthesis", "parts[0].skullClosed", "parts[0].splintQuality",
+            "parts[0].muscleSeconds", "parts[0].prosthesis", "parts[0].prosthesisCovered", "parts[0].prosthesisDurability", "parts[0].skullClosed", "parts[0].splintQuality",
             "parts[0].surgeryCheckSeconds", "parts[0].surgeryContamination", "parts[0].surgeryOpenSeconds",
             "parts[0].tourniquetSeconds", "parts[last].foreignBodySeconds", "parts[last].fractureHeal",
-            "parts[last].muscleSeconds", "parts[last].prosthesis", "parts[last].skullClosed",
+            "parts[last].muscleSeconds", "parts[last].prosthesis", "parts[last].prosthesisCovered", "parts[last].prosthesisDurability", "parts[last].skullClosed",
             "parts[last].splintQuality", "parts[last].surgeryCheckSeconds", "parts[last].surgeryContamination",
             "parts[last].surgeryOpenSeconds", "parts[last].tourniquetSeconds");
 
@@ -115,7 +115,7 @@ public final class MedicalEdgeTests {
         int n = BodyPart.VALUES.length;
         var view = Examination.examine(m, 10, false, s, (1 << n) - 1, PatientTraits.NONE);
         var a = new ExamResultPacket(7, false, Component.literal("x"), view, new byte[n], (byte) 0, new byte[n], (byte) 50, true, (short) -1, (byte) 0,
-                new byte[n], new byte[n], (byte) 100);
+                new byte[n], new byte[n], (byte) 100, new byte[faygolover.rpmedicine.core.Organ.COUNT]);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         ExamResultPacket.encode(a, buf);
         ExamResultPacket b = ExamResultPacket.decode(buf);

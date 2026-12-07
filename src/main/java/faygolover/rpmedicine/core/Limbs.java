@@ -14,11 +14,71 @@ public final class Limbs {
 
     // ------------------------------------------------------------------ без рук, без ног (замечание живого теста 26)
 
-    /** Маска отсутствующих частей без протеза (бит — ordinal части) для пакета видимости конечностей. */
+    /**
+     * Визуальные коды 3D-протезов в старших 16 битах маски видимости (4 бита на конечность):
+     * 16..19 правая рука, 20..23 левая рука, 24..27 правая нога, 28..31 левая нога.
+     * 0 — нет протеза или надет косметический чехол (виден обычный скин).
+     * Рука: 1..3 крюк (плечо/предплечье/кисть), 4..6 манекен, 7..9 механика, 10..12 современный.
+     * Нога: 1 стопа (стопа), 2 стопа (голень), 3 пиратская (голень), 4 пиратская (бедро),
+     *       5..7 манекен (бедро/голень/стопа), 8..10 механика, 11..13 современный.
+     */
+    public static int prosthesisShift(BodyPart.Side side, boolean arm) {
+        return arm ? (side == BodyPart.Side.RIGHT ? 16 : 20) : (side == BodyPart.Side.RIGHT ? 24 : 28);
+    }
+
+    /** 4-битный код видимого 3D-протеза для указанной конечности из маски {@link #missingMask}. */
+    public static int prosthesisCode(int mask, BodyPart.Side side, boolean arm) {
+        return (mask >>> prosthesisShift(side, arm)) & 0xF;
+    }
+
+    /** Уровень ампутации по 4-битному коду протеза: 0 — вся (бедро/плечо), 1 — голень/предплечье, 2 — стопа/кисть, −1 — нет. */
+    public static int prosthesisLevel(int code, boolean arm) {
+        if (code <= 0) return -1;
+        if (arm) return (code - 1) % 3;
+        return switch (code) {
+            case 1 -> 2;
+            case 2, 3 -> 1;
+            case 4 -> 0;
+            default -> code <= 13 ? (code - 5) % 3 : -1;
+        };
+    }
+
+    private static int encodeLimbProsthesis(MedicalState m, BodyPart.Side side, boolean arm) {
+        var parts = arm ? BodyPart.arm(side) : BodyPart.leg(side);
+        BodyPart dist = parts.get(2);
+        if (!m.part(dist).missing) return 0;
+        BodyPart st = stump(m, dist);
+        BodyPartState ps = m.part(st);
+        if (ps.prosthesis == Prosthesis.NONE || ps.prosthesisBroken() || ps.prosthesisCovered) return 0;
+        int lv = st.pos; // 0=prox, 1=mid, 2=dist
+        if (arm) {
+            return switch (ps.prosthesis) {
+                case HOOK -> 1 + lv;
+                case MANNEQUIN_ARM -> 4 + lv;
+                case MECHANICAL_ARM -> 7 + lv;
+                case MODERN_ARM -> 10 + lv;
+                default -> 0;
+            };
+        }
+        return switch (ps.prosthesis) {
+            case FOOT -> lv == 1 ? 2 : 1;
+            case PEG_LEG -> lv == 0 ? 4 : 3;
+            case MANNEQUIN_LEG -> 5 + lv;
+            case MECHANICAL_LEG -> 8 + lv;
+            case MODERN_LEG -> 11 + lv;
+            default -> 0;
+        };
+    }
+
+    /** Маска отсутствующих частей без протеза (биты 0..14) и 4-битных кодов 3D-протезов (биты 16..31). */
     public static int missingMask(MedicalState m) {
         int mask = 0;
         for (BodyPartState ps : m.parts)
             if (ps.missing && prosthesis(m, ps.part) == Prosthesis.NONE) mask |= 1 << ps.part.ordinal();
+        for (BodyPart.Side side : BodyPart.SIDES) {
+            mask |= encodeLimbProsthesis(m, side, true) << prosthesisShift(side, true);
+            mask |= encodeLimbProsthesis(m, side, false) << prosthesisShift(side, false);
+        }
         return mask;
     }
 
@@ -71,21 +131,48 @@ public final class Limbs {
         return parts.get(0);
     }
 
+    /** Случайная присутствующая (не ампутированная) часть зоны, или null, если зоны нет. */
+    public static BodyPart pickPresent(MedicalState m, BodyPart.Zone zone, RandomGenerator rnd) {
+        double sum = 0;
+        for (BodyPart p : zone.parts()) if (!m.part(p).missing) sum += p.share;
+        if (sum <= 0) return null;
+        double x = rnd.nextDouble() * sum;
+        BodyPart last = null;
+        for (BodyPart p : zone.parts()) {
+            if (m.part(p).missing) continue;
+            last = p;
+            if ((x -= p.share) <= 0) return p;
+        }
+        return last;
+    }
+
     /** Культя: самая близкая к туловищу из отсутствующих частей этой конечности. Часть на месте — она сама. */
     public static BodyPart stump(MedicalState m, BodyPart p) {
         while (m.part(p).missing && p.proximal() != null && m.part(p.proximal()).missing) p = p.proximal();
         return p;
     }
 
-    /** Протез, который заменяет эту отсутствующую часть: он стоит на культе и покрывает всё дальше. */
-    public static Prosthesis prosthesis(MedicalState m, BodyPart p) {
+    /** Установленный протез (даже сломанный): он стоит на культе и покрывает всё дальше. */
+    public static Prosthesis installedProsthesis(MedicalState m, BodyPart p) {
         return m.part(p).missing ? m.part(stump(m, p)).prosthesis : Prosthesis.NONE;
     }
 
-    /** Этой рукой нечего держать: кисти нет и крюка нет. */
+    /** Исправный протез, который заменяет эту отсутствующую часть (сломанный не работает). */
+    public static Prosthesis prosthesis(MedicalState m, BodyPart p) {
+        if (!m.part(p).missing) return Prosthesis.NONE;
+        BodyPartState st = m.part(stump(m, p));
+        return st.prosthesisBroken() ? Prosthesis.NONE : st.prosthesis;
+    }
+
+    /** На этой отсутствующей части стоит сломанный протез (обломок). */
+    public static boolean prosthesisBroken(MedicalState m, BodyPart p) {
+        return m.part(p).missing && m.part(stump(m, p)).prosthesisBroken();
+    }
+
+    /** Этой рукой нечего держать: кисти нет и исправного протеза руки нет. */
     public static boolean handGone(MedicalState m, BodyPart.Side side) {
         BodyPart hand = BodyPart.arm(side).get(2);
-        return m.part(hand).missing && prosthesis(m, hand) != Prosthesis.HOOK;
+        return m.part(hand).missing && !prosthesis(m, hand).isArm();
     }
 
     /** Ноги нет хотя бы от голени, и протеза нет. */
@@ -237,6 +324,8 @@ public final class Limbs {
         if (!from.part(part).missing) return;
         removePart(to, part);
         to.part(part).prosthesis = from.part(part).prosthesis;
+        to.part(part).prosthesisDurability = from.part(part).prosthesisDurability;
+        to.part(part).prosthesisCovered = from.part(part).prosthesisCovered;
     }
 
     private static BodyPart firstMissingLimb(MedicalState m) {
@@ -317,12 +406,13 @@ public final class Limbs {
         return !ps.arterial;
     }
 
-    /** Какой протез на какую часть: стопа — стопа или голень; деревянная нога — любая часть ноги; крюк — любая часть руки. */
+    /** Какой протез на какую часть: стопа — стопа/голень; пиратская нога — голень/бедро; тиры 2–4 сегментные (любая часть своей конечности); крюк — любая часть руки. */
     public static boolean fits(Prosthesis pr, BodyPart p) {
         return switch (pr) {
             case FOOT -> p.kind == BodyPart.Kind.FOOT || p.kind == BodyPart.Kind.LEG && p.pos == 1;
-            case PEG_LEG -> p.isLowerLimb();
-            case HOOK -> p.isArm();
+            case PEG_LEG -> p.kind == BodyPart.Kind.LEG;
+            case MANNEQUIN_LEG, MECHANICAL_LEG, MODERN_LEG -> p.isLowerLimb();
+            case HOOK, MANNEQUIN_ARM, MECHANICAL_ARM, MODERN_ARM -> p.isArm();
             default -> false;
         };
     }

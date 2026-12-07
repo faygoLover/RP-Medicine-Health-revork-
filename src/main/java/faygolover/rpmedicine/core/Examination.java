@@ -57,7 +57,8 @@ public final class Examination {
     public record PartView(BodyPart part, int color, List<Line> lines, List<Mark> marks, int flags) {
         public static final int FRACTURE = 1, OPEN_FRACTURE = 2, TOURNIQUET = 4, SPLINT = 8, OCCLUSIVE = 16, BULLET = 32,
                 SUSPECT = 64, SCANNED = 128, GONE = 256, PROSTHESIS = 512, DEAD = 1024, STUMP = 2048,
-                SURGERY_OPEN = 4096, SURGERY_CLAMPED = 8192, SURGERY_RETRACTED = 16384;
+                SURGERY_OPEN = 4096, SURGERY_CLAMPED = 8192, SURGERY_RETRACTED = 16384,
+                PROSTHESIS_BROKEN = 32768, PALPATED = 65536;
 
         public boolean has(int flag) {
             return (flags & flag) != 0;
@@ -65,7 +66,8 @@ public final class Examination {
 
         /** Строка начинает новую рану: {@link #marks} идут в том же порядке. */
         public static boolean startsWound(String key) {
-            return key.equals("wound") || key.equals("wound_shrapnel") || key.startsWith("wound_type") || key.startsWith("wound_holes");
+            return key.equals("wound") || key.equals("wound_severity") || key.equals("wound_shrapnel")
+                    || key.startsWith("wound_type") || key.startsWith("wound_holes");
         }
 
         /** Строка относится к ране над ней. */
@@ -102,6 +104,11 @@ public final class Examination {
 
     /** @param dead тело мертво: раны уже не кровят */
     static int partColor(MedicalState m, BodyPartState ps, MedicalSettings s, boolean dead) {
+        return partColor(m, ps, s, dead, true);
+    }
+
+    /** @param knownHidden известны ли скрытые (закрытый перелом, вывих) — после пальпации/сканера/себе */
+    static int partColor(MedicalState m, BodyPartState ps, MedicalSettings s, boolean dead, boolean knownHidden) {
         // 5 — часть разрушена или её нет (серая).
         if (ps.isDestroyed(s) || ps.missing && Limbs.stumpHealed(ps)) return 5;
         int c = 0;
@@ -116,8 +123,9 @@ public final class Examination {
         else if (b == 3) c = Math.max(c, 3);
         else if (b == 2) c = Math.max(c, 2);
         else if (b == 1) c = Math.max(c, 1);
-        if (ps.hasFracture()) c = Math.max(c, ps.fracture == Fracture.OPEN ? 3 : 2);
-        if (ps.dislocated) c = Math.max(c, 2);
+        if (ps.fracture == Fracture.OPEN) c = Math.max(c, 3);
+        else if (ps.fracture == Fracture.CLOSED && knownHidden) c = Math.max(c, 2);
+        if (ps.dislocated && knownHidden) c = Math.max(c, 2);
         // Мышцы (тренировки): боль — слегка подсвечена, растяжение и надрыв — заметно.
         if (ps.muscle == 1) c = Math.max(c, 1);
         else if (ps.muscle >= 2) c = Math.max(c, ps.muscle == 3 ? 3 : 2);
@@ -142,17 +150,28 @@ public final class Examination {
      * @param gm      ГМ в креативе видит органы без сканера
      */
     public static View examine(MedicalState m, int level, boolean self, MedicalSettings s, int scanned, PatientTraits traits, boolean gm) {
+        return examine(m, level, self, s, scanned, -1, traits, gm);
+    }
+
+    /**
+     * @param scanned  части, просканированные с открытия панели (биты {@link BodyPart}): их кости и органы известны
+     * @param palpated части, осмотренные пальпацией (биты {@link BodyPart}): закрытые переломы, пули, выходное, тип похожих ран
+     * @param gm       ГМ в креативе видит всё без сканера и пальпации
+     */
+    public static View examine(MedicalState m, int level, boolean self, MedicalSettings s, int scanned, int palpated, PatientTraits traits, boolean gm) {
         int lvl = self ? Math.min(level, s.selfViewMaxLevel) : level;
         List<PartView> parts = new ArrayList<>();
         for (BodyPartState ps : m.parts) {
             boolean scan = (scanned & 1 << ps.part.ordinal()) != 0 && !ps.missing;
-            int color = partColor(m, ps, s);
-            List<Line> lines = partLines(m, ps, lvl, self, s);
+            boolean palp = self || gm || scan || ps.surgery != BodyPartState.SurgeryStage.NONE
+                    || (palpated & 1 << ps.part.ordinal()) != 0;
+            int color = partColor(m, ps, s, false, palp);
+            List<Line> lines = partLines(m, ps, lvl, self, palp, s);
             if (scan) {
                 lines.add(new Line("scan_title"));
                 for (String w : Diagnostics.scanPart(m, ps.part)) lines.add(new Line("@rpmedicine.word." + w));
             }
-            parts.add(new PartView(ps.part, color, lines, marks(m, ps, lvl, color, s), flags(m, ps, lvl, scan, s)));
+            parts.add(new PartView(ps.part, color, lines, marks(m, ps, lvl, color, palp, s), flags(m, ps, lvl, scan, palp, s)));
         }
         List<Integer> organs = new ArrayList<>();
         for (Organ o : Organ.VALUES) {
@@ -194,8 +213,17 @@ public final class Examination {
         };
     }
 
-    /** Отметки ран: вид раны — с уровня 1, тяжесть — с уровня 2 (ниже цветом части), воспаление — с уровня 4. */
-    static List<Mark> marks(MedicalState m, BodyPartState ps, int lvl, int partColor, MedicalSettings s) {
+    /** Понятен ли тип раны при нынешнем осмотре: ожог/обморожение/ушиб видны сразу, похожие — после пальпации или опытному медику. */
+    static boolean woundTypeKnown(Wound w, int lvl, boolean palp) {
+        if (lvl <= 0) return false;
+        if (palp) return true;
+        if (w.type == WoundType.BRUISE || w.type == WoundType.BURN || w.type == WoundType.FROSTBITE) return true;
+        if (lvl >= 4 && (w.type == WoundType.CUT || w.type == WoundType.BITE || w.type == WoundType.SHRAPNEL)) return true;
+        return lvl >= 6;
+    }
+
+    /** Отметки ран: вид раны — с уровня 1 (похожие — после пальпации), тяжесть — с уровня 2 (ниже цветом части), воспаление — с уровня 4. */
+    static List<Mark> marks(MedicalState m, BodyPartState ps, int lvl, int partColor, boolean palp, MedicalSettings s) {
         List<Mark> out = new ArrayList<>();
         boolean cut = Physiology.isUnderTourniquet(m, ps.part);
         for (Wound w : ps.wounds) {
@@ -204,29 +232,38 @@ public final class Examination {
             if (w.isDressed()) f |= Mark.DRESSED | (bleed > 0 ? Mark.SOAKED : 0);
             if (w.sutured) f |= Mark.SUTURED;
             if (w.isInfected() && lvl >= 4) f |= Mark.INFECTED;
-            if (w.type == WoundType.GUNSHOT && w.exits > 0 && lvl >= 1) f |= Mark.THROUGH;
+            if (palp && w.type == WoundType.GUNSHOT && w.exits > 0 && lvl >= 1) f |= Mark.THROUGH;
             int color = lvl >= 2 ? severityWord(w.severity) + 1 : Math.max(1, Math.min(4, partColor));
-            out.add(new Mark(lvl >= 1 ? w.type.ordinal() : -1, color, bleed, f));
+            out.add(new Mark(woundTypeKnown(w, lvl, palp) ? w.type.ordinal() : -1, color, bleed, f));
         }
         return out;
     }
 
-    static int flags(MedicalState m, BodyPartState ps, int lvl, boolean scan, MedicalSettings s) {
+    static int flags(MedicalState m, BodyPartState ps, int lvl, boolean scan, boolean palp, MedicalSettings s) {
         int f = 0;
-        // Рёбра — с уровня 2 или по снимку; сломанную конечность видно всем.
-        if (ps.hasFracture() && !ps.missing && (ps.part != BodyPart.CHEST || lvl >= 2 || scan))
-            f |= PartView.FRACTURE | (ps.fracture == Fracture.OPEN ? PartView.OPEN_FRACTURE : 0);
+        // Открытый перелом виден сразу; закрытый (и рёбра) — только себе, после пальпации или по снимку.
+        if (ps.hasFracture() && !ps.missing) {
+            if (ps.fracture == Fracture.OPEN) {
+                f |= PartView.FRACTURE | PartView.OPEN_FRACTURE;
+            } else if (palp && (ps.part != BodyPart.CHEST || lvl >= 2 || scan)) {
+                f |= PartView.FRACTURE;
+            }
+        }
         if (ps.hasTourniquet() || ps.part == BodyPart.HEAD && m.neckTourniquet != BodyPartState.Tourniquet.NONE) f |= PartView.TOURNIQUET;
         if (ps.splint) f |= PartView.SPLINT;
         if (ps.occlusive) f |= PartView.OCCLUSIVE;
-        if (ps.hasForeignBodies() && (lvl >= 3 || scan)) f |= PartView.BULLET;
+        if (ps.hasForeignBodies() && (scan || palp && lvl >= 3)) f |= PartView.BULLET;
         if (lvl >= 2 && !scan && (ps.internalBleed > 0 || ps.part == BodyPart.CHEST && m.pneumo != Pneumo.NONE)) f |= PartView.SUSPECT;
         if (scan) f |= PartView.SCANNED;
+        if (palp) f |= PartView.PALPATED;
         if (ps.missing) {
             f |= PartView.GONE;
             if (Limbs.stump(m, ps.part) == ps.part) f |= PartView.STUMP;
         }
-        if (ps.missing && Limbs.prosthesis(m, ps.part) != BodyPartState.Prosthesis.NONE) f |= PartView.PROSTHESIS;
+        if (ps.missing && Limbs.installedProsthesis(m, ps.part) != BodyPartState.Prosthesis.NONE) {
+            f |= PartView.PROSTHESIS;
+            if (Limbs.prosthesisBroken(m, ps.part)) f |= PartView.PROSTHESIS_BROKEN;
+        }
         if (!ps.missing && ps.necrosis > 0) f |= PartView.DEAD;
         if (ps.surgery == BodyPartState.SurgeryStage.OPEN) f |= PartView.SURGERY_OPEN;
         else if (ps.surgery == BodyPartState.SurgeryStage.CLAMPED) f |= PartView.SURGERY_CLAMPED;
@@ -239,6 +276,9 @@ public final class Examination {
      * сервер, здесь только подсказка без скрытых сведений.
      */
     public static boolean suits(TreatmentAction a, View v, BodyPart part) {
+        // Труп не лечат: на мёртвом теле подходят только действия из Autopsy.allowedOnDead.
+        boolean dead = !v.general().isEmpty() && v.general().get(0).key().equals("dead");
+        if (dead && !Autopsy.allowedOnDead(a)) return false;
         PartView p = v.parts().get(part.ordinal());
         if (p.has(PartView.GONE)) {
             if (!p.has(PartView.STUMP)) return false;
@@ -271,11 +311,13 @@ public final class Examination {
             case TWEEZERS -> p.has(PartView.BULLET) || p.has(PartView.SURGERY_RETRACTED);
             case SCANNER -> !p.has(PartView.SCANNED);
             case DRUG_TOPICAL -> !p.marks().isEmpty();
-            case INCISE -> !inSurgery && (p.color() > 0 || p.has(PartView.FRACTURE) || p.has(PartView.BULLET) || p.has(PartView.SUSPECT) || p.has(PartView.DEAD));
+            case INCISE -> !inSurgery && (dead || p.color() > 0 || p.has(PartView.FRACTURE) || p.has(PartView.BULLET) || p.has(PartView.SUSPECT) || p.has(PartView.DEAD));
             case CLAMP -> p.has(PartView.SURGERY_OPEN);
-            case RETRACT -> p.has(PartView.SURGERY_CLAMPED);
+            case RETRACT -> p.has(PartView.SURGERY_CLAMPED) && p.part() != BodyPart.HEAD;
             case VESSEL_SUTURE -> p.has(PartView.SURGERY_RETRACTED);
-            case OSTEOSYNTHESIS, AMPUTATE -> p.part().isLimb() && p.has(PartView.SURGERY_RETRACTED);
+            case OSTEOSYNTHESIS -> dead ? p.part() == BodyPart.HEAD && p.has(PartView.SURGERY_CLAMPED)
+                    : p.part() == BodyPart.HEAD && p.has(PartView.SURGERY_CLAMPED) || p.part().isLimb() && p.has(PartView.SURGERY_RETRACTED);
+            case AMPUTATE -> p.part().isLimb() && p.has(PartView.SURGERY_RETRACTED);
             case ORGAN_REMOVE, TRANSPLANT -> p.has(PartView.SURGERY_RETRACTED) && (p.part().isTorso() || p.part() == BodyPart.HEAD);
             default -> false;
         };
@@ -304,7 +346,7 @@ public final class Examination {
         return (p.isArm() ? new String[]{"shoulder", "elbow", "wrist"} : new String[]{"hip", "knee", "ankle"})[p.pos];
     }
 
-    static List<Line> partLines(MedicalState m, BodyPartState ps, int lvl, boolean self, MedicalSettings s) {
+    static List<Line> partLines(MedicalState m, BodyPartState ps, int lvl, boolean self, boolean palp, MedicalSettings s) {
         List<Line> out = new ArrayList<>();
         // Операция — первой строкой, следующий шаг сразу под ней: в конце длинного списка его не находили (замечание живого теста 20).
         if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
@@ -319,8 +361,13 @@ public final class Examination {
             out.add(new Line("part_gone"));
         } else if (ps.missing) {
             out.add(new Line(Limbs.stumpHealed(ps) ? "stump_healed" : "stump"));
-            if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
+            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) {
                 out.add(new Line("prosthesis_" + ps.prosthesis.name().toLowerCase(Locale.ROOT)));
+                if (ps.prosthesisCovered && !ps.prosthesisBroken()) out.add(new Line("prosthesis_covered"));
+                if (ps.prosthesisBroken()) out.add(new Line("prosthesis_broken"));
+                else if (ps.prosthesisDurability < 30) out.add(new Line("prosthesis_critical"));
+                else if (ps.prosthesisDurability < 70) out.add(new Line("prosthesis_damaged"));
+            }
         }
         if (ps.necrosis > 0 && !ps.missing) {
             if (lvl >= 4) out.add(new Line(Limbs.irreversible(ps, s) ? "necrosis_irreversible" : "necrosis_reversible", new int[]{(int) ps.necrosis}));
@@ -329,13 +376,15 @@ public final class Examination {
         }
         for (Wound w : ps.wounds) {
             if (lvl <= 0) {
-                out.add(new Line(noviceWound(w)));
+                out.add(new Line(noviceWound(w, palp)));
+            } else if (!woundTypeKnown(w, lvl, palp)) {
+                out.add(lvl >= 2 ? new Line("wound_severity", new int[]{severityWord(w.severity)}) : new Line("wound"));
             } else if (lvl == 1) {
                 out.add(new Line("wound_type", new int[]{w.type.ordinal()}));
             } else {
                 out.add(new Line("wound_typed_severity", new int[]{w.type.ordinal(), severityWord(w.severity)}));
             }
-            channelLines(out, ps, w, lvl);
+            if (palp) channelLines(out, ps, w, lvl);
             if (w.type == WoundType.BURN && lvl >= 1) out.add(new Line("burn_degree", new int[]{w.burnDegree(s)}));
             if (w.type == WoundType.FROSTBITE && lvl >= 1) out.add(new Line("frostbite_degree", new int[]{w.burnDegree(s)}));
             // Признаки инфекции раны — с уровня 4 (второй этап, п. 3).
@@ -365,9 +414,12 @@ public final class Examination {
             }
         }
         if (ps.hasFracture()) {
-            if (lvl <= 0) out.add(new Line("broken"));
-            else if (ps.part == BodyPart.CHEST) out.add(new Line(lvl >= 2 ? "fracture_ribs" : "chest_pain_breathing"));
-            else out.add(new Line(ps.fracture == Fracture.OPEN ? "fracture_open" : "fracture_closed"));
+            boolean visibleFracture = ps.fracture == Fracture.OPEN || palp;
+            if (visibleFracture) {
+                if (lvl <= 0) out.add(new Line("broken"));
+                else if (ps.part == BodyPart.CHEST) out.add(new Line(lvl >= 2 ? "fracture_ribs" : "chest_pain_breathing"));
+                else out.add(new Line(ps.fracture == Fracture.OPEN ? "fracture_open" : "fracture_closed"));
+            }
             if (ps.splint) out.add(new Line("splint"));
         }
         if (ps.hasTourniquet()) {
@@ -377,11 +429,15 @@ public final class Examination {
         if (ps.part == BodyPart.HEAD && m.neckTourniquet != BodyPartState.Tourniquet.NONE)
             out.add(new Line("neck_tourniquet", new int[]{(int) (m.neckTourniquetSeconds / 60)}));
         if (ps.ischemia > 20 && lvl >= 1) out.add(new Line("ischemia"));
-        // Вывих видно с уровня 4; ниже — просто «сустав деформирован».
+        // Вывих видно после пальпации (с ур. 4 — точно, ниже — «сустав деформирован»); без пальпации — только опытный замечает деформацию.
         if (ps.dislocated) {
-            if (lvl >= 4) out.add(new Line("dislocation_" + joint(ps.part)));
-            else if (lvl >= 1) out.add(new Line("joint_deformed"));
-            else out.add(new Line("broken"));
+            if (palp) {
+                if (lvl >= 4) out.add(new Line("dislocation_" + joint(ps.part)));
+                else if (lvl >= 1) out.add(new Line("joint_deformed"));
+                else out.add(new Line("broken"));
+            } else if (lvl >= 4) {
+                out.add(new Line("joint_deformed"));
+            }
         }
         // Мышцы: что именно — чем опытнее медик, тем точнее.
         if (ps.muscle > 0) {
@@ -392,13 +448,13 @@ public final class Examination {
         // Отторжение пересаженного органа видно анализами и врачу опытному.
         if (lvl >= 6) for (Organ o : Organ.VALUES)
             if (o.part == ps.part && (m.organRejection & o.bit()) != 0) out.add(new Line("organ_rejection", new int[]{o.ordinal()}));
-        if (ps.fixated && ps.hasFracture() && lvl >= 1) out.add(new Line("fixated"));
+        if (ps.fixated && ps.hasFracture() && palp && lvl >= 1) out.add(new Line("fixated"));
         if (ps.occlusive) out.add(new Line("occlusive"));
         if (ps.localAnesthesiaSeconds > 0 && lvl >= 1) out.add(new Line("local_anesthesia"));
         if (lvl >= 2 && ps.internalBleed > 0) out.add(new Line("suspect_internal"));
         if (lvl >= 2 && ps.part == BodyPart.CHEST && m.pneumo != Pneumo.NONE) out.add(new Line("suspect_pneumothorax"));
-        // С уровня 3 — точно, сколько пуль и осколков (запрос 26.11).
-        if (lvl >= 3 && ps.hasForeignBodies()) {
+        // С уровня 3 после пальпации — точно, сколько пуль и осколков (запрос 26.11).
+        if (palp && lvl >= 3 && ps.hasForeignBodies()) {
             if (ps.bullets > 0) out.add(new Line("bullet_inside", new int[]{ps.bullets}));
             if (ps.fragments > 0) out.add(new Line("fragments_inside", new int[]{ps.fragments}));
         }
@@ -414,11 +470,15 @@ public final class Examination {
 
     /**
      * Новичок видит отверстия, а не тип раны (запрос 26.11): огнестрел — «одна рана» или «две раны», осколки —
-     * «посечён осколками». Рана без данных об отверстиях (до 0.15.1) — просто «рана».
+     * «посечён осколками». Без пальпации выходное отверстие не видно.
      */
     static String noviceWound(Wound w) {
+        return noviceWound(w, true);
+    }
+
+    static String noviceWound(Wound w, boolean palp) {
         if (w.type == WoundType.SHRAPNEL) return "wound_shrapnel";
-        if (w.type != WoundType.GUNSHOT || w.entries <= 0) return "wound";
+        if (!palp || w.type != WoundType.GUNSHOT || w.entries <= 0) return "wound";
         int h = w.holes();
         return h <= 1 ? "wound_holes_1" : h == 2 ? "wound_holes_2" : "wound_holes_many";
     }

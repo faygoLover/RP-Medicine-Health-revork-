@@ -34,6 +34,7 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> KEEP_AFTER_DEATH;
     public static final ForgeConfigSpec.BooleanValue STUBS_ENABLED;
     public static final ForgeConfigSpec.BooleanValue CORPSES_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue CORPSE_SELF_HARVEST;
     public static final ForgeConfigSpec.BooleanValue BLOCK_CARRY_ON;
     public static final ForgeConfigSpec.DoubleValue INTERACT_DISTANCE;
     /** Осмотр (панель) и обыск — только вплотную (замечание 7). */
@@ -88,6 +89,7 @@ public final class ServerConfig {
                 .defineListAllowEmpty(List.of("keep_after_death"), List::of, o -> o instanceof String);
         STUBS_ENABLED = B.comment("Оставлять заглушку (тело) лежачего игрока при выходе из игры (п. 5.5).").define("stubs_enabled", true);
         CORPSES_ENABLED = B.comment("Оставлять труп с ранами и вещами там, где игрок умер. Лежит, пока не уберёт ведущий. С модом Corpse не работает.").define("corpses_enabled", true);
+        CORPSE_SELF_HARVEST = B.comment("Разрешать игроку разбирать собственный труп на кровь, органы и конечности.").define("corpse_self_harvest", false);
         BLOCK_CARRY_ON = B.comment("Запрещать Carry On поднимать игроков и заглушки (у мода своя переноска).").define("block_carry_on", true);
         INTERACT_DISTANCE = B.comment("Дальность лечения, обыска, переноски и добивания, блоки.").defineInRange("interact_distance", 3.5, 1.0, 16.0);
         CLOSE_DISTANCE = B.comment("Дальность осмотра (панель по H) и обыска, блоки: только вплотную к пациенту.").defineInRange("close_distance", 2.0, 1.0, 16.0);
@@ -581,7 +583,7 @@ public final class ServerConfig {
         bind("malunionChance", "Неправильное срастание: шанс = (1 − качество шины) × это; остеосинтез — без риска.");
         bind("traumaMalunion", "Следов сверху при неправильном срастании.");
         bind("traumaDislocation", "Следов от вправленного вывиха.");
-        bind("traumaMaxLoss", "Сколько максимума части отнимает единица следов (0,2: следы 100 — максимум 80).");
+        bind("traumaMaxLoss", "Сколько максимума части отнимает единица следов (0,5: следы 100 — максимум 50).");
         bind("traumaMild", "Порог следов: с него часть немного мешает и ноет.");
         bind("traumaSevere", "Порог следов: с него мешает сильнее.");
         bind("repeatFractureHealFactor", "Повторный перелом: заживление × это за каждое прежнее срастание.");
@@ -866,6 +868,9 @@ public final class ServerConfig {
         bind("traumaticAmputationPain", "Острая боль при отрыве.");
         bind("prostheticFootSpeedPenalty", "Протез стопы: медленнее на эту долю.");
         bind("pegLegSpeedPenalty", "Деревянная нога: медленнее на эту долю (и без бега).");
+        bind("mannequinLegSpeedPenalty", "Нога манекена: медленнее на эту долю (и без бега).");
+        bind("mechanicalLegSpeedPenalty", "Механический протез ноги: медленнее на эту долю (бегать можно).");
+        bind("prosthesisDamageFactor", "Протез: потеря прочности (из 100) за единицу урона по нему.");
         B.pop();
 
         B.comment("Органы и пересадка (третий этап, п. 7).").push("organs");

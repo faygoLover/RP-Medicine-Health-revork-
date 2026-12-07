@@ -2,6 +2,7 @@ package faygolover.rpmedicine.server;
 
 import faygolover.rpmedicine.core.Limbs;
 import faygolover.rpmedicine.config.ServerConfig;
+import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.GameplayEffects;
 import faygolover.rpmedicine.core.MedicalSettings;
@@ -42,6 +43,7 @@ import faygolover.rpmedicine.item.DeviceScreen;
 import faygolover.rpmedicine.item.Dosing;
 import faygolover.rpmedicine.item.FilledSyringeItem;
 import faygolover.rpmedicine.item.OrganItem;
+import faygolover.rpmedicine.item.Perishable;
 import faygolover.rpmedicine.item.ProstheticItem;
 import faygolover.rpmedicine.item.SeveredLimbItem;
 import faygolover.rpmedicine.item.SurgicalInstrumentItem;
@@ -144,7 +146,7 @@ public final class TreatmentService {
             return true;
         }
         TreatmentAction action = spec.action();
-        if (action != TreatmentAction.SCANNER && action != TreatmentAction.TWEEZERS && refuseDead(actor, target)) return true;
+        if (!Autopsy.allowedOnDead(action) && refuseDead(actor, target)) return true;
         // Флакон сам не применяется: шприц в руку, флакон во вторую — набрать (решения, п. 1.16).
         if (ModItems.isVial(stack)) {
             actor.displayClientMessage(Component.translatable("rpmedicine.refuse.vial_use_syringe").withStyle(ChatFormatting.YELLOW), true);
@@ -214,6 +216,14 @@ public final class TreatmentService {
             if (p == null) p = defaultPart(action);
         } else {
             why = Treatments.check(m, p, action, s, extra);
+        }
+        if (CorpseService.isCorpse(target)) {
+            if (action == TreatmentAction.BLOOD_COLLECT && "donor_low".equals(why)) why = null;
+            String deadWhy = corpseRefusal(actor, target, m, p, action, s);
+            if (deadWhy != null) {
+                actor.displayClientMessage(Component.translatable("rpmedicine.refuse." + deadWhy).withStyle(ChatFormatting.YELLOW), true);
+                return true;
+            }
         }
         if (why != null) {
             // Отказ «не нужно» можно продавить повторным применением — с последствиями (решения, п. 1.13).
@@ -427,6 +437,7 @@ public final class TreatmentService {
         if (stack.getItem() instanceof SurgicalInstrumentItem)
             return new Treatments.Instrument(SurgicalInstrumentItem.isSterile(stack));
         if (stack.getItem() instanceof ProstheticItem pi) return new Treatments.Prosthetic(pi.type);
+        if (stack.is(ModItems.PROSTHETIC_COVER.get())) return new Treatments.ProstheticCover();
         return ItemRules.drugFor(stack);
     }
 
@@ -451,11 +462,23 @@ public final class TreatmentService {
         return null;
     }
 
-    /** Труп не лечат: сказать и отказать. Осмотреть сканером и достать пулю можно. */
+    /** Труп не лечат: сказать и отказать. */
     static boolean refuseDead(ServerPlayer actor, LivingEntity target) {
         if (!CorpseService.isCorpse(target)) return false;
         actor.displayClientMessage(Component.translatable("rpmedicine.refuse.dead").withStyle(ChatFormatting.YELLOW), true);
         return true;
+    }
+
+    /** Проверка разбора трупа (кровь, органы, конечности): окна свежести и запрет на свой труп. */
+    private static String corpseRefusal(ServerPlayer actor, LivingEntity target, MedicalState m, BodyPart part, TreatmentAction action, MedicalSettings s) {
+        Autopsy.Death d = CorpseService.deathOf(target);
+        if (d == null) return null;
+        String why = Autopsy.harvestCheck(m, part, action, CorpseService.hoursSince(target, d), s);
+        if (why != null) return why;
+        if (action != TreatmentAction.SCANNER && action != TreatmentAction.TWEEZERS
+                && !ServerConfig.CORPSE_SELF_HARVEST.get() && CorpseService.isOwnCorpse(actor, target) && !actor.isCreative())
+            return "own_corpse";
+        return null;
     }
 
     /**
@@ -721,6 +744,9 @@ public final class TreatmentService {
             if (spec.action() == TreatmentAction.DEFIBRILLATOR) m.resusLevel = level;
             Limbs.Cut cut = Limbs.cut(m, part);
             Treatments.Result r = Treatments.apply(m, part, spec.action(), error, RANDOM.split(), s, extra, quality >= 0 ? quality : 1.0);
+            // На трупе сердце не качает — зажим не нужен, разрез сразу готов к ретрактору или трепанации.
+            if (r.applied && spec.action() == TreatmentAction.INCISE && CorpseService.isCorpse(target))
+                m.part(part).surgery = BodyPartState.SurgeryStage.CLAMPED;
             if (Surgery.isSurgical(spec.action())) SurgeryService.stepDone(actor, target);
             if (spec.action() == TreatmentAction.SCANNER && r.key.equals("scanner")) ExamService.scanned(actor, target, part);
             if (r.applied && target instanceof ServerPlayer tp)
@@ -731,6 +757,8 @@ public final class TreatmentService {
             if (r.applied && r.key.equals("organ_removed") && taken != null) {
                 ItemStack organ = OrganItem.create(ModItems.ORGAN.get(), taken, takenDamage,
                         m.bloodType, target.getName().getString(), RpClock.now(actor.level()));
+                Autopsy.Death cd = CorpseService.deathOf(target);
+                if (cd != null && Autopsy.organSpoiled(m, CorpseService.hoursSince(target, cd))) Perishable.spoil(organ);
                 if (!actor.getInventory().add(organ)) actor.drop(organ, false);
             }
             if (r.applied && spec.action() == TreatmentAction.TRANSPLANT) {
@@ -770,7 +798,10 @@ public final class TreatmentService {
                 SurgicalInstrumentItem.setSterile(used, false);
             if (spec.action() == TreatmentAction.OSTEOSYNTHESIS && r.applied && part != BodyPart.HEAD) consumeItem(actor, ModItems.OSTEOSYNTHESIS_KIT.get());
             if (r.applied && MedcardHooks.SURGERY_KEYS.contains(r.key)) MedcardHooks.surgery(actor, target, part, r.key);
-            if (r.applied && r.key.equals("amputated")) LimbDrops.drop(target, cut);
+            if (r.applied && r.key.equals("amputated")) {
+                Autopsy.Death cd = CorpseService.deathOf(target);
+                LimbDrops.drop(target, cut, cd != null && Autopsy.limbSpoiled(m, CorpseService.hoursSince(target, cd)));
+            }
             // Глюкометр и термометр: результат 30 с на экране прибора (Г7, Т2).
             if (r.applied && r.args.length > 0) {
                 if (spec.action() == TreatmentAction.GLUCOMETER && used.is(ModItems.GLUCOMETER.get()))

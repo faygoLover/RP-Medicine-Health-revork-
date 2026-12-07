@@ -46,6 +46,7 @@
     "rpmedicine:bone_saw",
     "rpmedicine:prosthetic_foot",
     "rpmedicine:peg_leg",
+    "rpmedicine:mechanical_leg",
     "rpmedicine:prosthetic_hook",
     "rpmedicine:organ_container",
     "rpmedicine:organ",
@@ -235,6 +236,12 @@
     {
       "id": "lrtactical:consumable",
       "required": false
-    }
+    },
+    "rpmedicine:mannequin_leg",
+    "rpmedicine:mannequin_arm",
+    "rpmedicine:mechanical_arm",
+    "rpmedicine:modern_leg",
+    "rpmedicine:modern_arm",
+    "rpmedicine:prosthetic_cover"
   ]
 }

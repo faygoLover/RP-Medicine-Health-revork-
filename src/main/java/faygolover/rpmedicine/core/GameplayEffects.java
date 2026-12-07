@@ -115,6 +115,18 @@ public final class GameplayEffects {
                         prostheticPenalty += s.pegLegSpeedPenalty;
                         r.noSprint = true;
                     }
+                    case MANNEQUIN_LEG -> {
+                        r.slow("prosthesis");
+                        prostheticPenalty += s.mannequinLegSpeedPenalty;
+                        r.noSprint = true;
+                    }
+                    case MECHANICAL_LEG -> {
+                        prostheticPenalty += s.mechanicalLegSpeedPenalty;
+                        if (s.mechanicalLegSpeedPenalty > 0) r.slow("prosthesis");
+                    }
+                    case MODERN_LEG -> {
+                        // Современный протез ноги: равнозначная замена без штрафа.
+                    }
                     default -> {
                         missingLower = true;
                         r.slow("leg_gone_" + side.id);
@@ -359,8 +371,16 @@ public final class GameplayEffects {
     private static double armShare(MedicalState m, BodyPart.Side side, boolean masked, MedicalSettings s) {
         var arm = BodyPart.arm(side);
         double share = 0;
-        // Нечем держать: без протеза — как сломанная без обезболивания; крюк — наполовину.
-        if (m.part(arm.get(2)).missing) share = Limbs.handGone(m, side) ? 1.0 : 0.5;
+        // Нечем держать: без протеза — 1.0; крюк — 0.5; манекен — 0.35; механика — 0.1; современный — 0.0.
+        if (m.part(arm.get(2)).missing) {
+            share = switch (Limbs.prosthesis(m, arm.get(2))) {
+                case HOOK -> 0.5;
+                case MANNEQUIN_ARM -> 0.35;
+                case MECHANICAL_ARM -> 0.1;
+                case MODERN_ARM -> 0.0;
+                default -> 1.0;
+            };
+        }
         boolean numb = false;
         for (BodyPart p : arm) {
             BodyPartState ps = m.part(p);

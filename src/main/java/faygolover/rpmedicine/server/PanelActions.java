@@ -66,6 +66,7 @@ public final class PanelActions {
                 }
                 TreatmentService.startHandAction(sp, target, p.part(), TreatmentAction.REDUCE, 4, 2);
             }
+            case PALPATE -> palpate(sp, target, m, p.part());
             default -> { }
         }
     }
@@ -177,6 +178,11 @@ public final class PanelActions {
         // Выбрали часть дальше по конечности — протез всё равно стоит на культе.
         var ps = m.part(Limbs.stump(m, part));
         if (ps.prosthesis == BodyPartState.Prosthesis.NONE) return;
+        // Современный протез (остеоинтеграция) сам игрок снять не может — нужен медик.
+        if (target == sp && ps.prosthesis.requiresSurgeonRemove()) {
+            sp.displayClientMessage(Component.translatable("rpmedicine.refuse.prosthesis_need_medic").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
         // Себе протез руки снимают другой, живой рукой; с единственной руки — нечем (замечание живого теста 25).
         if (target == sp && part.isArm()) {
             if (m.part(BodyPart.arm(part.side.opposite()).get(2)).missing) {
@@ -184,16 +190,69 @@ public final class PanelActions {
                 return;
             }
         }
+        boolean broken = ps.prosthesisBroken();
         var item = switch (ps.prosthesis) {
             case FOOT -> ModItems.PROSTHETIC_FOOT.get();
             case PEG_LEG -> ModItems.PEG_LEG.get();
+            case MANNEQUIN_LEG -> ModItems.MANNEQUIN_LEG.get();
+            case MANNEQUIN_ARM -> ModItems.MANNEQUIN_ARM.get();
+            case MECHANICAL_LEG -> ModItems.MECHANICAL_LEG.get();
+            case MECHANICAL_ARM -> ModItems.MECHANICAL_ARM.get();
+            case MODERN_LEG -> ModItems.MODERN_LEG.get();
+            case MODERN_ARM -> ModItems.MODERN_ARM.get();
             default -> ModItems.PROSTHETIC_HOOK.get();
         };
         ps.prosthesis = BodyPartState.Prosthesis.NONE;
-        if (!sp.getInventory().add(new ItemStack(item))) sp.drop(new ItemStack(item), false);
+        ps.prosthesisDurability = 100.0;
+        ps.prosthesisCovered = false;
+        if (!broken) {
+            if (!sp.getInventory().add(new ItemStack(item))) sp.drop(new ItemStack(item), false);
+        }
         Medical.changed(target);
-        sp.displayClientMessage(Component.translatable("rpmedicine.msg.prosthesis_removed"), true);
+        sp.displayClientMessage(Component.translatable(broken ? "rpmedicine.msg.prosthesis_broken_removed" : "rpmedicine.msg.prosthesis_removed"), true);
         ExamService.refreshFor(sp);
+    }
+
+    private static void palpate(ServerPlayer sp, LivingEntity target, MedicalState m, BodyPart part) {
+        if (target == sp || m.part(part).missing) return;
+        String refuse = TreatmentService.actorRefusal(sp, target);
+        if (refuse != null) {
+            sp.displayClientMessage(Component.translatable(refuse).withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        if (!sp.getMainHandItem().isEmpty()) {
+            sp.displayClientMessage(Component.translatable("rpmedicine.refuse.empty_hand").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        int lvl = Medical.medicineLevel(sp);
+        int ticks = Math.max(20, (int) Math.round((3.0 - lvl * 0.2) * 20));
+        ActionManager.start(new ActionManager.TimedAction(sp, ticks) {
+            @Override
+            public String label() {
+                return "rpmedicine.progress.palpate";
+            }
+
+            @Override
+            public LivingEntity patient() {
+                return target;
+            }
+
+            @Override
+            public String checkContinue() {
+                if (target.isRemoved() || !target.isAlive() && !CorpseService.isCorpse(target)) return "rpmedicine.cancel.interrupted";
+                if (!sp.getMainHandItem().isEmpty()) return "rpmedicine.refuse.empty_hand";
+                if (sp.distanceTo(target) > ExamService.PANEL_DISTANCE + 0.5) return "rpmedicine.cancel.too_far";
+                return TreatmentService.actorRefusal(sp, target);
+            }
+
+            @Override
+            public void complete() {
+                ExamService.palpated(sp, target, part);
+                sp.displayClientMessage(Component.translatable("rpmedicine.msg.palpated",
+                        Component.translatable(part.translationKey())), true);
+                ExamService.refreshFor(sp);
+            }
+        });
     }
 
     private static LivingEntity target(ServerPlayer sp, int id) {

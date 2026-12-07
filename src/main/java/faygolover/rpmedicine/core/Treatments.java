@@ -77,6 +77,9 @@ public final class Treatments {
     /** Протез в руках медика. */
     public record Prosthetic(BodyPartState.Prosthesis type) implements Extra {}
 
+    /** Косметический чехол на протез (тиры 2–4). */
+    public record ProstheticCover() implements Extra {}
+
     /** На культе можно только это: перевязать, зашить, жгут, мазь, протез, сканер. */
     private static boolean allowedOnStump(TreatmentAction a) {
         return switch (a) {
@@ -133,9 +136,18 @@ public final class Treatments {
                 && (!allowedOnStump(a) || a != TreatmentAction.INSTALL_PROSTHESIS && Limbs.stump(m, part) != part)) return "part_missing";
         if (a == TreatmentAction.INSTALL_PROSTHESIS) {
             if (!ps.missing) return "not_missing";
+            // Косметический чехол: надевается на уже установленный исправный протез тира 2+.
+            if (extra instanceof ProstheticCover) {
+                BodyPartState st = m.part(Limbs.stump(m, part));
+                if (st.prosthesis == BodyPartState.Prosthesis.NONE || st.prosthesisBroken()) return "prosthesis_no_cover_target";
+                if (!st.prosthesis.canCover()) return "prosthesis_cant_cover";
+                if (st.prosthesisCovered) return "prosthesis_already_covered";
+                return null;
+            }
             // Протез стопы — только на живую голень: без неё ставят деревянную ногу (замечание 81).
             if (Limbs.stump(m, part) != part) return part.kind == BodyPart.Kind.FOOT ? "prosthesis_need_leg" : "prosthesis_not_stump";
-            if (ps.prosthesis != BodyPartState.Prosthesis.NONE) return "prosthesis_already";
+            if (ps.prosthesis != BodyPartState.Prosthesis.NONE)
+                return ps.prosthesisBroken() ? "prosthesis_broken_first" : "prosthesis_already";
             if (extra instanceof Prosthetic pr && !Limbs.fits(pr.type(), part)) return "prosthesis_wrong_part";
             return Limbs.stumpHealed(ps) ? null : "stump_not_healed";
         }
@@ -444,9 +456,16 @@ public final class Treatments {
             return Surgery.apply(m, part, a, error, rnd, s, extra instanceof Surgery.Context c ? c : Surgery.Context.DEFAULT);
         if (a == TreatmentAction.SUTURE && Surgery.sutureOnOpen(ps)) return Surgery.suture(m, ps, error, q, rnd, s);
         if (a == TreatmentAction.INSTALL_PROSTHESIS) {
+            if (extra instanceof ProstheticCover) {
+                BodyPartState st = m.part(Limbs.stump(m, part));
+                st.prosthesisCovered = true;
+                return Result.ok("prosthesis_covered");
+            }
             if (!(extra instanceof Prosthetic pr)) return Result.failed("no_effect");
             if (error) return Result.failed("prosthesis_poor");
             ps.prosthesis = pr.type();
+            ps.prosthesisDurability = 100.0;
+            ps.prosthesisCovered = false;
             return Result.ok("prosthesis_installed");
         }
         if (a == TreatmentAction.TWEEZERS && ps.surgery == BodyPartState.SurgeryStage.RETRACTED && ps.hasForeignBodies())

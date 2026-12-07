@@ -32,19 +32,19 @@ public final class MissingLimbs {
     }
 
     static void hide(PlayerModel<?> model, int mask) {
-        if (firstGone(mask, BodyPart.Side.RIGHT, true) >= 0) {
+        if (firstGone(mask, BodyPart.Side.RIGHT, true) >= 0 || faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, true) != 0) {
             model.rightArm.visible = false;
             model.rightSleeve.visible = false;
         }
-        if (firstGone(mask, BodyPart.Side.LEFT, true) >= 0) {
+        if (firstGone(mask, BodyPart.Side.LEFT, true) >= 0 || faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, BodyPart.Side.LEFT, true) != 0) {
             model.leftArm.visible = false;
             model.leftSleeve.visible = false;
         }
-        if (firstGone(mask, BodyPart.Side.RIGHT, false) >= 0) {
+        if (firstGone(mask, BodyPart.Side.RIGHT, false) >= 0 || faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, BodyPart.Side.RIGHT, false) != 0) {
             model.rightLeg.visible = false;
             model.rightPants.visible = false;
         }
-        if (firstGone(mask, BodyPart.Side.LEFT, false) >= 0) {
+        if (firstGone(mask, BodyPart.Side.LEFT, false) >= 0 || faygolover.rpmedicine.core.Limbs.prosthesisCode(mask, BodyPart.Side.LEFT, false) != 0) {
             model.leftLeg.visible = false;
             model.leftPants.visible = false;
         }

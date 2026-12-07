@@ -581,8 +581,8 @@ public final class MedicalSettings {
     public double traumaMalunion = 15.0;
     /** Следов от вправленного вывиха. */
     public double traumaDislocation = 3.0;
-    /** Сколько максимума части отнимает единица следов (следы 100 → максимум 80). */
-    public double traumaMaxLoss = 0.2;
+    /** Сколько максимума части отнимает единица следов (следы 100 → максимум 50). */
+    public double traumaMaxLoss = 0.5;
     /** Пороги следов: с первого мешает немного, со второго — сильнее. */
     public double traumaMild = 40.0;
     public double traumaSevere = 70.0;
@@ -832,9 +832,12 @@ public final class MedicalSettings {
     public double traumaticAmputationChance = 0.3;
     public double traumaticStumpSeverity = 60;
     public double traumaticAmputationPain = 90;
-    /** Протезы (п. 6.2): потеря скорости. */
+    /** Протезы (п. 6.2): потеря скорости и износ прочности (из 100) за единицу урона. */
     public double prostheticFootSpeedPenalty = 0.15;
     public double pegLegSpeedPenalty = 0.30;
+    public double mannequinLegSpeedPenalty = 0.18;
+    public double mechanicalLegSpeedPenalty = 0.05;
+    public double prosthesisDamageFactor = 3.5;
     /** Органы вне тела (п. 7): порча вне холодильника, ч; в холодильнике, сут; конечность пришить — в течение, ч; отторжение, %/ч. */
     public double organSpoilWarmHours = 1;
     public double organSpoilFridgeDays = 3;

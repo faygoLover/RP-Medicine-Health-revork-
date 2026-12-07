@@ -82,6 +82,42 @@ class LimbsTest {
         assertFalse(mods.crawl, "с деревянной ногой — ходит");
         assertTrue(mods.noSprint && mods.speed <= 1 - s.pegLegSpeedPenalty + 1e-9, "медленнее и без бега");
         assertEquals("part_missing", Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.SPLINT, s), "шину на культю не наложить");
+
+        // Механический протез: сегментный на любую часть ноги, слегка медленнее, но бег и прыжки доступны.
+        assertTrue(Limbs.fits(Prosthesis.MECHANICAL_LEG, BodyPart.LEFT_THIGH), "механическая нога на бедро");
+        assertTrue(Limbs.fits(Prosthesis.MECHANICAL_LEG, BodyPart.LEFT_SHIN), "механическая нога на голень");
+        assertTrue(Limbs.fits(Prosthesis.MECHANICAL_LEG, BodyPart.LEFT_FOOT), "механическая нога на стопу");
+        assertFalse(Limbs.fits(Prosthesis.PEG_LEG, BodyPart.LEFT_FOOT), "пиратская нога не на стопу");
+        leg.prosthesis = Prosthesis.MECHANICAL_LEG;
+        leg.prosthesisDurability = 100.0;
+        GameplayEffects.Mods mech = GameplayEffects.compute(m, PatientTraits.NONE, s);
+        assertFalse(mech.crawl, "с механической ногой ходит");
+        assertFalse(mech.noSprint, "с механической ногой можно бегать");
+        assertFalse(mech.noJump, "с механической ногой можно прыгать");
+        assertEquals(1.0 - s.mechanicalLegSpeedPenalty, mech.speed, 1e-9, "небольшой штраф скорости");
+        assertEquals(8, Limbs.prosthesisCode(Limbs.missingMask(m), BodyPart.Side.LEFT, false), "код 3D-протеза в маске видимости");
+
+        // Косметический чехол: скрывает протез из маски видимости, рвётся при поломке.
+        var cov = new Treatments.ProstheticCover();
+        assertNull(Treatments.check(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, s, cov));
+        Treatments.apply(m, BodyPart.LEFT_THIGH, TreatmentAction.INSTALL_PROSTHESIS, false, new SplittableRandom(1), s, cov);
+        assertTrue(leg.prosthesisCovered, "чехол надет");
+        assertEquals(0, Limbs.prosthesisCode(Limbs.missingMask(m), BodyPart.Side.LEFT, false), "под чехлом виден обычный скин");
+
+        // Современный протез ноги: без штрафов скорости, снимает только медик.
+        leg.prosthesis = Prosthesis.MODERN_LEG;
+        leg.prosthesisCovered = false;
+        GameplayEffects.Mods mod = GameplayEffects.compute(m, PatientTraits.NONE, s);
+        assertEquals(1.0, mod.speed, 1e-9, "современный протез без штрафа скорости");
+        assertTrue(leg.prosthesis.requiresSurgeonRemove(), "современный снимает только медик");
+        assertEquals(11, Limbs.prosthesisCode(Limbs.missingMask(m), BodyPart.Side.LEFT, false), "код современной ноги");
+
+        // Нога манекена: мягче пиратской, без бега, хрупче на 30%.
+        leg.prosthesis = Prosthesis.MANNEQUIN_LEG;
+        GameplayEffects.Mods mann = GameplayEffects.compute(m, PatientTraits.NONE, s);
+        assertTrue(mann.noSprint && mann.speed > 1.0 - s.pegLegSpeedPenalty, "манекен быстрее пиратской, но без бега");
+        assertTrue(Prosthesis.MANNEQUIN_LEG.wearFactor() > Prosthesis.PEG_LEG.wearFactor(), "манекен хрупче пиратского");
+        assertTrue(Prosthesis.MECHANICAL_LEG.wearFactor() < Prosthesis.MODERN_LEG.wearFactor(), "механика прочнее современного");
     }
 
     @Test

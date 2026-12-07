@@ -1,0 +1,7 @@
+{
+  "item": "rpmedicine:modern_leg",
+  "action": "install_prosthesis",
+  "seconds": 14,
+  "min_level": 9,
+  "consume": true
+}

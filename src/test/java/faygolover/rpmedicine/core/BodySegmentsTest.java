@@ -119,7 +119,8 @@ class BodySegmentsTest {
         assertTrue(m.part(BodyPart.RIGHT_HAND).missing, "кисти как не было, так и нет");
         m.part(BodyPart.RIGHT_HAND).prosthesis = Prosthesis.HOOK;
         assertFalse(Limbs.handGone(m, BodyPart.Side.RIGHT), "крюк держит");
-        assertEquals(0, Limbs.missingMask(m), "с протезом рука видна целой");
+        assertEquals(0, Limbs.missingMask(m) & 0x7FFF, "с протезом нет битов отсутствующих частей");
+        assertEquals(3, Limbs.prosthesisCode(Limbs.missingMask(m), BodyPart.Side.RIGHT, true), "код 3D-крюка на кисть");
     }
 
     @Test
