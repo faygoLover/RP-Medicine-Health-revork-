@@ -23,6 +23,7 @@ import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.BodyPartState;
 import faygolover.rpmedicine.core.Organ;
 import faygolover.rpmedicine.item.BloodBagItem;
+import faygolover.rpmedicine.item.BodyBagItem;
 import faygolover.rpmedicine.item.BloodSampleItem;
 import faygolover.rpmedicine.item.BloodTypeTestItem;
 import faygolover.rpmedicine.item.ChlorhexidineItem;
@@ -70,6 +71,8 @@ public final class ModItems {
     public static final RegistryObject<Item> IV_CATHETER = medical("iv_catheter", 16);
     /** Опустевший пакет капельницы — мусор (решения, п. 1.16). */
     public static final RegistryObject<Item> USED_IV_BAG = medical("used_iv_bag", 16);
+    /** Мешок для трупов: упаковать пустой труп и переносить как предмет. */
+    public static final RegistryObject<Item> BODY_BAG = tool("body_bag", () -> new BodyBagItem(new Item.Properties().stacksTo(16)));
     // Предметы медицины LR Tactical (LesRaisins Studio) — их модели и анимации, наши эффекты (замечание 06.10, посмотреть).
     public static final RegistryObject<Item> LR_AI2 = medical("lr_ai2", 1);
     public static final RegistryObject<Item> LR_CMS = medical("lr_cms", 1);
@@ -360,7 +363,7 @@ public final class ModItems {
             "lab_table", "thermostat", "oxygen_tank",
             "prosthetic_foot", "peg_leg", "prosthetic_hook",
             "mannequin_leg", "mannequin_arm", "mechanical_leg", "mechanical_arm", "modern_leg", "modern_arm", "prosthetic_cover", "prosthetic_sleeve",
-            "organ_container", "organ", "severed_limb",
+            "organ_container", "organ", "severed_limb", "body_bag",
             "medcard", "gm_scanner"};
 
     /** Шприц-ручка (решение 06.10): объём и мл на дозу — {@link Dosing}; пустая становится использованной. */

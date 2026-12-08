@@ -1,9 +1,11 @@
 package faygolover.rpmedicine.entity;
 
+import faygolover.rpcore.api.BaggableBody;
 import faygolover.rpmedicine.core.Autopsy;
 import faygolover.rpmedicine.hospital.HospitalService;
 import faygolover.rpmedicine.registry.ModEntities;
 import faygolover.rpmedicine.server.ButcherService;
+import faygolover.rpmedicine.server.CarryService;
 import faygolover.rpmedicine.server.OldCorpses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * без связи с владельцем, который уже возродился. Урона не получает и сам не пропадает: убирает ведущий
  * ({@link #removeByGm}), вещи при этом выпадают. Появляется в {@code server/CorpseService}.
  */
-public class CorpseEntity extends BodyStubEntity {
+public class CorpseEntity extends BodyStubEntity implements BaggableBody {
     private static final EntityDataAccessor<Boolean> HANGING = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BOOLEAN);
     private Autopsy.Death death = new Autopsy.Death("unknown", 0);
     @Nullable
@@ -88,6 +90,26 @@ public class CorpseEntity extends BodyStubEntity {
         Containers.dropContents(level(), this, inventory());
         for (CurioEntry c : curios) Containers.dropItemStack(level(), getX(), getY(), getZ(), c.stack());
         curios.clear();
+        discard();
+    }
+
+    @Override
+    public boolean canBag() {
+        if (hookPos != null) return false;
+        if (!inventory().isEmpty()) return false;
+        for (CurioEntry c : curios) if (!c.stack().isEmpty()) return false;
+        return true;
+    }
+
+    @Override
+    public Component bagLabel() {
+        if (Autopsy.faceless(state())) return Component.translatable("rpmedicine.panel.unknown");
+        return ownerName().isEmpty() ? getDisplayName() : Component.literal(ownerName());
+    }
+
+    @Override
+    public void onBagged() {
+        CarryService.dropIfCarried(this);
         discard();
     }
 

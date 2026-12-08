@@ -8,6 +8,7 @@ import faygolover.rpmedicine.data.ItemRules;
 import faygolover.rpmedicine.hospital.HospitalBlocks;
 import faygolover.rpmedicine.hospital.HospitalService;
 import faygolover.rpmedicine.integration.Integrations;
+import faygolover.rpmedicine.item.BodyBagItem;
 import faygolover.rpmedicine.item.GmScannerItem;
 import faygolover.rpmedicine.item.MedicalContainerItem;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,6 +59,17 @@ public final class InteractionHandler {
         Player p = event.getEntity();
         if (Medical.isDown(p)) {
             cancel(event);
+            return;
+        }
+        // Мешок для трупов: ПКМ по пустому трупу (свой или чужой BaggableBody — RP Boss) — упаковать.
+        if (event.getTarget() instanceof faygolover.rpcore.api.BaggableBody body
+                && event.getHand() == InteractionHand.MAIN_HAND
+                && p.getMainHandItem().getItem() instanceof BodyBagItem) {
+            if (!event.getLevel().isClientSide && p instanceof ServerPlayer sp) {
+                BodyBagItem.tryPack(sp, p.getMainHandItem(), event.getTarget(), body);
+            }
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.CONSUME);
             return;
         }
         // Чужое тело (труп RP Boss, розетка Core DraggableBody): Shift+ПКМ пустой рукой — волочь, как тело-заглушку.

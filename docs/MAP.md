@@ -91,6 +91,8 @@
   `/rpmedicine corpses remove <радиус>`, вещи выпадают. Причина, время и строки осмотра — `core/Autopsy`, время —
   `RpClock.rpSeconds`. Выключено ключом `corpses_enabled` или пока стоит мод Corpse. Чужие трупы (RP Boss) —
   `ExaminableBody` RP Core: снимок `CoreBody.corpseSnapshot`, состояние отдаёт `Medical.state`.
+  Мешок для трупов (0.22.1): `item/BodyBagItem` кладёт пустое тело в предмет и выкладывает обратно, годится любая
+  сущность с розеткой Core `BaggableBody` (свой труп и труп RP Boss). Рецепта нет.
   Заглушек ищешь через `getEntitiesOfClass(BodyStubEntity.class)` — попадут и трупы, проверяй `CorpseService.isCorpse`.
 - Рисунок панели (0.18.0): `core/Examination` отдаёт отметки ран (`Mark`), признаки части (`PartView.flags`), органы и
   причины «Мешает» (`GameplayEffects.causes`) уже с учётом уровня; `client/screen/BodyFigure` рисует,

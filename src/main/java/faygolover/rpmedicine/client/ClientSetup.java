@@ -31,6 +31,7 @@ import faygolover.rpmedicine.entity.MedCartEntity;
 import faygolover.rpmedicine.integration.CuriosClient;
 import faygolover.rpmedicine.integration.Integrations;
 import faygolover.rpmedicine.item.BloodBagItem;
+import faygolover.rpmedicine.item.BodyBagItem;
 import faygolover.rpmedicine.item.DeviceScreen;
 import faygolover.rpmedicine.item.OrganItem;
 import faygolover.rpmedicine.item.SeveredLimbItem;
@@ -155,6 +156,9 @@ public final class ClientSetup {
                         var lvl = Minecraft.getInstance().level;
                         return lvl != null && BloodBagItem.isSpoiled(st, RpClock.now(lvl)) ? 1f : 0f;
                     });
+            ItemProperties.register(ModItems.BODY_BAG.get(),
+                    new ResourceLocation(RpMedicine.MODID, "filled"),
+                    (st, level, entity, seed) -> BodyBagItem.hasCorpse(st) ? 1f : 0f);
             ItemProperties.register(ModItems.SEVERED_LIMB.get(),
                     new ResourceLocation(RpMedicine.MODID, "part"), (st, level, entity, seed) -> {
                         var p = SeveredLimbItem.part(st);

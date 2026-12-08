@@ -73,6 +73,8 @@ TEXTS = {
     "item.rpmedicine.blood_type_test.desc": ("Определяет группу крови", "Finds the blood type"),
     "item.rpmedicine.blood_type_test.info.0.1": ("Пробирка или пакет крови во второй руке, ПКМ", "Blood sample or blood bag in the other hand, right click"),
     "item.rpmedicine.blood_type_test.used": ("%s (использован)", "%s (used)"),
+    "item.rpmedicine.body_bag": ("Мешок для трупов", "Body bag"),
+    "item.rpmedicine.body_bag.filled": ("Мешок с телом", "Filled body bag"),
     "item.rpmedicine.bone_saw": ("Хирургическая пила", "Bone saw"),
     "item.rpmedicine.bone_saw.desc": ("Отнимает конечность или её часть", "Amputates a limb or a part of it"),
     "item.rpmedicine.bone_saw.info.0.1": ("Только на вскрытой руке или ноге", "Opened arm or leg only"),
@@ -493,6 +495,12 @@ TEXTS = {
     "rpmedicine.blood_test.unknown": ("не определилась", "not determined"),
     # ---------------- book ----------------
     "rpmedicine.book.welcome": ("В инвентаре «Справочник медика». H - осмотр себя или пациента.", "You have the Medic's Handbook. H examines you or a patient."),
+    # ---------------- body_bag ----------------
+    "rpmedicine.body_bag.already_full": ("В мешке уже есть тело", "This bag already holds a body"),
+    "rpmedicine.body_bag.hint_pack": ("ПКМ по пустому трупу - упаковать", "Right click an empty corpse to pack it"),
+    "rpmedicine.body_bag.hint_place": ("ПКМ по блоку - выложить тело", "Right click a block to lay the body out"),
+    "rpmedicine.body_bag.inside": ("Внутри: %s", "Inside: %s"),
+    "rpmedicine.body_bag.not_empty": ("Сначала заберите вещи с тела", "Take the items off the body first"),
     # ---------------- cart ----------------
     "rpmedicine.cart.busy": ("На ней кто-то есть.", "Someone is on it."),
     "rpmedicine.cart.grab": ("Вы взялись за ручки. Shift - отпустить.", "You take the handles. Shift to let go."),

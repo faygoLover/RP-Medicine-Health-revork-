@@ -318,9 +318,9 @@ public final class CorpseService {
 
     // ------------------------------------------------------------------ ведущий
 
-    /** Кнопка «Убрать тело»: ведущему в творческом, только свои трупы (у RP Boss своя кнопка). */
+    /** Кнопка «Убрать тело»: ведущему, только свои трупы (у RP Boss своя кнопка). */
     static boolean canRemove(ServerPlayer sp, Entity e) {
-        return e instanceof CorpseEntity && sp.hasPermissions(2) && sp.isCreative();
+        return e instanceof CorpseEntity && sp.hasPermissions(2);
     }
 
     /** Убрать свои трупы вокруг точки; возвращает, сколько. */
