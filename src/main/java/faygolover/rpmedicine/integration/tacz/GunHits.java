@@ -23,7 +23,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -76,7 +75,6 @@ public final class GunHits {
         p.target = target;
         p.shooter = e.getAttacker();
         p.originalBase = e.getBaseAmount();
-        if (e.isHeadShot() && falseHeadshot(target) && partFromBullet(target, e.getBullet()) != BodyPart.HEAD) e.setHeadshot(false);
         p.originalHeadshot = e.isHeadShot();
         if (e.getBullet() instanceof EntityKineticBullet b) p.ammo = b.getAmmoId();
         p.part = p.originalHeadshot ? BodyPart.HEAD : partFromBullet(target, e.getBullet());
@@ -102,7 +100,7 @@ public final class GunHits {
     public static BodyPart resolvePartFromZc(LivingEntity target, Entity bullet, @Nullable DamageSource src,
                                              @Nullable Vec3 hitPos, boolean headshot) {
         Pending p = PENDING.get(new Key(bullet.getId(), target.getId()));
-        BodyPart part = headshot && !falseHeadshot(target) ? BodyPart.HEAD
+        BodyPart part = headshot ? BodyPart.HEAD
                 : (hitPos != null ? HitResolver.locate(target, hitPos)
                 : (p != null && p.part != null ? p.part : partFromBullet(target, bullet)));
         if (p != null && p.part != part) {
@@ -123,15 +121,6 @@ public final class GunHits {
     public static void onShoot(GunShootEvent e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer sp)) return;
         if (!InteractionHandler.canUseWeapons(sp)) e.setCanceled(true);
-    }
-
-    /**
-     * Хедшоту TaCZ верить нельзя: он меряет высоту попадания (глаза ± 0,25), а у лежачего глаза на 0,4 при хитбоксе 0,6 —
-     * головой считалось почти любое попадание, и случайная пуля по лежачему добивала его. Часть тела — по месту вдоль тела.
-     * Ползущего в сознании не касается: он лицом к стрелку.
-     */
-    private static boolean falseHeadshot(LivingEntity target) {
-        return target.getPose() == Pose.SLEEPING || Medical.isDown(target) && HitResolver.isHorizontal(target);
     }
 
     private static BodyPart partFromBullet(LivingEntity target, Entity bullet) {
