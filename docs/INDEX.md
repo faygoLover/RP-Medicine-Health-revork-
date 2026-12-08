@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.21.0-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.21.1-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 284 файлов, 50257 строк Java.
+Всего: 284 файлов, 50268 строк Java.
 
 ## 1. Пакеты
 
@@ -25,7 +25,7 @@
 | `faygolover.rpmedicine.hospital` | 12 | 2095 |
 | `faygolover.rpmedicine.integration` | 12 | 1358 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
-| `faygolover.rpmedicine.integration.tacz` | 1 | 252 |
+| `faygolover.rpmedicine.integration.tacz` | 1 | 263 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
 | `faygolover.rpmedicine.integration.zc` | 3 | 247 |
 | `faygolover.rpmedicine.item` | 22 | 1709 |
@@ -227,7 +227,7 @@
 - `LsoCompat`, 56 — Legendary Survival Overhaul (необязательный): жажда и температура берутся из него, а лихорадка поднимает его температуру (ТЗ второго этапа, п.
 
 ### `faygolover.rpmedicine.integration.tacz`
-- `GunHits`, 252 — Пули TaCZ (п.
+- `GunHits`, 263 — Пули TaCZ (п.
 
 ### `faygolover.rpmedicine.integration.voice`
 - `MedicalVoicePlugin`, 47 — Плагин Simple Voice Chat (п.

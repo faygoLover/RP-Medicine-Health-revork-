@@ -62,6 +62,8 @@
 **Настройки.** числа — поля `core/MedicalSettings`; `config/ServerConfig` привязывает их (`bind`, `bindInt`,
 `bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
 
+- Пули по лежачему (0.21.1, 08.12): хедшот TaCZ у него снимаем (`GunHits.falseHeadshot`) — TaCZ меряет высоту, у лежачего
+  «головой» было почти любое попадание. Часть тела — по месту вдоль тела. Ползущего в сознании не касается.
 - Чужая броня и пули (0.16.0, 27.11): `GunHits.onPreFirst` → `integration/zc/ZcBallistic.calculate` (износ — в `flush`) — предмет из
   `ballistic_armor` на закрытой части: урон считает Zero Contact (build-79: `caliber.damage.DamageProcessor.getHurtAmount`)
   с классом и множителями из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — его `ZHitOutcome`.
