@@ -2376,22 +2376,156 @@ def part_h():
         geo_like(it, "naloxone", tex_fn=pen(c, stripe, n), note="шприц-ручка, свой цвет и полоски")
 
 
+def shade(c, k):
+    return tuple(max(0, min(255, round(v * k))) for v in c[:3]) + (255,)
+
+
+def cold_pack():
+    """Холодный пакет: 1 пиксель = 0,5 единицы модели, все слои берут пиксели из одной картинки на своём месте."""
+    w, h = 21, 26      # ширина нечётная: снежинка ровно по центру
+    seam, ice, line = (226, 238, 246), (122, 184, 224), (38, 92, 160)
+    flake = ("....#....", ".#..#..#.", "..#.#.#..", "...###...", "#########", "...###...", "..#.#.#..", ".#..#..#.", "....#....")
+
+    def side(front):
+        im = Image.new("RGBA", (w, h))
+        px = im.load()
+        for y in range(h):
+            for x in range(w):
+                d = min(x, y, w - 1 - x, h - 1 - y)
+                if d == 0:
+                    px[x, y] = shade(seam, 0.9)
+                elif d == 1:
+                    px[x, y] = shade(seam, 1.03 if (x + y) % 2 else 0.95)      # рубчик шва
+                else:
+                    # Гель: светлее к левому верху, темнее к правому низу.
+                    k = 0.9 if d == 2 else 1.0
+                    if d == 4:
+                        k = 1.14 if x == 4 or y == 4 else 0.9
+                    px[x, y] = shade(ice, k)
+        if front:
+            for y in range(7, 18):
+                for x in range(5, 16):
+                    px[x, y] = shade(line, 1.0 if y not in (7, 17) else 0.85)
+            for j, row in enumerate(flake):
+                for i, ch in enumerate(row):
+                    if ch == "#":
+                        px[6 + i, 8 + j] = (244, 250, 255, 255)
+            for x in (6, 7, 8, 9, 11, 12, 13, 14):
+                px[x, 20] = shade(line, 1.0)
+        else:
+            for y, x1 in ((9, 15), (11, 14), (13, 15), (15, 11)):              # строки инструкции
+                for x in range(6, x1):
+                    px[x, y] = shade(line, 1.0)
+        return im
+
+    tex = Image.new("RGBA", (64, 64))
+    tex.paste(side(True), (0, 0))
+    tex.paste(side(False), (32, 0))
+    els = []
+    # отступ от края картинки (px), z от и до (единицы модели)
+    for inset, z0, z1 in ((0, 7.5, 8.5), (2, 7.0, 9.0), (4, 6.5, 9.5)):
+        x0, x1 = 2.75 + inset / 2, 13.25 - inset / 2
+        y0, y1 = 1.5 + inset / 2, 14.5 - inset / 2
+        u0, v0, u1, v1 = inset, inset, w - inset, h - inset
+        d = round((z1 - z0) * 2)
+        uv = lambda *r: {"texture": "#t", "uv": [v / 4 for v in r]}
+        els.append({"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": {
+            "south": uv(u0, v0, u1, v1), "north": uv(32 + u0, v0, 32 + u1, v1),
+            # Торцы: цвет края слоя, по пикселю на пиксель.
+            "west": uv(40, 32, 40 + d, 32 + v1 - v0), "east": uv(40, 32, 40 + d, 32 + v1 - v0),
+            "up": uv(0, 32 + inset * 2, u1 - u0, 32 + inset * 2 + d), "down": uv(0, 32 + inset * 2, u1 - u0, 32 + inset * 2 + d)}})
+        col = shade(seam, 0.9) if inset == 0 else shade(ice, 0.86 if inset == 2 else 0.95)
+        for f, r in (("e", (40 + inset * 2, 32, d, v1 - v0)), ("u", (0, 32 + inset * 2, u1 - u0, d))):
+            for y in range(r[1], r[1] + r[3]):
+                for x in range(r[0], r[0] + r[2]):
+                    tex.putpixel((x, y), col)
+        for f in ("west", "east"):
+            els[-1]["faces"][f] = uv(40 + inset * 2, 32, 40 + inset * 2 + d, 32 + v1 - v0)
+    own_model("cold_pack", els, tex, copy.deepcopy(EXTR))
+    icon = Image.new("RGBA", (32, 32))
+    icon.paste(side(True), (5, 3))
+    save(icon, "textures/item/cold_pack.png")
+
+
+def warming_ointment():
+    """Банка мази: кости и анимация вазелина, свои кубы (крышка вровень с банкой) и своя текстура, 4 px на единицу."""
+    geo = our_geo("lr_vaseline")
+    geo["minecraft:geometry"][0]["description"]["identifier"] = "geometry.warming_ointment"
+    white, label, lid, cream = (234, 230, 220), (222, 106, 40), (168, 44, 34), (250, 222, 150)
+    tex = Image.new("RGBA", (64, 64))
+    px = tex.load()
+    flame = ("..RR..", ".RYYR.", "RYYYYR", "RYWWYR", ".RWWR.")      # симметрична: стороны у Bedrock зеркальны
+
+    def wall(x0, w, art):
+        """Стенка банки w×8: пластик, между ободками этикетка во всю ширину."""
+        for y in range(8):
+            for x in range(w):
+                c = shade(white, 0.66 if y == 0 else 0.86 if y == 7 else 1.0)
+                if 1 <= y <= 6:
+                    c = shade(label, 1.1 if y == 1 else 0.9 if y == 6 else 1.0)
+                if x in (0, w - 1):
+                    c = shade(c, 0.9)
+                px[x0 + x, y] = c
+        # Светлая этикетка с пламенем на длинных сторонах, строки текста на коротких. Всё по центру.
+        pad = 2 if art == "front" else 1
+        for y in range(1, 7):
+            for x in range(pad, w - pad):
+                px[x0 + x, y] = shade((250, 238, 214), 1.0 if y < 6 else 0.92)
+        if art == "front":
+            for j, row in enumerate(flame):
+                for i, ch in enumerate(row):
+                    if ch != ".":
+                        px[x0 + 3 + i, 1 + j] = {"R": (196, 44, 28, 255), "Y": (250, 160, 40, 255), "W": (255, 226, 110, 255)}[ch]
+        else:
+            for y, m in ((2, 2), (4, 3)):
+                for x in range(m, w - m):
+                    px[x0 + x, y] = (176, 60, 36, 255)
+
+    wall(0, 12, "front")      # west
+    wall(12, 8, "side")       # north
+    wall(20, 12, "front")     # east
+    wall(32, 8, "side")       # south
+
+    def plate(x0, y0, w, h, base, rim, inner=None):
+        for y in range(h):
+            for x in range(w):
+                d = min(x, y, w - 1 - x, h - 1 - y)
+                px[x0 + x, y0 + y] = shade(base, rim) if d == 0 else shade(inner or base, 1.0 if d > 1 or not inner else 0.9)
+
+    plate(0, 8, 8, 12, white, 0.92, cream)        # верх банки: мазь внутри ободка
+    px[3, 12] = px[4, 12] = px[3, 13] = shade((255, 240, 200), 1.0)
+    plate(8, 8, 8, 12, white, 0.8)                # дно
+    plate(16, 8, 8, 12, lid, 0.86)               # верх крышки
+    for y in range(2, 10):                        # светлый ободок, симметричный
+        for x in range(2, 6):
+            if x in (2, 5) or y in (2, 9):
+                px[16 + x, 8 + y] = shade(lid, 1.2)
+    plate(24, 8, 8, 12, shade(lid, 0.7), 0.9)    # крышка изнутри
+    for x in range(40):                           # бока крышки: рифление
+        for y in range(4):
+            px[x, 24 + y] = shade(lid, (1.15 if y == 0 else 0.8 if y == 3 else 1.02) * (0.9 if x % 2 else 1.0))
+
+    def faces(**r):
+        return {k: {"uv": [x / 4, y / 4], "uv_size": [w / 4, h / 4]} for k, (x, y, w, h) in r.items()}
+
+    for bone in geo["minecraft:geometry"][0]["bones"]:
+        if bone["name"] == "vaseline":
+            bone["cubes"][0]["uv"] = faces(west=(0, 0, 12, 8), north=(12, 0, 8, 8), east=(20, 0, 12, 8), south=(32, 0, 8, 8),
+                                           up=(0, 8, 8, 12), down=(8, 20, 8, -12))
+        elif bone["name"] == "lid":
+            c = bone["cubes"][0]
+            c["uv"] = faces(west=(0, 24, 12, 4), north=(12, 24, 8, 4), east=(20, 24, 12, 4), south=(32, 24, 8, 4),
+                            up=(16, 8, 8, 12), down=(24, 20, 8, -12))
+    e = index.get("rpmedicine:lr_vaseline") or json.load(open(os.path.join(GEO_DIR, "items.json"), encoding="utf-8"))["rpmedicine:lr_vaseline"]
+    geo_item("warming_ointment", geo, tex, size=e.get("size", 0.8), anim=our_anim("lr_vaseline"), use=e.get("use"), fit=True,
+             display=our_display("antibiotic_ointment"))
+    credits.append(("rpgeo/warming_ointment.geo.json", "rpmedicine", "rpgeo/lr_vaseline.geo.json", "кости и анимация; кубы и текстура свои"))
+
+
 def part_relief():
     """Запрос 08.12: холодный пакет и разогревающая мазь."""
-    # Мазь — тот же вазелин, синее -> оранжевое.
-    geo_like("warming_ointment", "lr_vaseline", tex_fn=lambda im: recolor(im, to_hue(hue_range(0.5, 0.72), 0.05, light=1.1)),
-             display=our_display("antibiotic_ointment"), note="синее -> оранжевое")
-    # Пакет: мягкая голубая подушка, белые сварные края, тёмно-синяя этикетка со снежинкой.
-    k = Kit("cold_pack")
-    edge, body, top = (232, 240, 246), (126, 182, 220), (150, 202, 234)
-    k.box([2.4, 2.0, 7.7], [13.6, 14.0, 8.3], edge)
-    k.box([3.2, 3.0, 7.0], [12.8, 13.0, 9.0], body)
-    k.box([4.2, 4.0, 6.5], [11.8, 12.0, 9.5], top)
-    k.box([5.0, 5.0, 9.5], [11.0, 11.0, 9.65], (38, 84, 150))
-    for a in (0, 45, -45):
-        k.box([7.7, 5.7, 9.65], [8.3, 10.3, 9.75 + abs(a) / 4500 + (0.01 if a < 0 else 0)], (244, 248, 252), rot=((8, 8, 9.7), "z", a))
-    k.box([5.7, 7.7, 9.65], [10.3, 8.3, 9.78], (244, 248, 252))
-    k.done(display=EXTR, icon_view=(-160, 15))
+    cold_pack()
+    warming_ointment()
 
 
 PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_relief]

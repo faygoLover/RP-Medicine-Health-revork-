@@ -298,7 +298,7 @@ SOFTWARE.
 | `models/item/pressure_dressing.json` | Survivor's Arsenal: Essentials 1.0.0: `models/item/bandage.json` (белое -> зелёное) | ogaba, titammods | All Rights Reserved |
 | `rpgeo/stabilization_kit.geo.json` | своя модель `rpgeo/lr_vaseline.geo.json` (синее -> красное, крупнее) | — | — |
 | `rpgeo/antibiotic_ointment.geo.json` | своя модель `rpgeo/lr_vaseline.geo.json` (синее -> жёлтое) | — | — |
-| `rpgeo/warming_ointment.geo.json` | своя модель `rpgeo/lr_vaseline.geo.json` (синее -> оранжевое) | — | — |
+| `rpgeo/warming_ointment.geo.json` | своя модель `rpgeo/lr_vaseline.geo.json` (кости и анимация; текстура своя) | — | — |
 | `rpgeo/suture_kit.geo.json` | своя модель `rpgeo/lr_ai2.geo.json` (жёлтое -> серое, шире) | — | — |
 | `rpgeo/antiseptic.geo.json` | своя модель `rpgeo/amoxicillin.geo.json` (полоса бледно-голубая, площе) | — | — |
 | `rpgeo/chlorhexidine_hands.geo.json` | своя модель `rpgeo/amoxicillin.geo.json` (полоса своего цвета) | — | — |
