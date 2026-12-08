@@ -39,6 +39,20 @@ public final class Drugs {
                     for (Wound w : ps.wounds) if (w.isInfected()) return superficial(w) ? null : "infection_too_deep";
                     return "no_infection_here";
                 }
+                case COLD_PACK -> {
+                    boolean bruised = false;
+                    for (Wound w : ps.wounds) {
+                        if (w.type != WoundType.BRUISE) continue;
+                        if (!w.cooled) return null;
+                        bruised = true;
+                    }
+                    return bruised ? "already_cooled" : "no_bruise";
+                }
+                case WARMING_OINTMENT -> {
+                    if (ps.muscle >= 2) return "muscle_too_hurt";
+                    if (ps.muscle == 0) return "no_sore_muscle";
+                    return ps.muscleWarmed ? "already_warmed" : null;
+                }
                 default -> {
                     return ps.wounds.isEmpty() ? "no_open_wound" : null;
                 }
@@ -226,6 +240,15 @@ public final class Drugs {
                     }
                 }
                 return error ? Treatments.Result.failed("ointment_partial") : Treatments.Result.ok("ointment_applied");
+            }
+            // Приложить пакет и растереть мышцу может любой: ошибка мини-игры ничего не портит.
+            case COLD_PACK -> {
+                for (Wound w : m.part(part).wounds) if (w.type == WoundType.BRUISE) w.cooled = true;
+                return Treatments.Result.ok("cold_pack_applied");
+            }
+            case WARMING_OINTMENT -> {
+                m.part(part).muscleWarmed = true;
+                return Treatments.Result.ok("muscle_warmed");
             }
             default -> { }
         }

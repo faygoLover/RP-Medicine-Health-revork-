@@ -70,10 +70,10 @@ public final class MedicalEdgeTests {
     static final Set<String> SAVED_WITH_OTHER = Set.of(
             "bloodDripRate", "bloodDripSpoiled", "bloodDripType", "neckTourniquetSeconds", "seizureSeconds",
             "sinceDose[0]", "sinceDose[last]", "strength", "parts[0].foreignBodySeconds", "parts[0].fractureHeal",
-            "parts[0].muscleSeconds", "parts[0].prosthesis", "parts[0].prosthesisCovered", "parts[0].prosthesisDurability", "parts[0].prosthesisSleeve", "parts[0].skullClosed", "parts[0].splintQuality",
+            "parts[0].muscleSeconds", "parts[0].muscleWarmed", "parts[0].prosthesis", "parts[0].prosthesisCovered", "parts[0].prosthesisDurability", "parts[0].prosthesisSleeve", "parts[0].skullClosed", "parts[0].splintQuality",
             "parts[0].surgeryCheckSeconds", "parts[0].surgeryContamination", "parts[0].surgeryOpenSeconds",
             "parts[0].tourniquetSeconds", "parts[last].foreignBodySeconds", "parts[last].fractureHeal",
-            "parts[last].muscleSeconds", "parts[last].prosthesis", "parts[last].prosthesisCovered", "parts[last].prosthesisDurability", "parts[last].prosthesisSleeve", "parts[last].skullClosed",
+            "parts[last].muscleSeconds", "parts[last].muscleWarmed", "parts[last].prosthesis", "parts[last].prosthesisCovered", "parts[last].prosthesisDurability", "parts[last].prosthesisSleeve", "parts[last].skullClosed",
             "parts[last].splintQuality", "parts[last].surgeryCheckSeconds", "parts[last].surgeryContamination",
             "parts[last].surgeryOpenSeconds", "parts[last].tourniquetSeconds");
 

@@ -242,6 +242,8 @@ DRUGS = {
                  "overdose": {"effects": [eff("heart_rate", 50, 0, 30 * 60), eff("sedation", 20, 0, 30 * 60)]}},
     "antiseptic": {"form": "topical", "min_level": 0, "special": "antiseptic", "effects": []},
     "antibiotic_ointment": {"form": "topical", "min_level": 2, "special": "antibiotic_ointment", "effects": []},
+    "cold_pack": {"form": "topical", "min_level": 0, "special": "cold_pack", "effects": []},
+    "warming_ointment": {"form": "topical", "min_level": 0, "special": "warming_ointment", "effects": []},
     # Третий этап: анестезия (п. 3).
     "lidocaine": {"form": "injection", "min_level": 4, "effects": [eff("local_anesthesia", 1, 0, 20 * 60), eff("antiarrhythmic", 1, 0, 20 * 60)],
                   "dose": {"limit": 4, "window_hours": 2},

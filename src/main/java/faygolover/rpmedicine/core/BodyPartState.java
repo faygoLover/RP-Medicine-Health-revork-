@@ -115,6 +115,8 @@ public final class BodyPartState {
     public int muscle;
     /** Сколько секунд в сети ещё заживать нынешней ступени (дойдёт до 0 — ступень ниже). */
     public double muscleSeconds;
+    /** Забитые мышцы растёрли разогревающей мазью: болят меньше, проходят быстрее (только ступень 1). */
+    public boolean muscleWarmed;
     /** Местная анестезия этой части (третий этап, п. 3), секунд. */
     public double localAnesthesiaSeconds;
 
@@ -246,6 +248,7 @@ public final class BodyPartState {
         dislocated = false;
         muscle = 0;
         muscleSeconds = 0;
+        muscleWarmed = false;
         localAnesthesiaSeconds = 0;
         surgery = SurgeryStage.NONE;
         surgeryOpenSeconds = 0;
@@ -280,6 +283,7 @@ public final class BodyPartState {
         dislocated = o.dislocated;
         muscle = o.muscle;
         muscleSeconds = o.muscleSeconds;
+        muscleWarmed = o.muscleWarmed;
         localAnesthesiaSeconds = o.localAnesthesiaSeconds;
         surgery = o.surgery;
         surgeryOpenSeconds = o.surgeryOpenSeconds;

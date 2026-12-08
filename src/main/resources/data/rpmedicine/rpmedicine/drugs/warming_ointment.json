@@ -1,0 +1,9 @@
+{
+  "items": [
+    "rpmedicine:warming_ointment"
+  ],
+  "form": "topical",
+  "min_level": 0,
+  "special": "warming_ointment",
+  "effects": []
+}

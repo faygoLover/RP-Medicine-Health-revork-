@@ -37,7 +37,7 @@
 (`data/ItemRules` из датапака `items`, `core/TreatmentAction`) → `server/TreatmentService`: `core/Treatments.check`
 (нужно ли; предмет не тратится зря) → в бою `server/ActionManager` (полоса), вне боя `server/MinigameService` →
 клиент `client/screen/MinigameScreen` или `SurgeryMinigameScreen` → результат → `Treatments.apply` → опыт.
-Лекарства: `core/Drugs` + `DrugLevels` (препараты — датапак `drugs`). Боевые стимуляторы (поле `stim` в `drugs`, ручки `stim_*`) — `core/Stims`: действие по времени с укола, повторная доза продлевает, общий откат, нагрузка на сердце, исходы Обдолбоса; в мире — `server/StimService` (голод, галлюцинации). Действия с панели осмотра — `server/PanelActions`.
+Лекарства: `core/Drugs` + `DrugLevels` (препараты — датапак `drugs`). Холодный пакет и разогревающая мазь (0.22.0) — наружные с `special`: флаг `Wound.cooled` на ушибе и `BodyPartState.muscleWarmed` на забитых мышцах, множители `coldPack*` и `warmingOintment*` в разделе `training` конфига; новый удар или перегрузка флаг снимает. Боевые стимуляторы (поле `stim` в `drugs`, ручки `stim_*`) — `core/Stims`: действие по времени с укола, повторная доза продлевает, общий откат, нагрузка на сердце, исходы Обдолбоса; в мире — `server/StimService` (голод, галлюцинации). Действия с панели осмотра — `server/PanelActions`.
 
 **Осмотр.** клавиша H → `server/ExamService` → `core/Examination` (что видно по уровню «Медицины») + строки
 других модов (`StatusLines` RP Core) → клиент `client/screen/…` панели. Приборы — `core/Diagnostics`. Цифры ГМу —

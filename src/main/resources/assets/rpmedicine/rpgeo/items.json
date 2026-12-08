@@ -617,5 +617,19 @@
     "texture": "rpmedicine:textures/geo/stim_obdolbos.png",
     "animations": "rpmedicine:rpgeo/stim_obdolbos.anim.json",
     "use": "inject"
+  },
+  "rpmedicine:warming_ointment": {
+    "geo": "rpmedicine:rpgeo/warming_ointment.geo.json",
+    "texture": "rpmedicine:textures/geo/warming_ointment.png",
+    "animations": "rpmedicine:rpgeo/warming_ointment.anim.json",
+    "use": "use",
+    "fit": true,
+    "size": 0.8,
+    "hide": [
+      "lefthand",
+      "righthand",
+      "lefthand_pos",
+      "righthand_pos"
+    ]
   }
 }

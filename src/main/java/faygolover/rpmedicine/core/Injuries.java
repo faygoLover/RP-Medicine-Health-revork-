@@ -77,6 +77,7 @@ public final class Injuries {
                 w.severity = Wound.clampSeverity(w.severity + severity);
                 w.peakSeverity = w.severity;
                 w.clot = 0;
+                w.cooled = false;
                 recontaminate(w);
                 return w;
             }
@@ -95,6 +96,7 @@ public final class Injuries {
         target.severity = Wound.clampSeverity(target.severity + severity);
         target.peakSeverity = target.severity;
         target.clot = 0;
+        target.cooled = false;
         if (target.dressing != Dressing.HEMOSTATIC) target.removeDressing();
         recontaminate(target);
         return target;

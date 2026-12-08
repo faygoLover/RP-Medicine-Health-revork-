@@ -1,0 +1,9 @@
+{
+  "items": [
+    "rpmedicine:cold_pack"
+  ],
+  "form": "topical",
+  "min_level": 0,
+  "special": "cold_pack",
+  "effects": []
+}

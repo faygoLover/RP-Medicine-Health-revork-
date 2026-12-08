@@ -54,7 +54,11 @@ public record Drug(String id, Form form, List<Dose> effects, int doseLimit, doub
         /** Глюкоза: сахар крови сразу выше (третий этап, п. 8). */
         GLUCOSE,
         /** Регенератин (П11): снимает долю следов травм с той части, куда укол. */
-        REGENERINE;
+        REGENERINE,
+        /** Холодный пакет: ушибы части болят меньше и проходят быстрее (запрос 08.12). */
+        COLD_PACK,
+        /** Разогревающая мазь: то же для забитых мышц. Растяжение и надрыв не лечит. */
+        WARMING_OINTMENT;
 
         public static Optional<Special> byId(String id) {
             String s = id.toLowerCase(Locale.ROOT);

@@ -15,7 +15,7 @@ public final class Body {
     /** Боль мышц части по ступени; с шиной — меньше, как у перелома. */
     public static double musclePain(BodyPartState ps, MedicalSettings s) {
         double p = switch (ps.muscle) {
-            case 1 -> s.muscleSorePain;
+            case 1 -> s.muscleSorePain * (ps.muscleWarmed ? s.warmingOintmentPainFactor : 1.0);
             case 2 -> s.muscleStrainPain;
             case 3 -> s.muscleTearPain;
             default -> 0;
@@ -42,8 +42,11 @@ public final class Body {
         if (stage > ps.muscle) {
             ps.muscle = stage;
             ps.muscleSeconds = muscleSeconds(stage, s);
+            ps.muscleWarmed = false;
         } else if (stage == ps.muscle) {
             ps.muscleSeconds = Math.max(ps.muscleSeconds, muscleSeconds(stage, s));
+            // Перегрузил снова: мазь уже не помогает, нужно растереть ещё раз.
+            ps.muscleWarmed = false;
         }
         return true;
     }
@@ -51,8 +54,9 @@ public final class Body {
     /** Заживление мышц за {@code dt} секунд (уже с множителями заживления). */
     public static void healMuscle(BodyPartState ps, double dt, MedicalSettings s) {
         if (ps.muscle <= 0) return;
-        ps.muscleSeconds -= dt * (ps.splint ? s.muscleSplintFactor : 1.0);
+        ps.muscleSeconds -= dt * (ps.splint ? s.muscleSplintFactor : 1.0) * (ps.muscleWarmed ? Math.max(1, s.warmingOintmentHealFactor) : 1.0);
         if (ps.muscleSeconds <= 0) {
+            ps.muscleWarmed = false;
             ps.muscle--;
             ps.muscleSeconds = ps.muscle > 0 ? muscleSeconds(ps.muscle, s) * 0.5 : 0;
         }

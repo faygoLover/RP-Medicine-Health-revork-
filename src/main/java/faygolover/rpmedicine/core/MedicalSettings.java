@@ -1169,6 +1169,12 @@ public final class MedicalSettings {
     public double numbDayShare = 1.0 / 36.0;
     public double numbMinSleepSeconds = 60.0;
     public double muscleSplintFactor = 1.5;
+    /** Холодный пакет: ушиб проходит во столько раз быстрее, его боль умножается. */
+    public double coldPackHealFactor = 1.5;
+    public double coldPackPainFactor = 0.6;
+    /** Разогревающая мазь: то же для забитых мышц. */
+    public double warmingOintmentHealFactor = 1.5;
+    public double warmingOintmentPainFactor = 0.6;
     /** Растяжение или надрыв ноги — минус скорость (как вывих). */
     public double muscleSpeedPenalty = 0.08;
     /** Нагружать часть нельзя, если её боль выше этого. */

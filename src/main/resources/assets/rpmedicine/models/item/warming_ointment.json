@@ -1,0 +1,117 @@
+{
+  "loader": "forge:separate_transforms",
+  "gui_light": "side",
+  "base": {
+    "parent": "builtin/entity",
+    "display": {
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          67,
+          0
+        ],
+        "translation": [
+          0,
+          1.5,
+          1
+        ],
+        "scale": [
+          0.28,
+          0.28,
+          0.28
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          -25,
+          0
+        ],
+        "translation": [
+          1,
+          2,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          25,
+          0
+        ],
+        "translation": [
+          -1,
+          2,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "ground": {
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "head": {
+        "translation": [
+          0,
+          13,
+          7
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gui": {
+        "rotation": [
+          15,
+          135,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.7784,
+          0.7784,
+          0.7784
+        ]
+      }
+    },
+    "textures": {
+      "particle": "rpmedicine:item/warming_ointment"
+    }
+  },
+  "perspectives": {}
+}

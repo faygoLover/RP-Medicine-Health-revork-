@@ -140,6 +140,9 @@ public final class ModItems {
     public static final RegistryObject<Item> CHLORHEXIDINE_CONCENTRATE = tool("chlorhexidine_concentrate", () -> new ChlorhexidineItem(
             new Item.Properties().stacksTo(16), ChlorhexidineItem.Kind.CONCENTRATE));
     public static final RegistryObject<Item> ANTIBIOTIC_OINTMENT = tool("antibiotic_ointment", () -> new MedicalItem(new Item.Properties().durability(10)));
+    /** Ушибы и забитые мышцы (запрос 08.12): помогают, но не лечат сразу. */
+    public static final RegistryObject<Item> COLD_PACK = medical("cold_pack", 16);
+    public static final RegistryObject<Item> WARMING_OINTMENT = tool("warming_ointment", () -> new MedicalItem(new Item.Properties().durability(10)));
     // Диагностика
     public static final RegistryObject<Item> STETHOSCOPE = tool("stethoscope", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> THERMOMETER = tool("thermometer", () -> new MedicalItem(new Item.Properties().stacksTo(1)));
@@ -339,7 +342,7 @@ public final class ModItems {
             "first_aid_kit", "medical_pouch", "stabilization_kit", "lr_ai2", "lr_cms", "lr_surv12", "lr_goldenstar",
             "bandage", "pressure_dressing", "hemostatic_gauze", "tourniquet", "esmarch", "occlusive_dressing", "antiseptic",
             "chlorhexidine_hands", "chlorhexidine_skin", "chlorhexidine_concentrate",
-            "antibiotic_ointment", "lr_vaseline", "suture_kit", "scissors", "splint",
+            "antibiotic_ointment", "lr_vaseline", "cold_pack", "warming_ointment", "suture_kit", "scissors", "splint",
             "decompression_needle", "airway", "ambu_bag", "laryngoscope", "endotracheal_tube", "defibrillator", "ammonia", "inhaler",
             "painkillers", "paracetamol", "ibuprofen", "lr_ibuprofen", "tramadol", "amoxicillin", "lr_amoxycillin", "cyclosporine", "haloperidol", "nitrazepam",
             "glucose_tablets", "cyanide_capsule",

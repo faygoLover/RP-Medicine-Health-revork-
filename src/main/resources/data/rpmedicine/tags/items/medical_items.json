@@ -72,6 +72,8 @@
     "rpmedicine:atropine",
     "rpmedicine:antiseptic",
     "rpmedicine:antibiotic_ointment",
+    "rpmedicine:cold_pack",
+    "rpmedicine:warming_ointment",
     "rpmedicine:lidocaine",
     "rpmedicine:ketamine",
     "rpmedicine:propofol",

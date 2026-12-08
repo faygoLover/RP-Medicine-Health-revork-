@@ -310,7 +310,8 @@ public final class Examination {
             case SCISSORS -> p.marks().stream().anyMatch(w -> w.has(Mark.SUTURED));
             case TWEEZERS -> p.has(PartView.BULLET) || p.has(PartView.SURGERY_RETRACTED);
             case SCANNER -> !p.has(PartView.SCANNED);
-            case DRUG_TOPICAL -> !p.marks().isEmpty();
+            // Цвет без ран: забитые мышцы (разогревающая мазь).
+            case DRUG_TOPICAL -> !p.marks().isEmpty() || p.color() > 0;
             case INCISE -> !inSurgery && (dead || p.color() > 0 || p.has(PartView.FRACTURE) || p.has(PartView.BULLET) || p.has(PartView.SUSPECT) || p.has(PartView.DEAD));
             case CLAMP -> p.has(PartView.SURGERY_OPEN);
             case RETRACT -> p.has(PartView.SURGERY_CLAMPED) && p.part() != BodyPart.HEAD;

@@ -2142,7 +2142,7 @@ def part_g():
 # ------------------------------------------------------------------ 3D в инвентаре
 GUI_ROT = (30, 225, 0)   # как у блоков
 # Модели LR, у которых «лицо» с другой стороны (Ф37: CMS и вазелин в слоте были повёрнуты спиной).
-GUI_ROT_ITEM = {"lr_cms": (30, 45, 0), "lr_vaseline": (30, 45, 0), "antibiotic_ointment": (30, 45, 0)}
+GUI_ROT_ITEM = {"lr_cms": (30, 45, 0), "lr_vaseline": (30, 45, 0), "antibiotic_ointment": (30, 45, 0), "warming_ointment": (30, 45, 0)}
 
 
 def _rot_xyz(rx, ry, rz):
@@ -2376,7 +2376,25 @@ def part_h():
         geo_like(it, "naloxone", tex_fn=pen(c, stripe, n), note="шприц-ручка, свой цвет и полоски")
 
 
-PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h]
+def part_relief():
+    """Запрос 08.12: холодный пакет и разогревающая мазь."""
+    # Мазь — тот же вазелин, синее -> оранжевое.
+    geo_like("warming_ointment", "lr_vaseline", tex_fn=lambda im: recolor(im, to_hue(hue_range(0.5, 0.72), 0.05, light=1.1)),
+             display=our_display("antibiotic_ointment"), note="синее -> оранжевое")
+    # Пакет: мягкая голубая подушка, белые сварные края, тёмно-синяя этикетка со снежинкой.
+    k = Kit("cold_pack")
+    edge, body, top = (232, 240, 246), (126, 182, 220), (150, 202, 234)
+    k.box([2.4, 2.0, 7.7], [13.6, 14.0, 8.3], edge)
+    k.box([3.2, 3.0, 7.0], [12.8, 13.0, 9.0], body)
+    k.box([4.2, 4.0, 6.5], [11.8, 12.0, 9.5], top)
+    k.box([5.0, 5.0, 9.5], [11.0, 11.0, 9.65], (38, 84, 150))
+    for a in (0, 45, -45):
+        k.box([7.7, 5.7, 9.65], [8.3, 10.3, 9.75 + abs(a) / 4500 + (0.01 if a < 0 else 0)], (244, 248, 252), rot=((8, 8, 9.7), "z", a))
+    k.box([5.7, 7.7, 9.65], [10.3, 8.3, 9.78], (244, 248, 252))
+    k.done(display=EXTR, icon_view=(-160, 15))
+
+
+PARTS = [part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_relief]
 
 if __name__ == "__main__":
     main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--sheet" else None)

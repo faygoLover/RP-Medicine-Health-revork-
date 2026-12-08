@@ -1,24 +1,24 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.21.0-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.22.0-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 284 файлов, 50206 строк Java.
+Всего: 284 файлов, 50267 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpmedicine` | 2 | 452 |
-| `faygolover.rpmedicine.capability` | 3 | 726 |
+| `faygolover.rpmedicine.capability` | 3 | 730 |
 | `faygolover.rpmedicine.client` | 20 | 3051 |
 | `faygolover.rpmedicine.client.geo` | 6 | 946 |
 | `faygolover.rpmedicine.client.render` | 14 | 2232 |
 | `faygolover.rpmedicine.client.screen` | 17 | 5376 |
 | `faygolover.rpmedicine.command` | 1 | 790 |
-| `faygolover.rpmedicine.config` | 2 | 1254 |
-| `faygolover.rpmedicine.core` | 48 | 11776 |
+| `faygolover.rpmedicine.config` | 2 | 1258 |
+| `faygolover.rpmedicine.core` | 48 | 11826 |
 | `faygolover.rpmedicine.data` | 6 | 734 |
 | `faygolover.rpmedicine.entity` | 4 | 1409 |
 | `faygolover.rpmedicine.gametest` | 10 | 3304 |
@@ -32,7 +32,7 @@
 | `faygolover.rpmedicine.medcard` | 3 | 644 |
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.network` | 33 | 1822 |
-| `faygolover.rpmedicine.registry` | 6 | 646 |
+| `faygolover.rpmedicine.registry` | 6 | 649 |
 | `faygolover.rpmedicine.server` | 50 | 8384 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
@@ -45,7 +45,7 @@
 ### `faygolover.rpmedicine.capability`
 - `MedicalCapability`, 47 — Медицинские данные игрока (MedicalData): capability и описание для RP Core.
 - `MedicalData`, 121 — Медицинские данные игрока на сервере: сохраняемое состояние плюс служебные поля, которые не пишутся на диск (накопители движения за шаг, что уже отправлено клиенту).
-- `MedicalNbt`, 558 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
+- `MedicalNbt`, 562 — Компактное сохранение MedicalState в NBT: здоровые части и нулевые таймеры не пишутся.
 
 ### `faygolover.rpmedicine.client`
 - `AimSway`, 32 — Раскачка и дрожь прицела от боли, плохой руки, оглушения (п.
@@ -117,34 +117,34 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 1093 — Серверный конфиг (п.
+- `ServerConfig`, 1097 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `Autopsy`, 206 — Осмотр мёртвого тела (макет 07.12.2026): от чего умер, давно ли, что видно при каком уровне медицины.
 - `BloodType` (enum), 75 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
-- `Body`, 120 — Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
+- `Body`, 124 — Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
 - `BodyPart` (enum), 158 — Пятнадцать частей тела: рука — плечо, предплечье, кисть; нога — бедро, голень, стопа.
-- `BodyPartState`, 302 — Состояние одной части тела (п.
+- `BodyPartState`, 306 — Состояние одной части тела (п.
 - `BodyRules`, 48 — Правила тела от других модов (розетка RP Core BodyRulesProvider, RP Boss): чего с этим игроком не бывает.
 - `Chance`, 34 — Шанс осложнения, растущий с тяжестью раны: (тяжесть − min) × perSeverity, не больше max.
 - `Diagnostics`, 126 — Диагностика второго этапа (ТЗ, п.
 - `DiseaseEngine`, 512 — Движки болезней по группам (docs/18_diseases.md).
 - `Diseases`, 237 — Реестр болезней и общий вход для команды ГМа (/rpmedicine disease), docs/18_diseases.md.
 - `Dressing` (enum), 32 — Что наложено на рану.
-- `Drug` (record), 113 — Препарат из датапака drugs (ТЗ второго этапа, п.
+- `Drug` (record), 117 — Препарат из датапака drugs (ТЗ второго этапа, п.
 - `DrugEffect` (enum), 132 — Эффекты лекарств второго этапа (ТЗ второго этапа, п.
 - `DrugLevels`, 166 — Препарат в крови (решения, п.
-- `Drugs`, 283 — Применение препаратов (ТЗ второго этапа, п.
-- `Examination`, 744 — Что видно при осмотре (п.
+- `Drugs`, 306 — Применение препаратов (ТЗ второго этапа, п.
+- `Examination`, 745 — Что видно при осмотре (п.
 - `Falls`, 45 — Числа бытовых падений: урон по ванильной формуле, ловля (docs/16_falls.md).
 - `GameplayEffects`, 398 — Последствия травм в игре (п.
-- `Healing`, 137 — Заживление по времени игрока в сети (п.
+- `Healing`, 138 — Заживление по времени игрока в сети (п.
 - `HitLocator`, 65 — Определение части тела по точке удара (п.
 - `Infections`, 173 — Инфекция ран, иммунитет, сепсис, температура тела (ТЗ второго этапа, п.
-- `Injuries`, 636 — Превращение урона в раны и осложнения (п.
+- `Injuries`, 638 — Превращение урона в раны и осложнения (п.
 - `InjuryProfile`, 121 — Как источник урона превращается в травмы: тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела.
 - `Limbs`, 438 — Некроз, ампутация и протезы (ТЗ третьего этапа, п.
-- `MedicalSettings`, 1210 — Все числа медицины.
+- `MedicalSettings`, 1216 — Все числа медицины.
 - `MedicalState`, 722 — Полное медицинское состояние человека: части тела и физиология.
 - `Metabolism`, 52 — Хронические состояния от перков (ТЗ третьего этапа, п.
 - `Minigames`, 198 — Мини-игры лечения вне боя (ТЗ второго этапа, п.
@@ -166,7 +166,7 @@
 - `Surgery`, 359 — Пошаговая хирургия (ТЗ третьего этапа, п.
 - `TreatmentAction` (enum), 118 — Действия лечения (п.
 - `Treatments`, 840 — Лечение: проверка «лечение нужно» (предмет не тратится, игрок видит причину), выбор части тела при быстром применении и сам эффект с учётом ошибки медика (п.
-- `Wound`, 165 — Рана на части тела.
+- `Wound`, 170 — Рана на части тела.
 - `WoundType` (enum), 50 — Типы ран (п.
 
 ### `faygolover.rpmedicine.data`
@@ -310,7 +310,7 @@
 ### `faygolover.rpmedicine.registry`
 - `ModBlocks`, 72 — Свои блоки.
 - `ModEntities`, 63 — Сущности: тело офлайн-игрока (заглушка, п.
-- `ModItems`, 391 — Предметы первого этапа (п.
+- `ModItems`, 394 — Предметы первого этапа (п.
 - `ModMenus`, 27 — Меню: подсумок и обыск.
 - `ModRegistries`, 20 — Регистрация всего, что мод добавляет в реестры: предметы, сущности, звуки, меню.
 - `ModSounds`, 73 — Звуки: из BodyControl (VKM), Tactical Medicine, Health & Disease, остальное — ванильные заглушки (sounds.json).
@@ -491,7 +491,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 40, привязок по имени поля 727
+- server: `ServerConfig`, вызовов define 40, привязок по имени поля 731
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

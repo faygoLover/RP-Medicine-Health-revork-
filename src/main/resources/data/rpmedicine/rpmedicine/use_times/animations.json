@@ -54,6 +54,7 @@
     "rpmedicine:stim_regenerat": 1.0,
     "rpmedicine:stim_st9": 1.0,
     "rpmedicine:stim_st12": 1.0,
-    "rpmedicine:stim_obdolbos": 1.0
+    "rpmedicine:stim_obdolbos": 1.0,
+    "rpmedicine:warming_ointment": 2.82
   }
 }

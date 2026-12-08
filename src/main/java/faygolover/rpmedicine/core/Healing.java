@@ -18,6 +18,7 @@ public final class Healing {
         if (!w.isDressed()) minutes *= s.undressedHealFactor.getOrDefault(w.type, 2.0);
         if (w.bandageBoost) minutes /= 1.25;
         if (w.sutured) minutes /= w.weakSuture() ? Math.max(1, s.sutureHealFactor * 0.5) : s.sutureHealFactor;
+        if (w.cooled) minutes /= Math.max(1, s.coldPackHealFactor);
         return Math.max(1, minutes * 60.0);
     }
 

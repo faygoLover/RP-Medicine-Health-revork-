@@ -54,6 +54,9 @@ public final class Wound {
     public int entries;
     public int exits;
 
+    /** Ушиб охладили холодным пакетом: болит меньше, проходит быстрее. Новый удар в то же место снимает. */
+    public boolean cooled;
+
     /** Все попадания прошли навылет. */
     public boolean through() {
         return entries > 0 && exits >= entries;
@@ -108,6 +111,7 @@ public final class Wound {
             if (d == 1) p *= s.frostbitePainDegree1;
             else if (d == 2) p *= s.frostbitePainDegree2;
         }
+        if (cooled) p *= s.coldPackPainFactor;
         if (isInfected()) p += s.infectionPain;
         return Math.min(100.0, p);
     }
@@ -159,6 +163,7 @@ public final class Wound {
         w.entries = entries;
         w.exits = exits;
         w.surgical = surgical;
+        w.cooled = cooled;
         return w;
     }
 }

@@ -359,6 +359,7 @@ public final class MedicalNbt {
                 if (w.sutured) wt.putFloat("sut", (float) w.sutureQuality);
                 if (w.surgical) wt.putBoolean("surg", true);
                 if (w.wasInfected) wt.putBoolean("wasInf", true);
+                if (w.cooled) wt.putBoolean("cool", true);
                 if (w.entries > 0) wt.putByte("in", (byte) Math.min(127, w.entries));
                 if (w.exits > 0) wt.putByte("out", (byte) Math.min(127, w.exits));
                 ws.add(wt);
@@ -385,6 +386,7 @@ public final class MedicalNbt {
             if (ps.muscle > 0) {
                 p.putInt("mus", ps.muscle);
                 p.putDouble("musT", ps.muscleSeconds);
+                if (ps.muscleWarmed) p.putBoolean("musW", true);
             }
             if (ps.localAnesthesiaSeconds > 0) p.putFloat("local", (float) ps.localAnesthesiaSeconds);
             if (ps.surgery != BodyPartState.SurgeryStage.NONE) {
@@ -510,6 +512,7 @@ public final class MedicalNbt {
                 w.sutureQuality = w.sutured ? wt.getFloat("sut") : 1.0;
                 w.surgical = wt.getBoolean("surg");
                 w.wasInfected = wt.getBoolean("wasInf");
+                w.cooled = wt.getBoolean("cool");
                 w.entries = wt.getByte("in");
                 w.exits = wt.getByte("out");
                 if (w.severity > 0 && ps.wounds.size() < 16) ps.wounds.add(w);
@@ -530,6 +533,7 @@ public final class MedicalNbt {
             ps.dislocated = p.getBoolean("disl");
             ps.muscle = p.getInt("mus");
             ps.muscleSeconds = p.getDouble("musT");
+            ps.muscleWarmed = p.getBoolean("musW");
             ps.localAnesthesiaSeconds = p.getFloat("local");
             ps.surgery = BodyPartState.SurgeryStage.byOrdinal(p.getByte("surg"));
             ps.surgeryOpenSeconds = p.getFloat("surgSec");
