@@ -413,11 +413,11 @@ public final class ServerConfig {
         ARM_LATERAL = B.comment("Удар на высоте туловища дальше этой доли полуширины от оси — в руку.").defineInRange("arm_lateral", HitLocator.armLateral, 0.0, 1.0);
         B.pop();
 
-        B.comment("TaCZ и Zero Contact (п. 3.4). Пока в Zero Contact нет события с исходом, исход определяется сравнением урона до и после брони.").push("guns");
-        ZC_POWERFUL_ROUND_DAMAGE = B.comment("Пуля, остановленная плитой, при уроне до брони от этого значения даёт внутреннее кровотечение.").defineInRange("powerful_round_damage", 8.0, 0.0, 1000.0);
-        ZC_PLATE_BLUNT_FACTOR = B.comment("Запреградная травма: пуля, остановленная плитой, бьёт как эта доля её урона (ушиб, у тяжёлой — шанс перелома ребра).")
+        B.comment("TaCZ и Zero Contact (п. 3.4). Часть тела, броню и исход считает RP Medicine, Zero Contact даёт предметы и классы патронов.").push("guns");
+        ZC_POWERFUL_ROUND_DAMAGE = B.comment("Не используется с 0.22.2 (исход считает общая баллистика), ключ оставлен для старых конфигов.").defineInRange("powerful_round_damage", 8.0, 0.0, 1000.0);
+        ZC_PLATE_BLUNT_FACTOR = B.comment("Не используется с 0.22.2: долю ушиба за плитой задаёт сама броня.")
                 .defineInRange("plate_blunt_factor", 0.5, 0.0, 1.0);
-        ZC_HELMET_CONCUSSION = B.comment("Пуля в шлем без пробития: контузия.").defineInRange("helmet_concussion", 25.0, 0.0, 100.0);
+        ZC_HELMET_CONCUSSION = B.comment("Не используется с 0.22.2: контузия считается от силы пули (helmetConcussionPerForce).").defineInRange("helmet_concussion", 25.0, 0.0, 100.0);
         AIRGUN_AMMO = B.comment("Патроны пневматики (id патрона TaCZ): правило gun/airgun вместо огнестрельного; плита и шлем - шарик отскакивает, максимум синяк.")
                 .defineListAllowEmpty(List.of("airgun_ammo"), () -> List.of("s5guns:steel_bb"), o -> o instanceof String);
         BALLISTIC_ARMOR = B.comment("Баллистика чужой брони при Zero Contact (своих предметов он не знает, и пуля шла без защиты).",

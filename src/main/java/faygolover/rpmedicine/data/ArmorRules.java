@@ -37,6 +37,7 @@ public final class ArmorRules extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
     public static final ArmorRules INSTANCE = new ArmorRules();
 
+    /** Общий износ предметов до 0.22.2: с него начинает каждая зона. Новый износ сюда не пишется, иначе изнашивались бы все зоны разом. */
     public static final String LEGACY_WEAR_TAG = "RpmBallisticWear";
     public static final String ZONE_WEAR_TAG = "RpmZoneWear";
 
@@ -238,7 +239,5 @@ public final class ArmorRules extends SimpleJsonResourceReloadListener {
         int next = Math.min(spec.durability(), cur + amount);
         zw.putInt(part.id, next);
         root.put(ZONE_WEAR_TAG, zw);
-        // Поддерживаем старый ключ как максимум для обратной совместимости.
-        if (next > root.getInt(LEGACY_WEAR_TAG)) root.putInt(LEGACY_WEAR_TAG, next);
     }
 }

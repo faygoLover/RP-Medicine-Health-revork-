@@ -73,6 +73,11 @@
   (`RpHitboxes`, розетки в `integration/CoreBody`, серверный `MedicalData.lyingYaw` в `EntityDownedPacket`, протокол сети 26); врезка в пули TaCZ —
   `mixin/tacz/EntityUtilMixin` → `integration/tacz/TaczHitBridge` (`require = 0`, выключатели `hitbox_skeleton_enabled`, `hitbox_tacz_mixin_enabled`).
   Показ серверных коробок ведущему — `/rpmedicine hitboxes` (`server/HitboxDebugService`, `network/HitboxDebugPacket`, `client/render/HitboxDebugRenderer`).
+- Поправки к баллистике (0.22.3, 09.12): класс, сила по плоти и число дробин — от варианта патрона, привязанного Zero Contact к пуле
+  (`ZcCompat.caliberInfo`, читать до исчезновения пули). Множитель хедшота ствола — только по голове без шлема; флаг хедшота снимается
+  перед Zero Contact и возвращается после (`GunHits.onPreAfterZc`), иначе шлем изнашивается дважды или у стрелка нет отметки.
+  Взрыв гранаты TaCZ идёт обычным путём взрыва, хотя источник — пуля. Игрок стреляет по позе цели `пинг + 150 мс` назад
+  (`HitResolver.traceAsSeen`, соседние 100 и 200 мс — запас), мобы — по текущей. `RpmBallisticWear` только читается: износ старых предметов.
 - Кровь в воздухе убрана (27.11, Алекс: частицы висели и над лежащим) — только капли и лужи на полу через RP Pollution.
 - Болезни (27.11): диагноз не в осмотре, а в бланке анализа (`LabService.bloodDiseases`, поле пакета `diseases`).
 - Группа крови (03.12): настоящая — `MedicalState.bloodType` и `Medcard.bloodType` (на клиент не уходит,
@@ -147,7 +152,7 @@
 | `client.render`, `client.geo` | отрисовка тела, кресла, конечностей; модели | по имени |
 | `command` | `/rpmedicine` | `MedCommand` |
 | `registry` | предметы, блоки, сущности, звуки, меню | `ModItems` |
-| `gametest` | игровые тесты (57) | `MedicalGameTests`, `MedicalEdgeTests`, `NbtCoverage` |
+| `gametest` | игровые тесты (90) | `MedicalGameTests`, `MedicalEdgeTests`, `NbtCoverage`, `HitGameTests` (попадания и броня; выстрелы из настоящих ружей — `GunStand`) |
 
 ## 4. Хочу добавить… — рецепты
 
@@ -256,8 +261,12 @@
 ## 10. Тесты
 
 - Модульные, ядро без игры: `gradlew.bat test` (`src/test`). Меняешь `core/` — сначала они.
-- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 72 (`MedicalGameTests`, `SocketGameTests`,
-  `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
+- Игровые: `python ../_family/family.py verify --tests "RP Medicine (Health revork)"` — 90 (`MedicalGameTests`, `SocketGameTests`,
+  `HospitalGameTests`, `OperatingGameTests`, `CartGameTests`, `HitGameTests`, `MedicalEdgeTests` + `NbtCoverage`).
+  Оружейные тесты (`GunStand`) стреляют настоящими TaCZ и Zero Contact: один раз `python scripts/gun_libs.py`
+  (jar-ы сборки в `libs/guns`, в git не идут). Без них эти тесты проходят пустыми. Отключить: `-Pno_guns=true`.
+- Проверочный сервер гонит тики быстрее часов, а история поз RP Core идёт по настоящему времени: перед выстрелом цель должна
+  простоять 25+ тиков, для бегущей цели в тесте нужна пауза 50 мс на тик. PvP на нём выключен, включать самому.
 - Руками в игре — `docs/testing_checklist.md` (то, что без клиента не проверить). Живой тест — `docs/CLAUDE_old.md`.
 
 ## 11. Документы в docs/

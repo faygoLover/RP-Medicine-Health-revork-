@@ -1,10 +1,10 @@
 # RP Medicine (Health revork) — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.22.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.22.3-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 295 файлов, 51856 строк Java.
+Всего: 297 файлов, 52209 строк Java.
 
 ## 1. Пакеты
 
@@ -18,24 +18,24 @@
 | `faygolover.rpmedicine.client.screen` | 17 | 5376 |
 | `faygolover.rpmedicine.command` | 1 | 802 |
 | `faygolover.rpmedicine.config` | 2 | 1284 |
-| `faygolover.rpmedicine.core` | 49 | 11988 |
-| `faygolover.rpmedicine.data` | 8 | 1064 |
+| `faygolover.rpmedicine.core` | 49 | 11989 |
+| `faygolover.rpmedicine.data` | 8 | 1063 |
 | `faygolover.rpmedicine.entity` | 4 | 1431 |
-| `faygolover.rpmedicine.gametest` | 10 | 3337 |
+| `faygolover.rpmedicine.gametest` | 12 | 3641 |
 | `faygolover.rpmedicine.hospital` | 12 | 2095 |
 | `faygolover.rpmedicine.integration` | 12 | 1447 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
-| `faygolover.rpmedicine.integration.tacz` | 2 | 329 |
+| `faygolover.rpmedicine.integration.tacz` | 2 | 337 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
-| `faygolover.rpmedicine.integration.zc` | 3 | 223 |
+| `faygolover.rpmedicine.integration.zc` | 3 | 237 |
 | `faygolover.rpmedicine.item` | 23 | 1865 |
 | `faygolover.rpmedicine.medcard` | 3 | 644 |
 | `faygolover.rpmedicine.menu` | 3 | 458 |
 | `faygolover.rpmedicine.mixin` | 1 | 30 |
-| `faygolover.rpmedicine.mixin.tacz` | 1 | 30 |
+| `faygolover.rpmedicine.mixin.tacz` | 1 | 32 |
 | `faygolover.rpmedicine.network` | 34 | 1889 |
 | `faygolover.rpmedicine.registry` | 6 | 652 |
-| `faygolover.rpmedicine.server` | 52 | 8837 |
+| `faygolover.rpmedicine.server` | 52 | 8862 |
 | `faygolover.rpmedicine.stats` | 3 | 373 |
 
 ## 2. Классы
@@ -124,7 +124,7 @@
 
 ### `faygolover.rpmedicine.core`
 - `Autopsy`, 206 — Осмотр мёртвого тела (макет 07.12.2026): от чего умер, давно ли, что видно при каком уровне медицины.
-- `Ballistics`, 158 — Единая чистая математика баллистики и брони (docs/20_hit_design.md §4–5, docs/20_hit_design_gemini.md §3): перевод урона ствола в силу удара D, плавный износ брони, угол встречи к поверхности коробки, вероятность пробития и исходы…
+- `Ballistics`, 159 — Единая чистая математика баллистики и брони (docs/20_hit_design.md §4–5, docs/20_hit_design_gemini.md §3): перевод урона ствола в силу удара D, плавный износ брони, угол встречи к поверхности коробки, вероятность пробития и исходы…
 - `BloodType` (enum), 75 — Группа крови по ABO и резусу (ТЗ второго этапа, п.
 - `Body`, 124 — Телосложение (решения 08.10.2026): рост и вес были и раньше (объём крови, дозы), к ним добавлена доля жира.
 - `BodyPart` (enum), 158 — Пятнадцать частей тела: рука — плечо, предплечье, кисть; нога — бедро, голень, стопа.
@@ -175,7 +175,7 @@
 
 ### `faygolover.rpmedicine.data`
 - `AmmoRules`, 85 — Датапак data/ /rpmedicine/ammo/*.json: исключения и явные параметры патронов TaCZ (класс пробития P, множитель силы по плоти, флаг пневматики).
-- `ArmorRules`, 245 — Датапак data/ /rpmedicine/armor/*.json: единая таблица параметров и защищаемых зон брони (плюс совместимость со списком ballistic_armor из серверного конфига).
+- `ArmorRules`, 244 — Датапак data/ /rpmedicine/armor/*.json: единая таблица параметров и защищаемых зон брони (плюс совместимость со списком ballistic_armor из серверного конфига).
 - `DamageRules`, 204 — Датапак data/ /rpmedicine/damage_sources/*.json: тип урона → тип раны, множитель тяжести, шансы осложнений, как выбирать часть тела (п.
 - `DrugRules`, 186 — Датапак rpmedicine/drugs (ТЗ второго этапа, п.
 - `ItemRules`, 146 — Датапаки rpmedicine/items (свойства наших предметов: время, действие, минимальный уровень) и rpmedicine/item_aliases (чужой предмет → наш предмет).
@@ -192,6 +192,8 @@
 ### `faygolover.rpmedicine.gametest`
 - `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `CorpseGameTests`, 398 — Трупы: тело после смерти с ранами и вещами, убитая заглушка, запрет лечения, уборка ведущим, чужие трупы.
+- `GunStand`, 170 — Выстрелы из настоящих ружей TaCZ патронами Zero Contact.
+- `HitGameTests`, 134 — Попадания и броня: износ по зонам, одежда, бегущая цель, а с настоящими TaCZ и Zero Contact — патроны, хедшот, граната.
 - `HospitalGameTests`, 900 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
 - `MedicalEdgeTests`, 278 — Края состояния тела: каждое поле в сохранении, смерть, возврат из Края, перезаход.
@@ -233,8 +235,8 @@
 - `LsoCompat`, 56 — Legendary Survival Overhaul (необязательный): жажда и температура берутся из него, а лихорадка поднимает его температуру (ТЗ второго этапа, п.
 
 ### `faygolover.rpmedicine.integration.tacz`
-- `GunHits`, 260 — Пули TaCZ в единой системе баллистики и 11-боксового скелета (docs/20_hit_design.md, docs/20_hit_design_gemini.md).
-- `TaczHitBridge`, 69 — Мост между проверкой попадания пули TaCZ (EntityUtil.getHitResult) и 11-боксовым скелетом RP Core.
+- `GunHits`, 274 — Пули TaCZ в единой системе баллистики и 11-боксового скелета (docs/20_hit_design.md, docs/20_hit_design_gemini.md).
+- `TaczHitBridge`, 63 — Мост между проверкой попадания пули TaCZ (EntityUtil.getHitResult) и 11-боксовым скелетом RP Core.
 
 ### `faygolover.rpmedicine.integration.voice`
 - `MedicalVoicePlugin`, 47 — Плагин Simple Voice Chat (п.
@@ -243,7 +245,7 @@
 ### `faygolover.rpmedicine.integration.zc`
 - `ZcArmorTooltip`, 45 — Подсказка брони из единого реестра ArmorRules (и ballistic_armor): уровень защиты, снижение запреградного урона и пробития, а также остаток баллистической прочности по наиболее изношенной зоне.
 - `ZcBallistic`, 23 — Обёртка совместимости над единым реестром ArmorRules (ранее считала чужую броню через Zero Contact).
-- `ZcCompat`, 155 — Интеграция с Zero Contact build-79+ (код GPL не копируем — только публичные события и интерфейсы).
+- `ZcCompat`, 169 — Интеграция с Zero Contact build-79+ (код GPL не копируем — только публичные события и интерфейсы).
 
 ### `faygolover.rpmedicine.item`
 - `BloodBagItem`, 150 — Пакет крови (ТЗ второго этапа, п.
@@ -284,7 +286,7 @@
 - `RpMedicineMixinPlugin`, 30 — Вставки в чужие моды применяются, только если целевой мод установлен в сборке.
 
 ### `faygolover.rpmedicine.mixin.tacz`
-- `EntityUtilMixin`, 30 — Врезка анатомического 11-боксового скелета в проверку попадания пули TaCZ (docs/20_hit_design.md §12).
+- `EntityUtilMixin`, 32 — Врезка анатомического 11-боксового скелета в проверку попадания пули TaCZ (docs/20_hit_design.md §12).
 
 ### `faygolover.rpmedicine.network`
 - `CarryPacket` (record), 33 — Сервер → клиенты рядом: кто кого тащит волоком (замечание 24) — медик развёрнут к телу и тянет к нему руки, тело лежит головой к медику.
@@ -352,7 +354,7 @@
 - `GasMasks`, 41 — Противогаз на пациенте (docs/11_anomalies.md): список предметов из конфига, слот головы и слоты Curios.
 - `GmPanelService`, 192 — Панель ГМа (ТЗ второго этапа, п.
 - `GuideBook`, 80 — Справочник медика — книга Patchouli (необязательна: без Patchouli книги нет).
-- `HitResolver`, 319 — Точка удара → часть тела и геометрия коробки (п.
+- `HitResolver`, 344 — Точка удара → часть тела и геометрия коробки (п.
 - `HitboxDebugService`, 78 — Рассылка серверных 11 коробок скелета ведущим, включившим /rpmedicine hitboxes.
 - `InteractionHandler`, 421 — Взаимодействия: лечение предметом по себе и другому (быстрый способ, п.
 - `LabService`, 236 — Пробирка крови и лабораторный стол (ТЗ второго этапа, п.
@@ -389,7 +391,7 @@
 - `StatsLog`, 99 — Журнал ГМа (ТЗ второго этапа, п.
 - `StatsService`, 136 — Статистика ГМа (ТЗ второго этапа, п.
 
-Классов без описания: 0 из 295.
+Классов без описания: 0 из 297.
 
 ## 3. Подписки на события
 
@@ -404,7 +406,7 @@
 | `CommandEvent` | `ChatHandler.onCommand` |
 | `EntityAttributeCreationEvent` | `ModEntities.onAttributes` |
 | `EntityEvent.Size` | `BedPose.onSize`, `DownedPose.onSize` |
-| `EntityHurtByGunEvent.Pre` | `GunHits.onPreBeforeZc` |
+| `EntityHurtByGunEvent.Pre` | `GunHits.onPreAfterZc`, `GunHits.onPreBeforeZc` |
 | `EntityItemPickupEvent` | `InteractionHandler.onPickup` |
 | `EntityMountEvent` | `CarryService.onMount`, `MedCartEntity.onMount` |
 | `EntityRenderersEvent.AddLayers` | `ClientSetup.onLayers` |

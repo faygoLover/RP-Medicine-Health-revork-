@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,10 +55,11 @@ public final class GunHits {
         Entity shooter;
         float rawBulletDamage = -1f;
         int pellets = 1;
-        boolean headshot;
+        float headshotMult = 1f;
         BodyPart part;
         @Nullable BoxHit boxHit;
         @Nullable ResourceLocation ammo;
+        @Nullable ZcCompat.CaliberData caliber;
         @Nullable DamageSource lastSource;
         boolean hurtReached;
     }
@@ -76,7 +78,8 @@ public final class GunHits {
     /**
      * До Zero Contact (который слушает на NORMAL): забираем истинный урон пули на этой дистанции (после модификаторов ствола),
      * число дробин, патрон и геометрию попадания из 11-боксового скелета.
-     * Если стоит Zero Contact — снимаем флаг хедшота в событии, чтобы {@code PlateDamageEvent.damageHelmet} не ломал шлем дважды.
+     * Если стоит Zero Contact — снимаем флаг хедшота в событии, чтобы {@code PlateDamageEvent.damageHelmet} не ломал шлем дважды;
+     * после него флаг возвращает {@link #onPreAfterZc}.
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onPreBeforeZc(EntityHurtByGunEvent.Pre e) {
@@ -89,20 +92,32 @@ public final class GunHits {
         p.target = target;
         p.shooter = e.getAttacker();
         p.rawBulletDamage = e.getBaseAmount();
-        p.headshot = e.isHeadShot();
+        p.headshotMult = e.getHeadshotMultiplier();
+        if (bulletEnt instanceof EntityKineticBullet kb) readAmmo(p, kb);
 
-        if (bulletEnt instanceof EntityKineticBullet kb) {
-            p.ammo = kb.getAmmoId();
-            p.pellets = resolvePelletCount(kb.getGunId());
-        }
-
-        HitResolver.ResolvedHit rh = HitResolver.resolveBullet(target, bulletEnt, p.shooter, p.headshot);
+        HitResolver.ResolvedHit rh = HitResolver.resolveBullet(target, bulletEnt, p.shooter, e.isHeadShot());
         p.part = rh.part();
         p.boxHit = rh.boxHit();
-        if (p.part == BodyPart.HEAD) p.headshot = true;
 
         if (Integrations.zeroContact() && e.isHeadShot()) {
             e.setHeadshot(false);
+        }
+    }
+
+    /** После Zero Contact: флаг хедшота по настоящей части тела — от него отметка попадания у стрелка. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPreAfterZc(EntityHurtByGunEvent.Pre e) {
+        if (e.getLogicalSide() != LogicalSide.SERVER || e.getBullet() == null || !(e.getHurtEntity() instanceof LivingEntity target)) return;
+        Pending p = PENDING.get(new Key(e.getBullet().getId(), target.getId()));
+        if (p != null && p.part != null) e.setHeadshot(p.part == BodyPart.HEAD);
+    }
+
+    private static void readAmmo(Pending p, EntityKineticBullet bullet) {
+        p.ammo = bullet.getAmmoId();
+        p.pellets = resolvePelletCount(bullet.getGunId());
+        if (Integrations.zeroContact()) {
+            p.caliber = ZcCompat.caliberInfo(bullet, p.pellets);
+            p.pellets = p.caliber.pellets();
         }
     }
 
@@ -123,12 +138,13 @@ public final class GunHits {
     /** Перехват ванильного урона от пули TaCZ: помечаем, что выстрел дошёл до цели (не отменён другим модом). */
     public static boolean onDamage(LivingEntity target, DamageSource src, float amount) {
         if (!(src.getDirectEntity() instanceof EntityKineticBullet bullet)) return false;
+        // Взрыв гранаты или разрывного патрона: источник — та же пуля, но это обычный взрыв, а не второе попадание.
+        if (src.is(DamageTypeTags.IS_EXPLOSION)) return false;
         Pending p = PENDING.computeIfAbsent(new Key(bullet.getId(), target.getId()), k -> new Pending());
         if (p.target == null) {
             p.target = target;
             p.shooter = src.getEntity();
-            p.ammo = bullet.getAmmoId();
-            p.pellets = resolvePelletCount(bullet.getGunId());
+            readAmmo(p, bullet);
         }
         if (p.rawBulletDamage < 0f) {
             p.rawBulletDamage = amount;
@@ -172,27 +188,23 @@ public final class GunHits {
         BodyPart part = p.part != null ? p.part : BodyPart.CHEST;
         boolean isHead = part == BodyPart.HEAD;
 
-        // 1. Свойства патрона: датапак AmmoRules -> Zero Contact CaliberRegistry -> запасная формула round(D).
+        // 1. Свойства патрона: датапак AmmoRules -> Zero Contact CaliberRegistry -> запасная формула round(D) от одной дробины.
         AmmoRules.Spec ammoSpec = AmmoRules.INSTANCE.find(p.ammo);
         boolean airgun = ammoSpec != null && ammoSpec.airgun();
         double fleshFactor = ammoSpec != null ? ammoSpec.fleshFactor() : 1.0;
         int bulletClass = ammoSpec != null ? ammoSpec.penetrationClass() : -1;
 
-        if (bulletClass < 0 && Integrations.zeroContact()) {
-            ZcCompat.CaliberData zcCal = ZcCompat.caliberInfo(p.ammo);
-            if (zcCal != null) {
-                bulletClass = zcCal.penetrationClass();
-                if (ammoSpec == null) fleshFactor = zcCal.fleshFactor();
-            }
+        if (p.caliber != null) {
+            if (bulletClass < 0) bulletClass = p.caliber.penetrationClass();
+            if (ammoSpec == null) fleshFactor = p.caliber.fleshFactor();
         }
 
         // В TaCZ baseAmount каждой дробины уже поделён на число дробин, поэтому полный урон выстрела = raw * pellets.
         double totalRaw = p.rawBulletDamage * Math.max(1, p.pellets);
-        double singleForce = Ballistics.shotForce(totalRaw, 1, fleshFactor, settings.ballisticMaxForce);
         double force = Ballistics.shotForce(totalRaw, p.pellets, fleshFactor, settings.ballisticMaxForce);
-        if (bulletClass < 0) {
-            bulletClass = airgun ? 0 : Ballistics.fallbackPenetrationClass(singleForce);
-        }
+        if (bulletClass < 0) bulletClass = airgun ? 0 : Ballistics.fallbackPenetrationClass(force);
+        // Класс 0 — отскок без травмы, он только для пневматики.
+        if (!airgun) bulletClass = Math.max(1, bulletClass);
 
         // 2. Единый слой брони на этой части тела и угол встречи к поверхности коробки.
         ArmorProtection.Layer armor = ArmorProtection.resolve(target, part, p.boxHit, p.shooter);
@@ -218,6 +230,8 @@ public final class GunHits {
 
         // 3. Единые правила поглощения, сопротивления и зачарований (с выключателями конфига).
         float woundAmount = (float) res.woundDamage();
+        // Множитель хедшота ствола — по голове без шлема; шлем его снимает, даже пробитый.
+        if (isHead && res.outcome() == Ballistics.Outcome.UNARMORED && p.headshotMult > 0f) woundAmount *= p.headshotMult;
         if (woundAmount > 0f && ServerConfig.BULLETS_ALLOW_ABSORPTION.get()) {
             woundAmount = DamageHandler.applyAbsorption(target, p.lastSource, woundAmount);
         }

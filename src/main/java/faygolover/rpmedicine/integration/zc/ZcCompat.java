@@ -1,5 +1,6 @@
 package faygolover.rpmedicine.integration.zc;
 
+import com.tacz.guns.entity.EntityKineticBullet;
 import faygolover.rpcore.api.Worn;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.server.Medical;
@@ -12,12 +13,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.zerocontact.api.armor.HelmetInfoProvider;
 import net.zerocontact.api.armor.ICombatArmorItem;
 import net.zerocontact.api.armor.IEquipmentTypeTag;
+import net.zerocontact.caliber.AmmoInjector;
+import net.zerocontact.caliber.BulletBinder;
 import net.zerocontact.caliber.CaliberHelper;
 import net.zerocontact.caliber.registry.CaliberRegistry;
 import net.zerocontact.events.ResolveHitBodyPartEvent;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Map;
 
 /**
  * Интеграция с Zero Contact build-79+ (код GPL не копируем — только публичные события и интерфейсы).
@@ -29,12 +30,15 @@ import java.util.Map;
 public final class ZcCompat {
     private ZcCompat() {}
 
-    public record CaliberData(int penetrationClass, float fleshDamage, float defaultFleshDamage) {
-        public double fleshFactor() {
-            if (defaultFleshDamage <= 0.01f || fleshDamage <= 0.01f) return 1.0;
-            return Math.max(0.5, Math.min(2.0, fleshDamage / defaultFleshDamage));
-        }
-    }
+    /** Обычный патрон калибра в реестре Zero Contact (особые — {@code zerocontact:<вариант>}). */
+    private static final String DEFAULT_VARIANT = "tacz:ammo";
+
+    /**
+     * @param penetrationClass класс пробития, −1 — Zero Contact этого патрона не знает
+     * @param fleshFactor      урон всего выстрела по плоти относительно обычного патрона калибра, 0,5..2
+     * @param pellets          на сколько дробин поделён урон выстрела
+     */
+    public record CaliberData(int penetrationClass, double fleshFactor, int pellets) {}
 
     public record ArmorLayer(
             int armorClass,
@@ -79,23 +83,33 @@ public final class ZcCompat {
         e.setHitPart(new ResolveHitBodyPartEvent.HitPart(ResolveHitBodyPartEvent.HitPartEnum.ARM, 1.0F));
     }
 
-    /** Чтение класса пробития и урона по плоти из реестра калибров Zero Contact. */
-    @Nullable
-    public static CaliberData caliberInfo(@Nullable ResourceLocation ammoId) {
-        if (ammoId == null) return null;
-        String id = ammoId.toString();
-        CaliberHelper.Caliber found = null;
-        CaliberHelper.Caliber base = null;
-        for (Map.Entry<CaliberRegistry.CaliberKey, CaliberHelper.Caliber> en : CaliberRegistry.calibers().entrySet()) {
-            if (id.equals(en.getKey().id())) {
-                CaliberHelper.Caliber c = en.getValue();
-                if (found == null) found = c;
-                if ("default".equalsIgnoreCase(en.getKey().variant()) || base == null) base = c;
-            }
+    /**
+     * Патрон, которым выстрелили: вариант из ружья (его Zero Contact привязывает к пуле), иначе обычный вариант этого
+     * калибра. Читать, пока пуля в мире: с её исчезновением Zero Contact привязку забывает.
+     */
+    public static CaliberData caliberInfo(EntityKineticBullet bullet, int gunPellets) {
+        AmmoInjector.AmmoContext ctx = BulletBinder.getContext(bullet);
+        boolean bound = ctx != null && !ctx.isEmpty();
+        // Число дробин выстрела Zero Contact берёт из патрона, даже если калибра в его реестре нет.
+        int pellets = bound ? Math.max(1, ctx.caliber().bulletAmount()) : gunPellets;
+        ResourceLocation ammoId = bullet.getAmmoId();
+        String id = bound ? ctx.caliber().id() : ammoId == null ? "" : ammoId.toString();
+        CaliberHelper.Caliber base = CaliberRegistry.get(id, DEFAULT_VARIANT).orElse(null);
+        // Для незнакомого патрона Zero Contact выдумывает калибр на ходу: в реестре его нет, классу верить нельзя.
+        CaliberHelper.Caliber shot = bound ? CaliberRegistry.get(id, ctx.caliber().variant()).orElse(null) : base;
+        if (shot == null) return new CaliberData(-1, 1.0, pellets);
+        double factor = 1.0;
+        if (base != null) {
+            double usual = base.fleshDamage() * (double) Math.max(1, base.bulletAmount());
+            double now = shot.fleshDamage() * (double) Math.max(1, shot.bulletAmount());
+            if (usual > 0.01 && now > 0.01) factor = Math.max(0.5, Math.min(2.0, now / usual));
         }
-        if (found == null) return null;
-        float baseFlesh = base != null ? base.fleshDamage() : found.fleshDamage();
-        return new CaliberData(found.penetrationClass(), found.fleshDamage(), baseFlesh);
+        return new CaliberData(shot.penetrationClass(), factor, pellets);
+    }
+
+    /** Плитник или разгрузка: закрывает только туловище, рукавов у него нет. */
+    public static boolean isCarrier(ItemStack stack) {
+        return stack.getItem() instanceof IEquipmentTypeTag;
     }
 
     /**
@@ -118,7 +132,7 @@ public final class ZcCompat {
 
         // 1. Вставленная передняя или задняя бронеплита в Curios (если надет плитник ZC).
         ItemStack chest = target.getItemBySlot(EquipmentSlot.CHEST);
-        boolean isCarrier = chest.getItem() instanceof IEquipmentTypeTag;
+        boolean isCarrier = isCarrier(chest);
         if (isCarrier) {
             String plateSlot = frontHit ? "zc_front_plate" : "zc_back_plate";
             ItemStack plate = Worn.first(target, plateSlot);

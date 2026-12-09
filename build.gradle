@@ -92,6 +92,7 @@ repositories {
     flatDir { dir 'libs' }
     // Моды сборки с больничной мебелью — только для запуска разработки (-Pwith_pack=true), в git не попадают.
     flatDir { dir 'libs/pack' }
+    flatDir { dir 'libs/guns' }
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
@@ -150,6 +151,14 @@ dependencies {
     // Мебель госпиталя из сборки для тестовой площадки: python scripts/test_site.py --pack кладёт jar в libs/pack.
     if ((project.findProperty('with_pack') ?: 'false').toString().toBoolean()) {
         fileTree('libs/pack').matching { include '*-1.jar' }.each { f ->
+            runtimeOnly fg.deobf("blank:${f.name.replace('-1.jar', '')}:1")
+        }
+    }
+
+    // Игровые тесты стреляют из настоящих ружей: python scripts/gun_libs.py кладёт TaCZ и Zero Contact сборки в libs/guns.
+    if (!withOptional && !(project.findProperty('no_guns') ?: 'false').toString().toBoolean()
+            && gradle.startParameter.taskNames.any { it.endsWith('runGameTestServer') }) {
+        fileTree('libs/guns').matching { include '*-1.jar' }.each { f ->
             runtimeOnly fg.deobf("blank:${f.name.replace('-1.jar', '')}:1")
         }
     }

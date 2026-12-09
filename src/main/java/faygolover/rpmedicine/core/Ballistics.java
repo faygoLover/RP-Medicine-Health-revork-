@@ -61,7 +61,7 @@ public final class Ballistics {
      * затем масштабируется вариантом патрона {@code fleshFactor} (0,5..2,0).
      */
     public static double shotForce(double rawTotalDamage, int pellets, double fleshFactor, double maxForce) {
-        if (rawTotalDamage <= 0.0) return 0.0;
+        if (!(rawTotalDamage > 0.0)) return 0.0;
         int n = Math.max(1, pellets);
         double cap = maxForce > 0.1 ? maxForce : 20.0;
         double dTotal = rawTotalDamage / (1.0 + rawTotalDamage / cap);
@@ -69,10 +69,10 @@ public final class Ballistics {
         return (dTotal / n) * k;
     }
 
-    /** Запасной класс пробития для незнакомых патронов: {@code round(D)} от силы одиночного выстрела. */
-    public static int fallbackPenetrationClass(double singleShotForce) {
-        if (singleShotForce <= 0.0) return 0;
-        return Math.max(1, (int) Math.round(singleShotForce));
+    /** Запасной класс пробития для незнакомых патронов: {@code round(D)} от силы одной пули или дробины. */
+    public static int fallbackPenetrationClass(double force) {
+        if (!(force > 0.0)) return 0;
+        return Math.max(1, (int) Math.round(force));
     }
 
     /** Класс брони из ванильных очков защиты (в пересчёте на нагрудник) и твёрдости: {@code round(0,75·armor + toughness)}. */
@@ -106,8 +106,8 @@ public final class Ballistics {
     }
 
     public static Result resolve(Input in, RandomGenerator rnd) {
-        double d = Math.max(0.0, in.force);
-        if (d <= 0.0) return new Result(Outcome.UNARMORED, 0.0, 0.0, 1.0, false);
+        double d = in.force;
+        if (!(d > 0.0)) return new Result(Outcome.UNARMORED, 0.0, 0.0, 1.0, false);
 
         double wornA = effectiveArmorClass(in.armorClass, in.durabilityRatio);
         if (wornA <= 0.0) {
@@ -152,6 +152,7 @@ public final class Ballistics {
     }
 
     private static double clamp(double v, double lo, double hi) {
-        return v < lo ? lo : Math.min(v, hi);
+        // NaN из испорченных данных — нижняя граница, а не NaN в ране.
+        return v >= lo ? Math.min(v, hi) : lo;
     }
 }

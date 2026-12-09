@@ -84,4 +84,15 @@ class BallisticsTest {
             }
         }
     }
+
+    /** Незнакомая дробь: класс от одной дробины, а не от всего выстрела. Испорченные числа не дают NaN в ране. */
+    @Test
+    void unknownPelletsAndBrokenNumbers() {
+        assertEquals(2, Ballistics.fallbackPenetrationClass(Ballistics.shotForce(34.0, 8, 1.0, 20.0)));
+        assertEquals(0.0, Ballistics.shotForce(Double.NaN, 1, 1.0, 20.0));
+        assertTrue(Ballistics.shotForce(10.0, 1, Double.NaN, 20.0) > 0);
+        var r = Ballistics.resolve(new Ballistics.Input(5, 4, 4, Double.NaN, Double.NaN, Double.NaN, true, Double.NaN, false, 5),
+                new java.util.SplittableRandom(1));
+        assertTrue(Double.isFinite(r.woundDamage()));
+    }
 }

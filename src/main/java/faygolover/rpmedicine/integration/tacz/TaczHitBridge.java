@@ -1,9 +1,7 @@
 package faygolover.rpmedicine.integration.tacz;
 
 import com.tacz.guns.entity.EntityKineticBullet;
-import faygolover.rpcore.api.hitbox.BodySkeleton;
 import faygolover.rpcore.api.hitbox.BoxHit;
-import faygolover.rpcore.api.hitbox.Obb;
 import faygolover.rpcore.api.hitbox.RpHitboxes;
 import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.server.HitResolver;
@@ -40,11 +38,7 @@ public final class TaczHitBridge {
         // Стрелок не попадает сам в себя на вылете пули.
         if (entity == bullet.getOwner() && bullet.tickCount < 2) return null;
 
-        long rewindMs = HitResolver.shooterRewindMs(bullet.getOwner());
-        BodySkeleton sk = RpHitboxes.rewound(target, rewindMs);
-        double margin = ServerConfig.HITBOX_MARGIN_PIXELS.get() * Obb.PIXEL;
-
-        BoxHit hit = HitResolver.firstPresentHit(target, sk, startVec, endVec, margin);
+        BoxHit hit = HitResolver.traceAsSeen(target, bullet.getOwner(), startVec, endVec, HitResolver.marginBlocks()).hit();
         if (hit == null) {
             return MISS_SENTINEL;
         }

@@ -10,18 +10,20 @@ import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.HitLocator;
 import faygolover.rpmedicine.core.Injuries;
 import faygolover.rpmedicine.core.MedicalState;
+import faygolover.rpmedicine.data.ArmorRules;
 import faygolover.rpmedicine.entity.BodyStubEntity;
 import faygolover.rpmedicine.integration.CoreBody;
 import faygolover.rpmedicine.integration.Integrations;
 import faygolover.rpmedicine.integration.tacz.TaczHitBridge;
+import faygolover.rpmedicine.integration.zc.ZcCompat;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -73,15 +75,12 @@ public final class HitResolver {
             Vec3 motion = bullet.getDeltaMovement();
             Vec3 from = start.subtract(motion);
             Vec3 to = extendRayEnd(start, motion);
-            long rewind = shooterRewindMs(shooter);
-            BodySkeleton sk = rewind > 0 ? RpHitboxes.rewound(target, rewind)
-                    : RpHitboxes.closestToPoint(target, start, 600L);
-            BoxHit hit = firstPresentHit(target, sk, from, to, marginBlocks());
-            if (hit != null) {
-                BodyPart bp = BodyPart.byId(hit.zoneId()).orElse(BodyPart.CHEST);
-                return new ResolvedHit(bp, hit);
+            Traced t = traceAsSeen(target, shooter, from, to, marginBlocks());
+            if (t.hit() != null) {
+                BodyPart bp = BodyPart.byId(t.hit().zoneId()).orElse(BodyPart.CHEST);
+                return new ResolvedHit(bp, t.hit());
             }
-            SkeletonBox closest = sk.closestBox(start);
+            SkeletonBox closest = t.skeleton().closestBox(start);
             BodyPart bp = BodyPart.byId(closest.primaryZone).orElse(taczHeadshot ? BodyPart.HEAD : BodyPart.CHEST);
             return new ResolvedHit(bp, null);
         }
@@ -108,12 +107,33 @@ public final class HitResolver {
         return null;
     }
 
-    /** Оценка отмотки времени (мс) под пинг атакующего игрока. */
-    public static long shooterRewindMs(@Nullable Entity shooter) {
-        if (!(shooter instanceof ServerPlayer sp)) return 0L;
-        int ping = sp.latency;
-        if (ping <= 0) return 0L;
-        return Math.max(0L, Math.min(1000L, ping));
+    /**
+     * Насколько клиент показывает чужого игрока позже сервера сверх пинга, мс: положение рассылается раз в 2 тика,
+     * и клиент плавно доводит модель ещё 3 тика.
+     */
+    private static final long[] VIEW_DELAYS_MS = {150L, 100L, 200L};
+
+    /** Попадание по скелету цели; {@code hit} — null, если мимо, {@code skeleton} — поза, которую видел стрелок. */
+    public record Traced(BodySkeleton skeleton, @Nullable BoxHit hit) {}
+
+    /**
+     * Луч по цели в тот момент, который видел стрелок. Точная задержка показа плавает в пределах тика, поэтому после
+     * самой вероятной проверяются соседние. Мобы стреляют на сервере и видят цель без задержки.
+     */
+    public static Traced traceAsSeen(LivingEntity target, @Nullable Entity shooter, Vec3 from, Vec3 to, double marginBlocks) {
+        if (!(shooter instanceof ServerPlayer sp)) {
+            BodySkeleton sk = RpHitboxes.current(target);
+            return new Traced(sk, firstPresentHit(target, sk, from, to, marginBlocks));
+        }
+        long ping = Math.max(0, Math.min(900, sp.latency));
+        BodySkeleton seen = null;
+        for (long delay : VIEW_DELAYS_MS) {
+            BodySkeleton sk = RpHitboxes.rewound(target, ping + delay);
+            BoxHit hit = firstPresentHit(target, sk, from, to, marginBlocks);
+            if (hit != null) return new Traced(sk, hit);
+            if (seen == null) seen = sk;
+        }
+        return new Traced(seen, null);
     }
 
     private static Vec3 extendRayEnd(Vec3 start, Vec3 motion) {
@@ -163,17 +183,15 @@ public final class HitResolver {
             return new ResolvedHit(BodyPart.byId(cb.primaryZone).orElse(BodyPart.CHEST), null);
         }
 
-        // 3. Ближний бой игрока: луч взгляда с учётом его пинга.
+        // 3. Ближний бой игрока: луч взгляда по цели там, где он её видел.
         if (attacker instanceof LivingEntity le) {
-            long rewind = shooterRewindMs(le);
-            BodySkeleton sk = RpHitboxes.rewound(target, rewind);
             Vec3 eye = le.getEyePosition();
             Vec3 to = eye.add(le.getLookAngle().scale(8.0));
-            BoxHit hit = firstPresentHit(target, sk, eye, to, margin);
-            if (hit != null) {
-                return new ResolvedHit(BodyPart.byId(hit.zoneId()).orElse(BodyPart.CHEST), hit);
+            Traced t = traceAsSeen(target, le, eye, to, margin);
+            if (t.hit() != null) {
+                return new ResolvedHit(BodyPart.byId(t.hit().zoneId()).orElse(BodyPart.CHEST), t.hit());
             }
-            SkeletonBox cb = sk.closestBox(eye);
+            SkeletonBox cb = t.skeleton().closestBox(eye);
             return new ResolvedHit(BodyPart.byId(cb.primaryZone).orElse(BodyPart.CHEST), null);
         }
 
@@ -293,13 +311,20 @@ public final class HitResolver {
         return locateLegacy(target, p);
     }
 
-    /** Части тела, не закрытые бронёй: учитывает зоны из ArmorRules (нагрудник без наплечников не закрывает предплечья и кисти). */
+    /** Части тела, не закрытые ничем: обычная одежда закрывает весь свой слот, броня — только свои зоны (у жилета нет рукавов). */
     public static Set<BodyPart> exposedParts(LivingEntity target) {
         EnumSet<BodyPart> out = EnumSet.noneOf(BodyPart.class);
         for (BodyPart p : BodyPart.VALUES) {
-            if (ArmorProtection.resolve(target, p, null, null).armorClass() <= 0) out.add(p);
+            if (!covered(target.getItemBySlot(ArmorRules.slotForPart(p)), p)) out.add(p);
         }
         return out;
+    }
+
+    private static boolean covered(ItemStack worn, BodyPart part) {
+        if (worn.isEmpty()) return false;
+        if (Integrations.zeroContact() && ZcCompat.isCarrier(worn)) return part.isTorso();
+        ArmorRules.Spec spec = ArmorRules.INSTANCE.find(worn);
+        return spec == null || spec.covers(part);
     }
 
     /** С какой стороны источник: от −1 (слева) до 1 (справа) — для взрыва. */
