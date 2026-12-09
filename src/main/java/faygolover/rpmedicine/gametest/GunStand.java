@@ -8,6 +8,7 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import faygolover.rpmedicine.RpMedicine;
+import faygolover.rpmedicine.config.ServerConfig;
 import faygolover.rpmedicine.core.BodyPart;
 import faygolover.rpmedicine.core.MedicalState;
 import faygolover.rpmedicine.core.WoundType;
@@ -92,7 +93,7 @@ final class GunStand {
         return m.part(part).totalSeverity();
     }
 
-    /** Выстрел в голову: множитель ствола и отметка хедшота стрелку; в грудь — без них; шлем снимает множитель и изнашивается один раз. */
+    /** Выстрел в голову: отметка хедшота стрелку всегда, множитель ствола — только по ключу конфига; шлем изнашивается один раз. */
     static void headshot(GameTestHelper h) {
         noDeath(true);
         // У проверочного сервера PvP выключен, пули игроков не ранили бы игроков.
@@ -115,20 +116,29 @@ final class GunStand {
         h.runAfterDelay(80, () -> {
             double chest = severity(state(target), BodyPart.CHEST), head = severity(state(target), BodyPart.HEAD);
             RpMedicine.LOGGER.info("стенд: glock_17 грудь {}, голова {}", chest, head);
-            h.assertTrue(Math.abs(head / chest - 1.5) < 0.01, "множитель хедшота Glock 17 — 1,5, а вышло " + head / chest);
-            h.assertTrue(marks.equals(List.of(false, true)), "отметки: " + marks);
+            h.assertTrue(Math.abs(head / chest - 1) < 0.01, "по умолчанию голова без множителя, а вышло " + head / chest);
+            h.assertTrue(marks.equals(List.of(false, true)), "отметка хедшота есть и без множителя: " + marks);
+            state(target).part(BodyPart.HEAD).wounds.clear();
+            ServerConfig.HEADSHOT_MULTIPLIER_ENABLED.set(true);
+            fire(shooter, target.position().add(0, 1.64, 0));
+        });
+        h.runAfterDelay(100, () -> {
+            ServerConfig.HEADSHOT_MULTIPLIER_ENABLED.set(false);
+            double ratio = severity(state(target), BodyPart.HEAD) / severity(state(target), BodyPart.CHEST);
+            RpMedicine.LOGGER.info("стенд: glock_17 с множителем: голова к груди {}", ratio);
+            h.assertTrue(Math.abs(ratio - 1.5) < 0.01, "множитель хедшота Glock 17 — 1,5, а вышло " + ratio);
             state(target).part(BodyPart.HEAD).wounds.clear();
             target.setItemSlot(EquipmentSlot.HEAD, helmet());
             fire(shooter, target.position().add(0, 1.64, 0));
         });
-        h.runAfterDelay(100, () -> {
+        h.runAfterDelay(120, () -> {
             MinecraftForge.EVENT_BUS.unregister(listen);
             ItemStack worn = target.getItemBySlot(EquipmentSlot.HEAD);
             double chest = severity(state(target), BodyPart.CHEST), head = severity(state(target), BodyPart.HEAD);
             RpMedicine.LOGGER.info("стенд: glock_17 в {}: износ {}, голова {}", worn, worn.getDamageValue(), head);
             h.assertTrue(worn.getDamageValue() == 1, "шлем изношен один раз, а не на " + worn.getDamageValue());
-            h.assertTrue(head <= chest + 0.01, "в шлеме множителя хедшота нет: " + head);
-            h.assertTrue(marks.equals(List.of(false, true, true)), "отметки: " + marks);
+            h.assertTrue(head <= chest + 0.01, "в шлеме не хуже, чем без него: " + head);
+            h.assertTrue(marks.equals(List.of(false, true, true, true)), "отметки: " + marks);
             HitGameTests.quit(h, shooter, target);
             h.succeed();
         });

@@ -74,7 +74,8 @@
   `mixin/tacz/EntityUtilMixin` → `integration/tacz/TaczHitBridge` (`require = 0`, выключатели `hitbox_skeleton_enabled`, `hitbox_tacz_mixin_enabled`).
   Показ серверных коробок ведущему — `/rpmedicine hitboxes` (`server/HitboxDebugService`, `network/HitboxDebugPacket`, `client/render/HitboxDebugRenderer`).
 - Поправки к баллистике (0.22.3, 09.12): класс, сила по плоти и число дробин — от варианта патрона, привязанного Zero Contact к пуле
-  (`ZcCompat.caliberInfo`, читать до исчезновения пули). Множитель хедшота ствола — только по голове без шлема; флаг хедшота снимается
+  (`ZcCompat.caliberInfo`, читать до исчезновения пули). Множитель хедшота ствола выключен (Алекс, 09.12: у головы и так мало запаса), ключ
+  `headshot_multiplier_enabled`; включённый действует только по голове без шлема. Флаг хедшота снимается
   перед Zero Contact и возвращается после (`GunHits.onPreAfterZc`), иначе шлем изнашивается дважды или у стрелка нет отметки.
   Взрыв гранаты TaCZ идёт обычным путём взрыва, хотя источник — пуля. Игрок стреляет по позе цели `пинг + 150 мс` назад
   (`HitResolver.traceAsSeen`, соседние 100 и 200 мс — запас), мобы — по текущей. `RpmBallisticWear` только читается: износ старых предметов.

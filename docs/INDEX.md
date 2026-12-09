@@ -4,7 +4,7 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 297 файлов, 52209 строк Java.
+Всего: 297 файлов, 52226 строк Java.
 
 ## 1. Пакеты
 
@@ -17,15 +17,15 @@
 | `faygolover.rpmedicine.client.render` | 15 | 2335 |
 | `faygolover.rpmedicine.client.screen` | 17 | 5376 |
 | `faygolover.rpmedicine.command` | 1 | 802 |
-| `faygolover.rpmedicine.config` | 2 | 1284 |
+| `faygolover.rpmedicine.config` | 2 | 1288 |
 | `faygolover.rpmedicine.core` | 49 | 11989 |
 | `faygolover.rpmedicine.data` | 8 | 1063 |
 | `faygolover.rpmedicine.entity` | 4 | 1431 |
-| `faygolover.rpmedicine.gametest` | 12 | 3641 |
+| `faygolover.rpmedicine.gametest` | 12 | 3651 |
 | `faygolover.rpmedicine.hospital` | 12 | 2095 |
 | `faygolover.rpmedicine.integration` | 12 | 1447 |
 | `faygolover.rpmedicine.integration.lso` | 1 | 56 |
-| `faygolover.rpmedicine.integration.tacz` | 2 | 337 |
+| `faygolover.rpmedicine.integration.tacz` | 2 | 340 |
 | `faygolover.rpmedicine.integration.voice` | 2 | 112 |
 | `faygolover.rpmedicine.integration.zc` | 3 | 237 |
 | `faygolover.rpmedicine.item` | 23 | 1865 |
@@ -120,7 +120,7 @@
 
 ### `faygolover.rpmedicine.config`
 - `ClientConfig`, 161 — Клиентский конфиг (п.
-- `ServerConfig`, 1123 — Серверный конфиг (п.
+- `ServerConfig`, 1127 — Серверный конфиг (п.
 
 ### `faygolover.rpmedicine.core`
 - `Autopsy`, 206 — Осмотр мёртвого тела (макет 07.12.2026): от чего умер, давно ли, что видно при каком уровне медицины.
@@ -192,7 +192,7 @@
 ### `faygolover.rpmedicine.gametest`
 - `CartGameTests`, 353 — Кресло, каталка, хирургическая лампа (27.10.2026).
 - `CorpseGameTests`, 398 — Трупы: тело после смерти с ранами и вещами, убитая заглушка, запрет лечения, уборка ведущим, чужие трупы.
-- `GunStand`, 170 — Выстрелы из настоящих ружей TaCZ патронами Zero Contact.
+- `GunStand`, 180 — Выстрелы из настоящих ружей TaCZ патронами Zero Contact.
 - `HitGameTests`, 134 — Попадания и броня: износ по зонам, одежда, бегущая цель, а с настоящими TaCZ и Zero Contact — патроны, хедшот, граната.
 - `HospitalGameTests`, 900 — Сценарии второго этапа «Госпиталь» (п.
 - `InventoryGameTests`, 151 — Тело → инвентарь (источник поправок для RP Inventory, CoreInventory): что закрывается и замораживается.
@@ -235,7 +235,7 @@
 - `LsoCompat`, 56 — Legendary Survival Overhaul (необязательный): жажда и температура берутся из него, а лихорадка поднимает его температуру (ТЗ второго этапа, п.
 
 ### `faygolover.rpmedicine.integration.tacz`
-- `GunHits`, 274 — Пули TaCZ в единой системе баллистики и 11-боксового скелета (docs/20_hit_design.md, docs/20_hit_design_gemini.md).
+- `GunHits`, 277 — Пули TaCZ в единой системе баллистики и 11-боксового скелета (docs/20_hit_design.md, docs/20_hit_design_gemini.md).
 - `TaczHitBridge`, 63 — Мост между проверкой попадания пули TaCZ (EntityUtil.getHitResult) и 11-боксовым скелетом RP Core.
 
 ### `faygolover.rpmedicine.integration.voice`
@@ -510,7 +510,7 @@
 
 ## 7. Конфиги
 
-- server: `ServerConfig`, вызовов define 48, привязок по имени поля 733
+- server: `ServerConfig`, вызовов define 49, привязок по имени поля 733
 - client: `ClientConfig`, вызовов define 25
 
 ## 8. Что берёт из RP Core и что ему даёт

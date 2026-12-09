@@ -230,8 +230,11 @@ public final class GunHits {
 
         // 3. Единые правила поглощения, сопротивления и зачарований (с выключателями конфига).
         float woundAmount = (float) res.woundDamage();
-        // Множитель хедшота ствола — по голове без шлема; шлем его снимает, даже пробитый.
-        if (isHead && res.outcome() == Ballistics.Outcome.UNARMORED && p.headshotMult > 0f) woundAmount *= p.headshotMult;
+        // Множитель хедшота ствола (по умолчанию выключен) — по голове без шлема; шлем его снимает, даже пробитый.
+        if (isHead && res.outcome() == Ballistics.Outcome.UNARMORED && p.headshotMult > 0f
+                && ServerConfig.HEADSHOT_MULTIPLIER_ENABLED.get()) {
+            woundAmount *= p.headshotMult;
+        }
         if (woundAmount > 0f && ServerConfig.BULLETS_ALLOW_ABSORPTION.get()) {
             woundAmount = DamageHandler.applyAbsorption(target, p.lastSource, woundAmount);
         }

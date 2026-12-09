@@ -57,6 +57,7 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue ZC_HELMET_CONCUSSION;
     public static final ForgeConfigSpec.BooleanValue HELMET_PROTECTS_FULL_HEAD;
     public static final ForgeConfigSpec.BooleanValue HELMET_PROTECT_FACE_FROM_MOBS;
+    public static final ForgeConfigSpec.BooleanValue HEADSHOT_MULTIPLIER_ENABLED;
     public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_ABSORPTION;
     public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_RESISTANCE;
     public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_PROTECTION_ENCHANT;
@@ -474,6 +475,9 @@ public final class ServerConfig {
                 .define("helmet_protects_full_head", true);
         HELMET_PROTECT_FACE_FROM_MOBS = B.comment("Запасная защита: если helmet_protects_full_head выключен, от выстрелов мобов лицо под шлемом всё равно закрыто.")
                 .define("helmet_protect_face_from_mobs", true);
+        HEADSHOT_MULTIPLIER_ENABLED = B.comment("Множитель хедшота ствола TaCZ по голове без шлема. Выключен: пуля в голову бьёт с обычной силой,",
+                        "отметка хедшота у стрелка остаётся.")
+                .define("headshot_multiplier_enabled", false);
         BULLETS_ALLOW_ABSORPTION = B.comment("Золотые яблоки (поглощение) гасят урон пуль так же, как остальной урон.")
                 .define("bullets_allow_absorption", true);
         BULLETS_ALLOW_RESISTANCE = B.comment("Эффект «Сопротивление урону» действует на пули.")
