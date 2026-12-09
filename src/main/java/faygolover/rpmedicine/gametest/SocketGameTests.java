@@ -160,4 +160,37 @@ public final class SocketGameTests {
         remove(h, p);
         h.succeed();
     }
+
+    /** 11-боксовый скелет и единая защита брони (0.22.2): попадания стоя и лёжа на спине, ванильный доспех не закрывает кисти. */
+    @GameTest(template = T, batch = "sockets", timeoutTicks = 40)
+    public static void skeletonAndUnifiedArmor(GameTestHelper h) {
+        noErrors();
+        ServerPlayer p = player(h, 2.5, 2.5);
+        p.yBodyRot = 0f;
+        p.setYHeadRot(0f);
+        p.setXRot(0f);
+
+        // Надели железный нагрудник: торс защищён, а кисти рук открыты.
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+        var chestLayer = faygolover.rpmedicine.server.ArmorProtection.resolve(p, BodyPart.CHEST, null, null);
+        var handLayer = faygolover.rpmedicine.server.ArmorProtection.resolve(p, BodyPart.RIGHT_HAND, null, null);
+        h.assertTrue(chestLayer.armorClass() >= 4, "железный нагрудник даёт класс торсу: " + chestLayer.armorClass());
+        h.assertTrue(handLayer.armorClass() == 0, "нагрудник не закрывает кисть: " + handLayer.armorClass());
+
+        // Стоя: точка на голове определяется как HEAD, а в нокдауне (лёжа на спине с yaw=0: голова уходит назад в -Z, ноги в +Z) — верно по скелету.
+        BodyPart standHead = faygolover.rpmedicine.server.HitResolver.locate(p, p.position().add(0, 1.65, 0));
+        h.assertTrue(standHead == BodyPart.HEAD, "стоя в голову: " + standHead);
+
+        MedicalState m = state(p);
+        m.down = MedicalState.Down.KNOCKDOWN;
+        faygolover.rpmedicine.server.DownedService.onWentDown(p, m);
+        BodyPart lyingHead = faygolover.rpmedicine.server.HitResolver.locate(p, p.position().add(0, 0.25, -0.75));
+        BodyPart lyingFoot = faygolover.rpmedicine.server.HitResolver.locate(p, p.position().add(0, 0.25, 0.85));
+        h.assertTrue(lyingHead == BodyPart.HEAD, "лёжа на спине голова в -Z: " + lyingHead);
+        h.assertTrue(lyingFoot == BodyPart.RIGHT_FOOT || lyingFoot == BodyPart.LEFT_FOOT, "лёжа на спине стопы в +Z: " + lyingFoot);
+
+        remove(h, p);
+        h.succeed();
+    }
 }

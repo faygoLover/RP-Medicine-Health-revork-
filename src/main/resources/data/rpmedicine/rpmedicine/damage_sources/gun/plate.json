@@ -3,12 +3,12 @@
   "location": "hit_point",
   "complications": {
     "fracture": {
-      "min_severity": 5,
+      "min_severity": 10,
       "per_severity": 0.02,
       "max": 0.5
     },
     "internal": {
-      "min_severity": 30,
+      "min_severity": 15,
       "per_severity": 0.01,
       "max": 0.2
     }

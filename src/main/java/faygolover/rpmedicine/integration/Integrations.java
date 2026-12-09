@@ -102,6 +102,11 @@ public final class Integrations {
         return tacz && GunHits.onDamage(target, src, amount);
     }
 
+    /** Хват оружия TaCZ для серверного скелета: 0 — нет, 1 — ствол в руках, 2 — прицеливается. */
+    public static int weaponStance(LivingEntity entity) {
+        return tacz ? GunHits.weaponStance(entity) : 0;
+    }
+
     public static void endServerTick() {
         if (tacz) GunHits.flush();
     }

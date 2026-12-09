@@ -1,0 +1,461 @@
+{
+  "entries": {
+    "marbledsarsenal:helmet_cm7m_gas_mask": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.7,
+      "blunt_mult": 0.32,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:un_helmet_cm7m_gas_mask": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.7,
+      "blunt_mult": 0.32,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:olive_helmet_cm7m_gas_mask": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.7,
+      "blunt_mult": 0.32,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:swat_armor_helmet": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.7,
+      "blunt_mult": 0.32,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:swat_armor_chestplate": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.98,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 144,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:swat_armor_leggings": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.98,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 144,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:swat_armor_boots": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.98,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 144,
+      "zones": [
+        "feet"
+      ]
+    },
+    "marbledsarsenal:combat_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:un_combat_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:olive_combat_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:medical_combat_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:helmet_cm6m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:un_helmet_cm6m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:olive_helmet_cm6m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:helmet_cm8m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:un_helmet_cm8m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:olive_helmet_cm8m_gas_mask": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:winter_military_armor_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:desert_military_armor_helmet": {
+      "armor_class": 4,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.95,
+      "blunt_mult": 0.55,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:black_plate_carrier_light": {
+      "armor_class": 3,
+      "ricochet_mult": 0.2,
+      "penetrate_mult": 0.87,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso"
+      ]
+    },
+    "marbledsarsenal:olive_plate_carrier_light": {
+      "armor_class": 3,
+      "ricochet_mult": 0.2,
+      "penetrate_mult": 0.87,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso"
+      ]
+    },
+    "marbledsarsenal:black_plate_carrier_heavy": {
+      "armor_class": 5,
+      "ricochet_mult": 0.15,
+      "penetrate_mult": 0.85,
+      "blunt_mult": 0.33,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso"
+      ]
+    },
+    "marbledsarsenal:olive_plate_carrier_heavy": {
+      "armor_class": 5,
+      "ricochet_mult": 0.15,
+      "penetrate_mult": 0.85,
+      "blunt_mult": 0.33,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso"
+      ]
+    },
+    "marbledsarsenal:winter_military_armor_chestplate": {
+      "armor_class": 4,
+      "ricochet_mult": 0.2,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.3,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:desert_military_armor_chestplate": {
+      "armor_class": 4,
+      "ricochet_mult": 0.2,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.3,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:winter_military_armor_leggings": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:winter_military_armor_boots": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "feet"
+      ]
+    },
+    "marbledsarsenal:desert_military_armor_leggings": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:desert_military_armor_boots": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "feet"
+      ]
+    },
+    "marbledsarsenal:riot_armor_helmet": {
+      "armor_class": 3,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.6,
+      "can_ricochet": true,
+      "durability": 144,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:riot_armor_chestplate": {
+      "armor_class": 3,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.4,
+      "can_ricochet": true,
+      "durability": 144,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:riot_armor_leggings": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:riot_armor_boots": {
+      "armor_class": 2,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 1.0,
+      "blunt_mult": 0.5,
+      "can_ricochet": false,
+      "durability": 96,
+      "zones": [
+        "feet"
+      ]
+    },
+    "marbledsarsenal:olive_juggernaut_armor_helmet": {
+      "armor_class": 9,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.84,
+      "blunt_mult": 0.33,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:black_juggernaut_armor_helmet": {
+      "armor_class": 9,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.84,
+      "blunt_mult": 0.33,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "head"
+      ]
+    },
+    "marbledsarsenal:olive_juggernaut_armor_chestplate": {
+      "armor_class": 7,
+      "ricochet_mult": 0.15,
+      "penetrate_mult": 0.8,
+      "blunt_mult": 0.08,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:black_juggernaut_armor_chestplate": {
+      "armor_class": 7,
+      "ricochet_mult": 0.15,
+      "penetrate_mult": 0.8,
+      "blunt_mult": 0.08,
+      "can_ricochet": true,
+      "durability": 288,
+      "zones": [
+        "torso",
+        "shoulders"
+      ]
+    },
+    "marbledsarsenal:olive_juggernaut_armor_leggings": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:olive_juggernaut_armor_boots": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "feet"
+      ]
+    },
+    "marbledsarsenal:black_juggernaut_armor_leggings": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "legs"
+      ]
+    },
+    "marbledsarsenal:black_juggernaut_armor_boots": {
+      "armor_class": 6,
+      "ricochet_mult": 0.35,
+      "penetrate_mult": 0.9,
+      "blunt_mult": 0.2,
+      "can_ricochet": true,
+      "durability": 192,
+      "zones": [
+        "feet"
+      ]
+    }
+  }
+}

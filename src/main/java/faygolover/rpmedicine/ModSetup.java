@@ -191,6 +191,7 @@ public final class ModSetup {
         Integrations.endServerTick();
         RpClock.tick(e.getServer());
         CorpseService.tick();
+        faygolover.rpmedicine.server.HitboxDebugService.tick(e.getServer());
         Profiler.recordOther(System.nanoTime() - t0);
         Profiler.serverTick();
     }
@@ -228,6 +229,7 @@ public final class ModSetup {
         VialService.forget(sp);
         Feedback.forget(sp);
         CoreBody.forget(sp);
+        faygolover.rpmedicine.server.HitboxDebugService.forget(sp);
     }
 
     /**
@@ -311,12 +313,14 @@ public final class ModSetup {
                 && (Medical.isDown(target) || HospitalService.isOnBed(target) || Medical.data(target) != null && Medical.data(target).crawling)) {
             Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
                     new EntityDownedPacket(target.getId(), Medical.isDown(target), HospitalService.isOnBed(target),
-                            DownedService.bedQuarter(target), Medical.data(target).crawling));
+                            DownedService.bedQuarter(target), Medical.data(target).crawling, DownedService.lyingYaw(target)));
         }
     }
 
     private static void onReloadListeners(AddReloadListenerEvent e) {
         e.addListener(DamageRules.INSTANCE);
+        e.addListener(faygolover.rpmedicine.data.AmmoRules.INSTANCE);
+        e.addListener(faygolover.rpmedicine.data.ArmorRules.INSTANCE);
         e.addListener(ItemRules.ITEMS);
         e.addListener(UseTimes.LOADER);
         e.addListener(ItemRules.ALIASES);
@@ -356,6 +360,7 @@ public final class ModSetup {
         FallService.clear();
         MedCartEntity.clear();
         ExamService.clear();
+        faygolover.rpmedicine.server.HitboxDebugService.clear();
         Integrations.serverStopped();
         VoiceState.clear();
         MedcardStore.shutdown();

@@ -1185,6 +1185,10 @@ public final class MedicalSettings {
     public double learningMin = 0.3;
     /** Ощущение от другого мода показывается столько секунд (в ряду своих). */
     public double externalSensationSeconds = 8.0;
+    /** Единая баллистика (docs/20_hit_design.md): асимптотический потолок силы одного выстрела D = T / (1 + T / D_max). */
+    public double ballisticMaxForce = 20.0;
+    /** Контузия за единицу силы D при остановке или рикошете пули шлемом. */
+    public double helmetConcussionPerForce = 5.0;
 
     public MedicalSettings() {
         // Порядок: ушиб, порез, колотая, огнестрел, осколок, ожог, укус, обморожение.

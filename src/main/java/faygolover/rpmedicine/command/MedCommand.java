@@ -92,6 +92,7 @@ public final class MedCommand {
         String m = RpMedicine.MODID;
         RpCoreAPI.registerCommand(m, "/rpmedicine reload", "rpmedicine.help.reload", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine profile", "rpmedicine.help.profile", 2, true);
+        RpCoreAPI.registerCommand(m, "/rpmedicine hitboxes [on|off]", "rpmedicine.help.hitboxes", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine inspect <цель> [full]", "rpmedicine.help.inspect", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine injure <цели> <тип> <часть> [тяжесть]", "rpmedicine.help.injure", 2, false);
         RpCoreAPI.registerCommand(m, "/rpmedicine amputate|restore <цели> <часть>", "rpmedicine.help.amputate", 2, false);
@@ -110,6 +111,10 @@ public final class MedCommand {
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("rpmedicine");
         root.then(op("reload").executes(MedCommand::reload));
+        root.then(op("hitboxes")
+                .executes(c -> hitboxes(c, null))
+                .then(Commands.literal("on").executes(c -> hitboxes(c, Boolean.TRUE)))
+                .then(Commands.literal("off").executes(c -> hitboxes(c, Boolean.FALSE))));
         // Отладочная: только если в конфиге RP Core включены отладочные команды (ревью 11.10, п. 6).
         root.then(Commands.literal("profile").requires(s -> s.hasPermission(2) && RpCoreAPI.debugCommands()).executes(MedCommand::profile));
         // «Ампутант»: выбор, какой конечности нет (кликом из чата; сам себе и один раз).
@@ -767,6 +772,13 @@ public final class MedCommand {
             }
             return n;
         }));
+    }
+
+    private static int hitboxes(CommandContext<CommandSourceStack> c, @Nullable Boolean forceState) throws CommandSyntaxException {
+        ServerPlayer sp = c.getSource().getPlayerOrException();
+        boolean on = faygolover.rpmedicine.server.HitboxDebugService.toggle(sp, forceState);
+        c.getSource().sendSuccess(() -> Component.translatable(on ? "rpmedicine.cmd.hitboxes_on" : "rpmedicine.cmd.hitboxes_off"), false);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> foreign(String name, boolean bullets) {

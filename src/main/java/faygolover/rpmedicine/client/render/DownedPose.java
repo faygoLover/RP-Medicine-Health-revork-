@@ -119,7 +119,9 @@ public final class DownedPose {
 
     private static float yawFor(Player p, float fallback) {
         Float bed = BedPose.CLIENT_BED_YAW.get(p.getId());
-        return bed != null ? bed : fallback;
+        if (bed != null) return bed;
+        Float srv = ClientState.DOWNED_YAW.get(p.getId());
+        return srv != null ? srv : fallback;
     }
 
     /** Каждый тик клиента: начать падение или подъём, обновить размеры. */
@@ -159,6 +161,9 @@ public final class DownedPose {
             } else if (d && BedPose.CLIENT_BED_YAW.containsKey(p.getId())) {
                 // Уже лежачего положили на койку: вдоль неё, а не как упал или как тащили.
                 s.yaw = BedPose.CLIENT_BED_YAW.get(p.getId());
+            } else if (d && ClientState.DOWNED_YAW.containsKey(p.getId()) && !(vehicle(p) instanceof MedCartEntity)
+                    && CarryPose.draggedYaw(p, 1f) == null) {
+                s.yaw = ClientState.DOWNED_YAW.get(p.getId());
             }
         }
         Iterator<Map.Entry<Integer, State>> it = STATES.entrySet().iterator();

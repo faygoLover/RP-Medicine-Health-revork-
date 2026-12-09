@@ -125,8 +125,13 @@ public final class ClientHandlers {
     }
 
     public static void onEntityDowned(EntityDownedPacket p) {
-        if (p.down()) ClientState.DOWNED.add(p.entityId());
-        else ClientState.DOWNED.remove(p.entityId());
+        if (p.down()) {
+            ClientState.DOWNED.add(p.entityId());
+            if (!Float.isNaN(p.lyingYaw())) ClientState.DOWNED_YAW.put(p.entityId(), p.lyingYaw());
+        } else {
+            ClientState.DOWNED.remove(p.entityId());
+            ClientState.DOWNED_YAW.remove(p.entityId());
+        }
         if (p.crawl()) ClientState.CRAWLING.add(p.entityId());
         else ClientState.CRAWLING.remove(p.entityId());
         if (p.onBed()) {

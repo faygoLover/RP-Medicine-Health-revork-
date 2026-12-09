@@ -96,6 +96,8 @@ public final class MedicalData {
     public boolean noMinigames;
     /** Ползёт (последнее, что сообщили окружающим). */
     public boolean crawling;
+    /** Серверный разворот тела лежачего игрока (назначается при падении, рассылается клиентам). NaN — не задан. */
+    public float lyingYaw = Float.NaN;
     /** Последняя разосланная маска невидимых конечностей (−1 — ещё не рассылали). */
     public int sentLimbMask = -1;
     public int sentSleeves;

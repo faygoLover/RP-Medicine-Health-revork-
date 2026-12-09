@@ -55,6 +55,14 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BALLISTIC_ARMOR;
     public static final ForgeConfigSpec.DoubleValue AIRGUN_OPEN_SEVERITY;
     public static final ForgeConfigSpec.DoubleValue ZC_HELMET_CONCUSSION;
+    public static final ForgeConfigSpec.BooleanValue HELMET_PROTECTS_FULL_HEAD;
+    public static final ForgeConfigSpec.BooleanValue HELMET_PROTECT_FACE_FROM_MOBS;
+    public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_ABSORPTION;
+    public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_RESISTANCE;
+    public static final ForgeConfigSpec.BooleanValue BULLETS_ALLOW_PROTECTION_ENCHANT;
+    public static final ForgeConfigSpec.BooleanValue HITBOX_SKELETON_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue HITBOX_TACZ_MIXIN_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue HITBOX_MARGIN_PIXELS;
     // Мобы
     public static final ForgeConfigSpec.DoubleValue MOB_BLEED_DAMAGE_PER_SEVERITY;
     public static final ForgeConfigSpec.DoubleValue MOB_BLEED_SECONDS;
@@ -460,6 +468,24 @@ public final class ServerConfig {
                         "marbledsarsenal:black_juggernaut_armor_boots=6,0.35,0.90,0.20,192"), o -> o instanceof String);
         AIRGUN_OPEN_SEVERITY = B.comment("Пневматика: с такой тяжести вместо синяка неглубокая рана (gun/airgun_open).")
                 .defineInRange("airgun_open_severity", 3.0, 0.0, 100.0);
+        bind("ballisticMaxForce", "Единая баллистика: потолок силы одного выстрела D_max в формуле D = T / (1 + T / D_max).");
+        bind("helmetConcussionPerForce", "Шлем остановил пулю или увёл в рикошет: контузия за 1 единицу силы D.");
+        HELMET_PROTECTS_FULL_HEAD = B.comment("Шлем защищает всю голову целиком одинаково (вместе с лицом). Если выключить — лицо открыто без забрала.")
+                .define("helmet_protects_full_head", true);
+        HELMET_PROTECT_FACE_FROM_MOBS = B.comment("Запасная защита: если helmet_protects_full_head выключен, от выстрелов мобов лицо под шлемом всё равно закрыто.")
+                .define("helmet_protect_face_from_mobs", true);
+        BULLETS_ALLOW_ABSORPTION = B.comment("Золотые яблоки (поглощение) гасят урон пуль так же, как остальной урон.")
+                .define("bullets_allow_absorption", true);
+        BULLETS_ALLOW_RESISTANCE = B.comment("Эффект «Сопротивление урону» действует на пули.")
+                .define("bullets_allow_resistance", true);
+        BULLETS_ALLOW_PROTECTION_ENCHANT = B.comment("Зачарования «Защита» действуют на пули.")
+                .define("bullets_allow_protection_enchant", true);
+        HITBOX_SKELETON_ENABLED = B.comment("Определять часть тела и угол встречи по 11-боксовому анатомическому скелету RP Core (с историей под пинг).")
+                .define("hitbox_skeleton_enabled", true);
+        HITBOX_TACZ_MIXIN_ENABLED = B.comment("Пули TaCZ проверяют попадание прямо по 11 коробкам скелета (мимо углов ванильного хитбокса, честные лежачие и трупы).")
+                .define("hitbox_tacz_mixin_enabled", true);
+        HITBOX_MARGIN_PIXELS = B.comment("Запас по краям анатомических коробок скелета, модельных пикселей (1 пиксель ≈ 0,059 блока).")
+                .defineInRange("hitbox_margin_pixels", 1.0, 0.0, 4.0);
         B.pop();
 
         B.comment("Упрощённые травмы мобов (п. 12). Список мобов — в датапаке rpmedicine/mobs.").push("mobs");

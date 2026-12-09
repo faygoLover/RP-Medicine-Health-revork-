@@ -1,3 +1,13 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
@@ -7,6 +17,8 @@ plugins {
 
 // Общие версии семейства: текущие jar-ы и версии модов из ../_family (python _family/family.py sync).
 if (file('../_family/family.gradle').exists()) apply from: '../_family/family.gradle'
+
+apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -67,6 +79,11 @@ minecraft {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
 
 // Консоль сервера принимает команды и при запуске через Gradle.
 tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
@@ -139,6 +156,7 @@ dependencies {
 
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 test {

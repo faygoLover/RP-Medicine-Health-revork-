@@ -66,6 +66,19 @@ public final class CarryService {
         return CARRIED.containsValue(e);
     }
 
+    /** Серверный угол разворота тела, которое тащат волоком (головой к медику, как в CarryPose), либо null. */
+    @Nullable
+    public static Float draggedYaw(LivingEntity target) {
+        if (CARRIED.isEmpty() || !(target.level() instanceof net.minecraft.server.level.ServerLevel sl)) return null;
+        for (Map.Entry<UUID, Entity> en : CARRIED.entrySet()) {
+            if (en.getValue() != target) continue;
+            ServerPlayer carrier = sl.getServer().getPlayerList().getPlayer(en.getKey());
+            if (carrier == null) return null;
+            return (float) Math.toDegrees(Math.atan2(-(target.getX() - carrier.getX()), target.getZ() - carrier.getZ()));
+        }
+        return null;
+    }
+
     public static boolean pickUp(ServerPlayer carrier, LivingEntity target) {
         if (carrier == target || isCarrying(carrier) || !Medical.isDown(target)) return false;
         if (MedCartEntity.pushedBy(carrier) != null) return false;

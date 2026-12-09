@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "faygolover.rpmedicine.mixin",
+  "plugin": "faygolover.rpmedicine.mixin.RpMedicineMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "rpmedicine.refmap.json",
+  "mixins": [
+    "tacz.EntityUtilMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

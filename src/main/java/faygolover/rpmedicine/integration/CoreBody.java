@@ -457,4 +457,88 @@ public final class CoreBody implements BodyProvider {
         Medical.changed(player);
         return true;
     }
+
+    // ------------------------------------------------------------------ анатомический скелет 11 коробок (Core 0.17.11)
+
+    @Override
+    public boolean skeletonHandles( net.minecraft.world.entity.LivingEntity entity) {
+        return entity instanceof Player || entity instanceof BodyStubEntity;
+    }
+
+    @Override
+    public int skeletonActiveBoxes(net.minecraft.world.entity.LivingEntity entity) {
+        MedicalState m = Medical.state(entity);
+        if (m == null) return faygolover.rpcore.api.hitbox.SkeletonBox.ALL_MASK;
+        int mask = faygolover.rpcore.api.hitbox.SkeletonBox.ALL_MASK;
+        if (!partPresentOrProsthetic(m, BodyPart.RIGHT_UPPER_ARM))
+            mask &= ~(faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_UPPER_ARM.bit() | faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_ARM.bit());
+        else if (!partPresentOrProsthetic(m, BodyPart.RIGHT_FOREARM))
+            mask &= ~faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_ARM.bit();
+
+        if (!partPresentOrProsthetic(m, BodyPart.LEFT_UPPER_ARM))
+            mask &= ~(faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_UPPER_ARM.bit() | faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_LOWER_ARM.bit());
+        else if (!partPresentOrProsthetic(m, BodyPart.LEFT_FOREARM))
+            mask &= ~faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_LOWER_ARM.bit();
+
+        if (!partPresentOrProsthetic(m, BodyPart.RIGHT_THIGH))
+            mask &= ~(faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_UPPER_LEG.bit() | faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_LEG.bit());
+        else if (!partPresentOrProsthetic(m, BodyPart.RIGHT_SHIN))
+            mask &= ~faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_LEG.bit();
+
+        if (!partPresentOrProsthetic(m, BodyPart.LEFT_THIGH))
+            mask &= ~(faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_UPPER_LEG.bit() | faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_LOWER_LEG.bit());
+        else if (!partPresentOrProsthetic(m, BodyPart.LEFT_SHIN))
+            mask &= ~faygolover.rpcore.api.hitbox.SkeletonBox.LEFT_LOWER_LEG.bit();
+
+        return mask;
+    }
+
+    /** Присутствует ли сама часть тела либо целый протез, установленный на её культе (или выше). */
+    public static boolean partPresentOrProsthetic(MedicalState m, BodyPart part) {
+        if (!m.part(part).missing) return true;
+        BodyPart stump = Limbs.stump(m, part);
+        BodyPartState st = m.part(stump);
+        return st.prosthesis != BodyPartState.Prosthesis.NONE && !st.prosthesisBroken();
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public faygolover.rpcore.api.hitbox.LyingPose skeletonLyingPose(net.minecraft.world.entity.LivingEntity entity) {
+        if (entity instanceof BodyStubEntity stub) {
+            if (stub instanceof faygolover.rpmedicine.entity.CorpseEntity c && c.isHanging()) {
+                return new faygolover.rpcore.api.hitbox.LyingPose(stub.getYRot(), 0.0, 0.0, true);
+            }
+            Float dragged = faygolover.rpmedicine.server.CarryService.draggedYaw(stub);
+            float yaw = dragged != null ? dragged : stub.getYRot();
+            return new faygolover.rpcore.api.hitbox.LyingPose(yaw, 0.9, 0.15, false);
+        }
+        if (!(entity instanceof Player p)) return null;
+        if (p.getVehicle() instanceof faygolover.rpmedicine.entity.MedCartEntity cart) {
+            if (!cart.lying()) return null; // в кресле сидит (SITTING)
+            return new faygolover.rpcore.api.hitbox.LyingPose(
+                    cart.getYRot(), 0.9 + faygolover.rpmedicine.entity.MedCartEntity.HEAD_OFFSET, 0.14, false);
+        }
+        if (p instanceof ServerPlayer sp) {
+            if (faygolover.rpmedicine.hospital.HospitalService.isOnBed(sp)) {
+                float yaw = faygolover.rpmedicine.server.DownedService.bedQuarter(sp) * 90.0f;
+                return faygolover.rpcore.api.hitbox.LyingPose.onGround(yaw);
+            }
+            if (!Medical.isDown(sp)) return null;
+            Float dragged = faygolover.rpmedicine.server.CarryService.draggedYaw(sp);
+            float yaw = dragged != null ? dragged : faygolover.rpmedicine.server.DownedService.lyingYaw(sp);
+            if (Float.isNaN(yaw)) yaw = sp.yBodyRot;
+            return faygolover.rpcore.api.hitbox.LyingPose.onGround(yaw);
+        }
+        // На клиенте
+        if (BedPose.CLIENT_ON_BED.contains(p.getId()) || faygolover.rpmedicine.client.ClientState.DOWNED.contains(p.getId())) {
+            float yaw = faygolover.rpmedicine.client.render.DownedPose.lyingYaw(p);
+            return faygolover.rpcore.api.hitbox.LyingPose.onGround(yaw);
+        }
+        return null;
+    }
+
+    @Override
+    public int skeletonWeaponStance(net.minecraft.world.entity.LivingEntity entity) {
+        return Integrations.weaponStance(entity);
+    }
 }

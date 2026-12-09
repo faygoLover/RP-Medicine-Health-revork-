@@ -62,11 +62,17 @@
 **Настройки.** числа — поля `core/MedicalSettings`; `config/ServerConfig` привязывает их (`bind`, `bindInt`,
 `bindMap`, `bindArray` → `SettingsBinder` RP Core) и держит ещё ≈40 значений слоя Minecraft; `ServerConfig.apply`.
 
-- Чужая броня и пули (0.16.0, 27.11): `GunHits.onPreFirst` → `integration/zc/ZcBallistic.calculate` (износ — в `flush`) — предмет из
-  `ballistic_armor` на закрытой части: урон считает Zero Contact (build-79: `caliber.damage.DamageProcessor.getHurtAmount`)
-  с классом и множителями из конфига, износ — NBT `RpmBallisticWear`; исход (пробитие, плита, шлем, рикошет) — его `ZHitOutcome`.
-  Калибр, которого Zero Contact не знает, броню не встречает. Подсказка предмета (уровень защиты, снижения, остаток
-  прочности) — `integration/zc/ZcArmorTooltip`, зовётся из `client/ItemTooltips` (0.17.3, 06.12).
+- Единая баллистика, вся броня и 11-боксовый скелет (0.22.2, 09.12, `docs/20_hit_design.md`, `docs/20_hit_design_gemini.md`):
+  один движок в `core/Ballistics` (`shotForce`, `effectiveArmorClass`, `angledArmorClass`, `penetrationChance`, `resolve`) на всю броню и все стволы.
+  Расчёт урона Zero Contact для пациентов выключен без миксина (`integration/zc/ZcCompat.onResolveBodyPart` отвечает `ARM`), его предметы,
+  передняя/задняя плиты (`zc_front_plate`, `zc_back_plate`) и калибры читает `ZcCompat`, прочая боевая броня и зоны — датапак `data/ArmorRules`
+  (`rpmedicine/armor`, локальный износ по 15 зонам в NBT `RpmZoneWear`, подсказка — `integration/zc/ZcArmorTooltip` из `client/ItemTooltips`),
+  исключения патронов — `data/AmmoRules` (`rpmedicine/ammo`, незнакомые патроны — `round(D)`, пневматика `P = 0`), ванильная броня — из очков слота
+  (`server/ArmorProtection.resolve`). Шлем по ключу `helmet_protects_full_head` (по умолчанию вкл.) закрывает всю голову вместе с лицом, контузия `5·D`
+  начисляется один раз (`GunHits.onPreBeforeZc`, `GunHits.flush`). Геометрия попаданий и угол к поверхности — через 11 OBB-коробок RP Core
+  (`RpHitboxes`, розетки в `integration/CoreBody`, серверный `MedicalData.lyingYaw` в `EntityDownedPacket`, протокол сети 26); врезка в пули TaCZ —
+  `mixin/tacz/EntityUtilMixin` → `integration/tacz/TaczHitBridge` (`require = 0`, выключатели `hitbox_skeleton_enabled`, `hitbox_tacz_mixin_enabled`).
+  Показ серверных коробок ведущему — `/rpmedicine hitboxes` (`server/HitboxDebugService`, `network/HitboxDebugPacket`, `client/render/HitboxDebugRenderer`).
 - Кровь в воздухе убрана (27.11, Алекс: частицы висели и над лежащим) — только капли и лужи на полу через RP Pollution.
 - Болезни (27.11): диагноз не в осмотре, а в бланке анализа (`LabService.bloodDiseases`, поле пакета `diseases`).
 - Группа крови (03.12): настоящая — `MedicalState.bloodType` и `Medcard.bloodType` (на клиент не уходит,
@@ -133,7 +139,8 @@
 | `item` | предметы мода (22 класса); `Dosing` — объём ручек и флаконов, мл на дозу | по имени предмета; действие предмета задаёт датапак, а не класс |
 | `medcard`, `stats` | медкарта и журнал ГМа (файлы в `world/rpmedicine/`) | `MedcardService`, `History` |
 | `menu` | контейнеры: обыск, лаборатория | `SearchMenu` |
-| `network` | 33 пакета | `Network` (канал и `PROTOCOL`) |
+| `network` | 34 пакета | `Network` (канал и `PROTOCOL`) |
+| `mixin`, `mixin.tacz` | мягкая врезка 11 коробок скелета в проверку пули TaCZ | `RpMedicineMixinPlugin`, `EntityUtilMixin` |
 | `integration` | соседи и чужие моды, мягко | `CoreBody` (мод тела для Core), `CoreCompat`, `CoreNutrition`, `Integrations` (что стоит), `CuriosCompat` (обыск и тело); `tacz/`, `zc/` (Zero Contact), `lso/`, `voice/` |
 | `client` | HUD, ввод лежачего, звуки, эффекты экрана | `ClientSetup`, `ClientEvents`, `ClientState` |
 | `client.screen` | панель осмотра, мини-игры, медкарта, панель ГМа | `MinigameScreen`, `SurgeryMinigameScreen` |

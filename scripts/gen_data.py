@@ -118,17 +118,16 @@ rules = {
                                           "open_fracture_fraction": 0.6,
                                           "foreign_body": dict(ch(0, 0.0, 0.35), count_min=1, count_max=1)}},
     "gun/plate": {"wound": "bruise", "location": "hit_point",
-                  "complications": {"fracture": ch(5, 0.02, 0.5), "internal": ch(30, 0.01, 0.2)}},
+                  "complications": {"fracture": ch(10, 0.02, 0.5), "internal": ch(15, 0.01, 0.2)}},
     "gun/plate_heavy": {"wound": "bruise", "location": "hit_point",
-                        "complications": {"fracture": ch(0, 0.03, 0.7), "internal": ch(0, 0.04, 0.9)}},
-    "gun/ricochet": {"wound": "cut", "location": "hit_point", "severity_multiplier": 0.6},
+                        "complications": {"fracture": ch(10, 0.02, 0.5), "internal": ch(15, 0.01, 0.2)}},
+    "gun/ricochet": {"wound": "bruise", "location": "hit_point"},
     # Пневматика S5 Guns (стальной шарик, S5 Guns/docs/air_rifle.md): без артерии, внутреннего, пневмоторакса и
     # переломов. Синяк; потяжелее (airgun_open_severity) - неглубокая колотая, шарик под кожей около 10 %.
     "gun/airgun": {"wound": "bruise", "location": "hit_point"},
     "gun/airgun_open": {"wound": "stab", "location": "hit_point", "severity_multiplier": 0.7,
                         "complications": {"foreign_body": dict(ch(0, 0.0, 0.1), count_min=1, count_max=1)}},
-    "gun/helmet": {"wound": "bruise", "location": "hit_point",
-                   "complications": {"concussion": dict(ch(0, 0.05, 1.0), amount_per_severity=3.0)}},
+    "gun/helmet": {"wound": "bruise", "location": "hit_point"},
 }
 # Осложнения для команды /rpmedicine injure по типу раны.
 cmd = {
@@ -140,6 +139,63 @@ for t, c in cmd.items():
     rules[f"command/{t}"] = {"wound": t, "location": "hit_point", "complications": c}
 for name, r in rules.items():
     write(f"{DS}/{name}.json", r)
+
+# ---------------------------------------------------------------- датапаки баллистики: патроны и броня (docs/20_hit_design.md)
+AMMO_DEFAULTS = {
+    "s5guns:steel_bb": {"penetration_class": 0, "flesh_factor": 1.0, "airgun": True},
+}
+write(f"{DATA}/rpmedicine/rpmedicine/ammo/defaults.json", {"entries": AMMO_DEFAULTS})
+
+def _armor_entry(cls, ric, pen, blunt, dur, zones):
+    return {"armor_class": cls, "ricochet_mult": ric, "penetrate_mult": pen,
+            "blunt_mult": blunt, "can_ricochet": cls >= 3, "durability": dur, "zones": zones}
+
+MARBLEDS_ARMOR = {
+    "marbledsarsenal:helmet_cm7m_gas_mask": _armor_entry(6, 0.35, 0.70, 0.32, 192, ["head"]),
+    "marbledsarsenal:un_helmet_cm7m_gas_mask": _armor_entry(6, 0.35, 0.70, 0.32, 192, ["head"]),
+    "marbledsarsenal:olive_helmet_cm7m_gas_mask": _armor_entry(6, 0.35, 0.70, 0.32, 192, ["head"]),
+    "marbledsarsenal:swat_armor_helmet": _armor_entry(6, 0.35, 0.70, 0.32, 192, ["head"]),
+    "marbledsarsenal:swat_armor_chestplate": _armor_entry(6, 0.35, 0.98, 0.20, 144, ["torso", "shoulders"]),
+    "marbledsarsenal:swat_armor_leggings": _armor_entry(6, 0.35, 0.98, 0.20, 144, ["legs"]),
+    "marbledsarsenal:swat_armor_boots": _armor_entry(6, 0.35, 0.98, 0.20, 144, ["feet"]),
+    "marbledsarsenal:combat_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:un_combat_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:olive_combat_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:medical_combat_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:helmet_cm6m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:un_helmet_cm6m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:olive_helmet_cm6m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:helmet_cm8m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:un_helmet_cm8m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:olive_helmet_cm8m_gas_mask": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:winter_military_armor_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:desert_military_armor_helmet": _armor_entry(4, 0.35, 0.95, 0.55, 192, ["head"]),
+    "marbledsarsenal:black_plate_carrier_light": _armor_entry(3, 0.20, 0.87, 0.20, 288, ["torso"]),
+    "marbledsarsenal:olive_plate_carrier_light": _armor_entry(3, 0.20, 0.87, 0.20, 288, ["torso"]),
+    "marbledsarsenal:black_plate_carrier_heavy": _armor_entry(5, 0.15, 0.85, 0.33, 288, ["torso"]),
+    "marbledsarsenal:olive_plate_carrier_heavy": _armor_entry(5, 0.15, 0.85, 0.33, 288, ["torso"]),
+    "marbledsarsenal:winter_military_armor_chestplate": _armor_entry(4, 0.20, 0.90, 0.30, 192, ["torso", "shoulders"]),
+    "marbledsarsenal:desert_military_armor_chestplate": _armor_entry(4, 0.20, 0.90, 0.30, 192, ["torso", "shoulders"]),
+    "marbledsarsenal:winter_military_armor_leggings": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["legs"]),
+    "marbledsarsenal:winter_military_armor_boots": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["feet"]),
+    "marbledsarsenal:desert_military_armor_leggings": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["legs"]),
+    "marbledsarsenal:desert_military_armor_boots": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["feet"]),
+    "marbledsarsenal:riot_armor_helmet": _armor_entry(3, 0.35, 1.0, 0.60, 144, ["head"]),
+    "marbledsarsenal:riot_armor_chestplate": _armor_entry(3, 0.35, 1.0, 0.40, 144, ["torso", "shoulders"]),
+    "marbledsarsenal:riot_armor_leggings": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["legs"]),
+    "marbledsarsenal:riot_armor_boots": _armor_entry(2, 0.35, 1.0, 0.50, 96, ["feet"]),
+    "marbledsarsenal:olive_juggernaut_armor_helmet": _armor_entry(9, 0.35, 0.84, 0.33, 288, ["head"]),
+    "marbledsarsenal:black_juggernaut_armor_helmet": _armor_entry(9, 0.35, 0.84, 0.33, 288, ["head"]),
+    "marbledsarsenal:olive_juggernaut_armor_chestplate": _armor_entry(7, 0.15, 0.80, 0.08, 288, ["torso", "shoulders"]),
+    "marbledsarsenal:black_juggernaut_armor_chestplate": _armor_entry(7, 0.15, 0.80, 0.08, 288, ["torso", "shoulders"]),
+    "marbledsarsenal:olive_juggernaut_armor_leggings": _armor_entry(6, 0.35, 0.90, 0.20, 192, ["legs"]),
+    "marbledsarsenal:olive_juggernaut_armor_boots": _armor_entry(6, 0.35, 0.90, 0.20, 192, ["feet"]),
+    "marbledsarsenal:black_juggernaut_armor_leggings": _armor_entry(6, 0.35, 0.90, 0.20, 192, ["legs"]),
+    "marbledsarsenal:black_juggernaut_armor_boots": _armor_entry(6, 0.35, 0.90, 0.20, 192, ["feet"]),
+}
+write(f"{DATA}/rpmedicine/rpmedicine/armor/marbledsarsenal.json", {"entries": MARBLEDS_ARMOR})
+if "--ballistics-only" in sys.argv:
+    sys.exit(0)
 
 # ---------------------------------------------------------------- items
 ITEMS = [

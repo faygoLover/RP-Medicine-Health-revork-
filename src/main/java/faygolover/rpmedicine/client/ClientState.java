@@ -49,6 +49,8 @@ public final class ClientState {
 
     /** Лежачие игроки рядом (id сущностей) — для позы на этом клиенте. */
     public static final Set<Integer> DOWNED = new HashSet<>();
+    /** Серверный разворот лежачего тела: id сущности → градусы. */
+    public static final Map<Integer, Float> DOWNED_YAW = new ConcurrentHashMap<>();
     /** Каких конечностей не видно у игроков (третий этап, п. 12): id сущности → биты частей. */
     public static final Map<Integer, Integer> MISSING_LIMBS = new HashMap<>();
     /** Чехлы под одежду на протезах игроков: id сущности → биты конечностей. */
@@ -72,12 +74,14 @@ public final class ClientState {
         incomingTotal = 0;
         lastOverlay = null;
         DOWNED.clear();
+        DOWNED_YAW.clear();
         CRAWLING.clear();
         CARRYING.clear();
         MISSING_LIMBS.clear();
         SLEEVES.clear();
         BedPose.CLIENT_ON_BED.clear();
         BedPose.CLIENT_BED_YAW.clear();
+        faygolover.rpmedicine.client.render.HitboxDebugRenderer.clear();
         monitor = null;
     }
 

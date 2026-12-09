@@ -119,6 +119,8 @@ public final class DownedService {
         // В кресле и на каталке остаётся (оттуда снимают, как тело).
         if (sp.isPassenger() && !CarryService.isCarried(sp) && !(sp.getVehicle() instanceof MedCartEntity)) sp.stopRiding();
         sp.setSprinting(false);
+        MedicalData d = Medical.data(sp);
+        if (d != null && Float.isNaN(d.lyingYaw)) d.lyingYaw = sp.yBodyRot;
         broadcastDowned(sp, true);
         Medical.changed(sp);
     }
@@ -127,6 +129,8 @@ public final class DownedService {
         sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), MedcardService.voice(sp,
                 ModSounds.WAKE_UP, ModSounds.WAKE_UP_F), SoundSource.VOICE, 0.3f, 1f);
         CarryService.dropIfCarried(sp);
+        MedicalData d = Medical.data(sp);
+        if (d != null) d.lyingYaw = Float.NaN;
         broadcastDowned(sp, false);
         sp.displayClientMessage(Component.translatable("rpmedicine.msg.woke_up"), true);
         Medical.changed(sp);
@@ -135,13 +139,22 @@ public final class DownedService {
     /** Сообщить всем, кто видит игрока (и ему самому), что он лежит или встал. */
     public static void broadcastDowned(ServerPlayer sp, boolean down) {
         MedicalData d = Medical.data(sp);
+        if (down && d != null && Float.isNaN(d.lyingYaw)) d.lyingYaw = sp.yBodyRot;
+        if (!down && d != null) d.lyingYaw = Float.NaN;
         Network.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
-                new EntityDownedPacket(sp.getId(), down, onBed(sp), bedQuarter(sp), d != null && d.crawling));
+                new EntityDownedPacket(sp.getId(), down, onBed(sp), bedQuarter(sp), d != null && d.crawling, lyingYaw(sp)));
     }
 
     /** Сообщить позу по текущему состоянию (лежит, на койке). */
     public static void broadcastPose(ServerPlayer sp) {
         broadcastDowned(sp, Medical.isDown(sp));
+    }
+
+    public static float lyingYaw(ServerPlayer sp) {
+        MedicalData d = Medical.data(sp);
+        if (d == null) return Float.NaN;
+        if (Medical.isDown(sp) && Float.isNaN(d.lyingYaw)) d.lyingYaw = sp.yBodyRot;
+        return d.lyingYaw;
     }
 
     public static byte bedQuarter(ServerPlayer sp) {

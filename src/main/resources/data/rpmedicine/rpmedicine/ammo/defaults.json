@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "s5guns:steel_bb": {
+      "penetration_class": 0,
+      "flesh_factor": 1.0,
+      "airgun": true
+    }
+  }
+}

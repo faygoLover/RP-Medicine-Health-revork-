@@ -118,14 +118,10 @@ public final class DamageHandler {
         }
 
         // Запас поглощения (золотое яблоко) принимает часть урона до травм.
-        if (target.getAbsorptionAmount() > 0 && !src.is(DamageTypeTags.BYPASSES_EFFECTS)) {
-            float absorbed = Math.min(target.getAbsorptionAmount(), amount);
-            target.setAbsorptionAmount(target.getAbsorptionAmount() - absorbed);
-            amount -= absorbed;
-            if (amount <= 0) {
-                Profiler.recordOther(System.nanoTime() - t0);
-                return;
-            }
+        amount = applyAbsorption(target, src, amount);
+        if (amount <= 0) {
+            Profiler.recordOther(System.nanoTime() - t0);
+            return;
         }
         InjuryProfile prof = DamageRules.INSTANCE.profileFor(src);
         BodyPart part = null;
@@ -134,7 +130,8 @@ public final class DamageHandler {
         Set<BodyPart> exposed = null;
         switch (prof.location) {
             case HIT_POINT -> {
-                part = HitResolver.locate(target, src, target.getRandom());
+                HitResolver.ResolvedHit rh = HitResolver.resolve(target, src, target.getRandom());
+                part = rh.part();
                 amount = armor(target, part, src, amount);
             }
             case EXPLOSION -> {
@@ -246,6 +243,32 @@ public final class DamageHandler {
     /** Броня по части для урона пули без Zero Contact. */
     public static float armorFor(LivingEntity target, BodyPart part, float amount) {
         return armor(target, part, target.damageSources().generic(), amount);
+    }
+
+    /** Списать поглощение (золотое яблоко): общая логика для обычного урона и пуль. */
+    public static float applyAbsorption(LivingEntity target, @Nullable DamageSource src, float amount) {
+        if (amount <= 0 || target.getAbsorptionAmount() <= 0) return amount;
+        if (src != null && src.is(DamageTypeTags.BYPASSES_EFFECTS)) return amount;
+        float absorbed = Math.min(target.getAbsorptionAmount(), amount);
+        target.setAbsorptionAmount(target.getAbsorptionAmount() - absorbed);
+        return amount - absorbed;
+    }
+
+    /** Применить эффект Сопротивления урону и зачарования Защиты к пуле по переключателям конфига. */
+    public static float applyBulletEffects(LivingEntity target, @Nullable DamageSource src, float amount) {
+        if (amount <= 0) return 0;
+        if (ServerConfig.BULLETS_ALLOW_RESISTANCE.get() && target.hasEffect(MobEffects.DAMAGE_RESISTANCE)
+                && (src == null || !src.is(DamageTypeTags.BYPASSES_RESISTANCE))) {
+            int amp = target.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() + 1;
+            amount = Math.max(0, amount * (1 - amp * 0.2f));
+        }
+        if (ServerConfig.BULLETS_ALLOW_PROTECTION_ENCHANT.get()
+                && (src == null || !src.is(DamageTypeTags.BYPASSES_ENCHANTMENTS))) {
+            DamageSource effSrc = src != null ? src : target.damageSources().generic();
+            int prot = EnchantmentHelper.getDamageProtection(target.getArmorSlots(), effSrc);
+            if (prot > 0) amount = CombatRules.getDamageAfterMagicAbsorb(amount, prot);
+        }
+        return amount;
     }
 
     /** Ненаправленный урон (взрыв, падение, огонь): ванильная броня как обычно. */
